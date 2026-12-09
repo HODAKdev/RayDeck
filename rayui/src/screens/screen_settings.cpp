@@ -2,6 +2,7 @@
 #include "ui/layout.h"
 #include "stores/library.h"
 #include "audio/sound.h"
+#include "platform/platform.h"
 #include "core/storage.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
@@ -9,11 +10,9 @@
 #include <math.h>
 #include <stdio.h>
 
-// Fixed options + one row per game store
-static int SettingsCount(void)
-{
-    return SETTINGS_BASE_COUNT + StoreCount();
-}
+// Fixed options + one row per game store + the Terminal row (Advanced)
+static int TerminalRow(void)   { return SETTINGS_BASE_COUNT + StoreCount(); }
+static int SettingsCount(void) { return TerminalRow() + 1; }
 
 // 1 = fully inside the visible part of the list, fading to 0 while it scrolls out (top or bottom)
 static float Visibility(Rectangle r)
@@ -100,6 +99,11 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         PlayUiSound(SND_BACK);
         app.screen = SCREEN_MENU;
         app.fade = 1.0f;
+    }
+    else if (dir > 0 && app.settingsSel == TerminalRow())
+    {
+        PlayUiSound(SND_SELECT);
+        OpenTerminal(app);
     }
     else if (dir != 0 && app.settingsSel >= SETTINGS_BASE_COUNT)
     {
@@ -223,6 +227,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
             break;
         default:
+        if (i == TerminalRow())
+        {
+            snprintf(label, sizeof(label), "Terminal");
+            snprintf(sub, sizeof(sub), "Command line of the system (%s) - needs a keyboard", ShellName());
+            snprintf(value, sizeof(value), "Open  >");
+        }
+        else
         {
             int               s = i - SETTINGS_BASE_COUNT;
             const GameStore*  store = GetStore(s);
@@ -257,7 +268,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     }
 
     // Section titles (Clock, Appearance, Sound, Accounts) with a thin line after the text
-    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "ACCOUNTS" };
+    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "ACCOUNTS", "ADVANCED" };
     for (int s = 0; s < SETTINGS_SECTIONS; s++)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)

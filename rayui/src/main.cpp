@@ -225,6 +225,7 @@ int main(void)
         case SCREEN_LOADING:     UpdateLoadingScreen(app, f);    break;
         case SCREEN_PLAYING:     UpdatePlayingScreen(app, f);    break;
         case SCREEN_STORE_LOGIN: UpdateStoreLoginScreen(app, f); break;
+        case SCREEN_TERMINAL:    UpdateTerminalScreen(app, f);   break;
         }
 
         // The update may have replaced the games (other profile logged in, library synced,
@@ -251,6 +252,7 @@ int main(void)
         case SCREEN_LOADING:     DrawLoadingScreen(app, f);    break;
         case SCREEN_PLAYING:     DrawPlayingScreen(app, f);    break;
         case SCREEN_STORE_LOGIN: DrawStoreLoginScreen(app, f); break;
+        case SCREEN_TERMINAL:    DrawTerminalScreen(app, f);   break;
         }
 
         // Black overlay used for fade-in transitions between screens
@@ -263,6 +265,7 @@ int main(void)
     AppSaveActive(app);     // Make sure the data of the active profile is saved on exit
     LibraryShutdown(app);   // Stop the store threads and free the cover textures
     UnloadFont(gFont);      // Free the font texture before closing the window
+    TerminalShutdown();      // Ends the shell and everything started in it
     SoundShutdown();
     CloseWindow();
     return 0;

@@ -1,4 +1,5 @@
 #include "ui/layout.h"
+#include "stores/store.h"
 
 #include <math.h>
 
@@ -86,18 +87,23 @@ Vector2 GetGearCenter(void)
     return Vector2{ SCREEN_W - 74.0f, 52.0f };
 }
 
-// First option of every section (the last section holds the store accounts)
-static const int   kSectionFirst[SETTINGS_SECTIONS] = { 0, 2, 5, SETTINGS_BASE_COUNT };
+// First option of every section: Clock, Appearance, Sound, Accounts (one row per store),
+// Advanced (Terminal, after the store rows)
+static int SectionFirst(int section)
+{
+    static const int fixed[] = { 0, 2, 5, SETTINGS_BASE_COUNT };
+    return section < 4 ? fixed[section] : SETTINGS_BASE_COUNT + StoreCount();
+}
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
 
 int SettingsSectionOf(int index)
 {
     int s = 0;
-    while (s + 1 < SETTINGS_SECTIONS && index >= kSectionFirst[s + 1]) s++;
+    while (s + 1 < SETTINGS_SECTIONS && index >= SectionFirst(s + 1)) s++;
     return s;
 }
 
-int SettingsSectionFirst(int section) { return kSectionFirst[section]; }
+int SettingsSectionFirst(int section) { return SectionFirst(section); }
 
 // Top of a row inside the list: every section adds its title height
 static float RowY(int index) { return index * (kRowH + kRowGap) + (SettingsSectionOf(index) + 1) * kHeaderH; }
@@ -109,7 +115,7 @@ Rectangle GetSettingsRowRect(int index, float scroll)
 
 Rectangle GetSettingsHeaderRect(int section, float scroll)
 {
-    float y = RowY(kSectionFirst[section]) - kHeaderH;
+    float y = RowY(SectionFirst(section)) - kHeaderH;
     return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + y - scroll, 760.0f, kHeaderH };
 }
 

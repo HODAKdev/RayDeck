@@ -41,6 +41,12 @@ void DrawDetailsScreen(const App& app, const Frame& f);
 void UpdateStoreLoginScreen(App& app, const Frame& f);
 void DrawStoreLoginScreen(const App& app, const Frame& f);
 void OpenStoreLogin(App& app, int store);
+
+// Terminal for the system shell, opened from Settings > Advanced    (screen_terminal.cpp)
+void UpdateTerminalScreen(App& app, const Frame& f);
+void DrawTerminalScreen(const App& app, const Frame& f);
+void OpenTerminal(App& app);
+void TerminalShutdown(void);        // Stops the shell (call before closing the window)
 // Called by the library when a login attempt has finished
 void StoreLoginResult(App& app, int store, bool ok, const char* error, int errorField);
 

@@ -106,7 +106,8 @@ typedef enum {
     SCREEN_DETAILS,     // Info about the selected game + PLAY button
     SCREEN_LOADING,
     SCREEN_PLAYING,
-    SCREEN_STORE_LOGIN  // Connecting a game store (Steam...) from the settings
+    SCREEN_STORE_LOGIN, // Connecting a game store (Steam...) from the settings
+    SCREEN_TERMINAL     // Text console for the system shell (Settings > Advanced)
 } ScreenState;
 
 // What the PIN screen is currently used for

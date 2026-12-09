@@ -155,6 +155,7 @@
     <ClCompile Include="src\screens\screen_profiles.cpp" />
     <ClCompile Include="src\screens\screen_settings.cpp" />
     <ClCompile Include="src\screens\screen_store_login.cpp" />
+    <ClCompile Include="src\screens\screen_terminal.cpp" />
     <ClCompile Include="src\stores\library.cpp" />
     <ClCompile Include="src\stores\store.cpp" />
     <ClCompile Include="src\stores\store_steam.cpp" />
