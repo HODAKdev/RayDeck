@@ -1,0 +1,269 @@
+/*******************************************************************************************
+*
+*   PS4-style game launcher menu (raylib)
+*
+*   Features:
+*     - "Who's playing?" profile screen at startup with a "+" tile to create a profile
+*     - Profile creation: on-screen keyboard for the name, optional PIN (entered twice)
+*     - Optional PIN per profile, entered on an on-screen numeric pad
+*     - Per-profile data (favorites, play time, theme) saved to data/profiles.dat
+*     - Resizable / maximizable window (the UI scales and keeps its aspect ratio),
+*       F11 toggles fullscreen
+*     - Horizontal tile row with smooth scrolling and zoom on the selected tile
+*     - Pulsing glow around the selected tile
+*     - Animated particle background with switchable color themes
+*     - Live clock, profile name and category tabs in the top bar
+*     - Favorites system (star icon on tile) with an "All / Favorites" filter
+*     - Info panel: genre, description, play time and rating
+*     - Game details screen (cover, genre, description, play time, rating)
+*       with PLAY / Favorite / Back buttons
+*     - Fake game launch from the details screen: loading screen with progress bar,
+*       then a demo "game" screen
+*     - Play time is tracked while a game is running
+*     - Keyboard, mouse (click + wheel) and gamepad support
+*     - Toast notifications and fade transitions between screens
+*     - Custom TrueType font (data/fonts/GoogleSans.ttf)
+*     - Steam account per profile (Settings > Steam account): SteamID / profile name +
+*       Web API key typed on the same on-screen keyboard. The owned games are shown
+*       with 600x900 covers on portrait tiles (no store = "No games yet"). Installed games start
+*       through the Steam client. Other stores (Epic...) plug in through store.h.
+*
+*   Controls:
+*     Profile screen:
+*       LEFT / RIGHT  or  D-Pad / mouse hover   Choose a profile (or the "+" tile)
+*       ENTER / SPACE or  gamepad A / click     Select
+*       ESC                                     Back (or quit if nobody is logged in)
+*     Name screen (new profile):
+*       ARROWS or D-Pad                         Move over the on-screen keyboard
+*       ENTER or gamepad A / click              Press the highlighted key (use the OK key to finish)
+*       Type on the real keyboard               Write the name directly; then ENTER = OK
+*       BACKSPACE                               Delete a letter
+*       DELETE                                  Clear the whole name
+*       SHIFT key: tap = next letter capital, tap again = CAPS until SPACE, tap again = off
+*       ESC or gamepad B                        Cancel
+*     PIN screen:
+*       0-9 / BACKSPACE                         Type / delete a digit
+*       ARROWS or D-Pad                         Move over the on-screen keypad
+*       ENTER / SPACE or  gamepad A / click     Press the highlighted key
+*       ESC or gamepad B                        Back
+*     Menu:
+*       LEFT / RIGHT  or  D-Pad / mouse wheel   Select a game
+*       ENTER / SPACE or  gamepad A / click     Open the details of the selected game
+*       F             or  gamepad Y             Toggle favorite
+*       TAB / SHIFT+TAB  or  gamepad RB / LB       Switch tab: All Games / Favorites / Installed
+*       T                                       Cycle through color themes
+*       P             or  gamepad Select        Switch profile
+*       S             or  gamepad Start         Open the settings
+*       UP                                      Focus the settings gear in the top bar (ENTER opens it, DOWN goes back)
+*     Settings screen:
+*       UP / DOWN                               Choose an option (time format, show date, theme, Steam account)
+*       ENTER / SPACE / LEFT / RIGHT / click    Change the option (24-hour <-> 12-hour AM/PM, On <-> Off, theme)
+*                                               Steam account: connect, or press twice to disconnect
+*     Store login screen:
+*       Same keys as the name screen, CTRL+V pastes. ENTER/OK = next field, ESC = previous field
+*       ESC / BACKSPACE or gamepad B            Back to the menu
+*       F11                                     Toggle fullscreen (works on every screen)
+*       ESC                                     Quit
+*     Details screen:
+*       LEFT / RIGHT  or  D-Pad / mouse hover   Choose a button (PLAY / Favorite / Back)
+*       ENTER / SPACE or  gamepad A / click     Press the chosen button
+*       ESC / BACKSPACE or gamepad B            Back to the menu
+*
+********************************************************************************************/
+
+// Source layout (src/ is the include root, e.g. #include "core/app.h"):
+//   main.cpp                     window, main loop, screen dispatch
+//   core/      config.h          constants (screen size, limits, file paths, font)
+//              types.h           data types (Game, Theme, Profile, Settings, TextInput, ScreenState, ...)
+//              app.h/.cpp        App state struct + login / save / create profile
+//              storage.h/.cpp    settings and profiles saving/loading, PIN hashing
+//   ui/        ui.h/.cpp         font + drawing helpers (text, stars, gear, avatar, background, covers, toast)
+//              layout.h/.cpp     positions/rectangles of tiles, buttons and keys
+//              keyboard.h/.cpp   on-screen keyboard + text box (profile name, store login)
+//   screens/   screens.h         Update/Draw functions of every screen
+//              screen_*.cpp      one file per screen (or a pair of related screens)
+//   stores/    store.h/.cpp      game store interface (Steam, later Epic) + list of the stores
+//              store_steam.cpp   Steam library through the Steam Web API
+//              library.h/.cpp    store logins per profile, background sync, cover + art cache
+//   audio/     sound.h/.cpp      UI sounds (data/sounds/<pack>)
+//   platform/  platform.h        OS services: HTTP, image decoding, encryption, battery, URLs
+//              platform_win.cpp  Windows implementation of platform.h
+//   util/      json.h/.cpp       small JSON reader for the store APIs
+//              timeutil.h/.cpp   clock, date and play time formatting
+
+#include "raylib.h"
+#include "core/app.h"
+#include "stores/library.h"
+#include "audio/sound.h"
+#include "screens/screens.h"
+#include "ui/ui.h"
+
+#include <math.h>
+#include <vector>
+
+// ------------------------------------------------------------------------------------
+// Main program
+// ------------------------------------------------------------------------------------
+// Fills f.visible with the indexes of the games shown in the menu (depends on the filter)
+// and keeps the selection inside the list (e.g. after removing a favorite)
+static void BuildVisibleList(App& app, Frame& f)
+{
+    f.visible.clear();
+    f.visible.reserve(app.games.size());
+    for (int i = 0; i < (int)app.games.size(); i++)
+    {
+        if (GameInFilter(app, app.games[i])) f.visible.push_back(i);
+    }
+    f.visibleCount = (int)f.visible.size();
+
+    if (app.selected >= f.visibleCount) app.selected = (f.visibleCount > 0) ? f.visibleCount - 1 : 0;
+}
+
+int main(void)
+{
+    // Window flags (must be set BEFORE the window is created):
+    //  - 4x MSAA antialiasing
+    //  - resizable window (enables the maximize button and dragging the edges)
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
+
+    InitWindow(SCREEN_W, SCREEN_H, WINDOW_NAME);
+    SetWindowMinSize(640, 360);     // Do not allow the window to become tiny
+    SetExitKey(KEY_NULL);           // Disable the default "ESC closes the window" behaviour
+    SetTargetFPS(60);
+    HideCursor();
+
+    // --- Load the UI font (must happen after InitWindow) ---------------------------
+    // ASCII + Latin-1 + Latin Extended-A (accents in game names, Slovak letters)
+    // + a few symbols used in store titles (dashes, quotes, TM).
+    // If the file is missing, raylib prints a warning and falls back to its default font.
+    std::vector<int> codepoints;
+    for (int c = 32; c <= 126; c++)  codepoints.push_back(c);
+    for (int c = 160; c <= 383; c++) codepoints.push_back(c);
+    const int symbols[] = { 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x2122 };
+    for (int c : symbols) codepoints.push_back(c);
+    gFont = LoadFontEx(FONT_PATH, FONT_LOAD_SIZE, codepoints.data(), (int)codepoints.size());
+    SetTextureFilter(gFont.texture, TEXTURE_FILTER_BILINEAR);   // Smooth scaling
+
+    // --- Games, themes, profiles, settings and particles -------------------------------
+    App app;
+    AppInit(app);
+    LibraryInit();
+    SoundInit();             // UI sounds from data/sounds/<pack> (missing files stay silent)
+
+    // ================================================================================
+    // Main loop
+    // ================================================================================
+    while (app.running && !WindowShouldClose())
+    {
+        Frame f;
+        f.dt = GetFrameTime();
+        f.time = GetTime();
+
+        // Fullscreen toggle (works on every screen)
+        if (IsKeyPressed(KEY_F11)) ToggleFullscreen();
+
+        // --- Window scaling: the UI is designed for SCREEN_W x SCREEN_H and is scaled
+        //     to fit the window while keeping the aspect ratio (black bars if needed) ---
+        float winW = (float)GetScreenWidth();
+        float winH = (float)GetScreenHeight();
+        float viewScale = fminf(winW / SCREEN_W, winH / SCREEN_H);
+        Camera2D cam = { Vector2{ (winW - SCREEN_W * viewScale) / 2.0f, (winH - SCREEN_H * viewScale) / 2.0f },
+                         Vector2{ 0.0f, 0.0f }, 0.0f, viewScale };
+
+        // Mouse position converted to the virtual UI coordinates
+        f.mouse = GetScreenToWorld2D(GetMousePosition(), cam);
+        f.mouseMove = GetMouseDelta();
+
+        // --- Results from the store threads (new library, downloaded covers) ---------
+        SoundApplySettings(&app.settings);
+        LibraryPoll(app);
+
+        // --- Build the list of visible games (depends on the filter) -----------------
+        BuildVisibleList(app, f);
+
+        // --- Update background particles ---------------------------------------------
+        for (int i = 0; i < PARTICLE_COUNT; i++)
+        {
+            app.particles[i].pos.y -= app.particles[i].speed * f.dt;
+
+            // When a particle leaves the top, respawn it at the bottom
+            if (app.particles[i].pos.y < -10.0f)
+            {
+                app.particles[i].pos.y = SCREEN_H + 10.0f;
+                app.particles[i].pos.x = (float)GetRandomValue(0, SCREEN_W);
+            }
+        }
+
+        // --- Update timers -------------------------------------------------------------
+        if (app.fade > 0.0f) { app.fade -= f.dt * 3.0f;  if (app.fade < 0.0f)       app.fade = 0.0f; }
+        if (app.toastTimer > 0.0f) { app.toastTimer -= f.dt;   if (app.toastTimer < 0.0f) app.toastTimer = 0.0f; }
+        if (app.pinShake > 0.0f) { app.pinShake -= f.dt * 2.0f; if (app.pinShake < 0.0f)  app.pinShake = 0.0f; }
+        if (app.disconnectTimer > 0.0f) { app.disconnectTimer -= f.dt; if (app.disconnectTimer < 0.0f) app.disconnectTimer = 0.0f; }
+
+        // Smooth scrolling: the animated position chases the selected index
+        app.scroll += (app.selected - app.scroll) * 10.0f * f.dt;
+
+        // Load the covers near the selection, free the far ones
+        LibraryUpdateCovers(app, f);
+
+        // Background colors follow the selected game (smooth fade)
+        AppUpdateBackground(app, f);
+        LibraryUpdateBackdrop(app, f);
+
+        // ================================================================================
+        // Input + logic, depends on the current screen
+        // ================================================================================
+        switch (app.screen)
+        {
+        case SCREEN_PROFILES:    UpdateProfilesScreen(app, f);   break;
+        case SCREEN_NEW_NAME:    UpdateNewNameScreen(app, f);    break;
+        case SCREEN_NEW_PINASK:  UpdateNewPinAskScreen(app, f);  break;
+        case SCREEN_PIN:         UpdatePinScreen(app, f);        break;
+        case SCREEN_SETTINGS:    UpdateSettingsScreen(app, f);   break;
+        case SCREEN_MENU:        UpdateMenuScreen(app, f);       break;
+        case SCREEN_DETAILS:     UpdateDetailsScreen(app, f);    break;
+        case SCREEN_LOADING:     UpdateLoadingScreen(app, f);    break;
+        case SCREEN_PLAYING:     UpdatePlayingScreen(app, f);    break;
+        case SCREEN_STORE_LOGIN: UpdateStoreLoginScreen(app, f); break;
+        }
+
+        // The update may have replaced the games (other profile logged in, library synced,
+        // filter changed): rebuild the list, so the drawing never uses old indexes
+        BuildVisibleList(app, f);
+
+        // ================================================================================
+        // Drawing (everything is drawn in virtual coordinates and scaled by the camera)
+        // ================================================================================
+        BeginDrawing();
+        ClearBackground(BLACK);         // Also the color of the black bars around the UI
+
+        BeginMode2D(cam);
+
+        switch (app.screen)
+        {
+        case SCREEN_PROFILES:    DrawProfilesScreen(app, f);   break;
+        case SCREEN_NEW_NAME:    DrawNewNameScreen(app, f);    break;
+        case SCREEN_NEW_PINASK:  DrawNewPinAskScreen(app, f);  break;
+        case SCREEN_PIN:         DrawPinScreen(app, f);        break;
+        case SCREEN_SETTINGS:    DrawSettingsScreen(app, f);   break;
+        case SCREEN_MENU:        DrawMenuScreen(app, f);       break;
+        case SCREEN_DETAILS:     DrawDetailsScreen(app, f);    break;
+        case SCREEN_LOADING:     DrawLoadingScreen(app, f);    break;
+        case SCREEN_PLAYING:     DrawPlayingScreen(app, f);    break;
+        case SCREEN_STORE_LOGIN: DrawStoreLoginScreen(app, f); break;
+        }
+
+        // Black overlay used for fade-in transitions between screens
+        if (app.fade > 0.0f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, app.fade));
+
+        EndMode2D();
+        EndDrawing();
+    }
+
+    AppSaveActive(app);     // Make sure the data of the active profile is saved on exit
+    LibraryShutdown(app);   // Stop the store threads and free the cover textures
+    UnloadFont(gFont);      // Free the font texture before closing the window
+    SoundShutdown();
+    CloseWindow();
+    return 0;
+}

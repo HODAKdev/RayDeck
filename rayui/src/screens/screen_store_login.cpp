@@ -1,0 +1,138 @@
+// Connecting a game store: asks for every login field of the store, one after another,
+// with the same on-screen keyboard as the profile name.
+
+#include "screens/screens.h"
+#include "ui/keyboard.h"
+#include "stores/library.h"
+#include "audio/sound.h"
+#include "ui/ui.h"
+
+#include <math.h>
+#include <stdio.h>
+
+// Shows the keyboard for the current login field (with the value typed before, if any)
+static void BeginField(App& app)
+{
+    const StoreField& field = GetStore(app.loginStore)->Field(app.loginStep);
+    TextInputBegin(app.input, app.loginAccount.values[app.loginStep].c_str(), field.maxLen, false, field.masked);
+    while (GetCharPressed() > 0) {}         // Drop keys typed before this field
+}
+
+void OpenStoreLogin(App& app, int store)
+{
+    app.loginStore = store;
+    app.loginStep = 0;
+    app.loginAccount = StoreAccount();
+    BeginField(app);
+    app.screen = SCREEN_STORE_LOGIN;
+    app.fade = 1.0f;
+}
+
+void StoreLoginResult(App& app, int store, bool ok, const char* error, int errorField)
+{
+    GameStore* s = GetStore(store);
+
+    if (ok)
+    {
+        snprintf(app.toastText, sizeof(app.toastText), "%s connected: %d games", s->Name(), (int)app.stores[store].games.size());
+        app.toastTimer = 3.0f;
+        PlayUiSound(SND_NOTIFY);
+        if (app.screen == SCREEN_STORE_LOGIN && app.loginStore == store)
+        {
+            app.screen = SCREEN_SETTINGS;
+            app.fade = 1.0f;
+        }
+        return;
+    }
+
+    if (app.screen != SCREEN_STORE_LOGIN || app.loginStore != store) return;
+
+    PlayUiSound(SND_FAILED);
+
+    // Go back to the field that is wrong (or stay on the last one) and show the error
+    app.loginStep = (errorField >= 0 && errorField < s->FieldCount()) ? errorField : s->FieldCount() - 1;
+    BeginField(app);
+    snprintf(app.input.message, sizeof(app.input.message), "%s", error);
+}
+
+void UpdateStoreLoginScreen(App& app, const Frame& f)
+{
+    GameStore*  store = GetStore(app.loginStore);
+    StoreState& st = app.stores[app.loginStore];
+
+    // Waiting for the store: only cancelling is possible
+    if (st.connecting)
+    {
+        if (IsKeyPressed(KEY_ESCAPE) || (IsGamepadAvailable(0) && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
+        {
+            PlayUiSound(SND_BACK);
+            LibraryCancelConnect(app, app.loginStore);
+            BeginField(app);
+        }
+        return;
+    }
+
+    TextInputResult result = TextInputUpdate(app.input, f);
+
+    if (result == TEXT_INPUT_OK)
+    {
+        TextInputTrim(app.input);
+        if (app.input.len == 0)
+        {
+            PlayUiSound(SND_ERROR);
+            snprintf(app.input.message, sizeof(app.input.message), "Fill this in first");
+            return;
+        }
+
+        app.loginAccount.values[app.loginStep] = app.input.text;
+        PlayUiSound(SND_SELECT);
+
+        if (app.loginStep + 1 < store->FieldCount())
+        {
+            app.loginStep++;
+            BeginField(app);
+        }
+        else LibraryConnect(app, app.loginStore, app.loginAccount);    // Result: StoreLoginResult()
+    }
+    else if (result == TEXT_INPUT_CANCEL)
+    {
+        if (app.loginStep > 0)                  // Back to the previous field
+        {
+            app.loginAccount.values[app.loginStep] = app.input.text;
+            app.loginStep--;
+            BeginField(app);
+        }
+        else
+        {
+            app.screen = SCREEN_SETTINGS;
+            app.fade = 1.0f;
+        }
+    }
+}
+
+void DrawStoreLoginScreen(const App& app, const Frame& f)
+{
+    GameStore*        store = GetStore(app.loginStore);
+    const StoreField& field = store->Field(app.loginStep);
+
+    DrawGameBackground(app, f);
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+
+    DrawTextCentered(TextFormat("Connect %s", store->Name()), SCREEN_W / 2, 26, 34, WHITE);
+    DrawTextCentered(TextFormat("Step %d/%d:  %s", app.loginStep + 1, store->FieldCount(), field.label),
+        SCREEN_W / 2, 72, 20, Fade(WHITE, 0.75f));
+
+    TextInputDraw(app.input, f, field.label);
+    DrawTextCentered(field.help, SCREEN_W / 2, 205, 16, Fade(WHITE, 0.55f));
+
+    // Waiting for the store
+    if (app.stores[app.loginStore].connecting)
+    {
+        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.7f));
+        float angle = (float)f.time * 360.0f;
+        DrawRing(Vector2{ SCREEN_W / 2.0f, 300 }, 30, 40, angle, angle + 110, 32, WHITE);
+        DrawTextCentered(TextFormat("Connecting to %s...", store->Name()), SCREEN_W / 2, 370, 30, WHITE);
+        DrawTextCentered("Downloading your game library", SCREEN_W / 2, 415, 20, Fade(WHITE, 0.6f));
+        DrawTextCentered("[ESC] Cancel", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+    }
+}

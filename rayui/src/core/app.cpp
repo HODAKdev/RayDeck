@@ -1,0 +1,147 @@
+#include "core/app.h"
+#include "stores/library.h"
+#include "audio/sound.h"
+#include "core/storage.h"
+#include "ui/ui.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+void AppInit(App& app)
+{
+    // --- Color themes (cycle with T) -------------------------------------------------
+    const Theme themes[THEME_COUNT] = {
+        { Color{ 10,  30,  90, 255}, Color{ 0,  0, 20, 255}, "Midnight Blue" },
+        { Color{ 60,  10,  80, 255}, Color{10,  0, 25, 255}, "Purple Haze"   },
+        { Color{ 10,  70,  60, 255}, Color{ 0, 15, 15, 255}, "Deep Teal"     },
+        { Color{ 90,  20,  20, 255}, Color{20,  0,  0, 255}, "Crimson"       },
+    };
+    for (int i = 0; i < THEME_COUNT; i++) app.themes[i] = themes[i];
+    app.themeCount = THEME_COUNT;
+    app.themeIndex = 0;
+    app.background = app.themes[0];
+    app.bgTop = Vector3{ (float)themes[0].top.r, (float)themes[0].top.g, (float)themes[0].top.b };
+    app.bgBottom = Vector3{ (float)themes[0].bottom.r, (float)themes[0].bottom.g, (float)themes[0].bottom.b };
+
+    // --- Profiles (loaded from the save file, or the defaults if there is none) -------
+    app.profileCount = LoadProfiles(app.profiles);
+    if (app.profileCount == 0) app.profileCount = InitDefaultProfiles(app.profiles);
+
+    for (int i = 0; i < app.profileCount; i++)      // Protect against a broken theme number
+        if (app.profiles[i].themeIndex < 0 || app.profiles[i].themeIndex >= app.themeCount) app.profiles[i].themeIndex = 0;
+
+    // --- Settings ----------------------------------------------------------------------
+    LoadSettings(&app.settings);
+
+    // --- Background particles --------------------------------------------------------
+    for (int i = 0; i < PARTICLE_COUNT; i++)
+    {
+        app.particles[i].pos = Vector2{ (float)GetRandomValue(0, SCREEN_W), (float)GetRandomValue(0, SCREEN_H) };
+        app.particles[i].speed = (float)GetRandomValue(10, 40);
+        app.particles[i].size = (float)GetRandomValue(2, 7);
+        app.particles[i].alpha = GetRandomValue(5, 25) / 100.0f;
+    }
+}
+
+void AppLogin(App& app, int idx)
+{
+    app.activeProfile = idx;
+    app.themeIndex = app.profiles[idx].themeIndex;
+    app.selected = 0;
+    app.scroll = 0.0f;
+    app.filter = FILTER_ALL;
+    LibraryLoadProfile(app);        // Store logins + cached libraries
+    snprintf(app.toastText, sizeof(app.toastText), "Welcome, %s", app.profiles[idx].name);
+    app.toastTimer = 2.5f;
+    PlayUiSound(SND_LOGIN);
+    app.screen = SCREEN_MENU;
+    app.fade = 1.0f;
+}
+
+void AppSaveActive(App& app)
+{
+    if (app.activeProfile < 0) return;
+
+    app.profiles[app.activeProfile].themeIndex = app.themeIndex;
+    SaveProfiles(app.profiles, app.profileCount);
+
+    LibrarySaveProfile(app);        // Store logins, favorites and cached libraries
+}
+
+void AppCreateProfile(App& app, const char* pin)
+{
+    if (app.profileCount >= MAX_PROFILES) return;
+
+    int      idx = app.profileCount;
+    Profile* p = &app.profiles[idx];
+
+    memset(p, 0, sizeof(Profile));
+    snprintf(p->name, sizeof(p->name), "%s", app.input.text);
+    p->color = PaletteColor(idx);
+    p->themeIndex = idx % app.themeCount;
+    p->pinHash = (pin != NULL) ? HashPin(p->name, pin) : 0;
+
+    app.profileCount++;
+    SaveProfiles(app.profiles, app.profileCount);
+    AppLogin(app, idx);
+}
+
+// ------------------------------------------------------------------------------------
+// Background that follows the selected game
+// ------------------------------------------------------------------------------------
+static Vector3 ToVec(Color c) { return Vector3{ (float)c.r, (float)c.g, (float)c.b }; }
+static Color   ToColor(Vector3 v) { return Color{ (unsigned char)(v.x + 0.5f), (unsigned char)(v.y + 0.5f), (unsigned char)(v.z + 0.5f), 255 }; }
+
+// Same hue as the cover color, but dark and not too saturated, so text stays readable
+static Color BackgroundShade(Color c, float value)
+{
+    Vector3 hsv = ColorToHSV(c);            // x = hue, y = saturation, z = value
+    return ColorFromHSV(hsv.x, fminf(hsv.y, 0.85f), value);
+}
+
+void AppUpdateBackground(App& app, const Frame& f)
+{
+    // Target: the color theme, or the colors of the selected game
+    Color top = app.themes[app.themeIndex].top;
+    Color bottom = app.themes[app.themeIndex].bottom;
+
+    int gi = -1;
+    if (app.screen == SCREEN_MENU && f.visibleCount > 0) gi = f.visible[app.selected];
+    else if (app.screen == SCREEN_DETAILS)               gi = app.currentGame;
+
+    if (gi >= 0 && gi < (int)app.games.size())
+    {
+        const Game& g = app.games[gi];
+        if (g.hasAccent)                    // Store game: colors of the cover image
+        {
+            top = BackgroundShade(g.accentTop, 0.40f);
+            bottom = BackgroundShade(g.accentBottom, 0.08f);
+        }
+        // Store game whose cover is not loaded yet: keep the theme until it is
+    }
+
+    // Smooth fade: covers about 70% of the way in 0.3 s, independent of the frame rate
+    float t = 1.0f - expf(-f.dt * 4.0f);
+    Vector3 tt = ToVec(top), tb = ToVec(bottom);
+    app.bgTop.x += (tt.x - app.bgTop.x) * t;
+    app.bgTop.y += (tt.y - app.bgTop.y) * t;
+    app.bgTop.z += (tt.z - app.bgTop.z) * t;
+    app.bgBottom.x += (tb.x - app.bgBottom.x) * t;
+    app.bgBottom.y += (tb.y - app.bgBottom.y) * t;
+    app.bgBottom.z += (tb.z - app.bgBottom.z) * t;
+
+    app.background.top = ToColor(app.bgTop);
+    app.background.bottom = ToColor(app.bgBottom);
+    app.background.name = app.themes[app.themeIndex].name;
+}
+
+bool GameInFilter(const App& app, const Game& g)
+{
+    switch (app.filter)
+    {
+    case FILTER_FAVORITES: return g.favorite;
+    case FILTER_INSTALLED: return g.installed;
+    default:               return true;
+    }
+}

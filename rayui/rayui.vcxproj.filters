@@ -1,126 +1,138 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    <Filter Include="src">
+      <UniqueIdentifier>{03D27DE5-7FCE-4A54-B8BC-F8B8B2F6723C}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="src\audio">
+      <UniqueIdentifier>{8DF2F21A-797A-45E9-AB57-C62E73FF437C}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{6A1ABCA6-E83E-49E3-9E78-21DB018FA3A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform">
+      <UniqueIdentifier>{5D4B5A2B-DFAA-4E88-9395-4D3BAAD0F051}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\screens">
+      <UniqueIdentifier>{7DD2D694-F683-4C61-94E5-B26BA66463B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stores">
+      <UniqueIdentifier>{17A7F727-8F5B-4E31-B933-2C4F4B6D339E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui">
+      <UniqueIdentifier>{7396CE98-E351-4D97-87B6-127A87B60052}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\util">
+      <UniqueIdentifier>{FD367E8A-23B9-4903-A6FF-7ACAF4A5A87B}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\audio\sound.cpp">
+      <Filter>src\audio</Filter>
     </ClCompile>
-    <ClCompile Include="app.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\core\app.cpp">
+      <Filter>src\core</Filter>
     </ClCompile>
-    <ClCompile Include="layout.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\core\storage.cpp">
+      <Filter>src\core</Filter>
     </ClCompile>
-    <ClCompile Include="screen_details.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\main.cpp">
+      <Filter>src</Filter>
     </ClCompile>
-    <ClCompile Include="screen_game.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\platform\platform_win.cpp">
+      <Filter>src\platform</Filter>
     </ClCompile>
-    <ClCompile Include="screen_menu.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_details.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="screen_new_profile.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_game.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="screen_pin.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_menu.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="screen_profiles.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_new_profile.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="screen_settings.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_pin.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="storage.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_profiles.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="timeutil.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_settings.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="sound.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\screens\screen_store_login.cpp">
+      <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="ui.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\stores\library.cpp">
+      <Filter>src\stores</Filter>
     </ClCompile>
-    <ClCompile Include="json.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\stores\store.cpp">
+      <Filter>src\stores</Filter>
     </ClCompile>
-    <ClCompile Include="keyboard.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\stores\store_steam.cpp">
+      <Filter>src\stores</Filter>
     </ClCompile>
-    <ClCompile Include="library.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\ui\keyboard.cpp">
+      <Filter>src\ui</Filter>
     </ClCompile>
-    <ClCompile Include="platform_win.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\ui\layout.cpp">
+      <Filter>src\ui</Filter>
     </ClCompile>
-    <ClCompile Include="screen_store_login.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\ui\ui.cpp">
+      <Filter>src\ui</Filter>
     </ClCompile>
-    <ClCompile Include="store.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\util\json.cpp">
+      <Filter>src\util</Filter>
     </ClCompile>
-    <ClCompile Include="store_steam.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\util\timeutil.cpp">
+      <Filter>src\util</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="app.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\audio\sound.h">
+      <Filter>src\audio</Filter>
     </ClInclude>
-    <ClInclude Include="json.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\core\app.h">
+      <Filter>src\core</Filter>
     </ClInclude>
-    <ClInclude Include="keyboard.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\core\config.h">
+      <Filter>src\core</Filter>
     </ClInclude>
-    <ClInclude Include="library.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\core\storage.h">
+      <Filter>src\core</Filter>
     </ClInclude>
-    <ClInclude Include="platform.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\core\types.h">
+      <Filter>src\core</Filter>
     </ClInclude>
-    <ClInclude Include="store.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\platform\platform.h">
+      <Filter>src\platform</Filter>
     </ClInclude>
-    <ClInclude Include="config.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\screens\screens.h">
+      <Filter>src\screens</Filter>
     </ClInclude>
-    <ClInclude Include="layout.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\stores\library.h">
+      <Filter>src\stores</Filter>
     </ClInclude>
-    <ClInclude Include="screens.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\stores\store.h">
+      <Filter>src\stores</Filter>
     </ClInclude>
-    <ClInclude Include="storage.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\ui\keyboard.h">
+      <Filter>src\ui</Filter>
     </ClInclude>
-    <ClInclude Include="timeutil.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\ui\layout.h">
+      <Filter>src\ui</Filter>
     </ClInclude>
-    <ClInclude Include="types.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\ui\ui.h">
+      <Filter>src\ui</Filter>
     </ClInclude>
-    <ClInclude Include="sound.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\util\json.h">
+      <Filter>src\util</Filter>
     </ClInclude>
-    <ClInclude Include="ui.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="src\util\timeutil.h">
+      <Filter>src\util</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

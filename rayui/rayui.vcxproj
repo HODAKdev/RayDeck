@@ -105,7 +105,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -127,7 +127,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -141,43 +141,43 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="app.cpp" />
-    <ClCompile Include="json.cpp" />
-    <ClCompile Include="keyboard.cpp" />
-    <ClCompile Include="layout.cpp" />
-    <ClCompile Include="library.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="platform_win.cpp" />
-    <ClCompile Include="screen_store_login.cpp" />
-    <ClCompile Include="store.cpp" />
-    <ClCompile Include="store_steam.cpp" />
-    <ClCompile Include="screen_details.cpp" />
-    <ClCompile Include="screen_game.cpp" />
-    <ClCompile Include="screen_menu.cpp" />
-    <ClCompile Include="screen_new_profile.cpp" />
-    <ClCompile Include="screen_pin.cpp" />
-    <ClCompile Include="screen_profiles.cpp" />
-    <ClCompile Include="screen_settings.cpp" />
-    <ClCompile Include="storage.cpp" />
-    <ClCompile Include="timeutil.cpp" />
-    <ClCompile Include="sound.cpp" />
-    <ClCompile Include="ui.cpp" />
+    <ClCompile Include="src\audio\sound.cpp" />
+    <ClCompile Include="src\core\app.cpp" />
+    <ClCompile Include="src\core\storage.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\platform\platform_win.cpp" />
+    <ClCompile Include="src\screens\screen_details.cpp" />
+    <ClCompile Include="src\screens\screen_game.cpp" />
+    <ClCompile Include="src\screens\screen_menu.cpp" />
+    <ClCompile Include="src\screens\screen_new_profile.cpp" />
+    <ClCompile Include="src\screens\screen_pin.cpp" />
+    <ClCompile Include="src\screens\screen_profiles.cpp" />
+    <ClCompile Include="src\screens\screen_settings.cpp" />
+    <ClCompile Include="src\screens\screen_store_login.cpp" />
+    <ClCompile Include="src\stores\library.cpp" />
+    <ClCompile Include="src\stores\store.cpp" />
+    <ClCompile Include="src\stores\store_steam.cpp" />
+    <ClCompile Include="src\ui\keyboard.cpp" />
+    <ClCompile Include="src\ui\layout.cpp" />
+    <ClCompile Include="src\ui\ui.cpp" />
+    <ClCompile Include="src\util\json.cpp" />
+    <ClCompile Include="src\util\timeutil.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="app.h" />
-    <ClInclude Include="config.h" />
-    <ClInclude Include="json.h" />
-    <ClInclude Include="keyboard.h" />
-    <ClInclude Include="layout.h" />
-    <ClInclude Include="library.h" />
-    <ClInclude Include="platform.h" />
-    <ClInclude Include="store.h" />
-    <ClInclude Include="screens.h" />
-    <ClInclude Include="storage.h" />
-    <ClInclude Include="timeutil.h" />
-    <ClInclude Include="types.h" />
-    <ClInclude Include="sound.h" />
-    <ClInclude Include="ui.h" />
+    <ClInclude Include="src\audio\sound.h" />
+    <ClInclude Include="src\core\app.h" />
+    <ClInclude Include="src\core\config.h" />
+    <ClInclude Include="src\core\storage.h" />
+    <ClInclude Include="src\core\types.h" />
+    <ClInclude Include="src\platform\platform.h" />
+    <ClInclude Include="src\screens\screens.h" />
+    <ClInclude Include="src\stores\library.h" />
+    <ClInclude Include="src\stores\store.h" />
+    <ClInclude Include="src\ui\keyboard.h" />
+    <ClInclude Include="src\ui\layout.h" />
+    <ClInclude Include="src\ui\ui.h" />
+    <ClInclude Include="src\util\json.h" />
+    <ClInclude Include="src\util\timeutil.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
