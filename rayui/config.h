@@ -1,0 +1,61 @@
+#pragma once
+
+// ------------------------------------------------------------------------------------
+// Constants
+// ------------------------------------------------------------------------------------
+#define SCREEN_W        1280    // Virtual resolution the whole UI is designed for
+#define SCREEN_H        720
+
+#define GAME_COUNT      8       // Size of the old demo-game arrays in Profile (save file layout)
+#define PARTICLE_COUNT  70      // Number of background particles
+#define THEME_COUNT     4       // Number of color themes
+
+#define TILE_W          180.0f  // Base width of a (not selected) tile
+#define TILE_H          270.0f  // Base height: portrait 2:3, same as the 600x900 store covers
+#define TILE_GAP        30.0f   // Gap between neighbouring tiles
+#define TILE_ZOOM       0.35f   // How much the selected tile is enlarged (35%)
+#define TILE_CENTER_Y   320.0f  // Vertical center of the tile row
+
+#define COVER_LOAD_RANGE    6   // Covers within this many tiles of the selection are loaded
+#define COVER_KEEP_RANGE    10  // Covers further away than this are unloaded from the GPU
+#define BG_PRELOAD_RANGE    2       // Background art prepared for this many games left/right of the selection
+
+#define DETAIL_BUTTONS  3       // Buttons on the details screen: PLAY, Favorite, Back
+
+#define MAX_PROFILES    6       // Maximum number of profiles on this console
+#define PROFILE_RADIUS  70.0f   // Avatar radius on the profile screen
+#define NAME_MAX_LEN    12      // Maximum length of a profile name
+#define PIN_LENGTH      4       // Number of digits in a PIN
+
+#define KB_ROWS         5       // Rows of the on-screen keyboard
+
+#define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
+
+#define SETTINGS_BASE_COUNT 6   // Fixed options on the settings screen: time format, show date, theme, background, sounds, volume
+                                // (followed by one row per game store)
+#define GEAR_RADIUS     18.0f   // Size of the settings gear in the top bar
+
+// Game stores (Steam, Epic...)
+#define MAX_STORES          4       // Maximum number of registered stores
+#define STORE_MAX_FIELDS    4       // Maximum number of login fields of a store
+#define STORES_DIR          "data/stores"   // Store logins + cached game lists per profile
+#define COVERS_DIR          "cache/covers"  // Downloaded cover + background images (next to the .exe)
+#define OLD_COVERS_DIR      "data/covers"   // Former location, moved into COVERS_DIR on start
+
+// Console-wide settings file
+#define SETTINGS_FILE   "data/settings.dat"
+#define SETTINGS_MAGIC  0x53545447u
+#define SOUNDS_DIR      "data/sounds/"
+#define SOUND_PACK      "minimal"       // Folder in SOUNDS_DIR with the UI sounds
+
+#define WINDOW_NAME "GameStation"
+
+// Font settings
+#define FONT_PATH       "data/fonts/GoogleSans.ttf"   // Put the .ttf file next to your project
+#define FONT_LOAD_SIZE  128     // Size the glyphs are rendered at (big = sharp when scaled down)
+#define FONT_SPACING    1.0f    // Extra spacing between letters
+
+// Save file settings (the "data" folder must exist next to the executable)
+#define PROFILES_FILE   "data/profiles.dat"
+#define SAVE_MAGIC      0x47535453u     // Identifies our save file
+#define SAVE_VERSION    1               // Increase when the Profile struct changes

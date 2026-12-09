@@ -1,0 +1,24 @@
+# Build output
+x64/
+Debug/
+Release/
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.log
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Personal data of the launcher (profiles, settings, Steam logins with the API key)
+rayui/data/stores/
+rayui/data/profiles.dat
+rayui/data/settings.dat
+
+# Downloaded image cache
+cache/
+rayui/data/covers/

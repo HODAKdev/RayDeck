@@ -1,0 +1,149 @@
+#include "screens.h"
+#include "keyboard.h"
+#include "layout.h"
+#include "sound.h"
+#include "storage.h"
+#include "ui.h"
+
+#include <math.h>
+#include <stdio.h>
+
+// Finishes the name: checks it and moves on to the "PIN or no PIN" question
+static void ConfirmName(App& app)
+{
+    TextInputTrim(app.input);
+
+    if (app.input.len == 0)
+    {
+        PlayUiSound(SND_ERROR);
+        snprintf(app.input.message, sizeof(app.input.message), "Type a name first");
+        return;
+    }
+
+    for (int i = 0; i < app.profileCount; i++)
+    {
+        if (NamesEqualIgnoreCase(app.profiles[i].name, app.input.text))
+        {
+            PlayUiSound(SND_ERROR);
+            snprintf(app.input.message, sizeof(app.input.message), "This name is already used");
+            return;
+        }
+    }
+
+    PlayUiSound(SND_SELECT);
+    app.choiceSel = 0;
+    app.screen = SCREEN_NEW_PINASK;
+    app.fade = 1.0f;
+}
+
+// ------------------------------------------------------------------------------------
+// SCREEN_NEW_NAME
+// ------------------------------------------------------------------------------------
+void UpdateNewNameScreen(App& app, const Frame& f)
+{
+    TextInputResult result = TextInputUpdate(app.input, f);
+
+    if (result == TEXT_INPUT_OK) ConfirmName(app);
+    else if (result == TEXT_INPUT_CANCEL)
+    {
+        app.screen = SCREEN_PROFILES;
+        app.fade = 1.0f;
+    }
+}
+
+void DrawNewNameScreen(const App& app, const Frame& f)
+{
+    DrawGameBackground(app, f);
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+
+    DrawTextCentered("Create a profile", SCREEN_W / 2, 40, 36, WHITE);
+
+    TextInputDraw(app.input, f, "Name");
+}
+
+// ------------------------------------------------------------------------------------
+// SCREEN_NEW_PINASK
+// ------------------------------------------------------------------------------------
+void UpdateNewPinAskScreen(App& app, const Frame& f)
+{
+    bool gamepad = IsGamepadAvailable(0);
+
+    bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
+    bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
+    int  oldSel = app.choiceSel;
+    if (left && app.choiceSel > 0)  app.choiceSel--;
+    if (right && app.choiceSel < 1)  app.choiceSel++;
+
+    bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
+        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
+
+    // Mouse: hover highlights a button, click presses it
+    for (int i = 0; i < 2; i++)
+    {
+        if (CheckCollisionPointRec(f.mouse, GetChoiceButtonRect(i)))
+        {
+            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.choiceSel = i;
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.choiceSel = i; confirm = true; }
+        }
+    }
+    if (app.choiceSel != oldSel) PlayUiSound(SND_MOVE);
+
+    bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
+        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
+
+    if (back)
+    {
+        PlayUiSound(SND_BACK);
+        app.screen = SCREEN_NEW_NAME;           // Go back and edit the name
+        app.fade = 1.0f;
+    }
+    else if (confirm)
+    {
+        if (app.choiceSel == 0)                 // "Set a PIN": open the PIN pad
+        {
+            PlayUiSound(SND_SELECT);
+            app.pinMode = PIN_SET;
+            app.pinLen = 0;
+            app.pinText[0] = '\0';
+            app.pinMessage[0] = '\0';
+            app.pinKey = 4;
+            app.pinShake = 0.0f;
+            while (GetCharPressed() > 0) {}
+            app.screen = SCREEN_PIN;
+            app.fade = 1.0f;
+        }
+        else AppCreateProfile(app, NULL);       // "No PIN": create the profile right away
+    }
+}
+
+void DrawNewPinAskScreen(const App& app, const Frame& f)
+{
+    float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
+
+    DrawGameBackground(app, f);
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+
+    // Preview of the new profile
+    DrawAvatar(Vector2{ SCREEN_W / 2.0f, 160.0f }, 60.0f, PaletteColor(app.profileCount), app.input.text);
+    DrawTextCentered(app.input.text, SCREEN_W / 2, 240, 34, WHITE);
+
+    DrawTextCentered("Protect this profile with a PIN?", SCREEN_W / 2, 310, 26, WHITE);
+    DrawTextCentered("Others will need the PIN to open it.", SCREEN_W / 2, 350, 18, Fade(WHITE, 0.6f));
+
+    const char* choiceLabels[2] = { "Set a PIN", "No PIN" };
+    for (int i = 0; i < 2; i++)
+    {
+        Rectangle br = GetChoiceButtonRect(i);
+        bool      sel = (i == app.choiceSel);
+
+        if (sel)
+            DrawRectangleRounded(Rectangle{ br.x - 6, br.y - 6, br.width + 12, br.height + 12 },
+                0.3f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
+
+        DrawRectangleRounded(br, 0.3f, 8, sel ? WHITE : Fade(WHITE, 0.12f));
+        DrawTextCentered(choiceLabels[i], (int)(br.x + br.width / 2.0f), (int)(br.y + (br.height - 24) / 2.0f),
+            24, sel ? Color{ 20, 20, 40, 255 } : WHITE);
+    }
+
+    DrawTextCentered("[<][>] Move    [ENTER] Select    [ESC] Back", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+}

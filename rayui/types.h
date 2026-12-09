@@ -1,0 +1,116 @@
+#pragma once
+
+#include "raylib.h"
+#include "config.h"
+
+// ------------------------------------------------------------------------------------
+// Types
+// ------------------------------------------------------------------------------------
+
+// Where the cover image of a store game is
+typedef enum {
+    COVER_NONE,         // Demo game: no cover, the colored tile is drawn
+    COVER_PENDING,      // Not downloaded yet
+    COVER_ON_DISK,      // In the cover cache, not loaded to the GPU
+    COVER_DECODING,     // Being decoded on the worker thread
+    COVER_READY,        // Texture loaded
+    COVER_MISSING       // The store has no image for this game
+} CoverState;
+
+// One game in the library
+typedef struct {
+    char        title[128];
+    char        genre[48];
+    char        description[160];
+    Color       color;          // Used instead of a cover image
+    float       playSeconds;    // Total play time in seconds (of the active profile)
+    int         rating;         // 1..5 stars, 0 = unknown (store games)
+    bool        favorite;       // Favorite flag (of the active profile)
+
+    // Store games only
+    int         store;          // -1 = demo game, otherwise index of the store (see store.h)
+    char        storeId[32];    // Id of the game in its store (Steam: appid)
+    bool        installed;
+    CoverState  coverState;
+    Texture2D   cover;          // Valid when coverState == COVER_READY
+    bool        hasAccent;      // Colors taken from the cover (kept when the texture is unloaded)
+    Color       accentTop;      // Main color of the upper half of the cover
+    Color       accentBottom;   // Main color of the lower half of the cover
+} Game;
+
+// Text being edited with the on-screen keyboard (profile name, store login...)
+typedef struct {
+    char  text[TEXT_INPUT_MAX + 1];
+    int   len;
+    int   maxLen;
+    int   row, col;             // Highlighted key on the on-screen keyboard
+    bool  padMode;              // true: ENTER presses the highlighted key, false (after typing): ENTER confirms
+    int   shift;                // On-screen SHIFT: 0 = off, 1 = next letter only, 2 = CAPS until the word ends
+    bool  autoCaps;             // Capital letter at the start and after a space (names)
+    bool  masked;               // Show **** instead of the text (passwords)
+    char  message[96];          // Error shown under the text box
+} TextInput;
+
+// Background color theme (vertical gradient)
+typedef struct {
+    Color       top;
+    Color       bottom;
+    const char* name;
+} Theme;
+
+// Floating background particle
+typedef struct {
+    Vector2 pos;
+    float   speed;              // Pixels per second (moves upwards)
+    float   size;               // Radius
+    float   alpha;              // Transparency
+} Particle;
+
+// One user profile with its own data
+typedef struct {
+    char         name[24];
+    Color        color;                     // Avatar color
+    unsigned int pinHash;                   // 0 = no PIN, otherwise hash of the PIN
+    bool         favorite[GAME_COUNT];      // Unused (former demo games), kept so old save files still load
+    float        playSeconds[GAME_COUNT];   // Unused (former demo games), kept so old save files still load
+    int          themeIndex;                // Preferred color theme
+} Profile;
+
+// Header of the save file (used to detect old or corrupted files)
+typedef struct {
+    unsigned int magic;
+    int          version;
+    int          count;         // Number of profiles stored in the file
+    int          structSize;
+} SaveHeader;
+
+// Console-wide settings (shared by all profiles)
+typedef struct {
+    unsigned int magic;         // Identifies a valid settings file
+    bool         use24h;        // true = 24-hour clock, false = 12-hour clock with AM/PM
+    bool         showDate;      // Show the date under the clock
+    bool         plainBackground; // true = only the color gradient, false = art of the selected game
+    bool         muted;         // UI sounds off
+    unsigned char volume;       // UI sound volume 0..10 (10 = full)
+} Settings;
+
+// Which screen is currently shown
+typedef enum {
+    SCREEN_PROFILES,    // "Who's playing?"
+    SCREEN_NEW_NAME,    // Creating a profile: type the name
+    SCREEN_NEW_PINASK,  // Creating a profile: set a PIN or not
+    SCREEN_PIN,         // PIN pad (unlock a profile / choose a PIN)
+    SCREEN_MENU,
+    SCREEN_SETTINGS,    // Settings list (time format, date, theme)
+    SCREEN_DETAILS,     // Info about the selected game + PLAY button
+    SCREEN_LOADING,
+    SCREEN_PLAYING,
+    SCREEN_STORE_LOGIN  // Connecting a game store (Steam...) from the settings
+} ScreenState;
+
+// What the PIN screen is currently used for
+typedef enum {
+    PIN_UNLOCK,         // Unlock an existing profile
+    PIN_SET,            // Creating a profile: choose a PIN
+    PIN_CONFIRM         // Creating a profile: repeat the PIN
+} PinMode;

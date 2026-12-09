@@ -1,0 +1,114 @@
+#include "storage.h"
+#include "ui.h"
+
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+
+void LoadSettings(Settings* s)
+{
+    memset(s, 0, sizeof(Settings));
+    s->magic = SETTINGS_MAGIC;
+    s->use24h = true;
+    s->showDate = true;
+    s->volume = 8;
+
+    int size = 0;
+    unsigned char* data = LoadFileData(SETTINGS_FILE, &size);
+    if (data == NULL) return;
+
+    // Older (shorter) files are accepted too: new fields keep their default values
+    if (size >= (int)sizeof(unsigned int) && size <= (int)sizeof(Settings))
+    {
+        Settings loaded = *s;
+        memcpy(&loaded, data, size);
+        if (loaded.magic == SETTINGS_MAGIC) *s = loaded;
+    }
+    if (s->volume > 10) s->volume = 10;
+
+    UnloadFileData(data);
+}
+
+void SaveSettings(const Settings* s)
+{
+    SaveFileData(SETTINGS_FILE, (void*)s, (int)sizeof(Settings));
+}
+
+bool NamesEqualIgnoreCase(const char* a, const char* b)
+{
+    while (*a && *b)
+    {
+        if (tolower((unsigned char)*a) != tolower((unsigned char)*b)) return false;
+        a++;
+        b++;
+    }
+    return *a == *b;
+}
+
+unsigned int HashPin(const char* name, const char* pin)
+{
+    const char* parts[3] = { "GameStation", name, pin };
+    unsigned int h = 2166136261u;
+
+    for (int p = 0; p < 3; p++)
+    {
+        for (const char* c = parts[p]; *c; c++)
+        {
+            h ^= (unsigned char)*c;
+            h *= 16777619u;
+        }
+        h ^= (unsigned int)':';             // Separator between the parts
+        h *= 16777619u;
+    }
+
+    return (h != 0) ? h : 1u;               // 0 is reserved for "no PIN"
+}
+
+int InitDefaultProfiles(Profile* profiles)
+{
+    memset(profiles, 0, sizeof(Profile) * MAX_PROFILES);
+
+    snprintf(profiles[0].name, sizeof(profiles[0].name), "Player 1");
+    profiles[0].color = PaletteColor(0);
+    profiles[0].themeIndex = 0;
+
+    return 1;
+}
+
+bool SaveProfiles(const Profile* profiles, int count)
+{
+    unsigned char buffer[sizeof(SaveHeader) + sizeof(Profile) * MAX_PROFILES];
+    SaveHeader header = { SAVE_MAGIC, SAVE_VERSION, count, (int)sizeof(Profile) };
+
+    memcpy(buffer, &header, sizeof(header));
+    memcpy(buffer + sizeof(header), profiles, sizeof(Profile) * count);
+
+    return SaveFileData(PROFILES_FILE, buffer, (int)(sizeof(header) + sizeof(Profile) * count));
+}
+
+int LoadProfiles(Profile* profiles)
+{
+    int size = 0;
+    unsigned char* data = LoadFileData(PROFILES_FILE, &size);
+    if (data == NULL) return 0;
+
+    int count = 0;
+    if (size >= (int)sizeof(SaveHeader))
+    {
+        SaveHeader header;
+        memcpy(&header, data, sizeof(header));
+
+        if (header.magic == SAVE_MAGIC && header.version == SAVE_VERSION &&
+            header.structSize == (int)sizeof(Profile) &&
+            header.count >= 1 && header.count <= MAX_PROFILES &&
+            size == (int)(sizeof(SaveHeader) + sizeof(Profile) * header.count))
+        {
+            memset(profiles, 0, sizeof(Profile) * MAX_PROFILES);
+            memcpy(profiles, data + sizeof(header), sizeof(Profile) * header.count);
+            count = header.count;
+        }
+    }
+
+    UnloadFileData(data);
+    return count;
+}
