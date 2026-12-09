@@ -25,6 +25,14 @@ void UpdateMenuScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
 
+    // Power menu: fades in / out; while it is open it gets all the input
+    app.powerAnim += ((app.powerOpen ? 1.0f : 0.0f) - app.powerAnim) * (1.0f - expf(-f.dt * 14.0f));
+    if (app.powerOpen)
+    {
+        UpdatePowerMenu(app, f);
+        return;
+    }
+
     // Navigation
     bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
     bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
@@ -34,17 +42,30 @@ void UpdateMenuScreen(App& app, const Frame& f)
     if (wheel > 0.0f) left = true;
     if (wheel < 0.0f) right = true;
 
-    // Settings gear in the top bar: UP focuses it, DOWN goes back to the tiles.
-    // Moving the mouse focuses it only while the mouse is over it.
+    // Icons in the top bar (power, settings): UP focuses the settings gear, LEFT / RIGHT
+    // move between the icons, DOWN goes back to the tiles.
+    // Moving the mouse focuses an icon only while the mouse is over it.
     bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
     bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
     bool gearHover = CheckCollisionPointCircle(f.mouse, GetGearCenter(), GEAR_RADIUS + 8.0f);
-    if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.gearFocus = gearHover;
-    if (up && !app.gearFocus)  { app.gearFocus = true;  PlayUiSound(SND_MOVE); }
-    if (down && app.gearFocus) { app.gearFocus = false; PlayUiSound(SND_MOVE); }
+    bool powerHover = CheckCollisionPointCircle(f.mouse, GetPowerCenter(), POWER_RADIUS + 8.0f);
+    if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f)
+        app.topFocus = gearHover ? TOP_GEAR : powerHover ? TOP_POWER : TOP_NONE;
 
-    if (!app.gearFocus && left && app.selected > 0)                   { app.selected--; PlayUiSound(SND_MOVE); }
-    if (!app.gearFocus && right && app.selected < f.visibleCount - 1) { app.selected++; PlayUiSound(SND_MOVE); }
+    int oldFocus = app.topFocus;
+    if (app.topFocus == TOP_NONE)
+    {
+        if (up) app.topFocus = TOP_GEAR;
+        else if (left && app.selected > 0)                   { app.selected--; PlayUiSound(SND_MOVE); }
+        else if (right && app.selected < f.visibleCount - 1) { app.selected++; PlayUiSound(SND_MOVE); }
+    }
+    else
+    {
+        if (down)                                  app.topFocus = TOP_NONE;
+        else if (left && app.topFocus == TOP_GEAR)  app.topFocus = TOP_POWER;
+        else if (right && app.topFocus == TOP_POWER) app.topFocus = TOP_GEAR;
+    }
+    if (app.topFocus != oldFocus && !(f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f)) PlayUiSound(SND_MOVE);
 
     // Launch button (keyboard / gamepad A)
     bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
@@ -57,7 +78,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         {
             if (CheckCollisionPointRec(f.mouse, GetTileRect(slot, app.scroll)))
             {
-                app.gearFocus = false;
+                app.topFocus = TOP_NONE;
                 if (slot == app.selected) confirm = true;
                 else { app.selected = slot; PlayUiSound(SND_MOVE); }
                 break;
@@ -66,7 +87,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
 
     // Open the settings: click on the gear, ENTER on the focused gear, S key or gamepad Start
-    bool openSettings = (app.gearFocus && confirm) || (gearHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) ||
+    bool openSettings = (app.topFocus == TOP_GEAR && confirm) || (gearHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) ||
         IsKeyPressed(KEY_S) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_RIGHT));
 
     // Toggle favorite
@@ -135,7 +156,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         app.fade = 1.0f;
     }
     // Open the details screen of the selected game (the game is started from there)
-    else if (confirm && !app.gearFocus && f.visibleCount > 0)
+    else if (confirm && app.topFocus == TOP_NONE && f.visibleCount > 0)
     {
         PlayUiSound(SND_SELECT);
         app.currentGame = f.visible[app.selected];
@@ -144,8 +165,12 @@ void UpdateMenuScreen(App& app, const Frame& f)
         app.fade = 1.0f;
     }
 
-    // Quit the launcher
-    if (IsKeyPressed(KEY_ESCAPE)) app.running = false;
+    // Power menu: power icon (click or ENTER when focused), ESC or the gamepad Guide button
+    else if ((app.topFocus == TOP_POWER && confirm) || (powerHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) ||
+        IsKeyPressed(KEY_ESCAPE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE)))
+    {
+        OpenPowerMenu(app);
+    }
 }
 
 // ------------------------------------------------------------------------------------
@@ -222,23 +247,31 @@ void DrawMenuScreen(const App& app, const Frame& f)
     if (LibraryAnySyncing(app))
         UiText("Syncing library...", (int)GetMenuTabRect(0).x, 84, 14, Fade(WHITE, 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
 
-    // Settings gear (far right of the top bar), with a pulsing highlight when focused
+    // Power icon + settings gear (far right of the top bar), with a pulsing highlight when focused
     {
+        float   iconPulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
         Vector2 gc = GetGearCenter();
-        if (app.gearFocus)
+        Vector2 pc = GetPowerCenter();
+        if (app.topFocus == TOP_GEAR)
         {
-            float gearPulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-            DrawCircle((int)gc.x, (int)gc.y, GEAR_RADIUS + 10.0f, Fade(WHITE, 0.12f + 0.1f * gearPulse));
+            DrawCircle((int)gc.x, (int)gc.y, GEAR_RADIUS + 10.0f, Fade(WHITE, 0.12f + 0.1f * iconPulse));
             DrawRing(gc, GEAR_RADIUS + 9.0f, GEAR_RADIUS + 12.0f, 0.0f, 360.0f, 48, WHITE);
         }
+        if (app.topFocus == TOP_POWER)
+        {
+            DrawCircle((int)pc.x, (int)pc.y, POWER_RADIUS + 10.0f, Fade(WHITE, 0.12f + 0.1f * iconPulse));
+            DrawRing(pc, POWER_RADIUS + 9.0f, POWER_RADIUS + 12.0f, 0.0f, 360.0f, 48, WHITE);
+        }
         DrawGear(gc, GEAR_RADIUS, WHITE);
+        DrawPowerIcon(pc, POWER_RADIUS, WHITE);
     }
 
-    // Battery (laptops only), between the clock and the gear
-    int clockRight = SCREEN_W - 120;
+    // Battery (laptops only), between the clock and the power icon
+    int iconsLeft = (int)(GetPowerCenter().x - POWER_RADIUS);
+    int clockRight = iconsLeft - 30;
     BatteryInfo battery = GetBattery(f.time);
     if (battery.present)
-        clockRight = DrawBattery(battery, (int)(GetGearCenter().x - GEAR_RADIUS) - 26, (int)GetGearCenter().y) - 28;
+        clockRight = DrawBattery(battery, iconsLeft - 26, (int)GetGearCenter().y) - 28;
 
     // Clock (real system time) in the format chosen in the settings
     struct tm tmInfo = GetLocalTime();
@@ -397,9 +430,10 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Controls hint ----------------------------------------------------
-    DrawTextCentered("[<][>] Select  [ENTER] Open  [F] Favorite  [TAB] Filter  [T] Theme  [P] Profile  [S] Settings  [ESC] Quit",
+    DrawTextCentered("[<][>] Select  [ENTER] Open  [F] Favorite  [TAB] Filter  [T] Theme  [P] Profile  [S] Settings  [ESC] Power",
         SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
 
-    // ----- Toast notification -----------------------------------------------
+    // ----- Power menu (dims everything above) + toast notification ------------
+    DrawPowerMenu(app, f);
     DrawToast(app.toastText, app.toastTimer);
 }

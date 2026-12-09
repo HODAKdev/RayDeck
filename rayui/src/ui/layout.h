@@ -32,5 +32,17 @@ Rectangle GetKbKeyRect(int row, int col);
 // Center of the settings gear in the top bar (far right)
 Vector2 GetGearCenter(void);
 
+// Center of the power icon in the top bar (left of the gear)
+Vector2 GetPowerCenter(void);
+
+// Rows of the power menu (centered panel)
+Rectangle GetPowerItemRect(int index);
+
 // Returns the rectangle of an option row on the settings screen
+// Settings list, grouped into sections with a title above each group.
+// "scroll" is in pixels (0 = top of the list).
+int       SettingsSectionOf(int index);                 // Section of an option row
+int       SettingsSectionFirst(int section);            // First option row of a section
 Rectangle GetSettingsRowRect(int index, float scroll);
+Rectangle GetSettingsHeaderRect(int section, float scroll);
+float     SettingsContentHeight(int count);             // Height of the whole list in pixels

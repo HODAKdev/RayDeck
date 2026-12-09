@@ -186,11 +186,11 @@ void SealAlpha()
 }
 
 // The art part of the background (drawn over the color gradient)
-void DrawArtLayers()
+void DrawArtLayers(float alpha = 1.0f)
 {
     if (!gRTReady) return;
-    DrawRenderTexture(gSnapRT, gSnapAlpha);
-    if (gLayerDrawn) DrawRenderTexture(gLayerRT, gLayerAlpha);
+    DrawRenderTexture(gSnapRT, gSnapAlpha * alpha);
+    if (gLayerDrawn) DrawRenderTexture(gLayerRT, gLayerAlpha * alpha);
 }
 
 std::thread                                 gBgThread;      // Downloads background art
@@ -915,6 +915,14 @@ void DrawGameBackground(const App& app, const Frame& f)
     DrawBackgroundGradient(&app.background);
     DrawArtLayers();
     DrawParticles(app.particles, f.time);
+}
+
+void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
+{
+    if (alpha <= 0.0f) return;
+    DrawBackgroundGradient(&app.background, alpha);
+    DrawArtLayers(alpha);
+    DrawParticles(app.particles, f.time, alpha);
 }
 
 void LibraryLoadProfile(App& app)

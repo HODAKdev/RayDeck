@@ -7,6 +7,7 @@
 #include <wincodec.h>
 #include <wincrypt.h>
 #include <shellapi.h>
+#include <powrprof.h>
 
 #include <mutex>
 
@@ -18,6 +19,7 @@
 #pragma comment(lib, "crypt32.lib")
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "advapi32.lib")
+#pragma comment(lib, "powrprof.lib")
 
 static std::wstring Widen(const std::string& s)
 {
@@ -221,4 +223,42 @@ bool GetBatteryStatus(int& percent, bool& charging)
     percent = ps.BatteryLifePercent > 100 ? 100 : ps.BatteryLifePercent;
     charging = (ps.ACLineStatus == 1);
     return true;
+}
+
+// ------------------------------------------------------------------------------------
+// Power (shut down / restart / sleep)
+// ------------------------------------------------------------------------------------
+
+// A program may only turn the computer off after enabling the shutdown privilege
+static bool EnableShutdownPrivilege()
+{
+    HANDLE token;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &token)) return false;
+
+    TOKEN_PRIVILEGES tp = {};
+    tp.PrivilegeCount = 1;
+    tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+    bool ok = LookupPrivilegeValueW(NULL, SE_SHUTDOWN_NAME, &tp.Privileges[0].Luid) &&
+              AdjustTokenPrivileges(token, FALSE, &tp, 0, NULL, NULL) &&
+              GetLastError() == ERROR_SUCCESS;
+    CloseHandle(token);
+    return ok;
+}
+
+bool SystemShutdown()
+{
+    if (!EnableShutdownPrivilege()) return false;
+    return ExitWindowsEx(EWX_SHUTDOWN | EWX_POWEROFF, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED) != FALSE;
+}
+
+bool SystemRestart()
+{
+    if (!EnableShutdownPrivilege()) return false;
+    return ExitWindowsEx(EWX_REBOOT, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED) != FALSE;
+}
+
+bool SystemSleep()
+{
+    if (!EnableShutdownPrivilege()) return false;
+    return SetSuspendState(FALSE, FALSE, FALSE) != FALSE;     // FALSE = sleep, not hibernate
 }

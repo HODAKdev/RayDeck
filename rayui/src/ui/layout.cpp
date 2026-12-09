@@ -86,7 +86,45 @@ Vector2 GetGearCenter(void)
     return Vector2{ SCREEN_W - 74.0f, 52.0f };
 }
 
+// First option of every section (the last section holds the store accounts)
+static const int   kSectionFirst[SETTINGS_SECTIONS] = { 0, 2, 5, SETTINGS_BASE_COUNT };
+static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
+
+int SettingsSectionOf(int index)
+{
+    int s = 0;
+    while (s + 1 < SETTINGS_SECTIONS && index >= kSectionFirst[s + 1]) s++;
+    return s;
+}
+
+int SettingsSectionFirst(int section) { return kSectionFirst[section]; }
+
+// Top of a row inside the list: every section adds its title height
+static float RowY(int index) { return index * (kRowH + kRowGap) + (SettingsSectionOf(index) + 1) * kHeaderH; }
+
 Rectangle GetSettingsRowRect(int index, float scroll)
 {
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, 112.0f + (index - scroll) * 78.0f, 760.0f, 66.0f };
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(index) - scroll, 760.0f, kRowH };
+}
+
+Rectangle GetSettingsHeaderRect(int section, float scroll)
+{
+    float y = RowY(kSectionFirst[section]) - kHeaderH;
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + y - scroll, 760.0f, kHeaderH };
+}
+
+float SettingsContentHeight(int count) { return count > 0 ? RowY(count - 1) + kRowH : 0.0f; }
+
+Vector2 GetPowerCenter(void)
+{
+    Vector2 gear = GetGearCenter();
+    return Vector2{ gear.x - GEAR_RADIUS - 22.0f - POWER_RADIUS, gear.y };
+}
+
+Rectangle GetPowerItemRect(int index)
+{
+    const float w = 460.0f, h = 60.0f, gap = 10.0f;
+    float total = POWER_ITEM_COUNT * h + (POWER_ITEM_COUNT - 1) * gap;
+    float top = (SCREEN_H - total) / 2.0f + 30.0f;     // Room for the title above
+    return Rectangle{ (SCREEN_W - w) / 2.0f, top + index * (h + gap), w, h };
 }

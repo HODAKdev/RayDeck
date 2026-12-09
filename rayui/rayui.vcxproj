@@ -146,6 +146,7 @@
     <ClCompile Include="src\core\storage.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\platform\platform_win.cpp" />
+    <ClCompile Include="src\screens\power_menu.cpp" />
     <ClCompile Include="src\screens\screen_details.cpp" />
     <ClCompile Include="src\screens\screen_game.cpp" />
     <ClCompile Include="src\screens\screen_menu.cpp" />

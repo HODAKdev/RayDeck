@@ -1,0 +1,194 @@
+// Power menu: opened from the power icon in the top bar of the main menu (or ESC).
+// The menu behind it is dimmed; the user picks switch profile, sleep, restart,
+// shut down or close launcher. Restart and shut down need a second press.
+
+#include "screens/screens.h"
+#include "ui/layout.h"
+#include "audio/sound.h"
+#include "platform/platform.h"
+#include "ui/ui.h"
+
+#include <math.h>
+#include <stdio.h>
+
+enum PowerItem { PW_SWITCH_PROFILE, PW_SLEEP, PW_RESTART, PW_SHUTDOWN, PW_CLOSE };
+
+static const char* kPowerLabels[POWER_ITEM_COUNT] = { "Switch profile", "Sleep", "Restart", "Shut down", "Close launcher" };
+static const char* kPowerHints[POWER_ITEM_COUNT] = {
+    "Log out and choose another profile",
+    "Put the computer to sleep",
+    "Restart the computer",
+    "Turn the computer off",
+    "Back to Windows",
+};
+
+static bool NeedsConfirm(int item) { return item == PW_RESTART || item == PW_SHUTDOWN; }
+
+void OpenPowerMenu(App& app)
+{
+    app.powerOpen = true;
+    app.powerSel = PW_SWITCH_PROFILE;
+    app.powerConfirm = -1;
+    app.powerConfirmTimer = 0.0f;
+    PlayUiSound(SND_SELECT);
+}
+
+static void ClosePowerMenu(App& app)
+{
+    app.powerOpen = false;
+    app.powerConfirm = -1;
+}
+
+static void RunPowerItem(App& app, int item)
+{
+    // Restart / shut down: the first press only asks
+    if (NeedsConfirm(item) && app.powerConfirm != item)
+    {
+        app.powerConfirm = item;
+        app.powerConfirmTimer = 3.0f;
+        PlayUiSound(SND_TOGGLE);
+        return;
+    }
+
+    PlayUiSound(SND_SELECT);
+    AppSaveActive(app);         // Nothing is lost, whatever happens next
+
+    switch (item)
+    {
+    case PW_SWITCH_PROFILE:
+        ClosePowerMenu(app);
+        app.powerAnim = 0.0f;
+        app.profileSel = app.activeProfile;
+        app.screen = SCREEN_PROFILES;
+        app.fade = 1.0f;
+        break;
+
+    case PW_SLEEP:
+        ClosePowerMenu(app);
+        if (!SystemSleep())
+        {
+            PlayUiSound(SND_ERROR);
+            snprintf(app.toastText, sizeof(app.toastText), "Sleep is not available on this computer");
+            app.toastTimer = 2.5f;
+        }
+        break;
+
+    case PW_RESTART:
+    case PW_SHUTDOWN:
+        if ((item == PW_RESTART ? SystemRestart() : SystemShutdown()))
+            app.running = false;    // Windows is closing everything, the launcher goes first
+        else
+        {
+            ClosePowerMenu(app);
+            PlayUiSound(SND_ERROR);
+            snprintf(app.toastText, sizeof(app.toastText), "Windows did not allow to %s", item == PW_RESTART ? "restart" : "shut down");
+            app.toastTimer = 2.5f;
+        }
+        break;
+
+    case PW_CLOSE:
+        app.running = false;
+        break;
+    }
+}
+
+void UpdatePowerMenu(App& app, const Frame& f)
+{
+    bool gamepad = IsGamepadAvailable(0);
+
+    if (app.powerConfirmTimer > 0.0f)
+    {
+        app.powerConfirmTimer -= f.dt;
+        if (app.powerConfirmTimer <= 0.0f) app.powerConfirm = -1;     // Not confirmed in time
+    }
+
+    // Move between the items (moving away cancels a pending confirmation)
+    bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
+    bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
+    int  oldSel = app.powerSel;
+    if (up && app.powerSel > 0)                     app.powerSel--;
+    if (down && app.powerSel < POWER_ITEM_COUNT - 1) app.powerSel++;
+
+    bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
+        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
+    bool clickedOutside = false;
+
+    // Mouse: hover highlights, click presses; a click next to the panel closes it
+    if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        bool onItem = false;
+        for (int i = 0; i < POWER_ITEM_COUNT; i++)
+        {
+            if (!CheckCollisionPointRec(f.mouse, GetPowerItemRect(i))) continue;
+            onItem = true;
+            app.powerSel = i;
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) confirm = true;
+        }
+        if (!onItem && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) clickedOutside = true;
+    }
+    if (app.powerSel != oldSel)
+    {
+        app.powerConfirm = -1;
+        PlayUiSound(SND_MOVE);
+    }
+
+    bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
+        (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT) ||
+                     IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE)));
+
+    if (back || clickedOutside)
+    {
+        PlayUiSound(SND_BACK);
+        ClosePowerMenu(app);
+    }
+    else if (confirm) RunPowerItem(app, app.powerSel);
+}
+
+void DrawPowerMenu(const App& app, const Frame& f)
+{
+    float a = app.powerAnim;
+    if (a <= 0.01f) return;
+
+    // Hide the menu (tiles, top bar) behind the plain background, like the settings
+    // screen: the background is drawn again over it, fading in with the panel
+    DrawGameBackgroundOver(app, f, a);
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f * a));
+
+    // The panel slides up a little while it fades in
+    float slide = (1.0f - a) * 24.0f;
+    float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
+
+    Rectangle first = GetPowerItemRect(0);
+    Vector2   iconPos = { SCREEN_W / 2.0f - 50.0f, first.y - 44.0f + slide };
+    DrawPowerIcon(iconPos, 13.0f, Fade(WHITE, 0.9f * a));
+    UiText("POWER", (int)iconPos.x + 26, (int)(iconPos.y - 14), 28, Fade(WHITE, 0.9f * a));
+
+    for (int i = 0; i < POWER_ITEM_COUNT; i++)
+    {
+        Rectangle r = GetPowerItemRect(i);
+        r.y += slide;
+        bool  sel = (i == app.powerSel);
+        bool  asking = (i == app.powerConfirm);
+        Color mainColor = Fade(sel ? Color{ 20, 20, 40, 255 } : WHITE, a);
+        Color dimColor = sel ? Fade(Color{ 70, 70, 100, 255 }, a) : Fade(WHITE, 0.55f * a);
+
+        if (sel)
+            DrawRectangleRounded(Rectangle{ r.x - 6, r.y - 6, r.width + 12, r.height + 12 },
+                0.25f, 8, Fade(asking ? Color{ 235, 80, 70, 255 } : WHITE, (0.15f + 0.15f * pulse) * a));
+        DrawRectangleRounded(r, 0.25f, 8, Fade(WHITE, (sel ? 1.0f : 0.10f) * a));
+
+        UiText(kPowerLabels[i], (int)r.x + 28, (int)r.y + 9, 24, mainColor);
+
+        // Second line: what it does, or the confirmation question in red
+        if (asking)
+        {
+            char text[64];
+            snprintf(text, sizeof(text), "Press again to %s", i == PW_RESTART ? "restart" : "shut down");
+            UiText(text, (int)r.x + 28, (int)r.y + 36, 15, Fade(Color{ 220, 50, 50, 255 }, a));
+        }
+        else UiText(kPowerHints[i], (int)r.x + 28, (int)r.y + 36, 15, dimColor);
+    }
+
+    Rectangle last = GetPowerItemRect(POWER_ITEM_COUNT - 1);
+    DrawTextCentered("[^][v] Move    [ENTER] Select    [ESC] Cancel", SCREEN_W / 2, (int)(last.y + last.height + 34 + slide), 18, Fade(WHITE, 0.55f * a));
+}

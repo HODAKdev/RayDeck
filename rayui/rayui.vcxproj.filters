@@ -42,6 +42,9 @@
     <ClCompile Include="src\platform\platform_win.cpp">
       <Filter>src\platform</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\power_menu.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\screen_details.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>

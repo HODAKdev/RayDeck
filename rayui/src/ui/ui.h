@@ -29,12 +29,15 @@ void DrawLockIcon(Vector2 c, float s, Color col);
 // Draws a gear icon: 8 teeth around a ring
 void DrawGear(Vector2 c, float r, Color col);
 
+// Draws the power symbol: an open ring with a line at the top
+void DrawPowerIcon(Vector2 c, float r, Color col);
+
 // Draws the themed gradient background and the floating particles
 void DrawBackground(const Theme* theme, const Particle* particles, double time);
 
 // The two parts of DrawBackground (game art is drawn between them)
-void DrawBackgroundGradient(const Theme* theme);
-void DrawParticles(const Particle* particles, double time);
+void DrawBackgroundGradient(const Theme* theme, float alpha = 1.0f);
+void DrawParticles(const Particle* particles, double time, float alpha = 1.0f);
 
 // Draws a round avatar with the first letter of the name
 void DrawAvatar(Vector2 center, float radius, Color color, const char* name);

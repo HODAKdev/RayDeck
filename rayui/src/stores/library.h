@@ -46,3 +46,7 @@ void LibraryUpdateBackdrop(App& app, const Frame& f);
 // Draws the screen background: color gradient, game art (if enabled) and particles.
 // Used by every screen instead of DrawBackground().
 void DrawGameBackground(const App& app, const Frame& f);
+
+// The same background drawn over what is already on screen with "alpha" (0..1):
+// at 1 it hides everything below (used to fade the menu out behind the power menu)
+void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha);

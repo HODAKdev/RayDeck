@@ -31,3 +31,8 @@ bool UnprotectString(const std::string& hexIn, std::string& plain);
 // Battery state of the computer. Returns false when there is no battery (desktop PC).
 // "percent" is 0..100, "charging" is true while the charger is plugged in.
 bool GetBatteryStatus(int& percent, bool& charging);
+
+// Power actions of the computer. Return false when Windows refused (e.g. no permission).
+bool SystemShutdown();      // Turns the computer off
+bool SystemRestart();       // Restarts the computer
+bool SystemSleep();         // Puts the computer to sleep (the launcher keeps running)

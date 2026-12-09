@@ -89,19 +89,19 @@ void DrawBackground(const Theme* theme, const Particle* particles, double time)
     DrawParticles(particles, time);
 }
 
-void DrawBackgroundGradient(const Theme* theme)
+void DrawBackgroundGradient(const Theme* theme, float alpha)
 {
-    DrawRectangleGradientV(0, 0, SCREEN_W, SCREEN_H, theme->top, theme->bottom);
+    DrawRectangleGradientV(0, 0, SCREEN_W, SCREEN_H, Fade(theme->top, alpha), Fade(theme->bottom, alpha));
 }
 
-void DrawParticles(const Particle* particles, double time)
+void DrawParticles(const Particle* particles, double time, float alpha)
 {
     for (int i = 0; i < PARTICLE_COUNT; i++)
     {
         // Slight horizontal sway makes the movement feel organic
         float swayX = sinf((float)time * 0.8f + particles[i].size) * 15.0f;
         DrawCircle((int)(particles[i].pos.x + swayX), (int)particles[i].pos.y,
-            particles[i].size, Fade(WHITE, particles[i].alpha));
+            particles[i].size, Fade(WHITE, particles[i].alpha * alpha));
     }
 }
 
@@ -156,4 +156,11 @@ void DrawToast(const char* text, float timer)
     Rectangle box = { SCREEN_W / 2.0f - w / 2.0f, 115, (float)w, 44 };
     DrawRectangleRounded(box, 0.5f, 8, Fade(BLACK, 0.65f * a));
     DrawTextCentered(text, SCREEN_W / 2, 126, 22, Fade(WHITE, a));
+}
+
+void DrawPowerIcon(Vector2 c, float r, Color col)
+{
+    // Ring with a gap at the top (raylib angles: 0 = right, 90 = down, 270 = up)
+    DrawRing(c, r - 3.0f, r, 270.0f + 40.0f, 270.0f + 360.0f - 40.0f, 36, col);
+    DrawLineEx(Vector2{ c.x, c.y - r - 1.0f }, Vector2{ c.x, c.y - r * 0.15f }, 3.0f, col);
 }

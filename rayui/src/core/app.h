@@ -7,6 +7,9 @@
 #include "core/types.h"
 #include "stores/store.h"
 
+// Icons of the top bar that can be focused with the arrows / gamepad
+enum TopFocus { TOP_NONE, TOP_POWER, TOP_GEAR };
+
 // Tabs of the main menu (which games are shown)
 enum GameFilter { FILTER_ALL, FILTER_FAVORITES, FILTER_INSTALLED, FILTER_COUNT };
 
@@ -76,7 +79,14 @@ struct App
     TextInput   input = {};              // On-screen keyboard text (new profile name, store login)
     int         settingsSel = 0;         // Highlighted option on the settings screen
     float       settingsScroll = 0.0f;   // First visible settings row (animated, for long lists)
-    bool        gearFocus = false;       // The settings gear in the top bar is focused
+    int         topFocus = TOP_NONE;     // Focused icon of the top bar (power / settings), TOP_NONE = tiles
+
+    // Power menu (shut down, restart, sleep, switch profile, close)
+    bool        powerOpen = false;
+    int         powerSel = 0;            // Highlighted item
+    float       powerAnim = 0.0f;        // 0 = hidden, 1 = fully shown (fade + zoom)
+    int         powerConfirm = -1;       // Item waiting for a second press (restart / shut down)
+    float       powerConfirmTimer = 0.0f;
     int         choiceSel = 0;           // Highlighted button on the "PIN or no PIN" screen
 
     int          loginStore = 0;         // Store being connected on SCREEN_STORE_LOGIN

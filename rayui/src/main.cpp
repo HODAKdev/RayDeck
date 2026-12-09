@@ -63,7 +63,7 @@
 *       Same keys as the name screen, CTRL+V pastes. ENTER/OK = next field, ESC = previous field
 *       ESC / BACKSPACE or gamepad B            Back to the menu
 *       F11                                     Toggle fullscreen (works on every screen)
-*       ESC                                     Quit
+*       ESC / power icon  or  gamepad Guide     Power menu: switch profile, sleep, restart, shut down, close
 *     Details screen:
 *       LEFT / RIGHT  or  D-Pad / mouse hover   Choose a button (PLAY / Favorite / Back)
 *       ENTER / SPACE or  gamepad A / click     Press the chosen button

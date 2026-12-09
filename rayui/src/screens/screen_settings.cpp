@@ -15,11 +15,10 @@ static int SettingsCount(void)
     return SETTINGS_BASE_COUNT + StoreCount();
 }
 
-// 1 = row fully inside the visible list, fading to 0 while it scrolls out (top or bottom)
-static float RowVisibility(int index, float scroll)
+// 1 = fully inside the visible part of the list, fading to 0 while it scrolls out (top or bottom)
+static float Visibility(Rectangle r)
 {
-    float pos = index - scroll;                     // 0 = first visible slot
-    float vis = fminf(pos + 1.0f, (float)SETTINGS_VISIBLE - pos);
+    float vis = fminf(r.y + r.height - SETTINGS_LIST_TOP, SETTINGS_LIST_BOTTOM - r.y) / r.height;
     return fminf(fmaxf(vis, 0.0f), 1.0f);
 }
 
@@ -69,7 +68,8 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     // Mouse: hover highlights an option, click changes it (only fully visible rows)
     for (int i = 0; i < count; i++)
     {
-        if (RowVisibility(i, app.settingsScroll) > 0.9f && CheckCollisionPointRec(f.mouse, GetSettingsRowRect(i, app.settingsScroll)))
+        Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
+        if (Visibility(rr) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSel = i;
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.settingsSel = i; dir = 1; }
@@ -77,13 +77,20 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     }
     if (app.settingsSel != oldSel) PlayUiSound(SND_MOVE);
 
-    // Scroll so the highlighted row is visible (smoothly)
-    float top = app.settingsScroll;
-    int   maxTop = count > SETTINGS_VISIBLE ? count - SETTINGS_VISIBLE : 0;
-    float target = fminf(fmaxf(roundf(top), (float)(app.settingsSel - SETTINGS_VISIBLE + 1)), (float)app.settingsSel);
-    target = fminf(fmaxf(target, 0.0f), (float)maxTop);
-    app.settingsScroll += (target - top) * (1.0f - expf(-f.dt * 14.0f));
-    if (fabsf(target - app.settingsScroll) < 0.002f) app.settingsScroll = target;
+    // Scroll so the highlighted row is visible (smoothly); the first row of a section
+    // brings its title along
+    float     viewH = SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP;
+    float     maxScroll = fmaxf(SettingsContentHeight(count) + 8.0f - viewH, 0.0f);
+    Rectangle sr = GetSettingsRowRect(app.settingsSel, 0.0f);
+    int       section = SettingsSectionOf(app.settingsSel);
+    float     selTop = (SettingsSectionFirst(section) == app.settingsSel ? GetSettingsHeaderRect(section, 0.0f).y : sr.y - 8.0f) - SETTINGS_LIST_TOP;
+    float     selBottom = sr.y + sr.height + 8.0f - SETTINGS_LIST_TOP;
+    float     target = app.settingsScroll;
+    if (selTop < target)             target = selTop;
+    if (selBottom > target + viewH)  target = selBottom - viewH;
+    target = fminf(fmaxf(target, 0.0f), maxScroll);
+    app.settingsScroll += (target - app.settingsScroll) * (1.0f - expf(-f.dt * 14.0f));
+    if (fabsf(target - app.settingsScroll) < 0.2f) app.settingsScroll = target;
 
     // Back to the menu
     bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
@@ -169,10 +176,10 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
     for (int i = 0; i < count; i++)
     {
-        float vis = RowVisibility(i, app.settingsScroll);     // Rows scrolling out fade away
+        Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
+        float     vis = Visibility(rr);                  // Rows scrolling out fade away
         if (vis <= 0.0f) continue;
 
-        Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
         bool      sel = (i == app.settingsSel);
         Color     mainColor = Fade(sel ? Color{ 20, 20, 40, 255 } : WHITE, vis);
         Color     dimColor = sel ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
@@ -249,12 +256,26 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
     }
 
-    // Small arrows when there are more rows above / below
-    float maxTop = (float)(count > SETTINGS_VISIBLE ? count - SETTINGS_VISIBLE : 0);
+    // Section titles (Clock, Appearance, Sound, Accounts) with a thin line after the text
+    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "ACCOUNTS" };
+    for (int s = 0; s < SETTINGS_SECTIONS; s++)
+    {
+        if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)
+        Rectangle hr = GetSettingsHeaderRect(s, app.settingsScroll);
+        float     vis = Visibility(hr);
+        if (vis <= 0.0f) continue;
+
+        int textW = UiMeasure(kSectionNames[s], 17);
+        UiText(kSectionNames[s], (int)hr.x + 6, (int)hr.y + 14, 17, Fade(WHITE, 0.65f * vis));
+        DrawRectangle((int)hr.x + 6 + textW + 16, (int)hr.y + 23, (int)hr.width - textW - 28, 1, Fade(WHITE, 0.2f * vis));
+    }
+
+    // Small arrows when there is more of the list above / below
+    float maxScroll = fmaxf(SettingsContentHeight(count) + 8.0f - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f);
     float cx = SCREEN_W / 2.0f;
-    if (app.settingsScroll > 0.05f)
+    if (app.settingsScroll > 0.5f)
         DrawTriangle(Vector2{ cx, 104 }, Vector2{ cx - 10, 112 }, Vector2{ cx + 10, 112 }, Fade(WHITE, 0.6f));
-    if (app.settingsScroll < maxTop - 0.05f)
+    if (app.settingsScroll < maxScroll - 0.5f)
         DrawTriangle(Vector2{ cx - 10, 662 }, Vector2{ cx, 670 }, Vector2{ cx + 10, 662 }, Fade(WHITE, 0.6f));
 
     DrawTextCentered("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));

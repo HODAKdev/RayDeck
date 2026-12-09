@@ -28,6 +28,11 @@ void DrawSettingsScreen(const App& app, const Frame& f);
 void UpdateMenuScreen(App& app, const Frame& f);
 void DrawMenuScreen(const App& app, const Frame& f);
 
+// Power menu over the main menu (power_menu.cpp)
+void OpenPowerMenu(App& app);
+void UpdatePowerMenu(App& app, const Frame& f);
+void DrawPowerMenu(const App& app, const Frame& f);
+
 // Game details                                      (screen_details.cpp)
 void UpdateDetailsScreen(App& app, const Frame& f);
 void DrawDetailsScreen(const App& app, const Frame& f);

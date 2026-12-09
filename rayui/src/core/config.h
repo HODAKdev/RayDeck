@@ -32,10 +32,14 @@
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
 #define SETTINGS_BASE_COUNT 7   // Fixed options on the settings screen: time, date, theme, animated colors, background, sounds, volume
-#define SETTINGS_VISIBLE    7   // Settings rows that fit on the screen (the list scrolls)
+#define SETTINGS_SECTIONS   4   // Groups of the settings list: Clock, Appearance, Sound, Accounts
+#define SETTINGS_LIST_TOP   112.0f  // Visible area of the settings list (it scrolls when longer)
+#define SETTINGS_LIST_BOTTOM 668.0f
 #define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel
                                 // (followed by one row per game store)
 #define GEAR_RADIUS     18.0f   // Size of the settings gear in the top bar
+#define POWER_RADIUS    15.0f   // Size of the power icon (left of the gear)
+#define POWER_ITEM_COUNT 5      // Switch profile, Sleep, Restart, Shut down, Close launcher
 
 // Game stores (Steam, Epic...)
 #define MAX_STORES          4       // Maximum number of registered stores
