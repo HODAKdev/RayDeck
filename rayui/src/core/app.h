@@ -36,6 +36,7 @@ struct App
     // game's cover (menu, details) or the color theme (other screens)
     Theme       background;
     Vector3     bgTop = { 0 }, bgBottom = { 0 };    // Animated colors (floats for a smooth fade)
+    float       colorPhase = 0.0f;          // Hue shift in degrees of the "Animated colors" setting
 
     Profile     profiles[MAX_PROFILES];
     int         profileCount = 0;
@@ -74,6 +75,7 @@ struct App
 
     TextInput   input = {};              // On-screen keyboard text (new profile name, store login)
     int         settingsSel = 0;         // Highlighted option on the settings screen
+    float       settingsScroll = 0.0f;   // First visible settings row (animated, for long lists)
     bool        gearFocus = false;       // The settings gear in the top bar is focused
     int         choiceSel = 0;           // Highlighted button on the "PIN or no PIN" screen
 

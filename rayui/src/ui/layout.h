@@ -33,4 +33,4 @@ Rectangle GetKbKeyRect(int row, int col);
 Vector2 GetGearCenter(void);
 
 // Returns the rectangle of an option row on the settings screen
-Rectangle GetSettingsRowRect(int index);
+Rectangle GetSettingsRowRect(int index, float scroll);

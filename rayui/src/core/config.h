@@ -31,7 +31,9 @@
 
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
-#define SETTINGS_BASE_COUNT 6   // Fixed options on the settings screen: time format, show date, theme, background, sounds, volume
+#define SETTINGS_BASE_COUNT 7   // Fixed options on the settings screen: time, date, theme, animated colors, background, sounds, volume
+#define SETTINGS_VISIBLE    7   // Settings rows that fit on the screen (the list scrolls)
+#define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel
                                 // (followed by one row per game store)
 #define GEAR_RADIUS     18.0f   // Size of the settings gear in the top bar
 

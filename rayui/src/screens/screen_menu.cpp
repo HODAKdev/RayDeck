@@ -130,6 +130,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     {
         PlayUiSound(SND_SELECT);
         app.settingsSel = 0;
+        app.settingsScroll = 0.0f;
         app.screen = SCREEN_SETTINGS;
         app.fade = 1.0f;
     }

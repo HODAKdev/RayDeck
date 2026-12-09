@@ -15,6 +15,14 @@ static int SettingsCount(void)
     return SETTINGS_BASE_COUNT + StoreCount();
 }
 
+// 1 = row fully inside the visible list, fading to 0 while it scrolls out (top or bottom)
+static float RowVisibility(int index, float scroll)
+{
+    float pos = index - scroll;                     // 0 = first visible slot
+    float vis = fminf(pos + 1.0f, (float)SETTINGS_VISIBLE - pos);
+    return fminf(fmaxf(vis, 0.0f), 1.0f);
+}
+
 // ENTER on a store row: connect, or (pressed twice) disconnect
 static void PressStoreRow(App& app, int s)
 {
@@ -58,16 +66,24 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) ||
             IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)))) dir = 1;
 
-    // Mouse: hover highlights an option, click changes it
+    // Mouse: hover highlights an option, click changes it (only fully visible rows)
     for (int i = 0; i < count; i++)
     {
-        if (CheckCollisionPointRec(f.mouse, GetSettingsRowRect(i)))
+        if (RowVisibility(i, app.settingsScroll) > 0.9f && CheckCollisionPointRec(f.mouse, GetSettingsRowRect(i, app.settingsScroll)))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSel = i;
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.settingsSel = i; dir = 1; }
         }
     }
     if (app.settingsSel != oldSel) PlayUiSound(SND_MOVE);
+
+    // Scroll so the highlighted row is visible (smoothly)
+    float top = app.settingsScroll;
+    int   maxTop = count > SETTINGS_VISIBLE ? count - SETTINGS_VISIBLE : 0;
+    float target = fminf(fmaxf(roundf(top), (float)(app.settingsSel - SETTINGS_VISIBLE + 1)), (float)app.settingsSel);
+    target = fminf(fmaxf(target, 0.0f), (float)maxTop);
+    app.settingsScroll += (target - top) * (1.0f - expf(-f.dt * 14.0f));
+    if (fabsf(target - app.settingsScroll) < 0.002f) app.settingsScroll = target;
 
     // Back to the menu
     bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
@@ -103,15 +119,19 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             AppSaveActive(app);
             break;
 
-        case 3:     // Background: game art <-> plain colors
+        case 3:     // Animated colors on / off
+            app.settings.animatedColors = !app.settings.animatedColors;
+            break;
+
+        case 4:     // Background: game art <-> plain colors
             app.settings.plainBackground = !app.settings.plainBackground;
             break;
 
-        case 4:     // UI sounds on / off
+        case 5:     // UI sounds on / off
             app.settings.muted = !app.settings.muted;
             break;
 
-        case 5:     // Volume 0..10 (ENTER wraps around from 10 to 0)
+        case 6:     // Volume 0..10 (ENTER wraps around from 10 to 0)
         {
             int v = app.settings.volume + dir;
             if (dir > 0 && v > 10) v = IsKeyPressed(KEY_RIGHT) ? 10 : 0;
@@ -149,10 +169,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
     for (int i = 0; i < count; i++)
     {
-        Rectangle rr = GetSettingsRowRect(i);
+        float vis = RowVisibility(i, app.settingsScroll);     // Rows scrolling out fade away
+        if (vis <= 0.0f) continue;
+
+        Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
         bool      sel = (i == app.settingsSel);
-        Color     mainColor = sel ? Color{ 20, 20, 40, 255 } : WHITE;
-        Color     dimColor = sel ? Color{ 70, 70, 100, 255 } : Fade(WHITE, 0.6f);
+        Color     mainColor = Fade(sel ? Color{ 20, 20, 40, 255 } : WHITE, vis);
+        Color     dimColor = sel ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
 
         char label[64], sub[160], value[128];
         switch (i)
@@ -173,16 +196,21 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "%s", themeValue);
             break;
         case 3:
+            snprintf(label, sizeof(label), "Animated colors");
+            snprintf(sub, sizeof(sub), "Background colors slowly change over time");
+            snprintf(value, sizeof(value), "%s", app.settings.animatedColors ? "On" : "Off");
+            break;
+        case 4:
             snprintf(label, sizeof(label), "Background");
             snprintf(sub, sizeof(sub), "Behind the menu and game details");
             snprintf(value, sizeof(value), "%s", app.settings.plainBackground ? "Colors only" : "Game art");
             break;
-        case 4:
+        case 5:
             snprintf(label, sizeof(label), "Sounds");
             snprintf(sub, sizeof(sub), "Clicks and effects of the launcher");
             snprintf(value, sizeof(value), "%s", app.settings.muted ? "Off" : "On");
             break;
-        case 5:
+        case 6:
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
@@ -210,9 +238,9 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         // Pulsing glow behind the highlighted row
         if (sel)
             DrawRectangleRounded(Rectangle{ rr.x - 6, rr.y - 6, rr.width + 12, rr.height + 12 },
-                0.2f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
+                0.2f, 8, Fade(WHITE, (0.15f + 0.15f * pulse) * vis));
 
-        DrawRectangleRounded(rr, 0.2f, 8, sel ? WHITE : Fade(WHITE, 0.12f));
+        DrawRectangleRounded(rr, 0.2f, 8, Fade(WHITE, (sel ? 1.0f : 0.12f) * vis));
 
         UiText(label, (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
         UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
@@ -220,6 +248,14 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         int valueW = UiMeasure(value, 24);
         UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
     }
+
+    // Small arrows when there are more rows above / below
+    float maxTop = (float)(count > SETTINGS_VISIBLE ? count - SETTINGS_VISIBLE : 0);
+    float cx = SCREEN_W / 2.0f;
+    if (app.settingsScroll > 0.05f)
+        DrawTriangle(Vector2{ cx, 104 }, Vector2{ cx - 10, 112 }, Vector2{ cx + 10, 112 }, Fade(WHITE, 0.6f));
+    if (app.settingsScroll < maxTop - 0.05f)
+        DrawTriangle(Vector2{ cx - 10, 662 }, Vector2{ cx, 670 }, Vector2{ cx + 10, 662 }, Fade(WHITE, 0.6f));
 
     DrawTextCentered("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
 

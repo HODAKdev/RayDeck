@@ -100,6 +100,14 @@ static Color BackgroundShade(Color c, float value)
     return ColorFromHSV(hsv.x, fminf(hsv.y, 0.85f), value);
 }
 
+// Same brightness, hue turned by "degrees". Grayish colors get some saturation,
+// otherwise there would be nothing to animate.
+static Color ShiftHue(Color c, float degrees)
+{
+    Vector3 hsv = ColorToHSV(c);
+    return ColorFromHSV(fmodf(hsv.x + degrees, 360.0f), fmaxf(hsv.y, 0.55f), hsv.z);
+}
+
 void AppUpdateBackground(App& app, const Frame& f)
 {
     // Target: the color theme, or the colors of the selected game
@@ -120,6 +128,17 @@ void AppUpdateBackground(App& app, const Frame& f)
         }
         // Store game whose cover is not loaded yet: keep the theme until it is
     }
+
+    // "Animated colors": the hue slowly travels around the color wheel (one round per
+    // COLOR_CYCLE_SECONDS). Only the gradient changes, the game art stays as it is.
+    // Turned off, the phase goes back to 0 and the fade below returns to the normal colors.
+    if (app.settings.animatedColors)
+    {
+        app.colorPhase = fmodf(app.colorPhase + f.dt * 360.0f / COLOR_CYCLE_SECONDS, 360.0f);
+        top = ShiftHue(top, app.colorPhase);
+        bottom = ShiftHue(bottom, app.colorPhase + 30.0f);     // A bit ahead: livelier gradient
+    }
+    else app.colorPhase = 0.0f;
 
     // Smooth fade: covers about 70% of the way in 0.3 s, independent of the frame rate
     float t = 1.0f - expf(-f.dt * 4.0f);

@@ -86,7 +86,7 @@ Vector2 GetGearCenter(void)
     return Vector2{ SCREEN_W - 74.0f, 52.0f };
 }
 
-Rectangle GetSettingsRowRect(int index)
+Rectangle GetSettingsRowRect(int index, float scroll)
 {
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, 112.0f + index * 78.0f, 760.0f, 66.0f };
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, 112.0f + (index - scroll) * 78.0f, 760.0f, 66.0f };
 }

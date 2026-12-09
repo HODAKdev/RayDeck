@@ -92,6 +92,7 @@ typedef struct {
     bool         plainBackground; // true = only the color gradient, false = art of the selected game
     bool         muted;         // UI sounds off
     unsigned char volume;       // UI sound volume 0..10 (10 = full)
+    bool         animatedColors; // Background colors slowly drift through the hues
 } Settings;
 
 // Which screen is currently shown
