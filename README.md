@@ -1,4 +1,4 @@
-# rayui
+# RayDeck
 
 Console-style game launcher for Windows, written in C++17 with [raylib](https://www.raylib.com/).
 
