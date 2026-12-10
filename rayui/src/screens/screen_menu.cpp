@@ -47,8 +47,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
     // Moving the mouse focuses an icon only while the mouse is over it.
     bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
     bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
-    bool gearHover = CheckCollisionPointCircle(f.mouse, GetGearCenter(), GEAR_RADIUS + 8.0f);
-    bool powerHover = CheckCollisionPointCircle(f.mouse, GetPowerCenter(), POWER_RADIUS + 8.0f);
+    bool gearHover = CheckCollisionPointCircle(f.mouse, GetGearCenter(), 22.0f);
+    bool powerHover = CheckCollisionPointCircle(f.mouse, GetPowerCenter(), 22.0f);
     if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f)
         app.topFocus = gearHover ? TOP_GEAR : powerHover ? TOP_POWER : TOP_NONE;
 
@@ -192,38 +192,41 @@ static BatteryInfo GetBattery(double time)
     return info;
 }
 
-// Draws "85%" + a battery icon whose right edge is at "right". Returns the left edge.
-static int DrawBattery(const BatteryInfo& b, int right, int centerY)
+// Draws "85%" + a slim battery icon whose right edge is at "right". Returns the left edge.
+static int DrawBattery(const BatteryInfo& b, int right, float centerY)
 {
-    const int bodyW = 32, bodyH = 16, nubW = 3, nubH = 8;
-    int   bodyX = right - nubW - bodyW;
-    int   bodyY = centerY - bodyH / 2;
+    const float bodyW = 26.0f, bodyH = 13.0f, nubW = 2.5f, nubH = 5.0f, line = 1.5f, gap = 1.5f;
+    float bodyX = right - nubW - bodyW;
+    float bodyY = centerY - bodyH / 2.0f;
     bool  low = (b.percent <= 20 && !b.charging);
     Color fillCol = low ? Color{ 235, 70, 70, 255 } : b.charging ? Color{ 90, 220, 120, 255 } : WHITE;
+    Color frame = Fade(WHITE, 0.85f);
 
-    // Outline + positive terminal
-    DrawRectangleRoundedLinesEx(Rectangle{ (float)bodyX, (float)bodyY, (float)bodyW, (float)bodyH }, 0.3f, 6, 2.0f, WHITE);
-    DrawRectangle(bodyX + bodyW, centerY - nubH / 2, nubW, nubH, WHITE);
+    // Thin outline + positive terminal
+    DrawRectangleRoundedLinesEx(Rectangle{ bodyX, bodyY, bodyW, bodyH }, 0.35f, 8, line, frame);
+    DrawRectangleRounded(Rectangle{ bodyX + bodyW + 0.5f, centerY - nubH / 2.0f, nubW, nubH }, 0.6f, 4, frame);
 
-    // Charge level
-    int innerW = (int)((bodyW - 6) * b.percent / 100.0f + 0.5f);
-    if (innerW > 0) DrawRectangle(bodyX + 3, bodyY + 3, innerW, bodyH - 6, fillCol);
+    // Charge level, inset from the outline
+    float inset = line + gap;
+    float innerW = (bodyW - 2.0f * inset) * b.percent / 100.0f;
+    if (innerW >= 1.0f)
+        DrawRectangleRounded(Rectangle{ bodyX + inset, bodyY + inset, innerW, bodyH - 2.0f * inset }, 0.3f, 4, fillCol);
 
-    // Lightning bolt while charging
+    // Small lightning bolt left of the icon while charging
+    float textRight = bodyX - 7.0f;
     if (b.charging)
     {
-        float cx = bodyX + bodyW / 2.0f, cy = (float)centerY;
-        Color dark = Color{ 20, 20, 30, 255 };
-        DrawTriangle(Vector2{ cx + 2, cy - 7 }, Vector2{ cx - 5, cy + 1 }, Vector2{ cx + 1, cy + 1 }, dark);
-        DrawTriangle(Vector2{ cx - 1, cy - 1 }, Vector2{ cx - 2, cy + 7 }, Vector2{ cx + 5, cy - 1 }, dark);
+        float cx = bodyX - 9.0f, cy = centerY;
+        DrawTriangle(Vector2{ cx + 1.5f, cy - 7 }, Vector2{ cx - 4, cy + 1 }, Vector2{ cx + 0.5f, cy + 1 }, fillCol);
+        DrawTriangle(Vector2{ cx - 0.5f, cy - 1 }, Vector2{ cx - 1.5f, cy + 7 }, Vector2{ cx + 4, cy - 1 }, fillCol);
+        textRight = cx - 8.0f;
     }
 
-    // Percentage text on the left of the icon
+    // Percentage text on the left
     char text[8];
     snprintf(text, sizeof(text), "%d%%", b.percent);
-    int textW = UiMeasure(text, 18);
-    int textX = bodyX - 8 - textW;
-    UiText(text, textX, centerY - 9, 18, low ? fillCol : Fade(WHITE, 0.85f));
+    int textX = (int)textRight - UiMeasure(text, 17);
+    UiTextMiddle(text, textX, centerY, 17, low ? fillCol : Fade(WHITE, 0.8f));
     return textX;
 }
 
@@ -232,14 +235,14 @@ void DrawMenuScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
 
     // ----- Top bar --------------------------------------------------------
-    UiText("PLAYMENU", 60, 35, 34, WHITE);
+    UiTextMiddle(MENU_TITLE, 60, TOPBAR_CY, 34, WHITE);
 
     // Category tabs, with an underline below the active one
     for (int t = 0; t < FILTER_COUNT; t++)
     {
         Rectangle tr = GetMenuTabRect(t);
         bool      active = (t == app.filter);
-        UiText(kMenuTabs[t], (int)tr.x, 45, 22, active ? WHITE : Fade(WHITE, 0.45f));
+        UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, active ? WHITE : Fade(WHITE, 0.45f));
         if (active) DrawRectangle((int)tr.x, 78, (int)tr.width, 3, WHITE);
     }
 
@@ -252,15 +255,14 @@ void DrawMenuScreen(const App& app, const Frame& f)
         float   iconPulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
         Vector2 gc = GetGearCenter();
         Vector2 pc = GetPowerCenter();
-        if (app.topFocus == TOP_GEAR)
+        // Focus: rounded square of the same size around either icon
+        if (app.topFocus == TOP_GEAR || app.topFocus == TOP_POWER)
         {
-            DrawCircle((int)gc.x, (int)gc.y, GEAR_RADIUS + 10.0f, Fade(WHITE, 0.12f + 0.1f * iconPulse));
-            DrawRing(gc, GEAR_RADIUS + 9.0f, GEAR_RADIUS + 12.0f, 0.0f, 360.0f, 48, WHITE);
-        }
-        if (app.topFocus == TOP_POWER)
-        {
-            DrawCircle((int)pc.x, (int)pc.y, POWER_RADIUS + 10.0f, Fade(WHITE, 0.12f + 0.1f * iconPulse));
-            DrawRing(pc, POWER_RADIUS + 9.0f, POWER_RADIUS + 12.0f, 0.0f, 360.0f, 48, WHITE);
+            Vector2   c = (app.topFocus == TOP_GEAR) ? gc : pc;
+            const float half = 21.0f;
+            Rectangle box = { c.x - half, c.y - half, half * 2.0f, half * 2.0f };
+            DrawRectangleRounded(box, 0.35f, 8, Fade(WHITE, 0.12f + 0.1f * iconPulse));
+            DrawRectangleRoundedLinesEx(box, 0.35f, 8, 2.0f, WHITE);
         }
         DrawGear(gc, GEAR_RADIUS, WHITE);
         DrawPowerIcon(pc, POWER_RADIUS, WHITE);
@@ -268,32 +270,33 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // Battery (laptops only), between the clock and the power icon
     int iconsLeft = (int)(GetPowerCenter().x - POWER_RADIUS);
-    int clockRight = iconsLeft - 30;
+    int clockRight = iconsLeft - 28;
     BatteryInfo battery = GetBattery(f.time);
     if (battery.present)
-        clockRight = DrawBattery(battery, iconsLeft - 26, (int)GetGearCenter().y) - 28;
+        clockRight = DrawBattery(battery, iconsLeft - 24, TOPBAR_CY) - 26;
 
-    // Clock (real system time) in the format chosen in the settings
+    // Clock (real system time) in the format chosen in the settings: centered on the
+    // top bar row, moved up a little when the date is shown below it
     struct tm tmInfo = GetLocalTime();
     const char* clockText = FormatClock(&tmInfo, app.settings.use24h);
-    int clockX = clockRight - UiMeasure(clockText, 30);
-    UiText(clockText, clockX, 34, 30, WHITE);
+    int clockX = clockRight - UiMeasure(clockText, 28);
+    UiTextMiddle(clockText, clockX, app.settings.showDate ? TOPBAR_CY - 8.0f : TOPBAR_CY, 28, WHITE);
 
     // Optional date under the clock
     if (app.settings.showDate)
     {
         const char* dateText = FormatDate(&tmInfo);
-        UiText(dateText, clockRight - UiMeasure(dateText, 16), 70, 16, Fade(WHITE, 0.6f));
+        UiText(dateText, clockRight - UiMeasure(dateText, 16), 66, 16, Fade(WHITE, 0.6f));
     }
 
     // Active profile: name + colored avatar
     const Profile* activeP = &app.profiles[app.activeProfile];
     int nameX = clockX - 40 - UiMeasure(activeP->name, 22);
-    UiText(activeP->name, nameX, 45, 22, Fade(WHITE, 0.8f));
-    DrawCircle(nameX - 30, 57, 16, activeP->color);
+    UiTextMiddle(activeP->name, nameX, TOPBAR_CY, 22, Fade(WHITE, 0.8f));
+    DrawCircle(nameX - 30, (int)TOPBAR_CY, 16, activeP->color);
     {
         char letter[2] = { (char)toupper((unsigned char)activeP->name[0]), '\0' };
-        UiText(letter, nameX - 30 - UiMeasure(letter, 20) / 2, 46, 20, WHITE);
+        UiTextMiddle(letter, nameX - 30 - UiMeasure(letter, 20) / 2, TOPBAR_CY, 20, WHITE);
     }
 
     DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));

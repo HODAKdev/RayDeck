@@ -84,7 +84,7 @@ Rectangle GetKbKeyRect(int row, int col)
 
 Vector2 GetGearCenter(void)
 {
-    return Vector2{ SCREEN_W - 74.0f, 52.0f };
+    return Vector2{ SCREEN_W - 60.0f - GEAR_RADIUS, TOPBAR_CY };    // Right edge on the margin
 }
 
 // First option of every section: Clock, Appearance, Sound, Accounts (one row per store),
@@ -124,7 +124,7 @@ float SettingsContentHeight(int count) { return count > 0 ? RowY(count - 1) + kR
 Vector2 GetPowerCenter(void)
 {
     Vector2 gear = GetGearCenter();
-    return Vector2{ gear.x - GEAR_RADIUS - 22.0f - POWER_RADIUS, gear.y };
+    return Vector2{ gear.x - GEAR_RADIUS - 24.0f - POWER_RADIUS, gear.y };
 }
 
 Rectangle GetPowerItemRect(int index)

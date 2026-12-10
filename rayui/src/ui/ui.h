@@ -11,6 +11,11 @@ void UiText(const char* text, int x, int y, int fontSize, Color color);
 // Returns the width of a text in pixels when drawn with the custom UI font
 int UiMeasure(const char* text, int fontSize);
 
+// Text whose capital letters are vertically centered on "middleY" (lines up texts of
+// different sizes and icons on one row, e.g. the top bar)
+void  UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color);
+float UiCapMiddle(int fontSize);
+
 // Draws text horizontally centered around centerX
 void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color color);
 

@@ -260,6 +260,23 @@ void DrawToast(const char* text, float timer)
 void DrawPowerIcon(Vector2 c, float r, Color col)
 {
     // Ring with a gap at the top (raylib angles: 0 = right, 90 = down, 270 = up)
-    DrawRing(c, r - 3.0f, r, 270.0f + 40.0f, 270.0f + 360.0f - 40.0f, 36, col);
-    DrawLineEx(Vector2{ c.x, c.y - r - 1.0f }, Vector2{ c.x, c.y - r * 0.15f }, 3.0f, col);
+    float t = r * 0.2f;                                          // Line thickness
+    DrawRing(c, r - t, r, 270.0f + 40.0f, 270.0f + 360.0f - 40.0f, 36, col);
+    DrawLineEx(Vector2{ c.x, c.y - r - 0.5f }, Vector2{ c.x, c.y - r * 0.1f }, t, col);
+    DrawCircleV(Vector2{ c.x, c.y - r - 0.5f }, t / 2.0f, col);   // Round line ends
+    DrawCircleV(Vector2{ c.x, c.y - r * 0.1f }, t / 2.0f, col);
+}
+
+// Distance from the top of a text line to the middle of its capital letters (from the
+// glyph of "H" in the loaded font), so texts of different sizes can share one middle line
+float UiCapMiddle(int fontSize)
+{
+    int idx = GetGlyphIndex(gFont, 'H');
+    float scale = (float)fontSize / (float)gFont.baseSize;
+    return (gFont.glyphs[idx].offsetY + gFont.recs[idx].height / 2.0f) * scale;
+}
+
+void UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color)
+{
+    DrawTextEx(gFont, text, Vector2{ (float)x, roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);
 }

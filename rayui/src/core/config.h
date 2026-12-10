@@ -37,8 +37,9 @@
 #define SETTINGS_LIST_BOTTOM 668.0f
 #define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel
                                 // (followed by one row per game store)
-#define GEAR_RADIUS     18.0f   // Size of the settings gear in the top bar
-#define POWER_RADIUS    15.0f   // Size of the power icon (left of the gear)
+#define GEAR_RADIUS     14.0f   // Size of the settings gear in the top bar
+#define TOPBAR_CY       57.0f   // Vertical middle of the top bar row (tabs, avatar, icons)
+#define POWER_RADIUS    12.0f   // Size of the power icon (left of the gear)
 #define POWER_ITEM_COUNT 5      // Switch profile, Sleep, Restart, Shut down, Close launcher
 
 // Game stores (Steam, Epic...)
@@ -55,6 +56,7 @@
 #define SOUND_PACK      "minimal"       // Folder in SOUNDS_DIR with the UI sounds
 
 #define WINDOW_NAME "RayDeck"
+#define MENU_TITLE  "RAYDECK"     // Big title in the top-left corner of the main menu
 
 // Font settings
 #define FONT_PATH       "data/fonts/GoogleSans.ttf"   // Put the .ttf file next to your project
