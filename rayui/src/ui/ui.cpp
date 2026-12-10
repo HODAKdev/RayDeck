@@ -86,7 +86,7 @@ void DrawGear(Vector2 c, float r, Color col)
 void DrawBackground(const Theme* theme, const Particle* particles, double time)
 {
     DrawBackgroundGradient(theme);
-    DrawParticles(particles, time);
+    DrawParticles(particles, time, PARTICLES_BUBBLES);
 }
 
 void DrawBackgroundGradient(const Theme* theme, float alpha)
@@ -94,14 +94,113 @@ void DrawBackgroundGradient(const Theme* theme, float alpha)
     DrawRectangleGradientV(0, 0, SCREEN_W, SCREEN_H, Fade(theme->top, alpha), Fade(theme->bottom, alpha));
 }
 
-void DrawParticles(const Particle* particles, double time, float alpha)
+// ------------------------------------------------------------------------------------
+// Background particles: bubbles (float up), rain (falls fast, slanted), snow (drifts down)
+// ------------------------------------------------------------------------------------
+static const Vector2 kRainDir = { -0.17f, 0.985f };     // Falling a little to the left (wind)
+
+static int ParticleCountOf(int style)
 {
-    for (int i = 0; i < PARTICLE_COUNT; i++)
+    switch (style)
     {
-        // Slight horizontal sway makes the movement feel organic
-        float swayX = sinf((float)time * 0.8f + particles[i].size) * 15.0f;
-        DrawCircle((int)(particles[i].pos.x + swayX), (int)particles[i].pos.y,
-            particles[i].size, Fade(WHITE, particles[i].alpha * alpha));
+    case PARTICLES_BUBBLES: return 70;
+    case PARTICLES_RAIN:    return PARTICLE_COUNT;
+    case PARTICLES_SNOW:    return 110;
+    default:                return 0;
+    }
+}
+
+// New particle: "anywhere" scatters it over the whole screen (when the style changes),
+// otherwise it starts just outside the edge it comes from
+static void SpawnParticle(Particle& p, int style, bool anywhere)
+{
+    float y = (float)GetRandomValue(0, SCREEN_H);
+    switch (style)
+    {
+    case PARTICLES_RAIN:
+        p.pos = Vector2{ (float)GetRandomValue(0, SCREEN_W + 160), anywhere ? y : (float)GetRandomValue(-80, -20) };
+        p.speed = (float)GetRandomValue(650, 1000);
+        p.size = (float)GetRandomValue(12, 28);
+        p.alpha = GetRandomValue(10, 30) / 100.0f;
+        break;
+
+    case PARTICLES_SNOW:
+        p.pos = Vector2{ (float)GetRandomValue(-20, SCREEN_W + 20), anywhere ? y : (float)GetRandomValue(-30, -8) };
+        p.speed = (float)GetRandomValue(18, 60);
+        p.size = GetRandomValue(12, 40) / 10.0f;
+        p.alpha = GetRandomValue(30, 70) / 100.0f;
+        break;
+
+    default:    // Bubbles
+        p.pos = Vector2{ (float)GetRandomValue(0, SCREEN_W), anywhere ? y : SCREEN_H + 10.0f };
+        p.speed = (float)GetRandomValue(10, 40);
+        p.size = (float)GetRandomValue(2, 7);
+        p.alpha = GetRandomValue(5, 25) / 100.0f;
+        break;
+    }
+}
+
+void UpdateParticles(Particle* particles, int style, float dt)
+{
+    static int lastStyle = -1;
+    int count = ParticleCountOf(style);
+    if (style != lastStyle)             // New style: fill the whole screen right away
+    {
+        for (int i = 0; i < count; i++) SpawnParticle(particles[i], style, true);
+        lastStyle = style;
+    }
+
+    for (int i = 0; i < count; i++)
+    {
+        Particle& p = particles[i];
+        switch (style)
+        {
+        case PARTICLES_RAIN:
+            p.pos.x += kRainDir.x * p.speed * dt;
+            p.pos.y += kRainDir.y * p.speed * dt;
+            if (p.pos.y > SCREEN_H + 30.0f || p.pos.x < -40.0f) SpawnParticle(p, style, false);
+            break;
+
+        case PARTICLES_SNOW:
+            p.pos.y += p.speed * dt;
+            p.pos.x -= 6.0f * dt;                       // Light wind
+            if (p.pos.y > SCREEN_H + 10.0f) SpawnParticle(p, style, false);
+            break;
+
+        default:    // Bubbles float up and come back at the bottom
+            p.pos.y -= p.speed * dt;
+            if (p.pos.y < -10.0f) SpawnParticle(p, style, false);
+            break;
+        }
+    }
+}
+
+void DrawParticles(const Particle* particles, double time, int style, float alpha)
+{
+    int count = ParticleCountOf(style);
+    for (int i = 0; i < count; i++)
+    {
+        const Particle& p = particles[i];
+        switch (style)
+        {
+        case PARTICLES_RAIN:    // Thin streak along the falling direction
+        {
+            Vector2 tail = { p.pos.x - kRainDir.x * p.size, p.pos.y - kRainDir.y * p.size };
+            DrawLineEx(tail, p.pos, 1.5f, Fade(Color{ 200, 220, 255, 255 }, p.alpha * alpha));
+        } break;
+
+        case PARTICLES_SNOW:    // Soft flake that swings left and right while falling
+        {
+            float swayX = sinf((float)time * 1.3f + i * 0.7f) * (6.0f + p.size * 3.0f);
+            DrawCircleV(Vector2{ p.pos.x + swayX, p.pos.y }, p.size, Fade(WHITE, p.alpha * alpha));
+        } break;
+
+        default:                // Bubble: slight horizontal sway makes the movement feel organic
+        {
+            float swayX = sinf((float)time * 0.8f + p.size) * 15.0f;
+            DrawCircle((int)(p.pos.x + swayX), (int)p.pos.y, p.size, Fade(WHITE, p.alpha * alpha));
+        } break;
+        }
     }
 }
 

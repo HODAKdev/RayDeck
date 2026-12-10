@@ -7,7 +7,7 @@
 #define SCREEN_H        720
 
 #define GAME_COUNT      8       // Size of the old demo-game arrays in Profile (save file layout)
-#define PARTICLE_COUNT  70      // Number of background particles
+#define PARTICLE_COUNT  160     // Background particles (rain uses all, snow 110, bubbles 70)
 #define THEME_COUNT     4       // Number of color themes
 
 #define TILE_W          180.0f  // Base width of a (not selected) tile
@@ -31,7 +31,7 @@
 
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
-#define SETTINGS_BASE_COUNT 7   // Fixed options on the settings screen: time, date, theme, animated colors, background, sounds, volume
+#define SETTINGS_BASE_COUNT 8   // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, sounds, volume
 #define SETTINGS_SECTIONS   5   // Groups of the settings list: Clock, Appearance, Sound, Accounts, Advanced
 #define SETTINGS_LIST_TOP   112.0f  // Visible area of the settings list (it scrolls when longer)
 #define SETTINGS_LIST_BOTTOM 668.0f

@@ -138,11 +138,15 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.plainBackground = !app.settings.plainBackground;
             break;
 
-        case 5:     // UI sounds on / off
+        case 5:     // Particles: bubbles -> rain -> snow -> off (LEFT goes back)
+            app.settings.particleStyle = (unsigned char)((app.settings.particleStyle + dir + PARTICLE_STYLE_COUNT) % PARTICLE_STYLE_COUNT);
+            break;
+
+        case 6:     // UI sounds on / off
             app.settings.muted = !app.settings.muted;
             break;
 
-        case 6:     // Volume 0..10 (ENTER wraps around from 10 to 0)
+        case 7:     // Volume 0..10 (ENTER wraps around from 10 to 0)
         {
             int v = app.settings.volume + dir;
             if (dir > 0 && v > 10) v = IsKeyPressed(KEY_RIGHT) ? 10 : 0;
@@ -217,11 +221,19 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "%s", app.settings.plainBackground ? "Colors only" : "Game art");
             break;
         case 5:
+        {
+            static const char* names[PARTICLE_STYLE_COUNT] = { "Bubbles", "Rain", "Snow", "Off" };
+            int style = app.settings.particleStyle < PARTICLE_STYLE_COUNT ? app.settings.particleStyle : 0;
+            snprintf(label, sizeof(label), "Particles");
+            snprintf(sub, sizeof(sub), "Little things moving over the background");
+            snprintf(value, sizeof(value), "<  %s  >", names[style]);
+        } break;
+        case 6:
             snprintf(label, sizeof(label), "Sounds");
             snprintf(sub, sizeof(sub), "Clicks and effects of the launcher");
             snprintf(value, sizeof(value), "%s", app.settings.muted ? "Off" : "On");
             break;
-        case 6:
+        case 7:
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);

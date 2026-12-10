@@ -182,17 +182,7 @@ int main(void)
         BuildVisibleList(app, f);
 
         // --- Update background particles ---------------------------------------------
-        for (int i = 0; i < PARTICLE_COUNT; i++)
-        {
-            app.particles[i].pos.y -= app.particles[i].speed * f.dt;
-
-            // When a particle leaves the top, respawn it at the bottom
-            if (app.particles[i].pos.y < -10.0f)
-            {
-                app.particles[i].pos.y = SCREEN_H + 10.0f;
-                app.particles[i].pos.x = (float)GetRandomValue(0, SCREEN_W);
-            }
-        }
+        UpdateParticles(app.particles, app.settings.particleStyle, f.dt);
 
         // --- Update timers -------------------------------------------------------------
         if (app.fade > 0.0f) { app.fade -= f.dt * 3.0f;  if (app.fade < 0.0f)       app.fade = 0.0f; }

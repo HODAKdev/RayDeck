@@ -58,13 +58,22 @@ typedef struct {
     const char* name;
 } Theme;
 
-// Floating background particle
+// Background particle (bubble, raindrop or snowflake, see ParticleStyle)
 typedef struct {
     Vector2 pos;
-    float   speed;              // Pixels per second (moves upwards)
-    float   size;               // Radius
+    float   speed;              // Pixels per second
+    float   size;               // Radius (bubble, snowflake) or length (raindrop)
     float   alpha;              // Transparency
 } Particle;
+
+// Look of the background particles (Settings > Appearance > Particles)
+typedef enum {
+    PARTICLES_BUBBLES,          // Floating up (the original look)
+    PARTICLES_RAIN,
+    PARTICLES_SNOW,
+    PARTICLES_OFF,
+    PARTICLE_STYLE_COUNT
+} ParticleStyle;
 
 // One user profile with its own data
 typedef struct {
@@ -93,6 +102,7 @@ typedef struct {
     bool         muted;         // UI sounds off
     unsigned char volume;       // UI sound volume 0..10 (10 = full)
     bool         animatedColors; // Background colors slowly drift through the hues
+    unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off
 } Settings;
 
 // Which screen is currently shown

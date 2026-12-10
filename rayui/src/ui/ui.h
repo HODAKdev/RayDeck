@@ -37,7 +37,9 @@ void DrawBackground(const Theme* theme, const Particle* particles, double time);
 
 // The two parts of DrawBackground (game art is drawn between them)
 void DrawBackgroundGradient(const Theme* theme, float alpha = 1.0f);
-void DrawParticles(const Particle* particles, double time, float alpha = 1.0f);
+// Background particles in the chosen ParticleStyle (bubbles, rain, snow, off)
+void UpdateParticles(Particle* particles, int style, float dt);
+void DrawParticles(const Particle* particles, double time, int style, float alpha = 1.0f);
 
 // Draws a round avatar with the first letter of the name
 void DrawAvatar(Vector2 center, float radius, Color color, const char* name);

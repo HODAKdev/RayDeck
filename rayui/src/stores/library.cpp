@@ -915,7 +915,7 @@ void DrawGameBackground(const App& app, const Frame& f)
 {
     DrawBackgroundGradient(&app.background);
     DrawArtLayers();
-    DrawParticles(app.particles, f.time);
+    DrawParticles(app.particles, f.time, app.settings.particleStyle);
 }
 
 void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
@@ -923,7 +923,7 @@ void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
     if (alpha <= 0.0f) return;
     DrawBackgroundGradient(&app.background, alpha);
     DrawArtLayers(alpha);
-    DrawParticles(app.particles, f.time, alpha);
+    DrawParticles(app.particles, f.time, app.settings.particleStyle, alpha);
 }
 
 void LibraryLoadProfile(App& app)

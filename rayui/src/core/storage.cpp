@@ -25,6 +25,7 @@ void LoadSettings(Settings* s)
         if (loaded.magic == SETTINGS_MAGIC) *s = loaded;
     }
     if (s->volume > 10) s->volume = 10;
+    if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
 
     UnloadFileData(data);
 }

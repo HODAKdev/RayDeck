@@ -91,7 +91,7 @@ Vector2 GetGearCenter(void)
 // Advanced (Terminal, after the store rows)
 static int SectionFirst(int section)
 {
-    static const int fixed[] = { 0, 2, 5, SETTINGS_BASE_COUNT };
+    static const int fixed[] = { 0, 2, 6, SETTINGS_BASE_COUNT };
     return section < 4 ? fixed[section] : SETTINGS_BASE_COUNT + StoreCount();
 }
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
