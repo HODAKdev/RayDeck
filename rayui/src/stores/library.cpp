@@ -751,7 +751,8 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
     // nothing on the other screens or when the plain colors are chosen in the settings
     std::string target;
     int         gi = -1;
-    if (!app.settings.plainBackground)
+    // Not on the power menu either: there only the colors stay behind the panel
+    if (!app.settings.plainBackground && !app.powerOpen)
     {
         if (app.screen == SCREEN_MENU && f.visibleCount > 0) gi = f.visible[app.selected];
         else if (app.screen == SCREEN_DETAILS)               gi = app.currentGame;
