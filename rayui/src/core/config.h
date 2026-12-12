@@ -57,7 +57,6 @@
 
 #define SHOW_FPS    1             // 1 = small FPS counter in the top-left corner (debug), 0 = hidden
 #define WINDOW_NAME "RayDeck"
-#define MENU_TITLE  "RAYDECK"     // Big title in the top-left corner of the main menu
 
 // Font settings
 #define FONT_PATH       "data/fonts/GoogleSans.ttf"   // Put the .ttf file next to your project

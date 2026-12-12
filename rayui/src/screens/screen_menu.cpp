@@ -16,7 +16,7 @@ static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Instal
 // Clickable area of a tab name in the top bar
 static Rectangle GetMenuTabRect(int tab)
 {
-    float x = 290.0f;
+    float x = 60.0f;                // Left margin (same as the line under the top bar)
     for (int t = 0; t < tab; t++) x += UiMeasure(kMenuTabs[t], 22) + 36.0f;
     return Rectangle{ x, 40.0f, (float)UiMeasure(kMenuTabs[tab], 22), 42.0f };
 }
@@ -235,7 +235,6 @@ void DrawMenuScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
 
     // ----- Top bar --------------------------------------------------------
-    UiTextMiddle(MENU_TITLE, 60, TOPBAR_CY, 34, WHITE);
 
     // Category tabs, with an underline below the active one
     for (int t = 0; t < FILTER_COUNT; t++)
