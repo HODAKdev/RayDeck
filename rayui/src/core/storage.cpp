@@ -99,13 +99,16 @@ int LoadProfiles(Profile* profiles)
         SaveHeader header;
         memcpy(&header, data, sizeof(header));
 
+        // Files from older versions have a smaller Profile (fields were only ever added at
+        // the end): their part is copied and the new fields stay zero (= no picture)
         if (header.magic == SAVE_MAGIC && header.version == SAVE_VERSION &&
-            header.structSize == (int)sizeof(Profile) &&
+            header.structSize > 0 && header.structSize <= (int)sizeof(Profile) &&
             header.count >= 1 && header.count <= MAX_PROFILES &&
-            size == (int)(sizeof(SaveHeader) + sizeof(Profile) * header.count))
+            size == (int)(sizeof(SaveHeader) + header.structSize * header.count))
         {
             memset(profiles, 0, sizeof(Profile) * MAX_PROFILES);
-            memcpy(profiles, data + sizeof(header), sizeof(Profile) * header.count);
+            for (int i = 0; i < header.count; i++)
+                memcpy(&profiles[i], data + sizeof(header) + header.structSize * i, header.structSize);
             count = header.count;
         }
     }

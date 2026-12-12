@@ -89,6 +89,14 @@ struct App
     float       powerConfirmTimer = 0.0f;
     int         choiceSel = 0;           // Highlighted button on the "PIN or no PIN" screen
 
+    // Profile being created: its look, chosen on SCREEN_NEW_AVATAR
+    int         newColor = 0;            // Palette index of the colored circle
+    char        newStyle[24] = "";       // DiceBear style of the picture, "" = colored circle
+    char        newSeed[16] = "";
+    int         avatarRow = 0;           // Avatar screen: 0 = colors, 1 = pictures
+    int         avatarCol = 0;
+    char        avatarSeed[16] = "";     // Seed of the pictures offered (new one = new pictures)
+
     int          loginStore = 0;         // Store being connected on SCREEN_STORE_LOGIN
     int          loginStep = 0;          // Login field being typed
     StoreAccount loginAccount;           // Values typed so far

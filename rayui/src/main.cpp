@@ -98,6 +98,7 @@
 #include "platform/platform.h"
 #include "screens/screens.h"
 #include "ui/ui.h"
+#include "ui/avatars.h"
 
 #include <math.h>
 #include <vector>
@@ -194,6 +195,7 @@ int main(void)
 
         // --- Update background particles ---------------------------------------------
         UpdateParticles(app.particles, app.settings.particleStyle, f.dt);
+        AvatarsUpdate();         // Finished profile picture downloads
 
         // --- Update timers -------------------------------------------------------------
         if (app.fade > 0.0f) { app.fade -= f.dt * 3.0f;  if (app.fade < 0.0f)       app.fade = 0.0f; }
@@ -218,6 +220,7 @@ int main(void)
         {
         case SCREEN_PROFILES:    UpdateProfilesScreen(app, f);   break;
         case SCREEN_NEW_NAME:    UpdateNewNameScreen(app, f);    break;
+        case SCREEN_NEW_AVATAR:  UpdateNewAvatarScreen(app, f);  break;
         case SCREEN_NEW_PINASK:  UpdateNewPinAskScreen(app, f);  break;
         case SCREEN_PIN:         UpdatePinScreen(app, f);        break;
         case SCREEN_SETTINGS:    UpdateSettingsScreen(app, f);   break;
@@ -244,6 +247,7 @@ int main(void)
         {
         case SCREEN_PROFILES:    DrawProfilesScreen(app, f);   break;
         case SCREEN_NEW_NAME:    DrawNewNameScreen(app, f);    break;
+        case SCREEN_NEW_AVATAR:  DrawNewAvatarScreen(app, f);  break;
         case SCREEN_NEW_PINASK:  DrawNewPinAskScreen(app, f);  break;
         case SCREEN_PIN:         DrawPinScreen(app, f);        break;
         case SCREEN_SETTINGS:    DrawSettingsScreen(app, f);   break;
@@ -274,6 +278,7 @@ int main(void)
     AppSaveActive(app);     // Make sure the data of the active profile is saved on exit
     LibraryShutdown(app);   // Stop the store threads and free the cover textures
     UnloadFont(gFont);      // Free the font texture before closing the window
+    AvatarsShutdown();      // Wait for picture downloads, free their textures
     SoundShutdown();
     CloseWindow();
     return 0;

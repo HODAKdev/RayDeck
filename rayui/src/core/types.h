@@ -83,6 +83,8 @@ typedef struct {
     bool         favorite[GAME_COUNT];      // Unused (former demo games), kept so old save files still load
     float        playSeconds[GAME_COUNT];   // Unused (former demo games), kept so old save files still load
     int          themeIndex;                // Preferred color theme
+    char         avatarStyle[24];           // DiceBear style of the profile picture, "" = colored circle
+    char         avatarSeed[16];            // Seed of the picture (same seed = same picture)
 } Profile;
 
 // Header of the save file (used to detect old or corrupted files)
@@ -109,6 +111,7 @@ typedef struct {
 typedef enum {
     SCREEN_PROFILES,    // "Who's playing?"
     SCREEN_NEW_NAME,    // Creating a profile: type the name
+    SCREEN_NEW_AVATAR,  // Creating a profile: pick a color or a generated picture
     SCREEN_NEW_PINASK,  // Creating a profile: set a PIN or not
     SCREEN_PIN,         // PIN pad (unlock a profile / choose a PIN)
     SCREEN_MENU,

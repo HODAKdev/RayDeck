@@ -78,7 +78,9 @@ void AppCreateProfile(App& app, const char* pin)
 
     memset(p, 0, sizeof(Profile));
     snprintf(p->name, sizeof(p->name), "%s", app.input.text);
-    p->color = PaletteColor(idx);
+    p->color = PaletteColor(app.newColor);                       // Look chosen on SCREEN_NEW_AVATAR
+    snprintf(p->avatarStyle, sizeof(p->avatarStyle), "%s", app.newStyle);
+    snprintf(p->avatarSeed, sizeof(p->avatarSeed), "%s", app.newSeed);
     p->themeIndex = idx % app.themeCount;
     p->pinHash = (pin != NULL) ? HashPin(p->name, pin) : 0;
 

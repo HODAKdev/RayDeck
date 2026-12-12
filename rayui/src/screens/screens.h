@@ -15,6 +15,8 @@ void UpdateNewNameScreen(App& app, const Frame& f);
 void DrawNewNameScreen(const App& app, const Frame& f);
 void UpdateNewPinAskScreen(App& app, const Frame& f);
 void DrawNewPinAskScreen(const App& app, const Frame& f);
+void UpdateNewAvatarScreen(App& app, const Frame& f);   // Color or generated picture (screen_new_avatar.cpp)
+void DrawNewAvatarScreen(const App& app, const Frame& f);
 
 // PIN pad                                           (screen_pin.cpp)
 void UpdatePinScreen(App& app, const Frame& f);

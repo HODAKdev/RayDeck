@@ -54,6 +54,9 @@
     <ClCompile Include="src\screens\screen_menu.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\screen_new_avatar.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\screen_new_profile.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
@@ -77,6 +80,9 @@
     </ClCompile>
     <ClCompile Include="src\stores\store_steam.cpp">
       <Filter>src\stores</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\avatars.cpp">
+      <Filter>src\ui</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\keyboard.cpp">
       <Filter>src\ui</Filter>
@@ -121,6 +127,9 @@
     </ClInclude>
     <ClInclude Include="src\stores\store.h">
       <Filter>src\stores</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\avatars.h">
+      <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\keyboard.h">
       <Filter>src\ui</Filter>

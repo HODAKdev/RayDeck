@@ -66,5 +66,6 @@
 
 // Save file settings (the "data" folder must exist next to the executable)
 #define PROFILES_FILE   "data/profiles.dat"
+#define AVATARS_DIR     "data/avatars"      // Downloaded profile pictures (DiceBear PNGs)
 #define SAVE_MAGIC      0x47535453u     // Identifies our save file
 #define SAVE_VERSION    1               // Increase when the Profile struct changes

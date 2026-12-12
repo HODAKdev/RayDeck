@@ -18,6 +18,7 @@ Release/
 rayui/data/stores/
 rayui/data/profiles.dat
 rayui/data/settings.dat
+rayui/data/avatars/
 
 # Downloaded image cache
 cache/

@@ -3,6 +3,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/ui.h"
+#include "ui/avatars.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -135,14 +136,16 @@ void DrawPinScreen(const App& app, const Frame& f)
 
     // Who is the PIN for: an existing profile, or the profile being created
     const char* pinName = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].name : app.input.text;
-    Color       pinColor = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].color : PaletteColor(app.profileCount);
+    Color       pinColor = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].color : PaletteColor(app.newColor);
+    const char* pinStyle = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].avatarStyle : app.newStyle;
+    const char* pinSeed = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].avatarSeed : app.newSeed;
     const char* pinTitle = (app.pinMode == PIN_UNLOCK) ? "Enter your PIN"
         : (app.pinMode == PIN_SET ? "Choose a 4-digit PIN" : "Repeat the PIN");
 
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawAvatar(Vector2{ SCREEN_W / 2.0f, 95.0f }, 40.0f, pinColor, pinName);
+    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 95.0f }, 40.0f, pinColor, pinName, pinStyle, pinSeed);
     DrawTextCentered(pinName, SCREEN_W / 2, 145, 28, WHITE);
     DrawTextCentered(pinTitle, SCREEN_W / 2, 182, 20, Fade(WHITE, 0.7f));
 

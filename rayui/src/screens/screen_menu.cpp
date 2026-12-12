@@ -5,6 +5,7 @@
 #include "audio/sound.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
+#include "ui/avatars.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -302,8 +303,11 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
     int nameX = clockRight - blockW - 36 - UiMeasure(activeP->name, 22);
     UiTextMiddle(activeP->name, nameX, TOPBAR_CY, 22, Fade(WHITE, 0.8f));
-    DrawCircle(nameX - 30, (int)TOPBAR_CY, 16, activeP->color);
+    if (AvatarTexture(activeP->avatarStyle, activeP->avatarSeed) != NULL)
+        DrawProfileAvatar(Vector2{ (float)(nameX - 30), TOPBAR_CY }, 16.0f, *activeP);
+    else
     {
+        DrawCircle(nameX - 30, (int)TOPBAR_CY, 16, activeP->color);
         char letter[2] = { (char)toupper((unsigned char)activeP->name[0]), '\0' };
         UiTextMiddle(letter, nameX - 30 - UiMeasure(letter, 20) / 2, TOPBAR_CY, 20, WHITE);
     }

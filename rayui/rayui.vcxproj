@@ -150,6 +150,7 @@
     <ClCompile Include="src\screens\screen_details.cpp" />
     <ClCompile Include="src\screens\screen_game.cpp" />
     <ClCompile Include="src\screens\screen_menu.cpp" />
+    <ClCompile Include="src\screens\screen_new_avatar.cpp" />
     <ClCompile Include="src\screens\screen_new_profile.cpp" />
     <ClCompile Include="src\screens\screen_pin.cpp" />
     <ClCompile Include="src\screens\screen_profiles.cpp" />
@@ -158,6 +159,7 @@
     <ClCompile Include="src\stores\library.cpp" />
     <ClCompile Include="src\stores\store.cpp" />
     <ClCompile Include="src\stores\store_steam.cpp" />
+    <ClCompile Include="src\ui\avatars.cpp" />
     <ClCompile Include="src\ui\keyboard.cpp" />
     <ClCompile Include="src\ui\layout.cpp" />
     <ClCompile Include="src\ui\ui.cpp" />
@@ -174,6 +176,7 @@
     <ClInclude Include="src\screens\screens.h" />
     <ClInclude Include="src\stores\library.h" />
     <ClInclude Include="src\stores\store.h" />
+    <ClInclude Include="src\ui\avatars.h" />
     <ClInclude Include="src\ui\keyboard.h" />
     <ClInclude Include="src\ui\layout.h" />
     <ClInclude Include="src\ui\ui.h" />

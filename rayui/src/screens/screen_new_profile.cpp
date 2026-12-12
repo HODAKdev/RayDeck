@@ -4,6 +4,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/ui.h"
+#include "ui/avatars.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -30,9 +31,16 @@ static void ConfirmName(App& app)
         }
     }
 
+    // Next: the look of the profile. Starts on the color it would get anyway, with a fresh
+    // set of generated pictures
     PlayUiSound(SND_SELECT);
-    app.choiceSel = 0;
-    app.screen = SCREEN_NEW_PINASK;
+    app.newColor = app.profileCount % 8;
+    app.newStyle[0] = '\0';
+    app.newSeed[0] = '\0';
+    app.avatarRow = 0;
+    app.avatarCol = app.newColor;
+    MakeAvatarSeed(app.avatarSeed, sizeof(app.avatarSeed));
+    app.screen = SCREEN_NEW_AVATAR;
     app.fade = 1.0f;
 }
 
@@ -94,7 +102,7 @@ void UpdateNewPinAskScreen(App& app, const Frame& f)
     if (back)
     {
         PlayUiSound(SND_BACK);
-        app.screen = SCREEN_NEW_NAME;           // Go back and edit the name
+        app.screen = SCREEN_NEW_AVATAR;         // Go back and change the picture
         app.fade = 1.0f;
     }
     else if (confirm)
@@ -124,7 +132,7 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
     // Preview of the new profile
-    DrawAvatar(Vector2{ SCREEN_W / 2.0f, 160.0f }, 60.0f, PaletteColor(app.profileCount), app.input.text);
+    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 160.0f }, 60.0f, PaletteColor(app.newColor), app.input.text, app.newStyle, app.newSeed);
     DrawTextCentered(app.input.text, SCREEN_W / 2, 240, 34, WHITE);
 
     DrawTextCentered("Protect this profile with a PIN?", SCREEN_W / 2, 310, 26, WHITE);

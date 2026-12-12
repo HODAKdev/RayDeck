@@ -3,6 +3,7 @@
 #include "ui/layout.h"
 #include "audio/sound.h"
 #include "ui/ui.h"
+#include "ui/avatars.h"
 
 #include <math.h>
 
@@ -110,7 +111,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
             DrawRectangleRounded(Rectangle{ c.x - arm, c.y - 4.0f, arm * 2.0f, 8.0f }, 0.5f, 6, WHITE);
             DrawRectangleRounded(Rectangle{ c.x - 4.0f, c.y - arm, 8.0f, arm * 2.0f }, 0.5f, 6, WHITE);
         }
-        else DrawAvatar(c, r, app.profiles[i].color, app.profiles[i].name);
+        else DrawProfileAvatar(c, r, app.profiles[i]);
 
         // Pulsing ring around the highlighted tile
         if (i == app.profileSel)
