@@ -28,7 +28,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         if (CheckCollisionPointRec(f.mouse, GetDetailButtonRect(b)))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.detailButton = b;
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.detailButton = b; confirm = true; }
+            if (MouseClicked()) { app.detailButton = b; confirm = true; }
         }
     }
     if (app.detailButton != oldButton) PlayUiSound(SND_MOVE);

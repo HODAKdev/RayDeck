@@ -70,7 +70,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         if (Visibility(rr) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSel = i;
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.settingsSel = i; dir = 1; }
+            if (MouseClicked()) { app.settingsSel = i; dir = 1; }
         }
     }
     if (app.settingsSel != oldSel) PlayUiSound(SND_MOVE);

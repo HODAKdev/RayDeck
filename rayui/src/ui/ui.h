@@ -15,6 +15,11 @@ void UiText(const char* text, int x, int y, int fontSize, Color color);
 // Returns the width of a text in pixels when drawn with the custom UI font
 int UiMeasure(const char* text, int fontSize);
 
+// Mouse input, so DISABLE_MOUSE (config.h) can switch the mouse off in one place:
+// a left click this frame / the wheel movement (false / 0 when the mouse is disabled)
+bool  MouseClicked(void);
+float MouseWheel(void);
+
 // Text whose capital letters are vertically centered on "middleY" (lines up texts of
 // different sizes and icons on one row, e.g. the top bar)
 void  UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color);

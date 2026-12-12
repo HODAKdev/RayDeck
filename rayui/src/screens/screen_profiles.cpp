@@ -28,7 +28,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
         if (CheckCollisionPointCircle(f.mouse, GetProfileCenter(i, tileCount), PROFILE_RADIUS * 1.15f))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.profileSel = i;
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.profileSel = i; confirm = true; }
+            if (MouseClicked()) { app.profileSel = i; confirm = true; }
         }
     }
     if (app.profileSel != oldSel) PlayUiSound(SND_MOVE);

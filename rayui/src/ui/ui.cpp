@@ -441,3 +441,24 @@ void DrawSelectionCard(Rectangle r, float roundness, double time, float alpha)
         DrawLineEx(p0, p1, line, Fade(kEdgeGlow, 0.85f * alpha * glow));
     }
 }
+
+// ------------------------------------------------------------------------------------
+// Mouse (switched off with DISABLE_MOUSE in config.h)
+// ------------------------------------------------------------------------------------
+bool MouseClicked(void)
+{
+#if DISABLE_MOUSE
+    return false;
+#else
+    return IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+#endif
+}
+
+float MouseWheel(void)
+{
+#if DISABLE_MOUSE
+    return 0.0f;
+#else
+    return GetMouseWheelMove();
+#endif
+}

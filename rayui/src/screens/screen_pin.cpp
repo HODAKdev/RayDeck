@@ -62,7 +62,7 @@ void UpdatePinScreen(App& app, const Frame& f)
         if (CheckCollisionPointRec(f.mouse, GetPinKeyRect(k)))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.pinKey = k;
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.pinKey = k; press = true; }
+            if (MouseClicked()) { app.pinKey = k; press = true; }
         }
     }
     if (app.pinKey != oldKey) PlayUiSound(SND_MOVE);

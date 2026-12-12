@@ -114,7 +114,7 @@ void UpdatePowerMenu(App& app, const Frame& f)
     bool clickedOutside = false;
 
     // Mouse: hover highlights, click presses; a click next to the panel closes it
-    if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked())
     {
         bool onItem = false;
         for (int i = 0; i < POWER_ITEM_COUNT; i++)
@@ -122,9 +122,9 @@ void UpdatePowerMenu(App& app, const Frame& f)
             if (!CheckCollisionPointRec(f.mouse, GetPowerItemRect(i))) continue;
             onItem = true;
             app.powerSel = i;
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) confirm = true;
+            if (MouseClicked()) confirm = true;
         }
-        if (!onItem && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) clickedOutside = true;
+        if (!onItem && MouseClicked()) clickedOutside = true;
     }
     if (app.powerSel != oldSel)
     {

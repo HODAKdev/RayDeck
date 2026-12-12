@@ -142,7 +142,7 @@ TextInputResult TextInputUpdate(TextInput& in, const Frame& f)
             if (CheckCollisionPointRec(f.mouse, GetKbKeyRect(r, c)))
             {
                 if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { in.row = r; in.col = c; in.padMode = true; }
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { in.row = r; in.col = c; press = true; }
+                if (MouseClicked()) { in.row = r; in.col = c; press = true; }
             }
         }
     }

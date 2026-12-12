@@ -56,6 +56,7 @@
 #define SOUND_PACK      "minimal"       // Folder in SOUNDS_DIR with the UI sounds
 
 #define SHOW_FPS    1             // 1 = small FPS counter in the top-left corner (debug), 0 = hidden
+#define DISABLE_MOUSE 1           // 1 = the mouse does nothing (no hover, clicks or wheel), 0 = mouse works
 #define WINDOW_NAME "RayDeck"
 
 // Font settings

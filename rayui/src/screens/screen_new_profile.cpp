@@ -83,7 +83,7 @@ void UpdateNewPinAskScreen(App& app, const Frame& f)
         if (CheckCollisionPointRec(f.mouse, GetChoiceButtonRect(i)))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.choiceSel = i;
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) { app.choiceSel = i; confirm = true; }
+            if (MouseClicked()) { app.choiceSel = i; confirm = true; }
         }
     }
     if (app.choiceSel != oldSel) PlayUiSound(SND_MOVE);

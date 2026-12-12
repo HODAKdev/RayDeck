@@ -38,7 +38,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
 
     // Mouse wheel scrolls through the games too
-    float wheel = GetMouseWheelMove();
+    float wheel = MouseWheel();
     if (wheel > 0.0f) left = true;
     if (wheel < 0.0f) right = true;
 
@@ -72,7 +72,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
 
     // Mouse click: select the clicked tile, or open it if it is already selected
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    if (MouseClicked())
     {
         for (int slot = 0; slot < f.visibleCount; slot++)
         {
@@ -87,7 +87,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
 
     // Open the settings: click on the gear, ENTER on the focused gear, S key or gamepad Start
-    bool openSettings = (app.topFocus == TOP_GEAR && confirm) || (gearHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) ||
+    bool openSettings = (app.topFocus == TOP_GEAR && confirm) || (gearHover && MouseClicked()) ||
         IsKeyPressed(KEY_S) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_RIGHT));
 
     // Toggle favorite
@@ -114,7 +114,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
     if (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1)) newFilter = (app.filter + 1) % FILTER_COUNT;
     if (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_TRIGGER_1))  newFilter = (app.filter + FILTER_COUNT - 1) % FILTER_COUNT;
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    if (MouseClicked())
     {
         for (int t = 0; t < FILTER_COUNT; t++)
             if (CheckCollisionPointRec(f.mouse, GetMenuTabRect(t))) newFilter = t;
@@ -166,7 +166,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
 
     // Power menu: power icon (click or ENTER when focused), ESC or the gamepad Guide button
-    else if ((app.topFocus == TOP_POWER && confirm) || (powerHover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) ||
+    else if ((app.topFocus == TOP_POWER && confirm) || (powerHover && MouseClicked()) ||
         IsKeyPressed(KEY_ESCAPE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE)))
     {
         OpenPowerMenu(app);

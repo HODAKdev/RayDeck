@@ -176,8 +176,14 @@ int main(void)
                          Vector2{ 0.0f, 0.0f }, 0.0f, viewScale };
 
         // Mouse position converted to the virtual UI coordinates
+#if DISABLE_MOUSE
+        // Mouse switched off: far outside the screen and never moving, so nothing is hovered
+        f.mouse = Vector2{ -10000.0f, -10000.0f };
+        f.mouseMove = Vector2{ 0.0f, 0.0f };
+#else
         f.mouse = GetScreenToWorld2D(GetMousePosition(), cam);
         f.mouseMove = GetMouseDelta();
+#endif
 
         // --- Results from the store threads (new library, downloaded covers) ---------
         SoundApplySettings(&app.settings);
