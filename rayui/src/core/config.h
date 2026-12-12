@@ -32,7 +32,7 @@
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
 #define SETTINGS_BASE_COUNT 8   // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, sounds, volume
-#define SETTINGS_SECTIONS   5   // Groups of the settings list: Clock, Appearance, Sound, Accounts, Advanced
+#define SETTINGS_SECTIONS   4   // Groups of the settings list: Clock, Appearance, Sound, Accounts
 #define SETTINGS_LIST_TOP   112.0f  // Visible area of the settings list (it scrolls when longer)
 #define SETTINGS_LIST_BOTTOM 668.0f
 #define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel
@@ -55,12 +55,12 @@
 #define SOUNDS_DIR      "data/sounds/"
 #define SOUND_PACK      "minimal"       // Folder in SOUNDS_DIR with the UI sounds
 
+#define SHOW_FPS    1             // 1 = small FPS counter in the top-left corner (debug), 0 = hidden
 #define WINDOW_NAME "RayDeck"
 #define MENU_TITLE  "RAYDECK"     // Big title in the top-left corner of the main menu
 
 // Font settings
 #define FONT_PATH       "data/fonts/GoogleSans.ttf"   // Put the .ttf file next to your project
-#define TERMINAL_FONT_PATH "C:/Windows/Fonts/consola.ttf"  // Monospaced font of the terminal (Consolas)
 #define FONT_LOAD_SIZE  128     // Size the glyphs are rendered at (big = sharp when scaled down)
 #define FONT_SPACING    1.0f    // Extra spacing between letters
 

@@ -1,5 +1,4 @@
 #include "ui/layout.h"
-#include "stores/store.h"
 
 #include <math.h>
 
@@ -87,12 +86,11 @@ Vector2 GetGearCenter(void)
     return Vector2{ SCREEN_W - 60.0f - GEAR_RADIUS, TOPBAR_CY };    // Right edge on the margin
 }
 
-// First option of every section: Clock, Appearance, Sound, Accounts (one row per store),
-// Advanced (Terminal, after the store rows)
+// First option of every section: Clock, Appearance, Sound, Accounts (one row per store)
 static int SectionFirst(int section)
 {
-    static const int fixed[] = { 0, 2, 6, SETTINGS_BASE_COUNT };
-    return section < 4 ? fixed[section] : SETTINGS_BASE_COUNT + StoreCount();
+    static const int fixed[SETTINGS_SECTIONS] = { 0, 2, 6, SETTINGS_BASE_COUNT };
+    return fixed[section];
 }
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
 

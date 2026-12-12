@@ -216,7 +216,6 @@ int main(void)
         case SCREEN_LOADING:     UpdateLoadingScreen(app, f);    break;
         case SCREEN_PLAYING:     UpdatePlayingScreen(app, f);    break;
         case SCREEN_STORE_LOGIN: UpdateStoreLoginScreen(app, f); break;
-        case SCREEN_TERMINAL:    UpdateTerminalScreen(app, f);   break;
         }
 
         // The update may have replaced the games (other profile logged in, library synced,
@@ -243,20 +242,27 @@ int main(void)
         case SCREEN_LOADING:     DrawLoadingScreen(app, f);    break;
         case SCREEN_PLAYING:     DrawPlayingScreen(app, f);    break;
         case SCREEN_STORE_LOGIN: DrawStoreLoginScreen(app, f); break;
-        case SCREEN_TERMINAL:    DrawTerminalScreen(app, f);   break;
         }
 
         // Black overlay used for fade-in transitions between screens
         if (app.fade > 0.0f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, app.fade));
 
         EndMode2D();
+
+#if SHOW_FPS
+        // Debug: frames per second in the top-left corner of the window (not scaled with the UI)
+        {
+            char fps[16];
+            snprintf(fps, sizeof(fps), "%d FPS", GetFPS());
+            UiText(fps, 6, 4, 14, Fade(WHITE, 0.6f));
+        }
+#endif
         EndDrawing();
     }
 
     AppSaveActive(app);     // Make sure the data of the active profile is saved on exit
     LibraryShutdown(app);   // Stop the store threads and free the cover textures
     UnloadFont(gFont);      // Free the font texture before closing the window
-    TerminalShutdown();      // Ends the shell and everything started in it
     SoundShutdown();
     CloseWindow();
     return 0;

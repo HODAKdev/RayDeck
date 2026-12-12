@@ -37,18 +37,5 @@ bool SystemShutdown();      // Turns the computer off
 bool SystemRestart();       // Restarts the computer
 bool SystemSleep();         // Puts the computer to sleep (the launcher keeps running)
 
-// ------------------------------------------------------------------------------------
-// Shell for the terminal screen (cmd.exe on Windows; /bin/sh on a Linux build later).
-// The shell runs hidden and is connected through pipes: text written with ShellWrite
-// goes to its input, ShellRead returns what it printed since the last call.
-// All text is UTF-8. The shell and everything it started are killed by ShellStop.
-// ------------------------------------------------------------------------------------
-bool        ShellStart();                       // Starts the shell (stops a running one first)
-void        ShellStop();
-bool        ShellRunning();
-void        ShellWrite(const std::string& text);
-std::string ShellRead();                        // New output, "" when there is none (never blocks)
-const char* ShellName();                        // Shown in the terminal title, e.g. "cmd.exe"
-
 // Dark window title bar (Windows 10 2004+ / 11). "window" is raylib's GetWindowHandle().
 void SetDarkTitleBar(void* window);
