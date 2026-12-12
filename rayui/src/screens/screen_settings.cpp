@@ -327,13 +327,17 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         DrawRectangle((int)hr.x + 6 + textW + 16, (int)hr.y + 23, (int)hr.width - textW - 28, 1, Fade(WHITE, 0.2f * vis));
     }
 
-    // Small arrows when there is more of the list above / below
-    float maxScroll = fmaxf(SettingsContentHeight(count) + 8.0f - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f);
-    float cx = SCREEN_W / 2.0f;
-    if (app.settingsScroll > 0.5f)
-        DrawTriangle(Vector2{ cx, 104 }, Vector2{ cx - 10, 112 }, Vector2{ cx + 10, 112 }, Fade(WHITE, 0.6f));
-    if (app.settingsScroll < maxScroll - 0.5f)
-        DrawTriangle(Vector2{ cx - 10, 662 }, Vector2{ cx, 670 }, Vector2{ cx + 10, 662 }, Fade(WHITE, 0.6f));
+    // Scroll bar on the right when the list is longer than the screen (like the licenses)
+    float view = SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP;
+    float content = SettingsContentHeight(count) + 8.0f;
+    if (content > view)
+    {
+        float barH = view * view / content;
+        float t = fminf(fmaxf(app.settingsScroll / (content - view), 0.0f), 1.0f);
+        float barY = SETTINGS_LIST_TOP + (view - barH) * t;
+        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, SETTINGS_LIST_TOP, 4.0f, view }, 1.0f, 4, Fade(WHITE, 0.1f));
+        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, barY, 4.0f, barH }, 1.0f, 4, Fade(WHITE, 0.5f));
+    }
 
     DrawBottomHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back");
 
