@@ -141,14 +141,18 @@ static void SpawnParticle(Particle& p, int style, bool anywhere)
     }
 }
 
+// Style the particle data was last spawned for. Drawing uses it (not the setting), so the
+// frame in which the setting changes, before UpdateParticles has respawned them, does not
+// draw e.g. raindrop lengths (12-28 px) as bubble sizes
+static int gSpawnedStyle = -1;
+
 void UpdateParticles(Particle* particles, int style, float dt)
 {
-    static int lastStyle = -1;
     int count = ParticleCountOf(style);
-    if (style != lastStyle)             // New style: fill the whole screen right away
+    if (style != gSpawnedStyle)         // New style: fill the whole screen right away
     {
         for (int i = 0; i < count; i++) SpawnParticle(particles[i], style, true);
-        lastStyle = style;
+        gSpawnedStyle = style;
     }
 
     for (int i = 0; i < count; i++)
@@ -178,6 +182,7 @@ void UpdateParticles(Particle* particles, int style, float dt)
 
 void DrawParticles(const Particle* particles, double time, int style, float alpha)
 {
+    if (gSpawnedStyle >= 0) style = gSpawnedStyle;     // What the particle data really holds
     int count = ParticleCountOf(style);
     for (int i = 0; i < count; i++)
     {
