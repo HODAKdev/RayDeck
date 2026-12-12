@@ -195,5 +195,5 @@ void DrawPowerMenu(const App& app, const Frame& f)
     }
 
     Rectangle last = GetPowerItemRect(POWER_ITEM_COUNT - 1);
-    DrawTextCentered("[^][v] Move    [ENTER] Select    [ESC] Cancel", SCREEN_W / 2, (int)(last.y + last.height + 34 + slide), 18, Fade(WHITE, 0.55f * a));
+    DrawHintBar("[^][v] Move    [ENTER] Select    [ESC] Cancel", SCREEN_W / 2, (int)(last.y + last.height + 34 + slide), 18, Fade(WHITE, 0.55f * a));
 }

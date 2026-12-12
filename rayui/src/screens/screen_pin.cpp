@@ -177,6 +177,6 @@ void DrawPinScreen(const App& app, const Frame& f)
             size, sel ? Color{ 20, 20, 40, 255 } : WHITE);
     }
 
-    DrawTextCentered("[0-9] Type    [ARROWS] Move    [ENTER] Press key    [ESC] Back",
+    DrawHintBar("[0-9] Type    [ARROWS] Move    [ENTER] Press key    [ESC] Back",
         SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
 }

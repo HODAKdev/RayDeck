@@ -163,7 +163,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             22, sel ? Color{ 20, 20, 40, 255 } : WHITE);
     }
 
-    DrawTextCentered("[<][>] Move    [ENTER] Select    [ESC] Back", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+    DrawHintBar("[<][>] Move    [ENTER] Select    [ESC] Back", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
 
     DrawToast(app.toastText, app.toastTimer);
 }

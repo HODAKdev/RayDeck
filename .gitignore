@@ -23,3 +23,12 @@ rayui/data/avatars/
 # Downloaded image cache
 cache/
 rayui/data/covers/
+
+# Input icons: only the sets the launcher uses are in the repository
+rayui/data/icons/inputs/*
+!rayui/data/icons/inputs/Keyboard & Mouse/
+rayui/data/icons/inputs/Keyboard & Mouse/*
+!rayui/data/icons/inputs/Keyboard & Mouse/Double/
+!rayui/data/icons/inputs/Xbox Series/
+rayui/data/icons/inputs/Xbox Series/*
+!rayui/data/icons/inputs/Xbox Series/Double/

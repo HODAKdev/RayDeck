@@ -160,6 +160,7 @@
     <ClCompile Include="src\stores\store.cpp" />
     <ClCompile Include="src\stores\store_steam.cpp" />
     <ClCompile Include="src\ui\avatars.cpp" />
+    <ClCompile Include="src\ui\hints.cpp" />
     <ClCompile Include="src\ui\keyboard.cpp" />
     <ClCompile Include="src\ui\layout.cpp" />
     <ClCompile Include="src\ui\ui.cpp" />

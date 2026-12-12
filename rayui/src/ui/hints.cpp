@@ -1,0 +1,211 @@
+// Hint bar at the bottom of the screens ("[ESC] Back    [ENTER] Select"). Every [KEY] is
+// drawn as a key icon from data/icons/inputs, for the device used last: keyboard keys, or
+// Xbox controller buttons once a gamepad button is pressed.
+//
+// A token can name its gamepad button after a "|": "[S|menu] Settings" shows the S key on
+// the keyboard and the Xbox Menu button on the gamepad ("menu" = xbox_button_menu.png...).
+// Without "|" the usual button is used (ESC = B, ENTER = A, arrows = D-pad, TAB = RB).
+// A hint whose key has no gamepad button ("[F11] Fullscreen", "[0-9] Type") is left out
+// while the gamepad is used. Hints are separated by two or more spaces.
+
+#include "ui/ui.h"
+
+#include <ctype.h>
+#include <math.h>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace {
+
+bool gGamepadUsed = false;
+
+// Keyboard icon for a token: keyboard_<name>.png, "" = no icon (stays text)
+std::string KeyboardIcon(const std::string& key)
+{
+    static const std::map<std::string, std::string> names = {
+        { "ESC", "escape" }, { "ENTER", "enter" }, { "TAB", "tab" }, { "SPACE", "space" },
+        { "BACKSPACE", "backspace" }, { "F11", "f11" }, { "CTRL", "ctrl" }, { "SHIFT", "shift" },
+        { "<", "arrow_left" }, { ">", "arrow_right" }, { "^", "arrow_up" }, { "v", "arrow_down" },
+        { "ARROWS", "arrows_all" },
+    };
+    auto it = names.find(key);
+    if (it != names.end()) return it->second;
+    if (key.size() == 1 && isalnum((unsigned char)key[0]))         // keyboard_a.png ... keyboard_9.png
+        return std::string(1, (char)tolower((unsigned char)key[0]));
+    return "";
+}
+
+// Usual Xbox button for a key: xbox_<name>.png, "" = none (the hint is left out)
+std::string XboxIcon(const std::string& key)
+{
+    static const std::map<std::string, std::string> names = {
+        { "ESC", "button_b" }, { "BACKSPACE", "button_b" }, { "ENTER", "button_a" }, { "SPACE", "button_a" },
+        { "<", "dpad_horizontal" }, { ">", "dpad_horizontal" }, { "^", "dpad_vertical" }, { "v", "dpad_vertical" },
+        { "ARROWS", "dpad_all" }, { "<>", "dpad_horizontal" }, { "^v", "dpad_vertical" }, { "TAB", "rb" },
+    };
+    auto it = names.find(key);
+    return it != names.end() ? it->second : "";
+}
+
+// Loaded once per file (outline or filled as chosen in config.h); NULL = file missing
+const Texture2D* LoadIcon(const std::string& dir, const std::string& name)
+{
+    static std::map<std::string, Texture2D> cache;
+    std::string base = dir + "/" + name;
+    auto it = cache.find(base);
+    if (it == cache.end())
+    {
+        std::string path = base + (HINT_ICONS_OUTLINE ? "_outline.png" : ".png");
+        if (!FileExists(path.c_str())) path = base + ".png";        // Some icons have no outline version
+        Texture2D tex = { 0 };
+        if (FileExists(path.c_str()))
+        {
+            tex = LoadTexture(path.c_str());
+            GenTextureMipmaps(&tex);
+            SetTextureFilter(tex, TEXTURE_FILTER_TRILINEAR);
+        }
+        it = cache.emplace(base, tex).first;
+    }
+    return it->second.id != 0 ? &it->second : NULL;
+}
+
+// Icon of a token for the current device. "hide" = the hint has no gamepad button
+const Texture2D* TokenIcon(const std::string& token, bool& hide)
+{
+    size_t bar = token.find('|');
+    std::string key = token.substr(0, bar);
+    if (!gGamepadUsed)
+    {
+        std::string name = KeyboardIcon(key);
+        return name.empty() ? NULL : LoadIcon(HINT_KEYBOARD_ICONS_DIR, "keyboard_" + name);
+    }
+    std::string pad = (bar != std::string::npos) ? token.substr(bar + 1) : XboxIcon(key);
+    if (pad.empty() || pad == "-") { hide = true; return NULL; }
+    if (pad.compare(0, 6, "button") != 0 && (pad == "a" || pad == "b" || pad == "x" || pad == "y" ||
+        pad == "menu" || pad == "view" || pad == "back" || pad == "start"))
+        pad = "button_" + pad;                                       // "y" -> xbox_button_y.png
+    return LoadIcon(HINT_XBOX_ICONS_DIR, "xbox_" + pad);
+}
+
+// One piece of a hint: an icon, or a text
+struct Piece
+{
+    const Texture2D* icon;
+    std::string      text;
+};
+
+// Pieces of one hint ("[ENTER] / [<][>] Change"); false when it is hidden on the gamepad
+bool SplitHint(const std::string& s, std::vector<Piece>& out)
+{
+    std::string pending;
+    const Texture2D* last = NULL;
+    size_t i = 0;
+    while (i < s.size())
+    {
+        size_t close = (s[i] == '[') ? s.find(']', i) : std::string::npos;
+        if (close != std::string::npos)
+        {
+            bool hide = false;
+            const Texture2D* icon = TokenIcon(s.substr(i + 1, close - i - 1), hide);
+            if (hide) return false;
+            if (icon != NULL)
+            {
+                if (!pending.empty()) { out.push_back({ NULL, pending }); pending.clear(); last = NULL; }
+                if (icon != last) out.push_back({ icon, "" });      // "[<][>]" on the gamepad = one D-pad
+                last = icon;
+                i = close + 1;
+                continue;
+            }
+        }
+        pending += s[i++];
+        if (s[i - 1] != ' ') last = NULL;
+    }
+    if (!pending.empty()) out.push_back({ NULL, pending });
+    return true;
+}
+
+} // namespace
+
+void UpdateInputDevice(void)
+{
+    // At start: gamepad icons if a gamepad is connected
+    static bool started = false;
+    if (!started) { started = true; gGamepadUsed = IsGamepadAvailable(0); }
+
+    // Any gamepad button or a pushed stick: gamepad. Any key: keyboard.
+    if (IsGamepadAvailable(0))
+    {
+        if (GetGamepadButtonPressed() != GAMEPAD_BUTTON_UNKNOWN) gGamepadUsed = true;
+        for (int axis = 0; axis < 2; axis++)
+            if (fabsf(GetGamepadAxisMovement(0, axis)) > 0.5f) gGamepadUsed = true;
+    }
+    for (int key = KEY_SPACE; key <= KEY_KB_MENU; key++)
+        if (IsKeyPressed(key)) { gGamepadUsed = false; break; }
+}
+
+bool GamepadUsed(void) { return gGamepadUsed; }
+
+void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color)
+{
+    // Hints are separated by 2+ spaces; the hidden ones are left out with their gap
+    std::vector<Piece> pieces;
+    // On the gamepad "[<][>]" / "[^][v]" are one D-pad picture with both directions
+    std::string s = text;
+    if (gGamepadUsed)
+    {
+        for (size_t p; (p = s.find("[<][>]")) != std::string::npos; ) s.replace(p, 6, "[<>]");
+        for (size_t p; (p = s.find("[^][v]")) != std::string::npos; ) s.replace(p, 6, "[^v]");
+    }
+    size_t pos = 0;
+    bool   first = true;
+    while (pos < s.size())
+    {
+        size_t gap = s.find("  ", pos);
+        size_t end = (gap == std::string::npos) ? s.size() : gap;
+        size_t next = end;
+        while (next < s.size() && s[next] == ' ') next++;
+
+        std::vector<Piece> hint;
+        if (end > pos && SplitHint(s.substr(pos, end - pos), hint))
+        {
+            if (!first) pieces.push_back({ NULL, "    " });
+            pieces.insert(pieces.end(), hint.begin(), hint.end());
+            first = false;
+        }
+        pos = next;
+    }
+
+    // The key drawing fills about 3/4 of the icon picture, so the icon is drawn larger
+    // than the text to make the key itself about as tall as the letters
+    float iconSize = fontSize * 1.6f;
+    float overlap = iconSize * 0.12f;          // Empty border of the picture, pulled closer to the text
+    float middle = y + fontSize * 0.55f;
+
+    float iconGap = fontSize * 0.25f;          // Between two keys next to each other ([<][>])
+
+    float width = 0.0f;
+    for (size_t i = 0; i < pieces.size(); i++)
+    {
+        if (pieces[i].icon && i > 0 && pieces[i - 1].icon) width += iconGap;
+        width += pieces[i].icon ? iconSize - 2.0f * overlap : (float)UiMeasure(pieces[i].text.c_str(), fontSize);
+    }
+
+    float x = centerX - width / 2.0f;
+    for (size_t i = 0; i < pieces.size(); i++)
+    {
+        const Piece& p = pieces[i];
+        if (p.icon)
+        {
+            if (i > 0 && pieces[i - 1].icon) x += iconGap;
+            DrawTexturePro(*p.icon, Rectangle{ 0, 0, (float)p.icon->width, (float)p.icon->height },
+                Rectangle{ x - overlap, middle - iconSize / 2.0f, iconSize, iconSize }, Vector2{ 0, 0 }, 0.0f, color);
+            x += iconSize - 2.0f * overlap;
+        }
+        else
+        {
+            UiTextMiddle(p.text.c_str(), (int)x, middle, fontSize, color);   // Letters centered on the icons
+            x += UiMeasure(p.text.c_str(), fontSize);
+        }
+    }
+}

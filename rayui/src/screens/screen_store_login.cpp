@@ -133,6 +133,6 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
         DrawRing(Vector2{ SCREEN_W / 2.0f, 300 }, 30, 40, angle, angle + 110, 32, WHITE);
         DrawTextCentered(TextFormat("Connecting to %s...", store->Name()), SCREEN_W / 2, 370, 30, WHITE);
         DrawTextCentered("Downloading your game library", SCREEN_W / 2, 415, 20, Fade(WHITE, 0.6f));
-        DrawTextCentered("[ESC] Cancel", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+        DrawHintBar("[ESC] Cancel", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
     }
 }

@@ -446,7 +446,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Controls hint ----------------------------------------------------
-    DrawTextCentered("[<][>] Select  [ENTER] Open  [F] Favorite  [TAB] Filter  [T] Theme  [P] Profile  [S] Settings  [ESC] Power",
+    DrawHintBar("[<][>] Select  [ENTER] Open  [F|button_y] Favorite  [TAB|rb] Filter  [T] Theme  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power",
         SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
 
     // ----- Power menu (dims everything above) + toast notification ------------

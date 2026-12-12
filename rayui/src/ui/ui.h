@@ -28,6 +28,13 @@ float UiCapMiddle(int fontSize);
 // Draws text horizontally centered around centerX
 void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color color);
 
+// Hint bar text centered around centerX, e.g. "[ESC] Back    [ENTER] Select": every [KEY]
+// is drawn as a keyboard key or Xbox button icon, for the device used last (hints.cpp).
+// "[S|menu] Settings" names the gamepad button; hints without one are hidden on the gamepad.
+void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color);
+void UpdateInputDevice(void);      // Every frame: notices whether keyboard or gamepad is used
+bool GamepadUsed(void);
+
 // Returns a nice avatar color for the profile with the given index
 Color PaletteColor(int i);
 

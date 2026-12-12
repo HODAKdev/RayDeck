@@ -196,6 +196,7 @@ int main(void)
         // --- Update background particles ---------------------------------------------
         UpdateParticles(app.particles, app.settings.particleStyle, f.dt);
         AvatarsUpdate();         // Finished profile picture downloads
+        UpdateInputDevice();     // Keyboard or gamepad icons in the hints
 
         // --- Update timers -------------------------------------------------------------
         if (app.fade > 0.0f) { app.fade -= f.dt * 3.0f;  if (app.fade < 0.0f)       app.fade = 0.0f; }

@@ -57,6 +57,12 @@
 
 #define SHOW_FPS    1             // 1 = small FPS counter in the top-left corner (debug), 0 = hidden
 #define DISABLE_MOUSE 1           // 1 = the mouse does nothing (no hover, clicks or wheel), 0 = mouse works
+
+// Key / button icons in the hint bar at the bottom of the screens ([ESC] Back...):
+// keyboard keys, or Xbox buttons after a gamepad button was pressed
+#define HINT_KEYBOARD_ICONS_DIR "data/icons/inputs/Keyboard & Mouse/Double"   // 128 px icons
+#define HINT_XBOX_ICONS_DIR     "data/icons/inputs/Xbox Series/Double"
+#define HINT_ICONS_OUTLINE 0      // 0 = filled white icons, 1 = outlined icons
 #define WINDOW_NAME "RayDeck"
 
 // Font settings
