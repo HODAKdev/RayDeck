@@ -131,6 +131,10 @@ int main(void)
     SetWindowMinSize(640, 360);     // Do not allow the window to become tiny
     SetExitKey(KEY_NULL);           // Disable the default "ESC closes the window" behaviour
     SetDarkTitleBar(GetWindowHandle());   // Black title bar instead of the white one
+#if SHOW_FPS
+    // Debug: graphics card name for the FPS corner, e.g. "NVIDIA GeForce RTX 3060 (GPU)"
+    std::string gpuText = GetGpuName() + (IsIntegratedGpu(GetGpuName()) ? "  (iGPU)" : "  (GPU)");
+#endif
     SetTargetFPS(60);
     HideCursor();
 
@@ -255,6 +259,7 @@ int main(void)
             char fps[16];
             snprintf(fps, sizeof(fps), "%d FPS", GetFPS());
             UiText(fps, 6, 4, 14, Fade(WHITE, 0.6f));
+            UiText(gpuText.c_str(), 6, 20, 12, Fade(WHITE, 0.45f));
         }
 #endif
         EndDrawing();

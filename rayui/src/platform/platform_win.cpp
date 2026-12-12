@@ -9,6 +9,7 @@
 #include <shellapi.h>
 #include <powrprof.h>
 #include <dwmapi.h>
+#include <GL/gl.h>
 
 #include <mutex>
 
@@ -22,6 +23,7 @@
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "powrprof.lib")
 #pragma comment(lib, "dwmapi.lib")
+#pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "user32.lib")
 
 static std::wstring Widen(const std::string& s)
@@ -284,4 +286,30 @@ void SetDarkTitleBar(void* window)
     bool active = (GetActiveWindow() == hwnd);
     SendMessageW(hwnd, WM_NCACTIVATE, active ? FALSE : TRUE, 0);
     SendMessageW(hwnd, WM_NCACTIVATE, active ? TRUE : FALSE, 0);
+}
+
+// ------------------------------------------------------------------------------------
+// Graphics card
+// ------------------------------------------------------------------------------------
+std::string GetGpuName()
+{
+    const char* renderer = (const char*)glGetString(GL_RENDERER);
+    if (renderer == NULL) return "Unknown GPU";
+    std::string name = renderer;
+    size_t slash = name.find('/');              // NVIDIA adds "/PCIe/SSE2"
+    if (slash != std::string::npos) name.resize(slash);
+    return name;
+}
+
+bool IsIntegratedGpu(const std::string& name)
+{
+    std::string n;
+    for (char c : name) n += (char)tolower((unsigned char)c);
+    if (n.find("nvidia") != std::string::npos) return false;
+    if (n.find("intel") != std::string::npos)  return n.find("arc") == std::string::npos;    // Arc = dedicated
+    // AMD: dedicated cards are "Radeon RX / Pro / R9..."; the built-in ones are
+    // "Radeon(TM) Graphics", "Radeon Vega ... Graphics", "Radeon 780M"...
+    if (n.find("radeon") != std::string::npos)
+        return n.find(" rx ") == std::string::npos && n.find("rx ") != 0 && n.find(" pro") == std::string::npos;
+    return false;
 }

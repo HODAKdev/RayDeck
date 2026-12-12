@@ -39,3 +39,9 @@ bool SystemSleep();         // Puts the computer to sleep (the launcher keeps ru
 
 // Dark window title bar (Windows 10 2004+ / 11). "window" is raylib's GetWindowHandle().
 void SetDarkTitleBar(void* window);
+
+// Name of the graphics card the window renders on (from OpenGL, e.g. "NVIDIA GeForce
+// RTX 3060/PCIe/SSE2") and a guess whether it is the integrated one (iGPU) or a dedicated
+// card. Call after the window is created (needs the OpenGL context).
+std::string GetGpuName();
+bool        IsIntegratedGpu(const std::string& name);
