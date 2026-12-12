@@ -41,6 +41,10 @@ void DrawGear(Vector2 c, float r, Color col);
 // Draws the power symbol: an open ring with a line at the top
 void DrawPowerIcon(Vector2 c, float r, Color col);
 
+// Highlight of the selected item (console style): dark glass, a light
+// sweeping across it and a thin border that lights up where the light passes
+void DrawSelectionCard(Rectangle r, float roundness, double time, float alpha);
+
 // Draws the themed gradient background and the floating particles
 void DrawBackground(const Theme* theme, const Particle* particles, double time);
 

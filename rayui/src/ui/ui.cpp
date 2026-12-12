@@ -2,6 +2,7 @@
 
 #include <ctype.h>
 #include <math.h>
+#include <vector>
 
 Font gFont;
 
@@ -306,4 +307,132 @@ Font LoadUiFont(const char* path, int size, const int* codepoints, int count)
     GenTextureMipmaps(&font.texture);
     SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
     return font;
+}
+
+// ------------------------------------------------------------------------------------
+// Selected card (console style): dark glass, a soft light sweeping across it and a thin
+// border that lights up where the sweep passes
+// ------------------------------------------------------------------------------------
+
+namespace {
+
+// Look of the selected card at one point: dark glass, lighter on the left, plus the
+// slanted light band ("sheen") centered at u = sheenX, where u = x shifted by the height
+// so the band leans like "/"
+struct CardLook
+{
+    Rectangle r;
+    float     alpha;
+    float     sheenX, sheenHalfW, slant;
+
+    float Sheen(float x, float y) const
+    {
+        float u = x - (r.y + r.height / 2.0f - y) * slant;
+        float d = fabsf(u - sheenX) / sheenHalfW;
+        if (d >= 1.0f) return 0.0f;
+        float s = 1.0f - d;
+        return s * s * (3.0f - 2.0f * s);          // Smooth edges
+    }
+
+    Color At(float x, float y) const
+    {
+        float left = 1.0f - (x - r.x) / r.width;    // 1 at the left edge, 0 at the right
+        float sheen = Sheen(x, y);
+        float mix = 0.20f * left + 0.22f * sheen;
+        Color dark = { 36, 38, 48, 255 }, light = { 165, 165, 178, 255 };
+        Color c;
+        c.r = (unsigned char)(dark.r + (light.r - dark.r) * mix);
+        c.g = (unsigned char)(dark.g + (light.g - dark.g) * mix);
+        c.b = (unsigned char)(dark.b + (light.b - dark.b) * mix);
+        c.a = (unsigned char)(255.0f * alpha * (0.82f + 0.10f * sheen));
+        return c;
+    }
+};
+
+} // namespace
+
+void DrawSelectionCard(Rectangle r, float roundness, double time, float alpha)
+{
+    float radius = roundness * fminf(r.width, r.height) / 2.0f;
+
+    // Light sweeping from left to right every few seconds (slowing down near the ends)
+    const float period = 4.0f;
+    float t = fmodf((float)time, period) / period;
+    float ease = 0.5f - 0.5f * cosf(t * PI);
+    CardLook look;
+    look.r = r;
+    look.alpha = alpha;
+    look.slant = 0.6f;
+    look.sheenHalfW = r.width * 0.22f;
+    float reach = look.sheenHalfW + r.height * look.slant;             // Fully outside at both ends
+    look.sheenX = r.x - reach + ease * (r.width + 2.0f * reach);
+
+    // The card is drawn as thin columns (shaped by the rounded corners), each split into
+    // a few cells whose corner colors come from CardLook, so the slanted gradient follows
+    // the rounded shape exactly with no seams
+    // (1 px columns along the rounded ends, 4 px in the straight middle part)
+    const int   rows = 4;
+    for (float x0 = r.x; x0 < r.x + r.width - 0.01f; )
+    {
+        bool  atEnd = (x0 < r.x + radius) || (x0 >= r.x + r.width - radius - 4.0f);
+        float x1 = fminf(x0 + (atEnd ? 1.0f : 4.0f), r.x + r.width);
+        // Inset at the top / bottom from the rounded corner (at the column's middle)
+        float xm = (x0 + x1) / 2.0f, inset = 0.0f;
+        float dx = 0.0f;
+        if (xm < r.x + radius)                dx = r.x + radius - xm;
+        else if (xm > r.x + r.width - radius) dx = xm - (r.x + r.width - radius);
+        if (dx > 0.0f) inset = radius - sqrtf(fmaxf(radius * radius - dx * dx, 0.0f));
+
+        float y0 = r.y + inset, h = r.height - 2.0f * inset;
+        for (int k = 0; k < rows; k++)
+        {
+            float ya = y0 + h * k / rows, yb = y0 + h * (k + 1) / rows;
+            DrawRectangleGradientEx(Rectangle{ x0, ya, x1 - x0, yb - ya },
+                look.At(x0, ya), look.At(x0, yb), look.At(x1, yb), look.At(x1, ya));
+        }
+        x0 = x1;
+    }
+
+    // Thin border on the edge of the card, brighter where the light band crosses the top
+    // and bottom edges. raylib draws outlines outside the rectangle, so the outline is
+    // drawn around a rectangle shrunk by its thickness (same outer corner shape)
+    const float line = 1.5f;
+    const Color kEdgeGlow = WHITE;  // Color of the light on the border
+    Rectangle inner = { r.x + line, r.y + line, r.width - 2 * line, r.height - 2 * line };
+    float innerRound = (radius - line) / (fminf(inner.width, inner.height) / 2.0f);
+    DrawRectangleRoundedLinesEx(inner, innerRound, 12, line, Fade(Color{ 200, 200, 212, 255 }, 0.50f * alpha));
+    // The glow follows the whole outline (straight edges and rounded corners), so it does
+    // not stop where the corners begin: the outline's middle line is walked in short
+    // steps and each step gets the light of its middle point
+    float cr = radius - line / 2.0f;                          // Radius of the middle line
+    Rectangle c = { r.x + line / 2.0f, r.y + line / 2.0f, r.width - line, r.height - line };
+    Vector2 centers[4] = {                                    // Corner circle centers, clockwise from top-left
+        { c.x + cr, c.y + cr }, { c.x + c.width - cr, c.y + cr },
+        { c.x + c.width - cr, c.y + c.height - cr }, { c.x + cr, c.y + c.height - cr } };
+    std::vector<Vector2> path;
+    for (int k = 0; k < 4; k++)
+    {
+        // Corner arc (180..270 deg for top-left, then +90 for each next corner)
+        for (int s = 0; s <= 8; s++)
+        {
+            float a = (180.0f + 90.0f * k + 90.0f * s / 8.0f) * DEG2RAD;
+            path.push_back(Vector2{ centers[k].x + cosf(a) * cr, centers[k].y + sinf(a) * cr });
+        }
+        // Straight edge to the next corner, in steps of about 3 px
+        Vector2 from = path.back();
+        int    next = (k + 1) % 4;
+        float  a2 = (180.0f + 90.0f * next) * DEG2RAD;
+        Vector2 to = { centers[next].x + cosf(a2) * cr, centers[next].y + sinf(a2) * cr };
+        float  len = sqrtf((to.x - from.x) * (to.x - from.x) + (to.y - from.y) * (to.y - from.y));
+        int    steps = (int)(len / 3.0f);
+        for (int s = 1; s < steps; s++)
+            path.push_back(Vector2{ from.x + (to.x - from.x) * s / steps, from.y + (to.y - from.y) * s / steps });
+    }
+    for (size_t i = 0; i < path.size(); i++)
+    {
+        Vector2 p0 = path[i], p1 = path[(i + 1) % path.size()];
+        float glow = look.Sheen((p0.x + p1.x) / 2.0f, (p0.y + p1.y) / 2.0f);
+        if (glow <= 0.01f) continue;
+        DrawLineEx(p0, p1, line, Fade(kEdgeGlow, 0.85f * alpha * glow));
+    }
 }

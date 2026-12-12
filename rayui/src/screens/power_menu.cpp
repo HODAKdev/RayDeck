@@ -169,13 +169,18 @@ void DrawPowerMenu(const App& app, const Frame& f)
         r.y += slide;
         bool  sel = (i == app.powerSel);
         bool  asking = (i == app.powerConfirm);
-        Color mainColor = Fade(sel ? Color{ 20, 20, 40, 255 } : WHITE, a);
-        Color dimColor = sel ? Fade(Color{ 70, 70, 100, 255 }, a) : Fade(WHITE, 0.55f * a);
+        Color mainColor = Fade(WHITE, (sel ? 1.0f : 0.85f) * a);
+        Color dimColor = Fade(WHITE, (sel ? 0.65f : 0.5f) * a);
 
         if (sel)
-            DrawRectangleRounded(Rectangle{ r.x - 6, r.y - 6, r.width + 12, r.height + 12 },
-                0.25f, 8, Fade(asking ? Color{ 235, 80, 70, 255 } : WHITE, (0.15f + 0.15f * pulse) * a));
-        DrawRectangleRounded(r, 0.25f, 8, Fade(WHITE, (sel ? 1.0f : 0.10f) * a));
+        {
+            // Waiting for the second press of Restart / Shut down: pulsing red glow around it
+            if (asking)
+                DrawRectangleRounded(Rectangle{ r.x - 6, r.y - 6, r.width + 12, r.height + 12 },
+                    0.25f, 8, Fade(Color{ 235, 80, 70, 255 }, (0.2f + 0.2f * pulse) * a));
+            DrawSelectionCard(r, 0.2f, f.time, a);
+        }
+        else DrawRectangleRounded(r, 0.2f, 8, Fade(WHITE, 0.07f * a));
 
         UiText(kPowerLabels[i], (int)r.x + 28, (int)r.y + 9, 24, mainColor);
 
