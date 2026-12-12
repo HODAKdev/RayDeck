@@ -46,10 +46,8 @@ void LoadMonoFont()
     for (int c = 0x2500; c <= 0x257F; c++) codepoints.push_back(c);     // Box drawing
     codepoints.push_back(0xFFFD);
 
-    if (FileExists(TERMINAL_FONT_PATH))
-        gTerm.font = LoadFontEx(TERMINAL_FONT_PATH, 36, codepoints.data(), (int)codepoints.size());
-    if (gTerm.font.texture.id == 0) gTerm.font = GetFontDefault();   // Still monospaced
-    else SetTextureFilter(gTerm.font.texture, TEXTURE_FILTER_BILINEAR);
+    // Falls back to raylib's default font (also monospaced) when Consolas is missing
+    gTerm.font = LoadUiFont(TERMINAL_FONT_PATH, 36, codepoints.data(), (int)codepoints.size());
 }
 
 void AddLine(const std::string& line)

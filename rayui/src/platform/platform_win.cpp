@@ -8,6 +8,7 @@
 #include <wincrypt.h>
 #include <shellapi.h>
 #include <powrprof.h>
+#include <dwmapi.h>
 
 #include <mutex>
 #include <thread>
@@ -21,6 +22,7 @@
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "powrprof.lib")
+#pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "user32.lib")
 
 static std::wstring Widen(const std::string& s)
@@ -399,4 +401,24 @@ std::string ShellRead()
     std::string out;
     out.swap(gShell.pending);
     return out;
+}
+
+// ------------------------------------------------------------------------------------
+// Dark title bar
+// ------------------------------------------------------------------------------------
+void SetDarkTitleBar(void* window)
+{
+    HWND hwnd = (HWND)window;
+    if (hwnd == NULL) return;
+
+    BOOL dark = TRUE;
+    // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE; Windows 10 before build 19041 used 19
+    if (FAILED(DwmSetWindowAttribute(hwnd, 20, &dark, sizeof(dark))))
+        DwmSetWindowAttribute(hwnd, 19, &dark, sizeof(dark));
+
+    // Windows 10 keeps the light title bar until the frame is painted again:
+    // switching the "active" look off and back on repaints it right away
+    bool active = (GetActiveWindow() == hwnd);
+    SendMessageW(hwnd, WM_NCACTIVATE, active ? FALSE : TRUE, 0);
+    SendMessageW(hwnd, WM_NCACTIVATE, active ? TRUE : FALSE, 0);
 }

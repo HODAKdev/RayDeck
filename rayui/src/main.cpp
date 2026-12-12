@@ -95,6 +95,7 @@
 #include "core/app.h"
 #include "stores/library.h"
 #include "audio/sound.h"
+#include "platform/platform.h"
 #include "screens/screens.h"
 #include "ui/ui.h"
 
@@ -129,6 +130,7 @@ int main(void)
     InitWindow(SCREEN_W, SCREEN_H, WINDOW_NAME);
     SetWindowMinSize(640, 360);     // Do not allow the window to become tiny
     SetExitKey(KEY_NULL);           // Disable the default "ESC closes the window" behaviour
+    SetDarkTitleBar(GetWindowHandle());   // Black title bar instead of the white one
     SetTargetFPS(60);
     HideCursor();
 
@@ -141,8 +143,7 @@ int main(void)
     for (int c = 160; c <= 383; c++) codepoints.push_back(c);
     const int symbols[] = { 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x2122 };
     for (int c : symbols) codepoints.push_back(c);
-    gFont = LoadFontEx(FONT_PATH, FONT_LOAD_SIZE, codepoints.data(), (int)codepoints.size());
-    SetTextureFilter(gFont.texture, TEXTURE_FILTER_BILINEAR);   // Smooth scaling
+    gFont = LoadUiFont(FONT_PATH, FONT_LOAD_SIZE, codepoints.data(), (int)codepoints.size());
 
     // --- Games, themes, profiles, settings and particles -------------------------------
     App app;

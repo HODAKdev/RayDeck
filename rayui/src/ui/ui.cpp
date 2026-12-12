@@ -280,3 +280,30 @@ void UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color co
 {
     DrawTextEx(gFont, text, Vector2{ (float)x, roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);
 }
+
+// Loads a TTF so that it stays smooth when drawn much smaller than "size": the glyph
+// atlas gets wide padding (so the smaller mipmap levels do not mix neighbouring glyphs)
+// and mipmaps with trilinear filtering. raylib's LoadFontEx has neither, which makes a
+// 128 px font drawn at 16 px look jagged / pixelated.
+Font LoadUiFont(const char* path, int size, const int* codepoints, int count)
+{
+    Font font = { 0 };
+    int dataSize = 0;
+    unsigned char* data = LoadFileData(path, &dataSize);
+    if (data == NULL) return GetFontDefault();
+
+    font.baseSize = size;
+    font.glyphCount = count;
+    font.glyphPadding = size / 8;               // 16 px at 128: still 2 px at 1/8 size
+    font.glyphs = LoadFontData(data, dataSize, size, codepoints, count, FONT_DEFAULT, &font.glyphCount);
+    UnloadFileData(data);
+    if (font.glyphs == NULL) return GetFontDefault();
+
+    Image atlas = GenImageFontAtlas(font.glyphs, &font.recs, font.glyphCount, size, font.glyphPadding, 0);
+    font.texture = LoadTextureFromImage(atlas);
+    UnloadImage(atlas);
+
+    GenTextureMipmaps(&font.texture);
+    SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
+    return font;
+}

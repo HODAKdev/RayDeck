@@ -5,6 +5,10 @@
 // The UI font used for all text (loaded in main() after the window is created)
 extern Font gFont;
 
+// Loads a TTF that stays smooth when drawn smaller than "size" (mipmaps + padded atlas).
+// Falls back to raylib's default font when the file is missing.
+Font LoadUiFont(const char* path, int size, const int* codepoints, int count);
+
 // Draws text with the custom UI font (same arguments as raylib's DrawText)
 void UiText(const char* text, int x, int y, int fontSize, Color color);
 

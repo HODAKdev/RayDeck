@@ -49,3 +49,6 @@ bool        ShellRunning();
 void        ShellWrite(const std::string& text);
 std::string ShellRead();                        // New output, "" when there is none (never blocks)
 const char* ShellName();                        // Shown in the terminal title, e.g. "cmd.exe"
+
+// Dark window title bar (Windows 10 2004+ / 11). "window" is raylib's GetWindowHandle().
+void SetDarkTitleBar(void* window);
