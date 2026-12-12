@@ -149,6 +149,7 @@
     <ClCompile Include="src\screens\power_menu.cpp" />
     <ClCompile Include="src\screens\screen_details.cpp" />
     <ClCompile Include="src\screens\screen_game.cpp" />
+    <ClCompile Include="src\screens\screen_licenses.cpp" />
     <ClCompile Include="src\screens\screen_menu.cpp" />
     <ClCompile Include="src\screens\screen_new_avatar.cpp" />
     <ClCompile Include="src\screens\screen_new_profile.cpp" />

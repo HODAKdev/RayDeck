@@ -10,9 +10,10 @@
 #include <math.h>
 #include <stdio.h>
 
-// Fixed options + one row per game store + "Delete profile" at the end
-static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 1; }
+// Fixed options + one row per game store + "Delete profile" + "Licenses" at the end
+static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 2; }
 static int DeleteRow(void) { return SETTINGS_BASE_COUNT + StoreCount(); }
+static int LicensesRow(void) { return DeleteRow() + 1; }
 
 // 1 = fully inside the visible part of the list, fading to 0 while it scrolls out (top or bottom)
 static float Visibility(Rectangle r)
@@ -100,6 +101,12 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         app.screen = SCREEN_MENU;
         app.fade = 1.0f;
     }
+    else if (dir > 0 && app.settingsSel == LicensesRow())
+    {
+        PlayUiSound(SND_SELECT);
+        OpenLicensesScreen(app);
+    }
+    else if (dir != 0 && app.settingsSel == LicensesRow()) { }   // LEFT: nothing
     else if (dir > 0 && app.settingsSel == DeleteRow())
     {
         // Delete the profile: the first press asks, the second (within 3 s) deletes
@@ -260,7 +267,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
             break;
         default:
-        if (i == DeleteRow())
+        if (i == LicensesRow())
+        {
+            snprintf(label, sizeof(label), "Licenses");
+            snprintf(sub, sizeof(sub), "Libraries, sounds, icons and pictures used by the launcher");
+            snprintf(value, sizeof(value), "Show  >");
+        }
+        else if (i == DeleteRow())
         {
             snprintf(label, sizeof(label), "Delete profile");
             snprintf(sub, sizeof(sub), "Removes %s with its store logins and favorites", app.activeProfile >= 0 ? app.profiles[app.activeProfile].name : "this profile");
@@ -301,7 +314,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     }
 
     // Section titles (Clock, Appearance, Sound, Accounts) with a thin line after the text
-    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "ACCOUNTS" };
+    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "ACCOUNTS", "ABOUT" };
     for (int s = 0; s < SETTINGS_SECTIONS; s++)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)

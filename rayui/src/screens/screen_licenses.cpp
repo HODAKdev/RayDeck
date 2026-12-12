@@ -1,0 +1,132 @@
+// Licenses of the libraries and assets the launcher uses. The text is read from
+// LICENSES_FILE (data/licenses.txt), so it can be edited without building again:
+//   "# Name"  starts a new entry (big title)
+//   http...   lines are links (drawn in the accent color)
+//   anything else is plain text, an empty line is a small gap
+
+#include "screens/screens.h"
+#include "audio/sound.h"
+#include "ui/ui.h"
+
+#include <math.h>
+#include <string>
+#include <vector>
+
+namespace {
+
+const float kTop = 112.0f, kBottom = 668.0f;      // Visible part of the text (it scrolls)
+const float kTitleH = 46.0f, kLineH = 22.0f, kGapH = 12.0f;
+
+std::vector<std::string> gLines;
+float gScroll = 0.0f;        // Target scroll position (px)
+float gShown = 0.0f;         // Animated scroll position, chases gScroll
+
+float LineHeight(const std::string& line)
+{
+    if (line.empty()) return kGapH;
+    return line[0] == '#' ? kTitleH : kLineH;
+}
+
+float ContentHeight(void)
+{
+    float h = 0.0f;
+    for (const std::string& l : gLines) h += LineHeight(l);
+    return h;
+}
+
+} // namespace
+
+void OpenLicensesScreen(App& app)
+{
+    gLines.clear();
+    char* text = LoadFileText(LICENSES_FILE);
+    if (text != NULL)
+    {
+        std::string all = text, line;
+        UnloadFileText(text);
+        for (char c : all)
+        {
+            if (c == '\r') continue;
+            if (c == '\n') { gLines.push_back(line); line.clear(); }
+            else line += c;
+        }
+        if (!line.empty()) gLines.push_back(line);
+    }
+    if (gLines.empty()) gLines.push_back("Could not read " LICENSES_FILE);
+
+    gScroll = gShown = 0.0f;
+    app.screen = SCREEN_LICENSES;
+    app.fade = 1.0f;
+}
+
+void UpdateLicensesScreen(App& app, const Frame& f)
+{
+    bool gamepad = IsGamepadAvailable(0);
+
+    // Scrolling: arrows / D-pad (held), stick, page keys, mouse wheel
+    float speed = 0.0f;
+    if (IsKeyDown(KEY_DOWN) || (gamepad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN))) speed += 1.0f;
+    if (IsKeyDown(KEY_UP) || (gamepad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_UP)))     speed -= 1.0f;
+    if (gamepad && fabsf(GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y)) > 0.25f) speed += GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y);
+    gScroll += speed * 600.0f * f.dt;
+    if (IsKeyPressed(KEY_PAGE_DOWN)) gScroll += kBottom - kTop - 60.0f;
+    if (IsKeyPressed(KEY_PAGE_UP))   gScroll -= kBottom - kTop - 60.0f;
+    if (IsKeyPressed(KEY_HOME))      gScroll = 0.0f;
+    if (IsKeyPressed(KEY_END))       gScroll = 1e9f;
+    gScroll -= MouseWheel() * 60.0f;
+
+    float maxScroll = fmaxf(ContentHeight() - (kBottom - kTop), 0.0f);
+    gScroll = fminf(fmaxf(gScroll, 0.0f), maxScroll);
+    gShown += (gScroll - gShown) * fminf(f.dt * 14.0f, 1.0f);
+
+    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
+        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
+    {
+        PlayUiSound(SND_BACK);
+        app.screen = SCREEN_SETTINGS;
+        app.fade = 1.0f;
+    }
+}
+
+void DrawLicensesScreen(const App& app, const Frame& f)
+{
+    DrawGameBackground(app, f);
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+
+    UiText("LICENSES", 60, 40, 28, Fade(WHITE, 0.8f));
+    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
+
+    float y = kTop - gShown;
+    for (const std::string& line : gLines)
+    {
+        float h = LineHeight(line);
+        // Lines fade out at the top and bottom edge of the visible part
+        float vis = fminf(fminf((y + h - kTop) / h, (kBottom - y) / h), 1.0f);
+        if (vis > 0.0f && !line.empty())
+        {
+            if (line[0] == '#')
+            {
+                const char* title = line.c_str() + 1;
+                while (*title == ' ') title++;
+                UiText(title, 60, (int)y + 10, 26, Fade(WHITE, vis));
+            }
+            else if (line.compare(0, 4, "http") == 0)
+                UiText(line.c_str(), 60, (int)y, 16, Fade(Color{ 120, 190, 255, 255 }, 0.9f * vis));
+            else
+                UiText(line.c_str(), 60, (int)y, 16, Fade(WHITE, 0.65f * vis));
+        }
+        y += h;
+    }
+
+    // Scroll bar when the text is longer than the screen
+    float content = ContentHeight(), view = kBottom - kTop;
+    if (content > view)
+    {
+        float barH = view * view / content;
+        float barY = kTop + (view - barH) * (gShown / (content - view));
+        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, kTop, 4.0f, view }, 1.0f, 4, Fade(WHITE, 0.1f));
+        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, barY, 4.0f, barH }, 1.0f, 4, Fade(WHITE, 0.5f));
+    }
+
+    DrawBottomHints("[^][v] Scroll    [ESC] Back");
+}

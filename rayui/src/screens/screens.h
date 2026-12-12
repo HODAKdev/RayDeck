@@ -46,6 +46,11 @@ void OpenStoreLogin(App& app, int store);
 // Called by the library when a login attempt has finished
 void StoreLoginResult(App& app, int store, bool ok, const char* error, int errorField);
 
+// Licenses of the used libraries and assets, read from data/licenses.txt   (screen_licenses.cpp)
+void UpdateLicensesScreen(App& app, const Frame& f);
+void DrawLicensesScreen(const App& app, const Frame& f);
+void OpenLicensesScreen(App& app);
+
 // Loading + running "game"                          (screen_game.cpp)
 void UpdateLoadingScreen(App& app, const Frame& f);
 void DrawLoadingScreen(const App& app, const Frame& f);
