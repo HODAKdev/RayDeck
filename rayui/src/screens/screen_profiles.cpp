@@ -137,4 +137,5 @@ void DrawProfilesScreen(const App& app, const Frame& f)
 
     DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [ENTER] Choose    [ESC] Back    [F11] Fullscreen"
         : "[<][>] Select    [ENTER] Choose    [ESC] Quit    [F11] Fullscreen");
+    DrawToast(app.toastText, app.toastTimer);      // "Profile ... deleted"
 }

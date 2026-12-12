@@ -166,3 +166,32 @@ bool GameInFilter(const App& app, const Game& g)
     default:               return true;
     }
 }
+
+// ------------------------------------------------------------------------------------
+// Deleting the logged in profile
+// ------------------------------------------------------------------------------------
+void AppDeleteActiveProfile(App& app)
+{
+    int idx = app.activeProfile;
+    if (idx < 0 || idx >= app.profileCount) return;
+
+    // Store logins and cached libraries of this profile (the files are named after the
+    // profile, a new profile with the same name must not get them)
+    for (int s = 0; s < StoreCount(); s++)
+        if (app.stores[s].account.connected) LibraryDisconnect(app, s);
+
+    char name[sizeof(app.profiles[idx].name)];
+    snprintf(name, sizeof(name), "%s", app.profiles[idx].name);
+
+    for (int i = idx; i < app.profileCount - 1; i++) app.profiles[i] = app.profiles[i + 1];
+    app.profileCount--;
+    memset(&app.profiles[app.profileCount], 0, sizeof(Profile));
+    SaveProfiles(app.profiles, app.profileCount);
+
+    app.activeProfile = -1;
+    app.profileSel = 0;
+    snprintf(app.toastText, sizeof(app.toastText), "Profile %s deleted", name);
+    app.toastTimer = 2.5f;
+    app.screen = SCREEN_PROFILES;
+    app.fade = 1.0f;
+}

@@ -102,6 +102,7 @@ struct App
     StoreAccount loginAccount;           // Values typed so far
     int          disconnectStore = -1;   // Store waiting for the second press to disconnect
     float        disconnectTimer = 0.0f;
+    float        deleteProfileTimer = 0.0f;  // > 0: waiting for the second press to delete the profile
 };
 
 // Per-frame values shared by the update and draw code of every screen
@@ -129,6 +130,9 @@ void AppSaveActive(App& app);
 
 // Creates the new profile (name in input.text, "pin" = NULL for no PIN) and logs it in
 void AppCreateProfile(App& app, const char* pin);
+
+// Deletes the logged in profile with its store logins and goes to "Who's playing?"
+void AppDeleteActiveProfile(App& app);
 
 // Moves the background colors towards the selected game's cover colors (call once per frame)
 void AppUpdateBackground(App& app, const Frame& f);

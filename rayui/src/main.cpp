@@ -204,6 +204,7 @@ int main(void)
         if (app.toastTimer > 0.0f) { app.toastTimer -= f.dt;   if (app.toastTimer < 0.0f) app.toastTimer = 0.0f; }
         if (app.pinShake > 0.0f) { app.pinShake -= f.dt * 2.0f; if (app.pinShake < 0.0f)  app.pinShake = 0.0f; }
         if (app.disconnectTimer > 0.0f) { app.disconnectTimer -= f.dt; if (app.disconnectTimer < 0.0f) app.disconnectTimer = 0.0f; }
+        if (app.deleteProfileTimer > 0.0f) { app.deleteProfileTimer -= f.dt; if (app.deleteProfileTimer < 0.0f) app.deleteProfileTimer = 0.0f; }
 
         // Smooth scrolling: the animated position chases the selected index
         app.scroll += (app.selected - app.scroll) * 10.0f * f.dt;

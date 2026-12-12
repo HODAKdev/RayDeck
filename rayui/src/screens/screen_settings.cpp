@@ -10,8 +10,9 @@
 #include <math.h>
 #include <stdio.h>
 
-// Fixed options + one row per game store
-static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount(); }
+// Fixed options + one row per game store + "Delete profile" at the end
+static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 1; }
+static int DeleteRow(void) { return SETTINGS_BASE_COUNT + StoreCount(); }
 
 // 1 = fully inside the visible part of the list, fading to 0 while it scrolls out (top or bottom)
 static float Visibility(Rectangle r)
@@ -99,6 +100,22 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         app.screen = SCREEN_MENU;
         app.fade = 1.0f;
     }
+    else if (dir > 0 && app.settingsSel == DeleteRow())
+    {
+        // Delete the profile: the first press asks, the second (within 3 s) deletes
+        if (app.deleteProfileTimer > 0.0f)
+        {
+            PlayUiSound(SND_BACK);
+            app.deleteProfileTimer = 0.0f;
+            AppDeleteActiveProfile(app);
+        }
+        else
+        {
+            PlayUiSound(SND_SELECT);
+            app.deleteProfileTimer = 3.0f;
+        }
+    }
+    else if (dir != 0 && app.settingsSel == DeleteRow()) { }     // LEFT on the delete row: nothing
     else if (dir != 0 && app.settingsSel >= SETTINGS_BASE_COUNT)
     {
         if (dir > 0)
@@ -243,6 +260,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
             break;
         default:
+        if (i == DeleteRow())
+        {
+            snprintf(label, sizeof(label), "Delete profile");
+            snprintf(sub, sizeof(sub), "Removes %s with its store logins and favorites", app.activeProfile >= 0 ? app.profiles[app.activeProfile].name : "this profile");
+            snprintf(value, sizeof(value), "%s", app.deleteProfileTimer > 0.0f ? "Press again to delete" : "Delete  >");
+        }
+        else
         {
             int               s = i - SETTINGS_BASE_COUNT;
             const GameStore*  store = GetStore(s);
