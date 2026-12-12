@@ -291,7 +291,17 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // Active profile: name + colored avatar
     const Profile* activeP = &app.profiles[app.activeProfile];
-    int nameX = clockX - 40 - UiMeasure(activeP->name, 22);
+    // Left of the whole clock block: the wider of the clock and the date, and at least the
+    // width of a full time ("00:00" / "00:00 PM") so the name does not jump as the time changes
+    int blockW = UiMeasure(clockText, 28);
+    int fullW  = UiMeasure(app.settings.use24h ? "00:00" : "00:00 PM", 28);
+    if (fullW > blockW) blockW = fullW;
+    if (app.settings.showDate)
+    {
+        int dateW = UiMeasure(FormatDate(&tmInfo), 16);
+        if (dateW > blockW) blockW = dateW;
+    }
+    int nameX = clockRight - blockW - 36 - UiMeasure(activeP->name, 22);
     UiTextMiddle(activeP->name, nameX, TOPBAR_CY, 22, Fade(WHITE, 0.8f));
     DrawCircle(nameX - 30, (int)TOPBAR_CY, 16, activeP->color);
     {
