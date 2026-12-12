@@ -64,6 +64,7 @@
 #define HINT_KEYBOARD_ICONS_DIR "data/icons/inputs/Keyboard & Mouse/Double"   // 128 px icons
 #define HINT_XBOX_ICONS_DIR     "data/icons/inputs/Xbox Series/Double"
 #define HINT_ICONS_OUTLINE 0      // 0 = filled white icons, 1 = outlined icons
+#define HINT_ICONS_FORCE   0      // Debug: 0 = by the device used last, 1 = always keyboard, 2 = always Xbox
 #define WINDOW_NAME "RayDeck"
 
 // Font settings

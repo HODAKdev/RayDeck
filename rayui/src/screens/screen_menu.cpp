@@ -128,16 +128,6 @@ void UpdateMenuScreen(App& app, const Frame& f)
         PlayUiSound(SND_TAB);
     }
 
-    // Cycle color theme
-    if (IsKeyPressed(KEY_T))
-    {
-        app.themeIndex = (app.themeIndex + 1) % app.themeCount;
-        snprintf(app.toastText, sizeof(app.toastText), "Theme: %s", app.themes[app.themeIndex].name);
-        app.toastTimer = 1.5f;
-        PlayUiSound(SND_TOGGLE);
-        AppSaveActive(app);
-    }
-
     // Switch profile (saves the data of the current one first)
     if (IsKeyPressed(KEY_P) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT)))
     {
@@ -446,8 +436,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Controls hint ----------------------------------------------------
-    DrawHintBar("[<][>] Select  [ENTER] Open  [F|button_y] Favorite  [TAB|rb] Filter  [T] Theme  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power",
-        SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+    DrawBottomHints("[<][>] Select  [ENTER] Open  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power");
 
     // ----- Power menu (dims everything above) + toast notification ------------
     DrawPowerMenu(app, f);

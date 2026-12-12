@@ -298,7 +298,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     if (app.settingsScroll < maxScroll - 0.5f)
         DrawTriangle(Vector2{ cx - 10, 662 }, Vector2{ cx, 670 }, Vector2{ cx + 10, 662 }, Fade(WHITE, 0.6f));
 
-    DrawHintBar("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back", SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+    DrawBottomHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back");
 
     DrawToast(app.toastText, app.toastTimer);
 }

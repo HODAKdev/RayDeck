@@ -180,6 +180,5 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
     else
         DrawTextCentered("Pictures by DiceBear (dicebear.com)", SCREEN_W / 2, 604, 14, Fade(WHITE, 0.35f));
 
-    DrawHintBar("[ARROWS] Move    [ENTER] Choose    [R|button_y] New pictures    [ESC] Back",
-        SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+    DrawBottomHints("[ARROWS] Move    [ENTER] Choose    [R|button_y] New pictures    [ESC] Back");
 }

@@ -129,6 +129,10 @@ bool SplitHint(const std::string& s, std::vector<Piece>& out)
 
 void UpdateInputDevice(void)
 {
+#if HINT_ICONS_FORCE
+    gGamepadUsed = (HINT_ICONS_FORCE == 2);    // Debug switch in config.h
+    return;
+#endif
     // At start: gamepad icons if a gamepad is connected
     static bool started = false;
     if (!started) { started = true; gGamepadUsed = IsGamepadAvailable(0); }
@@ -146,10 +150,12 @@ void UpdateInputDevice(void)
 
 bool GamepadUsed(void) { return gGamepadUsed; }
 
-void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color)
+namespace {
+
+// All pieces of a hint bar text; hints are separated by 2+ spaces, the hidden ones are
+// left out together with their gap
+void BuildPieces(const char* text, std::vector<Piece>& pieces)
 {
-    // Hints are separated by 2+ spaces; the hidden ones are left out with their gap
-    std::vector<Piece> pieces;
     // On the gamepad "[<][>]" / "[^][v]" are one D-pad picture with both directions
     std::string s = text;
     if (gGamepadUsed)
@@ -175,29 +181,36 @@ void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color
         }
         pos = next;
     }
+}
 
-    // The key drawing fills about 3/4 of the icon picture, so the icon is drawn larger
-    // than the text to make the key itself about as tall as the letters
-    float iconSize = fontSize * 1.6f;
-    float overlap = iconSize * 0.12f;          // Empty border of the picture, pulled closer to the text
-    float middle = y + fontSize * 0.55f;
+// The key drawing fills about 3/4 of the icon picture, so the icon is drawn larger than
+// the text to make the key itself about as tall as the letters
+float IconSize(int fontSize) { return fontSize * 1.6f; }
+float IconOverlap(int fontSize) { return IconSize(fontSize) * 0.12f; }  // Empty border of the picture
+float IconGap(int fontSize) { return fontSize * 0.25f; }                // Between two keys ([<][>])
 
-    float iconGap = fontSize * 0.25f;          // Between two keys next to each other ([<][>])
-
+float PiecesWidth(const std::vector<Piece>& pieces, int fontSize)
+{
     float width = 0.0f;
     for (size_t i = 0; i < pieces.size(); i++)
     {
-        if (pieces[i].icon && i > 0 && pieces[i - 1].icon) width += iconGap;
-        width += pieces[i].icon ? iconSize - 2.0f * overlap : (float)UiMeasure(pieces[i].text.c_str(), fontSize);
+        if (pieces[i].icon && i > 0 && pieces[i - 1].icon) width += IconGap(fontSize);
+        width += pieces[i].icon ? IconSize(fontSize) - 2.0f * IconOverlap(fontSize)
+                                : (float)UiMeasure(pieces[i].text.c_str(), fontSize);
     }
+    return width;
+}
 
-    float x = centerX - width / 2.0f;
+// Draws the pieces starting at x, all centered on the line "middle"
+void DrawPieces(const std::vector<Piece>& pieces, float x, float middle, int fontSize, Color color)
+{
+    float iconSize = IconSize(fontSize), overlap = IconOverlap(fontSize);
     for (size_t i = 0; i < pieces.size(); i++)
     {
         const Piece& p = pieces[i];
         if (p.icon)
         {
-            if (i > 0 && pieces[i - 1].icon) x += iconGap;
+            if (i > 0 && pieces[i - 1].icon) x += IconGap(fontSize);
             DrawTexturePro(*p.icon, Rectangle{ 0, 0, (float)p.icon->width, (float)p.icon->height },
                 Rectangle{ x - overlap, middle - iconSize / 2.0f, iconSize, iconSize }, Vector2{ 0, 0 }, 0.0f, color);
             x += iconSize - 2.0f * overlap;
@@ -208,4 +221,30 @@ void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color
             x += UiMeasure(p.text.c_str(), fontSize);
         }
     }
+}
+
+} // namespace
+
+void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color)
+{
+    std::vector<Piece> pieces;
+    BuildPieces(text, pieces);
+    DrawPieces(pieces, centerX - PiecesWidth(pieces, fontSize) / 2.0f, y + fontSize * 0.55f, fontSize, color);
+}
+
+void DrawBottomHints(const char* text, float alpha)
+{
+    if (alpha <= 0.0f) return;
+
+    // Dark strip at the bottom: from transparent to slightly black
+    const float stripH = 110.0f;
+    DrawRectangleGradientV(0, (int)(SCREEN_H - stripH), SCREEN_W, (int)stripH,
+        Fade(BLACK, 0.0f), Fade(BLACK, 0.6f * alpha));
+
+    // Hints in the bottom-right corner
+    const int fontSize = 18;
+    std::vector<Piece> pieces;
+    BuildPieces(text, pieces);
+    float right = SCREEN_W - 40.0f;
+    DrawPieces(pieces, right - PiecesWidth(pieces, fontSize), SCREEN_H - 30.0f, fontSize, Fade(WHITE, 0.7f * alpha));
 }

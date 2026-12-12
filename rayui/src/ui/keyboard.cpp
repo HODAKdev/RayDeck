@@ -245,7 +245,6 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
         }
     }
 
-    DrawHintBar(in.padMode ? "[ARROWS] Move    [ENTER] Press key    [Type] Use real keyboard    [ESC] Cancel"
-        : "[Type] Text    [ENTER] OK    [ARROWS] Use on-screen keys    [ESC] Cancel",
-        SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+    DrawBottomHints(in.padMode ? "[ARROWS] Move    [ENTER] Press key    [Type] Use real keyboard    [ESC] Cancel"
+        : "[Type] Text    [ENTER] OK    [ARROWS] Use on-screen keys    [ESC] Cancel");
 }

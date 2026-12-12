@@ -32,6 +32,8 @@ void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color 
 // is drawn as a keyboard key or Xbox button icon, for the device used last (hints.cpp).
 // "[S|menu] Settings" names the gamepad button; hints without one are hidden on the gamepad.
 void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color);
+// Same hints in the bottom-right corner over a dark strip (black fading up into the picture)
+void DrawBottomHints(const char* text, float alpha = 1.0f);
 void UpdateInputDevice(void);      // Every frame: notices whether keyboard or gamepad is used
 bool GamepadUsed(void);
 

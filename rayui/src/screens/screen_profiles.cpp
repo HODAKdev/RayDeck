@@ -135,7 +135,6 @@ void DrawProfilesScreen(const App& app, const Frame& f)
             (int)c.x, (int)(c.y + r + 22), 26, Fade(WHITE, 0.5f + 0.5f * anim));
     }
 
-    DrawHintBar(app.activeProfile >= 0 ? "[<][>] Select    [ENTER] Choose    [ESC] Back    [F11] Fullscreen"
-        : "[<][>] Select    [ENTER] Choose    [ESC] Quit    [F11] Fullscreen",
-        SCREEN_W / 2, SCREEN_H - 36, 18, Fade(WHITE, 0.55f));
+    DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [ENTER] Choose    [ESC] Back    [F11] Fullscreen"
+        : "[<][>] Select    [ENTER] Choose    [ESC] Quit    [F11] Fullscreen");
 }
