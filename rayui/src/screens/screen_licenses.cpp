@@ -14,7 +14,7 @@
 
 namespace {
 
-const float kTop = 112.0f, kBottom = 668.0f;      // Visible part of the text (it scrolls)
+const float kTop = SETTINGS_LIST_TOP, kBottom = SETTINGS_LIST_BOTTOM;   // Visible part of the text (config.h)
 const float kTitleH = 46.0f, kLineH = 22.0f, kGapH = 12.0f;
 
 std::vector<std::string> gLines;

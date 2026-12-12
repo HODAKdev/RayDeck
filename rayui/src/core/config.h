@@ -34,8 +34,9 @@
 #define SETTINGS_BASE_COUNT 9   // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, screen saver, sounds, volume
 #define SETTINGS_SECTIONS   5   // Groups of the settings list: Clock, Appearance, Sound, Accounts, About
 #define SCREEN_SAVER_OPTIONS 7   // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
-#define SETTINGS_LIST_TOP   112.0f  // Visible area of the settings list (it scrolls when longer)
-#define SETTINGS_LIST_BOTTOM 668.0f
+#define SETTINGS_LIST_TOP   128.0f  // Visible area of the settings list and the licenses (they scroll):
+                                    // below the line under the title ...
+#define SETTINGS_LIST_BOTTOM 628.0f // ... and above the dark strip with the hints at the bottom
 #define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel
                                 // (followed by one row per game store)
 #define GEAR_RADIUS     14.0f   // Size of the settings gear in the top bar
