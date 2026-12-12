@@ -194,7 +194,8 @@ int main(void)
         BuildVisibleList(app, f);
 
         // --- Update background particles ---------------------------------------------
-        UpdateParticles(app.particles, app.settings.particleStyle, f.dt);
+        bool saverShown = UpdateScreenSaver(app, f);     // Black screen after the idle time
+        UpdateParticles(app.particles, ScreenSaverParticleStyle(app), f.dt);
         AvatarsUpdate();         // Finished profile picture downloads
         UpdateInputDevice();     // Keyboard or gamepad icons in the hints
 
@@ -215,8 +216,9 @@ int main(void)
         LibraryUpdateBackdrop(app, f);
 
         // ================================================================================
-        // Input + logic, depends on the current screen
+        // Input + logic, depends on the current screen (none while the screen saver is on)
         // ================================================================================
+        if (!saverShown)
         switch (app.screen)
         {
         case SCREEN_PROFILES:    UpdateProfilesScreen(app, f);   break;
@@ -261,6 +263,8 @@ int main(void)
 
         // Black overlay used for fade-in transitions between screens
         if (app.fade > 0.0f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, app.fade));
+
+        DrawScreenSaver(app, f);        // Over everything, when idle long enough
 
         EndMode2D();
 

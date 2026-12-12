@@ -89,7 +89,7 @@ Vector2 GetGearCenter(void)
 // First option of every section: Clock, Appearance, Sound, Accounts (one row per store)
 static int SectionFirst(int section)
 {
-    static const int fixed[SETTINGS_SECTIONS] = { 0, 2, 6, SETTINGS_BASE_COUNT };
+    static const int fixed[SETTINGS_SECTIONS] = { 0, 2, 7, SETTINGS_BASE_COUNT };
     return fixed[section];
 }
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;

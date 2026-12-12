@@ -105,6 +105,7 @@ typedef struct {
     unsigned char volume;       // UI sound volume 0..10 (10 = full)
     bool         animatedColors; // Background colors slowly drift through the hues
     unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off
+    unsigned char screenSaver;  // Index into kScreenSaverMinutes (0 = off): black screen after that idle time
 } Settings;
 
 // Which screen is currently shown

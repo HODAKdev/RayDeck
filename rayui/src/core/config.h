@@ -31,8 +31,9 @@
 
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
-#define SETTINGS_BASE_COUNT 8   // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, sounds, volume
+#define SETTINGS_BASE_COUNT 9   // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, screen saver, sounds, volume
 #define SETTINGS_SECTIONS   4   // Groups of the settings list: Clock, Appearance, Sound, Accounts
+#define SCREEN_SAVER_OPTIONS 7   // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
 #define SETTINGS_LIST_TOP   112.0f  // Visible area of the settings list (it scrolls when longer)
 #define SETTINGS_LIST_BOTTOM 668.0f
 #define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel

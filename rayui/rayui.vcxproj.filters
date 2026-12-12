@@ -66,6 +66,9 @@
     <ClCompile Include="src\screens\screen_profiles.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\screen_saver.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\screen_settings.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>

@@ -154,6 +154,7 @@
     <ClCompile Include="src\screens\screen_new_profile.cpp" />
     <ClCompile Include="src\screens\screen_pin.cpp" />
     <ClCompile Include="src\screens\screen_profiles.cpp" />
+    <ClCompile Include="src\screens\screen_saver.cpp" />
     <ClCompile Include="src\screens\screen_settings.cpp" />
     <ClCompile Include="src\screens\screen_store_login.cpp" />
     <ClCompile Include="src\stores\library.cpp" />

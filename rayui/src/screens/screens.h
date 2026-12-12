@@ -51,3 +51,10 @@ void UpdateLoadingScreen(App& app, const Frame& f);
 void DrawLoadingScreen(const App& app, const Frame& f);
 void UpdatePlayingScreen(App& app, const Frame& f);
 void DrawPlayingScreen(const App& app, const Frame& f);
+
+// Screen saver: black screen with the particles after some idle time   (screen_saver.cpp)
+// Not a normal screen: it lies over the current one, which stays as it was.
+extern const int kScreenSaverMinutes[SCREEN_SAVER_OPTIONS];   // 0 = off
+bool UpdateScreenSaver(App& app, const Frame& f);   // true = the saver is shown (the screen gets no input)
+int  ScreenSaverParticleStyle(const App& app);      // Particle style to use (bubbles while the saver is on, even if off)
+void DrawScreenSaver(const App& app, const Frame& f);

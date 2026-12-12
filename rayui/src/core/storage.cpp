@@ -12,6 +12,7 @@ void LoadSettings(Settings* s)
     s->use24h = true;
     s->showDate = true;
     s->volume = 8;
+    s->screenSaver = 3;         // 5 minutes
 
     int size = 0;
     unsigned char* data = LoadFileData(SETTINGS_FILE, &size);
@@ -26,6 +27,7 @@ void LoadSettings(Settings* s)
     }
     if (s->volume > 10) s->volume = 10;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
+    if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
 
     UnloadFileData(data);
 }
