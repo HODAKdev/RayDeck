@@ -6,6 +6,7 @@
 #include "core/storage.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
+#include "ui/display.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -178,6 +179,11 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.volume = (unsigned char)v;
             break;
         }
+
+        case 9:     // Resolution: window sizes that fit the monitor + fullscreen (LEFT goes back)
+            app.settings.resolution = (unsigned char)NextResolution(app.settings.resolution, dir);
+            ApplyDisplay(app.settings);
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -268,6 +274,14 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
             break;
+        case 9:
+        {
+            char res[48];
+            ResolutionName(app.settings.resolution, res, sizeof(res));
+            snprintf(label, sizeof(label), "Resolution");
+            snprintf(sub, sizeof(sub), "Size of the window, or fullscreen (also F11)");
+            snprintf(value, sizeof(value), "<  %s  >", res);
+        } break;
         default:
         if (i == LicensesRow())
         {
@@ -316,7 +330,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     }
 
     // Section titles (Clock, Appearance, Sound, Accounts) with a thin line after the text
-    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "ACCOUNTS", "ABOUT" };
+    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "DISPLAY", "ACCOUNTS", "ABOUT" };
     for (int s = 0; s < SETTINGS_SECTIONS; s++)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)

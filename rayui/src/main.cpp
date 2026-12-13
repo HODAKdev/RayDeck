@@ -99,6 +99,8 @@
 #include "screens/screens.h"
 #include "ui/ui.h"
 #include "ui/avatars.h"
+#include "ui/display.h"
+#include "core/storage.h"
 
 #include <math.h>
 #include <vector>
@@ -153,6 +155,7 @@ int main(void)
     // --- Games, themes, profiles, settings and particles -------------------------------
     App app;
     AppInit(app);
+    ApplyDisplay(app.settings);   // Saved window size / fullscreen
     LibraryInit();
     SoundInit();             // UI sounds from data/sounds/<pack> (missing files stay silent)
 
@@ -165,8 +168,15 @@ int main(void)
         f.dt = GetFrameTime();
         f.time = GetTime();
 
-        // Fullscreen toggle (works on every screen)
-        if (IsKeyPressed(KEY_F11)) ToggleFullscreen();
+        // Fullscreen toggle (works on every screen): fullscreen <-> the last window size
+        if (IsKeyPressed(KEY_F11))
+        {
+            static unsigned char lastWindowed = 0;
+            if (app.settings.resolution == RESOLUTION_FULLSCREEN) app.settings.resolution = lastWindowed;
+            else { lastWindowed = app.settings.resolution; app.settings.resolution = RESOLUTION_FULLSCREEN; }
+            SaveSettings(&app.settings);
+            ApplyDisplay(app.settings);
+        }
 
         // --- Window scaling: the UI is designed for SCREEN_W x SCREEN_H and is scaled
         //     to fit the window while keeping the aspect ratio (black bars if needed) ---

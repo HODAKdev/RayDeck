@@ -106,6 +106,7 @@ typedef struct {
     bool         animatedColors; // Background colors slowly drift through the hues
     unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off
     unsigned char screenSaver;  // Index into kScreenSaverMinutes (0 = off): black screen after that idle time
+    unsigned char resolution;   // Window size index, RESOLUTION_FULLSCREEN = fullscreen (ui/display.h)
 } Settings;
 
 // Which screen is currently shown

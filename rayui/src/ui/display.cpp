@@ -1,0 +1,68 @@
+// Window size / fullscreen. Fullscreen is borderless (a window covering the monitor), so
+// the monitor keeps its own resolution and switching is quick and safe.
+
+#include "ui/display.h"
+
+#include <stdio.h>
+
+namespace {
+
+const int kSizes[RESOLUTION_COUNT - 1][2] = {
+    { 1280, 720 }, { 1600, 900 }, { 1920, 1080 }, { 2560, 1440 }, { 3840, 2160 },
+};
+
+// A window size fits when it is smaller than the monitor (the title bar needs some room)
+bool Fits(int index)
+{
+    if (index == RESOLUTION_FULLSCREEN || index == 0) return true;     // 1280 x 720 is always offered
+    int monitor = GetCurrentMonitor();
+    return kSizes[index][0] <= GetMonitorWidth(monitor) && kSizes[index][1] < GetMonitorHeight(monitor);
+}
+
+} // namespace
+
+void ResolutionName(int index, char* out, int outSize)
+{
+    if (index < 0 || index >= RESOLUTION_COUNT) index = 0;
+    int monitor = GetCurrentMonitor();
+    if (index == RESOLUTION_FULLSCREEN)
+        snprintf(out, outSize, "Fullscreen (%d x %d)", GetMonitorWidth(monitor), GetMonitorHeight(monitor));
+    else
+        snprintf(out, outSize, "%d x %d", kSizes[index][0], kSizes[index][1]);
+}
+
+int NextResolution(int index, int dir)
+{
+    for (int step = 0; step < RESOLUTION_COUNT; step++)
+    {
+        index = (index + dir + RESOLUTION_COUNT) % RESOLUTION_COUNT;
+        if (Fits(index)) return index;
+    }
+    return 0;
+}
+
+void ApplyDisplay(const Settings& settings)
+{
+    int  index = (settings.resolution < RESOLUTION_COUNT) ? settings.resolution : 0;
+    bool borderless = IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
+
+    if (index == RESOLUTION_FULLSCREEN)
+    {
+        if (IsWindowFullscreen()) ToggleFullscreen();
+        if (!borderless) ToggleBorderlessWindowed();
+        return;
+    }
+
+    // Window: leave fullscreen first, then set the size and center it on the monitor
+    if (IsWindowFullscreen()) ToggleFullscreen();
+    if (borderless) ToggleBorderlessWindowed();
+    if (IsWindowMaximized()) RestoreWindow();
+    if (!Fits(index)) index = 0;
+
+    int monitor = GetCurrentMonitor();
+    int w = kSizes[index][0], h = kSizes[index][1];
+    SetWindowSize(w, h);
+    Vector2 origin = GetMonitorPosition(monitor);
+    SetWindowPosition((int)origin.x + (GetMonitorWidth(monitor) - w) / 2,
+                      (int)origin.y + (GetMonitorHeight(monitor) - h) / 2);
+}

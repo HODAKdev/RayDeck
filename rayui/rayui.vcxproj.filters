@@ -90,6 +90,9 @@
     <ClCompile Include="src\ui\avatars.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\display.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\hints.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
@@ -138,6 +141,9 @@
       <Filter>src\stores</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\avatars.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\display.h">
       <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\keyboard.h">

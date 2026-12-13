@@ -1,4 +1,5 @@
 #include "core/storage.h"
+#include "ui/display.h"
 #include "ui/ui.h"
 
 #include <ctype.h>
@@ -28,6 +29,7 @@ void LoadSettings(Settings* s)
     if (s->volume > 10) s->volume = 10;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
     if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
+    if (s->resolution >= RESOLUTION_COUNT) s->resolution = 0;
 
     UnloadFileData(data);
 }

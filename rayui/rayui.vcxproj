@@ -162,6 +162,7 @@
     <ClCompile Include="src\stores\store.cpp" />
     <ClCompile Include="src\stores\store_steam.cpp" />
     <ClCompile Include="src\ui\avatars.cpp" />
+    <ClCompile Include="src\ui\display.cpp" />
     <ClCompile Include="src\ui\hints.cpp" />
     <ClCompile Include="src\ui\keyboard.cpp" />
     <ClCompile Include="src\ui\layout.cpp" />
@@ -180,6 +181,7 @@
     <ClInclude Include="src\stores\library.h" />
     <ClInclude Include="src\stores\store.h" />
     <ClInclude Include="src\ui\avatars.h" />
+    <ClInclude Include="src\ui\display.h" />
     <ClInclude Include="src\ui\keyboard.h" />
     <ClInclude Include="src\ui\layout.h" />
     <ClInclude Include="src\ui\ui.h" />
