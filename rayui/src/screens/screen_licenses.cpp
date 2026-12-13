@@ -16,6 +16,7 @@ namespace {
 
 const float kTop = SETTINGS_LIST_TOP, kBottom = SETTINGS_LIST_BOTTOM;   // Visible part of the text (config.h)
 const float kTitleH = 46.0f, kLineH = 22.0f, kGapH = 12.0f;
+const float kTextX = SCREEN_W / 2.0f - 380.0f + 6.0f;   // Left edge of the text: the column of the settings list (760 px wide, centered)
 
 std::vector<std::string> gLines;
 float gScroll = 0.0f;        // Target scroll position (px)
@@ -94,7 +95,7 @@ void DrawLicensesScreen(const App& app, const Frame& f)
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
     UiText("LICENSES", 60, 40, 28, Fade(WHITE, 0.8f));
-    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
+    //DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
 
     float y = kTop - gShown;
     for (const std::string& line : gLines)
@@ -108,12 +109,12 @@ void DrawLicensesScreen(const App& app, const Frame& f)
             {
                 const char* title = line.c_str() + 1;
                 while (*title == ' ') title++;
-                UiText(title, 60, (int)y + 10, 26, Fade(WHITE, vis));
+                UiText(title, (int)kTextX, (int)y + 10, 26, Fade(WHITE, vis));
             }
             else if (line.compare(0, 4, "http") == 0)
-                UiText(line.c_str(), 60, (int)y, 16, Fade(Color{ 120, 190, 255, 255 }, 0.9f * vis));
+                UiText(line.c_str(), (int)kTextX, (int)y, 16, Fade(Color{ 120, 190, 255, 255 }, 0.9f * vis));
             else
-                UiText(line.c_str(), 60, (int)y, 16, Fade(WHITE, 0.65f * vis));
+                UiText(line.c_str(), (int)kTextX, (int)y, 16, Fade(WHITE, 0.65f * vis));
         }
         y += h;
     }
