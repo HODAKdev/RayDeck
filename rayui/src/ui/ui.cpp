@@ -146,29 +146,36 @@ static void SpawnParticle(Particle& p, int style, bool anywhere)
 // draw e.g. raindrop lengths (12-28 px) as bubble sizes
 static int gSpawnedStyle = -1;
 
-// Parallax: how far the UI in front has scrolled (px), the particles follow a bit
+// Parallax: how far the UI in front has scrolled since the last UpdateParticles (px)
 static float gParallaxX = 0.0f, gParallaxY = 0.0f;
-
 static bool  gParallaxOn = true;
 
 void SetParallaxEnabled(bool on) { gParallaxOn = on; }
 
-// While parallax is off the offset just stops growing (the particles do not jump back)
 void ParticlesParallax(float dx, float dy) { if (gParallaxOn) { gParallaxX += dx; gParallaxY += dy; } }
 
-// Parallax position of a particle: closer ones move more with the UI, far ones less, so the
-// background looks deep. Bubbles and snowflakes: bigger = closer. Rain (size = streak
-// length): a fixed depth per drop. Wrapped around the edges so no particle gets lost.
-static Vector2 ParallaxPos(const Particle& p, int index, int style)
+// Moves the particles by the parallax: closer ones move more with the UI, far ones less, so
+// the background looks deep. Bubbles and snowflakes: bigger = closer. Rain (size = streak
+// length): a fixed depth per drop. The real position is moved (not only the drawing), so
+// the respawn at the screen edge happens where the particle is really seen. Wrapped around
+// the edges so none get lost.
+static void ApplyParallax(Particle* particles, int count, int style)
 {
-    float depth = (style == PARTICLES_RAIN) ? 0.25f + 0.45f * ((index * 37) % 100) / 100.0f
-                                            : fminf(0.15f + 0.08f * p.size, 0.75f);
-    float spanX = SCREEN_W + 60.0f, spanY = SCREEN_H + 60.0f;
-    float x = fmodf(p.pos.x - gParallaxX * depth + 30.0f, spanX);
-    float y = fmodf(p.pos.y - gParallaxY * depth + 30.0f, spanY);
-    if (x < 0.0f) x += spanX;
-    if (y < 0.0f) y += spanY;
-    return Vector2{ x - 30.0f, y - 30.0f };
+    if (gParallaxX == 0.0f && gParallaxY == 0.0f) return;
+    const float spanX = SCREEN_W + 60.0f, spanY = SCREEN_H + 60.0f;
+    for (int i = 0; i < count; i++)
+    {
+        Particle& p = particles[i];
+        float depth = (style == PARTICLES_RAIN) ? 0.25f + 0.45f * ((i * 37) % 100) / 100.0f
+                                                : fminf(0.15f + 0.08f * p.size, 0.75f);
+        p.pos.x -= gParallaxX * depth;
+        p.pos.y -= gParallaxY * depth;
+        while (p.pos.x < -30.0f)          p.pos.x += spanX;
+        while (p.pos.x >= SCREEN_W + 30.0f) p.pos.x -= spanX;
+        while (p.pos.y < -30.0f)          p.pos.y += spanY;
+        while (p.pos.y >= SCREEN_H + 30.0f) p.pos.y -= spanY;
+    }
+    gParallaxX = gParallaxY = 0.0f;
 }
 
 void UpdateParticles(Particle* particles, int style, float dt)
@@ -179,6 +186,7 @@ void UpdateParticles(Particle* particles, int style, float dt)
         for (int i = 0; i < count; i++) SpawnParticle(particles[i], style, true);
         gSpawnedStyle = style;
     }
+    ApplyParallax(particles, count, style);
 
     for (int i = 0; i < count; i++)
     {
@@ -211,8 +219,7 @@ void DrawParticles(const Particle* particles, double time, int style, float alph
     int count = ParticleCountOf(style);
     for (int i = 0; i < count; i++)
     {
-        Particle p = particles[i];
-        p.pos = ParallaxPos(p, i, style);
+        const Particle& p = particles[i];
         switch (style)
         {
         case PARTICLES_RAIN:    // Thin streak along the falling direction
