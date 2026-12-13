@@ -16,6 +16,9 @@ void LibraryShutdown(App& app);
 // Loads the store logins and cached libraries of the active profile and starts syncing
 void LibraryLoadProfile(App& app);
 
+// Forgets the store logins and games of the active profile (log out), the files stay
+void LibraryUnloadProfile(App& app);
+
 // Writes the store logins, favorites and cached libraries of the active profile
 void LibrarySaveProfile(App& app);
 

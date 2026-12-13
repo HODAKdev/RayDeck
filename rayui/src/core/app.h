@@ -134,5 +134,9 @@ void AppCreateProfile(App& app, const char* pin);
 // Deletes the logged in profile with its store logins and goes to "Who's playing?"
 void AppDeleteActiveProfile(App& app);
 
+// Saves and logs out the active profile, then shows "Who's playing?" (a locked profile
+// needs its PIN again)
+void AppLogout(App& app);
+
 // Moves the background colors towards the selected game's cover colors (call once per frame)
 void AppUpdateBackground(App& app, const Frame& f);

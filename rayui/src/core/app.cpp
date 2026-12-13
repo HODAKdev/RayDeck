@@ -195,3 +195,17 @@ void AppDeleteActiveProfile(App& app)
     app.screen = SCREEN_PROFILES;
     app.fade = 1.0f;
 }
+
+// ------------------------------------------------------------------------------------
+// Logging out (switch profile)
+// ------------------------------------------------------------------------------------
+void AppLogout(App& app)
+{
+    if (app.activeProfile < 0) return;
+    AppSaveActive(app);
+    LibraryUnloadProfile(app);
+    app.profileSel = app.activeProfile;     // Highlight the profile that was just used
+    app.activeProfile = -1;
+    app.screen = SCREEN_PROFILES;
+    app.fade = 1.0f;
+}

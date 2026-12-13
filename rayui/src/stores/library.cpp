@@ -940,6 +940,16 @@ void LibraryLoadProfile(App& app)
     for (int s = 0; s < StoreCount(); s++) LibraryRefresh(app, s);
 }
 
+void LibraryUnloadProfile(App& app)
+{
+    for (int s = 0; s < StoreCount(); s++)
+    {
+        gStoreGen[s]++;                     // Drop results that are still on the way
+        app.stores[s] = StoreState();
+    }
+    RebuildGames(app);                      // No games until the next login
+}
+
 void LibrarySaveProfile(App& app)
 {
     if (app.activeProfile < 0) return;

@@ -128,14 +128,12 @@ void UpdateMenuScreen(App& app, const Frame& f)
         PlayUiSound(SND_TAB);
     }
 
-    // Switch profile (saves the data of the current one first)
+    // Switch profile: logs out (saves first), a locked profile needs its PIN again
     if (IsKeyPressed(KEY_P) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT)))
     {
         PlayUiSound(SND_BACK);
-        AppSaveActive(app);
-        app.profileSel = app.activeProfile;
-        app.screen = SCREEN_PROFILES;
-        app.fade = 1.0f;
+        AppLogout(app);
+        return;
     }
     // Open the settings screen
     else if (openSettings)

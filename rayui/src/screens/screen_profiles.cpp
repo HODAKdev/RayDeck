@@ -78,8 +78,9 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     else if (IsKeyPressed(KEY_ESCAPE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
     {
+        // Only goes back when somebody is still logged in; after a log out (switch profile)
+        // ESC does nothing, a profile has to be chosen (and unlocked) again
         if (app.activeProfile >= 0) { PlayUiSound(SND_BACK); app.screen = SCREEN_MENU; app.fade = 1.0f; }
-        else app.running = false;
     }
 }
 
@@ -136,6 +137,6 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     }
 
     DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [ENTER] Choose    [ESC] Back"
-        : "[<][>] Select    [ENTER] Choose    [ESC] Quit");
+        : "[<][>] Select    [ENTER] Choose");
     DrawToast(app.toastText, app.toastTimer);      // "Profile ... deleted"
 }

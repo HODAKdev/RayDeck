@@ -58,9 +58,7 @@ static void RunPowerItem(App& app, int item)
     case PW_SWITCH_PROFILE:
         ClosePowerMenu(app);
         app.powerAnim = 0.0f;
-        app.profileSel = app.activeProfile;
-        app.screen = SCREEN_PROFILES;
-        app.fade = 1.0f;
+        AppLogout(app);         // A locked profile needs its PIN again
         break;
 
     case PW_SLEEP:
