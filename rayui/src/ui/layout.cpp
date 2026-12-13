@@ -127,10 +127,10 @@ Vector2 GetPowerCenter(void)
     return Vector2{ gear.x - GEAR_RADIUS - 24.0f - POWER_RADIUS, gear.y };
 }
 
-Rectangle GetPowerItemRect(int index)
+Rectangle GetPowerItemRect(int index, int count)
 {
     const float w = 460.0f, h = 60.0f, gap = 10.0f;
-    float total = POWER_ITEM_COUNT * h + (POWER_ITEM_COUNT - 1) * gap;
+    float total = count * h + (count - 1) * gap;
     float top = (SCREEN_H - total) / 2.0f + 30.0f;     // Room for the title above
     return Rectangle{ (SCREEN_W - w) / 2.0f, top + index * (h + gap), w, h };
 }

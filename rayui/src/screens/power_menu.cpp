@@ -1,7 +1,7 @@
-// Power menu: opened from the power icon in the top bar of the main menu (or ESC).
+// Power menu: opened from the power icon in the top bar of the main menu (or ESC), and with
+// ESC on "Who's playing?" when nobody is logged in (then without "Switch profile").
 // The menu behind it is dimmed; the user picks switch profile, sleep, restart,
 // shut down or close launcher. Restart and shut down need a second press.
-
 #include "screens/screens.h"
 #include "ui/layout.h"
 #include "audio/sound.h"
@@ -24,10 +24,21 @@ static const char* kPowerHints[POWER_ITEM_COUNT] = {
 
 static bool NeedsConfirm(int item) { return item == PW_RESTART || item == PW_SHUTDOWN; }
 
+// Nobody logged in (opened on "Who's playing?"): there is no profile to switch, the menu
+// starts at Sleep
+static int FirstItem(const App& app) { return app.activeProfile < 0 ? PW_SLEEP : PW_SWITCH_PROFILE; }
+
+// Rectangle of an item; the shown items are centered together
+static Rectangle ItemRect(const App& app, int item)
+{
+    int first = FirstItem(app);
+    return GetPowerItemRect(item - first, POWER_ITEM_COUNT - first);
+}
+
 void OpenPowerMenu(App& app)
 {
     app.powerOpen = true;
-    app.powerSel = PW_SWITCH_PROFILE;
+    app.powerSel = FirstItem(app);
     app.powerConfirm = -1;
     app.powerConfirmTimer = 0.0f;
     PlayUiSound(SND_SELECT);
@@ -104,7 +115,7 @@ void UpdatePowerMenu(App& app, const Frame& f)
     bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
     bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
     int  oldSel = app.powerSel;
-    if (up && app.powerSel > 0)                     app.powerSel--;
+    if (up && app.powerSel > FirstItem(app))      app.powerSel--;
     if (down && app.powerSel < POWER_ITEM_COUNT - 1) app.powerSel++;
 
     bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
@@ -115,9 +126,9 @@ void UpdatePowerMenu(App& app, const Frame& f)
     if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked())
     {
         bool onItem = false;
-        for (int i = 0; i < POWER_ITEM_COUNT; i++)
+        for (int i = FirstItem(app); i < POWER_ITEM_COUNT; i++)
         {
-            if (!CheckCollisionPointRec(f.mouse, GetPowerItemRect(i))) continue;
+            if (!CheckCollisionPointRec(f.mouse, ItemRect(app, i))) continue;
             onItem = true;
             app.powerSel = i;
             if (MouseClicked()) confirm = true;
@@ -156,14 +167,14 @@ void DrawPowerMenu(const App& app, const Frame& f)
     float slide = (1.0f - a) * 24.0f;
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
 
-    Rectangle first = GetPowerItemRect(0);
+    Rectangle first = ItemRect(app, FirstItem(app));
     Vector2   iconPos = { SCREEN_W / 2.0f - 50.0f, first.y - 44.0f + slide };
     DrawPowerIcon(iconPos, 13.0f, Fade(WHITE, 0.9f * a));
     UiText("POWER", (int)iconPos.x + 26, (int)(iconPos.y - 14), 28, Fade(WHITE, 0.9f * a));
 
-    for (int i = 0; i < POWER_ITEM_COUNT; i++)
+    for (int i = FirstItem(app); i < POWER_ITEM_COUNT; i++)
     {
-        Rectangle r = GetPowerItemRect(i);
+        Rectangle r = ItemRect(app, i);
         r.y += slide;
         bool  sel = (i == app.powerSel);
         bool  asking = (i == app.powerConfirm);
@@ -192,6 +203,5 @@ void DrawPowerMenu(const App& app, const Frame& f)
         else UiText(kPowerHints[i], (int)r.x + 28, (int)r.y + 36, 15, dimColor);
     }
 
-    Rectangle last = GetPowerItemRect(POWER_ITEM_COUNT - 1);
     DrawBottomHints("[^][v] Move    [ENTER] Select    [ESC] Cancel", a);
 }

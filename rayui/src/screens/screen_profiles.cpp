@@ -13,6 +13,14 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     int  tileCount = ProfileTileCount(app.profileCount);
     if (app.profileSel >= tileCount) app.profileSel = tileCount - 1;
 
+    // Power menu (ESC while nobody is logged in): fades in / out, gets all input while open
+    app.powerAnim += ((app.powerOpen ? 1.0f : 0.0f) - app.powerAnim) * (1.0f - expf(-f.dt * 14.0f));
+    if (app.powerOpen)
+    {
+        UpdatePowerMenu(app, f);
+        return;
+    }
+
     // Move the highlight between the tiles
     bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
     bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
@@ -78,9 +86,10 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     else if (IsKeyPressed(KEY_ESCAPE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
     {
-        // Only goes back when somebody is still logged in; after a log out (switch profile)
-        // ESC does nothing, a profile has to be chosen (and unlocked) again
+        // Somebody still logged in: back to the menu. Nobody: the power menu (sleep, shut
+        // down, close the launcher); the locked profile stays locked
         if (app.activeProfile >= 0) { PlayUiSound(SND_BACK); app.screen = SCREEN_MENU; app.fade = 1.0f; }
+        else OpenPowerMenu(app);
     }
 }
 
@@ -137,6 +146,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     }
 
     DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [ENTER] Choose    [ESC] Back"
-        : "[<][>] Select    [ENTER] Choose");
+        : "[<][>] Select    [ENTER] Choose    [ESC] Power");
+    DrawPowerMenu(app, f);                          // Over everything when open
     DrawToast(app.toastText, app.toastTimer);      // "Profile ... deleted"
 }

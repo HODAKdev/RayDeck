@@ -36,7 +36,7 @@ Vector2 GetGearCenter(void);
 Vector2 GetPowerCenter(void);
 
 // Rows of the power menu (centered panel)
-Rectangle GetPowerItemRect(int index);
+Rectangle GetPowerItemRect(int index, int count = POWER_ITEM_COUNT);   // Row "index" of "count" items, centered
 
 // Returns the rectangle of an option row on the settings screen
 // Settings list, grouped into sections with a title above each group.
