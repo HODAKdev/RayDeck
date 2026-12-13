@@ -40,6 +40,7 @@
 #define SCROLLBAR_X  (SCREEN_W / 2.0f + 380.0f + 20.0f)   // Scroll bar: 20 px right of the settings / licenses column
 #define SECTION_TITLE_Y 14.0f    // Section titles (settings) and license titles are drawn this far below their line top
 #define SCROLLBAR_TOP (SETTINGS_LIST_TOP + SECTION_TITLE_Y)   // Starts level with the first title
+#define SCROLL_FADE   40.0f      // Scrolling lists fade out over this many px before the ends of the scroll bar
 #define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel
                                 // (followed by one row per game store)
 #define GEAR_RADIUS     14.0f   // Size of the settings gear in the top bar

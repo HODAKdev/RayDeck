@@ -86,3 +86,8 @@ void DrawToast(const char* text, float timer);
 // Thin vertical scroll bar from top to bottom at x: "view" px of "content" px are visible,
 // scrolled by "scroll" px. Nothing is drawn when everything fits.
 void DrawScrollBar(float x, float top, float bottom, float view, float content, float scroll);
+
+// Alpha 0..1 of an item from y "top" to "bottom" in a scrolling list (settings, licenses): it
+// fades out over SCROLL_FADE px before it reaches the top / bottom of the scroll bar, so
+// nothing is drawn past them. scroll / maxScroll: current and largest scroll position.
+float ScrollFade(float top, float bottom, float scroll, float maxScroll);

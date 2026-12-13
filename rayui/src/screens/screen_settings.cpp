@@ -16,12 +16,11 @@ static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 2; 
 static int DeleteRow(void) { return SETTINGS_BASE_COUNT + StoreCount(); }
 static int LicensesRow(void) { return DeleteRow() + 1; }
 
-// 1 = fully inside the visible part of the list, fading to 0 while it scrolls out (top or bottom)
-static float Visibility(Rectangle r)
-{
-    float vis = fminf(r.y + r.height - SETTINGS_LIST_TOP, SETTINGS_LIST_BOTTOM - r.y) / r.height;
-    return fminf(fmaxf(vis, 0.0f), 1.0f);
-}
+// Largest scroll position of the list
+static float MaxScroll(int count) { return fmaxf(SettingsContentHeight(count) + 8.0f - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f); }
+
+// 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
+static float Visibility(Rectangle r, float scroll, int count) { return ScrollFade(r.y, r.y + r.height, scroll, MaxScroll(count)); }
 
 // ENTER on a store row: connect, or (pressed twice) disconnect
 static void PressStoreRow(App& app, int s)
@@ -70,7 +69,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     for (int i = 0; i < count; i++)
     {
         Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
-        if (Visibility(rr) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
+        if (Visibility(rr, app.settingsScroll, count) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSel = i;
             if (MouseClicked()) { app.settingsSel = i; dir = 1; }
@@ -84,8 +83,9 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     float     maxScroll = fmaxf(SettingsContentHeight(count) + 8.0f - viewH, 0.0f);
     Rectangle sr = GetSettingsRowRect(app.settingsSel, 0.0f);
     int       section = SettingsSectionOf(app.settingsSel);
-    float     selTop = (SettingsSectionFirst(section) == app.settingsSel ? GetSettingsHeaderRect(section, 0.0f).y : sr.y - 8.0f) - SETTINGS_LIST_TOP;
-    float     selBottom = sr.y + sr.height + 8.0f - SETTINGS_LIST_TOP;
+    // The selected row (with its 6 px glow) stays clear of the fade at both ends
+    float     selTop = (SettingsSectionFirst(section) == app.settingsSel ? GetSettingsHeaderRect(section, 0.0f).y : sr.y - 6.0f - SECTION_TITLE_Y) - SETTINGS_LIST_TOP - SCROLL_FADE;
+    float     selBottom = sr.y + sr.height + 6.0f + SCROLL_FADE - SETTINGS_LIST_TOP;
     float     target = app.settingsScroll;
     if (selTop < target)             target = selTop;
     if (selBottom > target + viewH)  target = selBottom - viewH;
@@ -215,7 +215,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     for (int i = 0; i < count; i++)
     {
         Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
-        float     vis = Visibility(rr);                  // Rows scrolling out fade away
+        float     vis = Visibility(rr, app.settingsScroll, count);                  // Rows scrolling out fade away
         if (vis <= 0.0f) continue;
 
         bool      sel = (i == app.settingsSel);
@@ -335,7 +335,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)
         Rectangle hr = GetSettingsHeaderRect(s, app.settingsScroll);
-        float     vis = Visibility(hr);
+        float     vis = ScrollFade(hr.y + SECTION_TITLE_Y, hr.y + SECTION_TITLE_Y + 17.0f, app.settingsScroll, MaxScroll(count));
         if (vis <= 0.0f) continue;
 
         int textW = UiMeasure(kSectionNames[s], 17);

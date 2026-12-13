@@ -103,8 +103,9 @@ void DrawLicensesScreen(const App& app, const Frame& f)
     for (const std::string& line : gLines)
     {
         float h = LineHeight(line);
-        // Lines fade out at the top and bottom edge of the visible part
-        float vis = fminf(fminf((y + h - kTop) / h, (kBottom - y) / h), 1.0f);
+        // Lines fade out before the top and bottom end of the scroll bar
+        float top = (!line.empty() && line[0] == '#') ? y + SECTION_TITLE_Y : y;     // Titles are drawn lower in their line
+        float vis = ScrollFade(top, y + h, gShown, fmaxf(ContentHeight() - (kBottom - kTop), 0.0f));
         if (vis > 0.0f && !line.empty())
         {
             if (line[0] == '#')

@@ -493,3 +493,14 @@ void DrawScrollBar(float x, float top, float bottom, float view, float content, 
     DrawRectangleRounded(Rectangle{ x, top, 4.0f, trackH }, 1.0f, 4, Fade(WHITE, 0.1f));
     DrawRectangleRounded(Rectangle{ x, top + (trackH - barH) * t, 4.0f, barH }, 1.0f, 4, Fade(WHITE, 0.5f));
 }
+
+float ScrollFade(float top, float bottom, float scroll, float maxScroll)
+{
+    // The fade edges sit at the top / bottom of the scroll bar. At the very start (end) of
+    // the list there is nothing more to scroll to, so the edge moves out of the way and
+    // the first (last) item is fully visible right at the edge.
+    float edgeTop = SCROLLBAR_TOP - fmaxf(SCROLL_FADE - 2.0f * scroll, 0.0f);
+    float edgeBottom = SETTINGS_LIST_BOTTOM + fmaxf(SCROLL_FADE - 2.0f * (maxScroll - scroll), 0.0f);
+    float vis = fminf(top - edgeTop, edgeBottom - bottom) / SCROLL_FADE;
+    return fminf(fmaxf(vis, 0.0f), 1.0f);
+}
