@@ -78,7 +78,9 @@ void UpdateLicensesScreen(App& app, const Frame& f)
 
     float maxScroll = fmaxf(ContentHeight() - (kBottom - kTop), 0.0f);
     gScroll = fminf(fmaxf(gScroll, 0.0f), maxScroll);
+    float oldShown = gShown;
     gShown += (gScroll - gShown) * fminf(f.dt * 14.0f, 1.0f);
+    ParticlesParallax(0.0f, gShown - oldShown);                 // Particles follow the text a little
 
     if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))

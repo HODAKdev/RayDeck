@@ -207,7 +207,10 @@ int main(void)
         if (app.deleteProfileTimer > 0.0f) { app.deleteProfileTimer -= f.dt; if (app.deleteProfileTimer < 0.0f) app.deleteProfileTimer = 0.0f; }
 
         // Smooth scrolling: the animated position chases the selected index
+        // Parallax: the particles follow the tile row sideways (one tile = TILE_W + TILE_GAP px)
+        float oldScroll = app.scroll;
         app.scroll += (app.selected - app.scroll) * 10.0f * f.dt;
+        if (app.screen == SCREEN_MENU) ParticlesParallax((app.scroll - oldScroll) * (TILE_W + TILE_GAP), 0.0f);
 
         // Load the covers near the selection, free the far ones
         LibraryUpdateCovers(app, f);

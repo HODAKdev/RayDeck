@@ -146,6 +146,26 @@ static void SpawnParticle(Particle& p, int style, bool anywhere)
 // draw e.g. raindrop lengths (12-28 px) as bubble sizes
 static int gSpawnedStyle = -1;
 
+// Parallax: how far the UI in front has scrolled (px), the particles follow a bit
+static float gParallaxX = 0.0f, gParallaxY = 0.0f;
+
+void ParticlesParallax(float dx, float dy) { gParallaxX += dx; gParallaxY += dy; }
+
+// Parallax position of a particle: closer ones move more with the UI, far ones less, so the
+// background looks deep. Bubbles and snowflakes: bigger = closer. Rain (size = streak
+// length): a fixed depth per drop. Wrapped around the edges so no particle gets lost.
+static Vector2 ParallaxPos(const Particle& p, int index, int style)
+{
+    float depth = (style == PARTICLES_RAIN) ? 0.25f + 0.45f * ((index * 37) % 100) / 100.0f
+                                            : fminf(0.15f + 0.08f * p.size, 0.75f);
+    float spanX = SCREEN_W + 60.0f, spanY = SCREEN_H + 60.0f;
+    float x = fmodf(p.pos.x - gParallaxX * depth + 30.0f, spanX);
+    float y = fmodf(p.pos.y - gParallaxY * depth + 30.0f, spanY);
+    if (x < 0.0f) x += spanX;
+    if (y < 0.0f) y += spanY;
+    return Vector2{ x - 30.0f, y - 30.0f };
+}
+
 void UpdateParticles(Particle* particles, int style, float dt)
 {
     int count = ParticleCountOf(style);
@@ -186,7 +206,8 @@ void DrawParticles(const Particle* particles, double time, int style, float alph
     int count = ParticleCountOf(style);
     for (int i = 0; i < count; i++)
     {
-        const Particle& p = particles[i];
+        Particle p = particles[i];
+        p.pos = ParallaxPos(p, i, style);
         switch (style)
         {
         case PARTICLES_RAIN:    // Thin streak along the falling direction

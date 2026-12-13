@@ -89,8 +89,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     if (selTop < target)             target = selTop;
     if (selBottom > target + viewH)  target = selBottom - viewH;
     target = fminf(fmaxf(target, 0.0f), maxScroll);
+    float oldScroll = app.settingsScroll;
     app.settingsScroll += (target - app.settingsScroll) * (1.0f - expf(-f.dt * 14.0f));
     if (fabsf(target - app.settingsScroll) < 0.2f) app.settingsScroll = target;
+    ParticlesParallax(0.0f, app.settingsScroll - oldScroll);     // Particles follow the list a little
 
     // Back to the menu
     bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
