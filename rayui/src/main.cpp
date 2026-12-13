@@ -7,7 +7,7 @@
 *     - Profile creation: on-screen keyboard for the name, optional PIN (entered twice)
 *     - Optional PIN per profile, entered on an on-screen numeric pad
 *     - Per-profile data (favorites, play time, theme) saved to data/profiles.dat
-*     - Resizable / maximizable window (the UI scales and keeps its aspect ratio),
+*     - 16:9 window in fixed sizes (Settings > Resolution), the UI scales with it,
 *       F11 toggles fullscreen
 *     - Horizontal tile row with smooth scrolling and zoom on the selected tile
 *     - Pulsing glow around the selected tile
@@ -127,11 +127,9 @@ int main(void)
 {
     // Window flags (must be set BEFORE the window is created):
     //  - 4x MSAA antialiasing
-    //  - resizable window (enables the maximize button and dragging the edges)
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
+    SetConfigFlags(FLAG_MSAA_4X_HINT);     // Not resizable: the size comes from Settings > Resolution / F11 (always 16:9)
 
     InitWindow(SCREEN_W, SCREEN_H, WINDOW_NAME);
-    SetWindowMinSize(640, 360);     // Do not allow the window to become tiny
     SetExitKey(KEY_NULL);           // Disable the default "ESC closes the window" behaviour
     SetDarkTitleBar(GetWindowHandle());   // Black title bar instead of the white one
 #if SHOW_FPS
