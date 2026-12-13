@@ -149,7 +149,12 @@ static int gSpawnedStyle = -1;
 // Parallax: how far the UI in front has scrolled (px), the particles follow a bit
 static float gParallaxX = 0.0f, gParallaxY = 0.0f;
 
-void ParticlesParallax(float dx, float dy) { gParallaxX += dx; gParallaxY += dy; }
+static bool  gParallaxOn = true;
+
+void SetParallaxEnabled(bool on) { gParallaxOn = on; }
+
+// While parallax is off the offset just stops growing (the particles do not jump back)
+void ParticlesParallax(float dx, float dy) { if (gParallaxOn) { gParallaxX += dx; gParallaxY += dy; } }
 
 // Parallax position of a particle: closer ones move more with the UI, far ones less, so the
 // background looks deep. Bubbles and snowflakes: bigger = closer. Rain (size = streak

@@ -107,6 +107,7 @@ typedef struct {
     unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off
     unsigned char screenSaver;  // Index into kScreenSaverMinutes (0 = off): black screen after that idle time
     unsigned char resolution;   // Window size index, RESOLUTION_FULLSCREEN = fullscreen (ui/display.h)
+    bool         noParallax;    // true = the particles do not follow the scrolling (Parallax off)
 } Settings;
 
 // Which screen is currently shown

@@ -208,6 +208,7 @@ int main(void)
         UpdateParticles(app.particles, ScreenSaverParticleStyle(app), f.dt);
         AvatarsUpdate();         // Finished profile picture downloads
         UpdateInputDevice();     // Keyboard or gamepad icons in the hints
+        SetParallaxEnabled(!app.settings.noParallax);
 
         // --- Update timers -------------------------------------------------------------
         if (app.fade > 0.0f) { app.fade -= f.dt * 3.0f;  if (app.fade < 0.0f)       app.fade = 0.0f; }

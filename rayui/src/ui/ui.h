@@ -69,6 +69,7 @@ void UpdateParticles(Particle* particles, int style, float dt);
 void DrawParticles(const Particle* particles, double time, int style, float alpha = 1.0f);
 // Parallax: the UI in front scrolled by dx / dy px (right / down = positive), the particles follow a bit
 void ParticlesParallax(float dx, float dy);
+void SetParallaxEnabled(bool on);       // Settings > Appearance > Parallax
 
 // Draws a round avatar with the first letter of the name
 void DrawAvatar(Vector2 center, float radius, Color color, const char* name);

@@ -163,15 +163,19 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.particleStyle = (unsigned char)((app.settings.particleStyle + dir + PARTICLE_STYLE_COUNT) % PARTICLE_STYLE_COUNT);
             break;
 
-        case 6:     // Screen saver: off, 1, 2, 5, 10, 15, 30 minutes (LEFT goes back)
+        case 6:     // Parallax on / off
+            app.settings.noParallax = !app.settings.noParallax;
+            break;
+
+        case 7:     // Screen saver: off, 1, 2, 5, 10, 15, 30 minutes (LEFT goes back)
             app.settings.screenSaver = (unsigned char)((app.settings.screenSaver + dir + SCREEN_SAVER_OPTIONS) % SCREEN_SAVER_OPTIONS);
             break;
 
-        case 7:     // UI sounds on / off
+        case 8:     // UI sounds on / off
             app.settings.muted = !app.settings.muted;
             break;
 
-        case 8:     // Volume 0..10 (ENTER wraps around from 10 to 0)
+        case 9:     // Volume 0..10 (ENTER wraps around from 10 to 0)
         {
             int v = app.settings.volume + dir;
             if (dir > 0 && v > 10) v = IsKeyPressed(KEY_RIGHT) ? 10 : 0;
@@ -180,7 +184,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             break;
         }
 
-        case 9:     // Resolution: window sizes that fit the monitor + fullscreen (LEFT goes back)
+        case 10:     // Resolution: window sizes that fit the monitor + fullscreen (LEFT goes back)
             app.settings.resolution = (unsigned char)NextResolution(app.settings.resolution, dir);
             ApplyDisplay(app.settings);
             break;
@@ -259,22 +263,27 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "<  %s  >", names[style]);
         } break;
         case 6:
+            snprintf(label, sizeof(label), "Parallax");
+            snprintf(sub, sizeof(sub), "Particles move a little with the scrolling, like a 3D depth");
+            snprintf(value, sizeof(value), "%s", app.settings.noParallax ? "Off" : "On");
+            break;
+        case 7:
             snprintf(label, sizeof(label), "Screen saver");
             snprintf(sub, sizeof(sub), "Black screen when nothing is pressed, protects OLED screens");
             if (kScreenSaverMinutes[app.settings.screenSaver] == 0) snprintf(value, sizeof(value), "<  Off  >");
             else snprintf(value, sizeof(value), "<  %d min  >", kScreenSaverMinutes[app.settings.screenSaver]);
             break;
-        case 7:
+        case 8:
             snprintf(label, sizeof(label), "Sounds");
             snprintf(sub, sizeof(sub), "Clicks and effects of the launcher");
             snprintf(value, sizeof(value), "%s", app.settings.muted ? "Off" : "On");
             break;
-        case 8:
+        case 9:
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
             break;
-        case 9:
+        case 10:
         {
             char res[48];
             ResolutionName(app.settings.resolution, res, sizeof(res));

@@ -31,7 +31,7 @@
 
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
-#define SETTINGS_BASE_COUNT 10  // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, screen saver, sounds, volume, resolution
+#define SETTINGS_BASE_COUNT 11  // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, parallax, screen saver, sounds, volume, resolution
 #define SETTINGS_SECTIONS   6   // Groups of the settings list: Clock, Appearance, Sound, Display, Accounts, About
 #define SCREEN_SAVER_OPTIONS 7   // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
 #define SETTINGS_LIST_TOP   128.0f  // Visible area of the settings list and the licenses (they scroll):
