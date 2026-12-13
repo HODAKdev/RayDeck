@@ -462,3 +462,13 @@ float MouseWheel(void)
     return GetMouseWheelMove();
 #endif
 }
+
+void DrawScrollBar(float x, float top, float bottom, float view, float content, float scroll)
+{
+    if (content <= view) return;                    // Everything fits: no bar
+    float trackH = bottom - top;
+    float barH = fmaxf(trackH * view / content, 24.0f);
+    float t = fminf(fmaxf(scroll / (content - view), 0.0f), 1.0f);
+    DrawRectangleRounded(Rectangle{ x, top, 4.0f, trackH }, 1.0f, 4, Fade(WHITE, 0.1f));
+    DrawRectangleRounded(Rectangle{ x, top + (trackH - barH) * t, 4.0f, barH }, 1.0f, 4, Fade(WHITE, 0.5f));
+}

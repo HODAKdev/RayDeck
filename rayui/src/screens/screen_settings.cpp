@@ -323,21 +323,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (vis <= 0.0f) continue;
 
         int textW = UiMeasure(kSectionNames[s], 17);
-        UiText(kSectionNames[s], (int)hr.x + 6, (int)hr.y + 14, 17, Fade(WHITE, 0.65f * vis));
+        UiText(kSectionNames[s], (int)hr.x + 6, (int)(hr.y + SECTION_TITLE_Y), 17, Fade(WHITE, 0.65f * vis));
         //DrawRectangle((int)hr.x + 6 + textW + 16, (int)hr.y + 23, (int)hr.width - textW - 28, 1, Fade(WHITE, 0.2f * vis));
     }
 
-    // Scroll bar on the right when the list is longer than the screen (like the licenses)
-    float view = SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP;
-    float content = SettingsContentHeight(count) + 8.0f;
-    if (content > view)
-    {
-        float barH = view * view / content;
-        float t = fminf(fmaxf(app.settingsScroll / (content - view), 0.0f), 1.0f);
-        float barY = SETTINGS_LIST_TOP + (view - barH) * t;
-        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, SETTINGS_LIST_TOP, 4.0f, view }, 1.0f, 4, Fade(WHITE, 0.1f));
-        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, barY, 4.0f, barH }, 1.0f, 4, Fade(WHITE, 0.5f));
-    }
+    // Scroll bar next to the list when it is longer than the screen (like the licenses)
+    DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
+        SettingsContentHeight(count) + 8.0f, app.settingsScroll);
 
     DrawBottomHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back");
 

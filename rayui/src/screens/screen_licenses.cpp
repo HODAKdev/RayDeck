@@ -109,7 +109,7 @@ void DrawLicensesScreen(const App& app, const Frame& f)
             {
                 const char* title = line.c_str() + 1;
                 while (*title == ' ') title++;
-                UiText(title, (int)kTextX, (int)y + 10, 26, Fade(WHITE, vis));
+                UiText(title, (int)kTextX, (int)(y + SECTION_TITLE_Y), 26, Fade(WHITE, vis));
             }
             else if (line.compare(0, 4, "http") == 0)
                 UiText(line.c_str(), (int)kTextX, (int)y, 16, Fade(Color{ 120, 190, 255, 255 }, 0.9f * vis));
@@ -119,15 +119,8 @@ void DrawLicensesScreen(const App& app, const Frame& f)
         y += h;
     }
 
-    // Scroll bar when the text is longer than the screen
-    float content = ContentHeight(), view = kBottom - kTop;
-    if (content > view)
-    {
-        float barH = view * view / content;
-        float barY = kTop + (view - barH) * (gShown / (content - view));
-        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, kTop, 4.0f, view }, 1.0f, 4, Fade(WHITE, 0.1f));
-        DrawRectangleRounded(Rectangle{ SCREEN_W - 50.0f, barY, 4.0f, barH }, 1.0f, 4, Fade(WHITE, 0.5f));
-    }
+    // Scroll bar next to the text when it is longer than the screen (like the settings)
+    DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, kBottom, kBottom - kTop, ContentHeight(), gShown);
 
     DrawBottomHints("[^][v] Scroll    [ESC] Back");
 }

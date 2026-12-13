@@ -80,3 +80,7 @@ void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha);
 
 // Draws the toast notification box near the top of the screen
 void DrawToast(const char* text, float timer);
+
+// Thin vertical scroll bar from top to bottom at x: "view" px of "content" px are visible,
+// scrolled by "scroll" px. Nothing is drawn when everything fits.
+void DrawScrollBar(float x, float top, float bottom, float view, float content, float scroll);
