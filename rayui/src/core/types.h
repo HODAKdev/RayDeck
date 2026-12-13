@@ -123,7 +123,8 @@ typedef enum {
     SCREEN_LOADING,
     SCREEN_PLAYING,
     SCREEN_STORE_LOGIN, // Connecting a game store (Steam...) from the settings
-    SCREEN_LICENSES     // Licenses of the libraries and assets (from the settings)
+    SCREEN_LICENSES,    // Licenses of the libraries and assets (from the settings)
+    SCREEN_SYSINFO      // Hardware / software of the computer (from the settings)
 } ScreenState;
 
 // What the PIN screen is currently used for

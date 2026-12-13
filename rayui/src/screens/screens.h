@@ -51,6 +51,11 @@ void UpdateLicensesScreen(App& app, const Frame& f);
 void DrawLicensesScreen(const App& app, const Frame& f);
 void OpenLicensesScreen(App& app);
 
+// Hardware and software info, settings style   (screen_sysinfo.cpp)
+void UpdateSysInfoScreen(App& app, const Frame& f);
+void DrawSysInfoScreen(const App& app, const Frame& f);
+void OpenSysInfoScreen(App& app);
+
 // Loading + running "game"                          (screen_game.cpp)
 void UpdateLoadingScreen(App& app, const Frame& f);
 void DrawLoadingScreen(const App& app, const Frame& f);

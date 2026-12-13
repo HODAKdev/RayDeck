@@ -313,3 +313,81 @@ bool IsIntegratedGpu(const std::string& name)
         return n.find(" rx ") == std::string::npos && n.find("rx ") != 0 && n.find(" pro") == std::string::npos;
     return false;
 }
+
+// ------------------------------------------------------------------------------------
+// System information (Settings > About > System info)
+// ------------------------------------------------------------------------------------
+static std::string Narrow(const std::wstring& w)
+{
+    if (w.empty()) return std::string();
+    int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), NULL, 0, NULL, NULL);
+    std::string s(n, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), &s[0], n, NULL, NULL);
+    return s;
+}
+
+// Text value from the registry ("" when missing)
+static std::string RegText(HKEY root, const wchar_t* key, const wchar_t* name)
+{
+    wchar_t buffer[256] = L"";
+    DWORD   size = sizeof(buffer);
+    if (RegGetValueW(root, key, name, RRF_RT_REG_SZ, NULL, buffer, &size) != ERROR_SUCCESS) return "";
+    return Narrow(buffer);
+}
+
+std::string GetOsName()
+{
+    const wchar_t* key = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+    std::string product = RegText(HKEY_LOCAL_MACHINE, key, L"ProductName");     // "Windows 10 Pro"
+    std::string version = RegText(HKEY_LOCAL_MACHINE, key, L"DisplayVersion");  // "22H2"
+    std::string build = RegText(HKEY_LOCAL_MACHINE, key, L"CurrentBuild");      // "19045"
+    if (product.empty()) product = "Windows";
+
+    // Windows 11 still says "Windows 10" in ProductName; build 22000+ is Windows 11
+    size_t ten = product.find("Windows 10");
+    if (ten != std::string::npos && atoi(build.c_str()) >= 22000) product.replace(ten, 10, "Windows 11");
+
+    std::string text = product;
+    if (!version.empty()) text += " " + version;
+    if (!build.empty())   text += " (build " + build + ")";
+    return text;
+}
+
+std::string GetCpuName()
+{
+    std::string name = RegText(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", L"ProcessorNameString");
+    while (!name.empty() && name.back() == ' ') name.pop_back();             // Some CPUs pad the name
+    size_t start = name.find_first_not_of(' ');
+    return (start == std::string::npos) ? "Unknown CPU" : name.substr(start);
+}
+
+int GetCpuThreads() { return (int)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS); }
+
+bool GetMemoryInfo(double& totalGB, double& freeGB)
+{
+    MEMORYSTATUSEX m = { sizeof(m) };
+    if (!GlobalMemoryStatusEx(&m)) return false;
+    totalGB = m.ullTotalPhys / (1024.0 * 1024.0 * 1024.0);
+    freeGB = m.ullAvailPhys / (1024.0 * 1024.0 * 1024.0);
+    return true;
+}
+
+bool GetDiskInfo(double& totalGB, double& freeGB)
+{
+    ULARGE_INTEGER freeBytes, totalBytes;
+    if (!GetDiskFreeSpaceExW(NULL, &freeBytes, &totalBytes, NULL)) return false;     // Drive of the launcher
+    totalGB = totalBytes.QuadPart / (1024.0 * 1024.0 * 1024.0);
+    freeGB = freeBytes.QuadPart / (1024.0 * 1024.0 * 1024.0);
+    return true;
+}
+
+double GetUptimeSeconds() { return GetTickCount64() / 1000.0; }
+
+std::string GetGlVersion()
+{
+    const char* version = (const char*)glGetString(GL_VERSION);
+    const char* vendor = (const char*)glGetString(GL_VENDOR);
+    std::string text = version ? version : "Unknown";
+    if (vendor) text += std::string("  -  ") + vendor;
+    return text;
+}

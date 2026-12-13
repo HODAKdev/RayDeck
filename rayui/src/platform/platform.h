@@ -45,3 +45,12 @@ void SetDarkTitleBar(void* window);
 // card. Call after the window is created (needs the OpenGL context).
 std::string GetGpuName();
 bool        IsIntegratedGpu(const std::string& name);
+
+// System information (Settings > About > System info)
+std::string GetOsName();            // "Windows 11 Pro 23H2 (build 22631)"
+std::string GetCpuName();           // "AMD Ryzen 7 5800X 8-Core Processor"
+int         GetCpuThreads();        // Logical processors
+bool        GetMemoryInfo(double& totalGB, double& freeGB);
+bool        GetDiskInfo(double& totalGB, double& freeGB);     // Drive the launcher runs from
+double      GetUptimeSeconds();     // Time since Windows started
+std::string GetGlVersion();         // OpenGL version + driver vendor (after the window is created)

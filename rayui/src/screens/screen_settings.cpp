@@ -11,10 +11,11 @@
 #include <math.h>
 #include <stdio.h>
 
-// Fixed options + one row per game store + "Delete profile" + "Licenses" at the end
-static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 2; }
+// Fixed options + one row per game store + "Delete profile" + "System info" + "Licenses" at the end
+static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 3; }
 static int DeleteRow(void) { return SETTINGS_BASE_COUNT + StoreCount(); }
-static int LicensesRow(void) { return DeleteRow() + 1; }
+static int SysInfoRow(void) { return DeleteRow() + 1; }
+static int LicensesRow(void) { return DeleteRow() + 2; }
 
 // Largest scroll position of the list
 static float MaxScroll(int count) { return fmaxf(SettingsContentHeight(count) + 8.0f - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f); }
@@ -104,6 +105,12 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         app.screen = SCREEN_MENU;
         app.fade = 1.0f;
     }
+    else if (dir > 0 && app.settingsSel == SysInfoRow())
+    {
+        PlayUiSound(SND_SELECT);
+        OpenSysInfoScreen(app);
+    }
+    else if (dir != 0 && app.settingsSel == SysInfoRow()) { }    // LEFT: nothing
     else if (dir > 0 && app.settingsSel == LicensesRow())
     {
         PlayUiSound(SND_SELECT);
@@ -292,7 +299,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "<  %s  >", res);
         } break;
         default:
-        if (i == LicensesRow())
+        if (i == SysInfoRow())
+        {
+            snprintf(label, sizeof(label), "System info");
+            snprintf(sub, sizeof(sub), "Processor, graphics, memory, Windows and display");
+            snprintf(value, sizeof(value), "Show  >");
+        }
+        else if (i == LicensesRow())
         {
             snprintf(label, sizeof(label), "Licenses");
             snprintf(sub, sizeof(sub), "Libraries, sounds, icons and pictures used by the launcher");

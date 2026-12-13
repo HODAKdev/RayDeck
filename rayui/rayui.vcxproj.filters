@@ -75,6 +75,9 @@
     <ClCompile Include="src\screens\screen_settings.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\screen_sysinfo.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\screen_store_login.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
