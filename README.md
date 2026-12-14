@@ -7,13 +7,19 @@ profile, scroll through your games with a controller or the keyboard and press *
 
 It connects to your Steam library, so the covers and the list of games are filled in for you.
 
-Written in C++17 with [raylib](https://www.raylib.com/).
+Written in C++17 with [raylib](https://www.raylib.com/), drawn straight with OpenGL. No Electron, no
+Chromium / CEF, no Qt, no web view: just one small native exe that starts fast and stays smooth.
 
 > **Platforms:** Windows only for now. Linux and RayDeckOS are planned.
 
 <br clear="left">
 
 ## Features
+
+**Lightweight**
+- Pure OpenGL through raylib, no browser engine or heavy UI framework inside
+- No Electron, Chromium / CEF, Qt or web views, so no laggy menus and no hundreds of MB of RAM
+- Native C++17, one small exe with `raylib.dll`
 
 **Profiles**
 - Several profiles, each with its own favorites, play time, theme and store logins
