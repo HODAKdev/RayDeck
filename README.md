@@ -1,6 +1,6 @@
 <img align="left" style="width:260px" src="logo/logo.png" width="260px" alt="RayDeck logo">
 
-**RayDeck is a console-style game launcher for Windows, made to be used from the couch with a gamepad.**
+**RayDeck is a console-style game launcher for PC, made to be used from the couch with a gamepad.**
 
 It puts your PC games on one full-screen row of covers, the way a game console does. You pick your
 profile, scroll through your games with a controller or the keyboard and press **A** to play.
