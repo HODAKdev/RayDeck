@@ -9,6 +9,8 @@ It connects to your Steam library, so the covers and the list of games are fille
 
 Written in C++17 with [raylib](https://www.raylib.com/).
 
+> **Platforms:** Windows only for now. Linux and RayDeckOS are planned.
+
 <br clear="left">
 
 ## Features
@@ -54,6 +56,9 @@ Written in C++17 with [raylib](https://www.raylib.com/).
 The hints at the bottom right of every screen show the other buttons for that screen.
 
 ## Requirements
+
+RayDeck runs on Windows only for now. Support for **Linux** and **RayDeckOS** is planned:
+the Windows-only code is kept in `rayui/src/platform/`, so other systems can be added there.
 
 - Windows 10 or Windows 11 (64-bit)
 - A graphics card with OpenGL 3.3
