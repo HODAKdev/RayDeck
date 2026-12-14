@@ -1,19 +1,15 @@
-<p align="center">
-  <img src="logo/logo.png" alt="RayDeck logo" width="160">
-</p>
+<img align="left" style="width:260px" src="logo/logo.png" width="260px" alt="RayDeck logo">
 
-<h1 align="center">RayDeck</h1>
+**RayDeck is a console-style game launcher for Windows, made to be used from the couch with a gamepad.**
 
-<p align="center">
-  A console-style game launcher for Windows, made to be used from the couch with a gamepad.<br>
-  Written in C++17 with <a href="https://www.raylib.com/">raylib</a>.
-</p>
+It puts your PC games on one full-screen row of covers, the way a game console does. You pick your
+profile, scroll through your games with a controller or the keyboard and press **A** to play.
 
----
-
-RayDeck puts your PC games on one full-screen row of covers, the way a game console does. You pick
-your profile, scroll through your games with a controller or the keyboard and press **A** to play.
 It connects to your Steam library, so the covers and the list of games are filled in for you.
+
+Written in C++17 with [raylib](https://www.raylib.com/).
+
+<br clear="left">
 
 ## Features
 
