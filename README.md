@@ -14,7 +14,8 @@ Written in C++17 with [raylib](https://www.raylib.com/).
 Everything is drawn straight with OpenGL. No Electron, no Chromium / CEF, no Qt, no web view: just one
 small native exe that starts fast and stays smooth.
 
-> **Platforms:** Windows only for now. Linux and RayDeckOS are planned.
+> **Platforms:** Windows only for now. Linux and RayDeckOS are planned.<br>
+> **Stores:** Steam for now. Epic Games is planned.
 
 ## Features
 
@@ -31,6 +32,7 @@ small native exe that starts fast and stays smooth.
 
 **Library**
 - Steam library with 600x900 covers (SteamID or profile name + Steam Web API key)
+- Epic Games library: planned
 - Tabs: All Games, Favorites and Installed
 - Game details, and launching the game through its store (Steam)
 
