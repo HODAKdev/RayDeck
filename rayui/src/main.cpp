@@ -127,7 +127,8 @@ int main(void)
 {
     // Window flags (must be set BEFORE the window is created):
     //  - 4x MSAA antialiasing
-    SetConfigFlags(FLAG_MSAA_4X_HINT);     // Not resizable: the size comes from Settings > Resolution / F11 (always 16:9)
+    //  - Hidden until the saved size is applied (no small window flashing first)
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIDDEN);     // Not resizable: the size comes from Settings > Resolution / F11 (always 16:9)
 
     InitWindow(SCREEN_W, SCREEN_H, WINDOW_NAME);
     SetExitKey(KEY_NULL);           // Disable the default "ESC closes the window" behaviour
@@ -156,6 +157,7 @@ int main(void)
     ApplyDisplay(app.settings);   // Saved window size / fullscreen
     LibraryInit();
     SoundInit();             // UI sounds from data/sounds/<pack> (missing files stay silent)
+    ClearWindowState(FLAG_WINDOW_HIDDEN);   // Show the window, already in its final size
 
     // ================================================================================
     // Main loop
