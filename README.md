@@ -17,6 +17,8 @@ small native exe that starts fast and stays smooth.
 > **Platforms:** Windows only for now. Linux and RayDeckOS are planned.<br>
 > **Stores:** Steam for now. Epic Games is planned.
 
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/mPeKnsJRFF)
+
 ## Features
 
 **Lightweight**
