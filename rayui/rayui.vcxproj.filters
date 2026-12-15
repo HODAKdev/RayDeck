@@ -168,4 +168,10 @@
       <Filter>src\util</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="rayui.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\logo\raydeck.ico" />
+  </ItemGroup>
 </Project>

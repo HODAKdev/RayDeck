@@ -190,6 +190,12 @@
     <ClInclude Include="src\util\json.h" />
     <ClInclude Include="src\util\timeutil.h" />
   </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="rayui.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\logo\raydeck.ico" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
