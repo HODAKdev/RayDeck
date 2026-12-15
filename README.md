@@ -1,4 +1,4 @@
-<img align="left" style="width:260px" src="logo/logo.png" width="260px" alt="RayDeck logo">
+<img align="left" style="width:260px" src="logo/png/logo.png" width="260px" alt="RayDeck logo">
 
 **RayDeck is a console-style game launcher for PC, made to be used from the couch with a gamepad.**
 

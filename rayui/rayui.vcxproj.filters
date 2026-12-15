@@ -172,6 +172,6 @@
     <ResourceCompile Include="rayui.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\logo\raydeck.ico" />
+    <Image Include="..\logo\icon\raydeck.ico" />
   </ItemGroup>
 </Project>
