@@ -32,3 +32,6 @@ rayui/data/icons/inputs/Keyboard & Mouse/*
 !rayui/data/icons/inputs/Xbox Series/
 rayui/data/icons/inputs/Xbox Series/*
 !rayui/data/icons/inputs/Xbox Series/Double/
+
+# 3D models of the logo (*.obj above is for build files)
+!logo/3d/*.obj
