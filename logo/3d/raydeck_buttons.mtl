@@ -1,0 +1,56 @@
+newmtl black
+Kd 0.0000 0.0000 0.0000
+Ka 0 0 0
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+illum 2
+
+newmtl yellow
+Kd 0.9176 0.7020 0.0314
+Ka 0 0 0
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+illum 2
+
+newmtl red
+Kd 0.9373 0.2667 0.2667
+Ka 0 0 0
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+illum 2
+
+newmtl base
+Kd 0.9608 0.9608 0.9608
+Ka 0 0 0
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+illum 2
+
+newmtl white
+Kd 1.0000 1.0000 1.0000
+Ka 0 0 0
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+illum 2
+
+newmtl green
+Kd 0.1333 0.7725 0.3686
+Ka 0 0 0
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+illum 2
+
+newmtl blue
+Kd 0.2314 0.5098 0.9647
+Ka 0 0 0
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+illum 2
+
