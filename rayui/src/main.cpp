@@ -202,6 +202,7 @@ int main(void)
         BuildVisibleList(app, f);
 
         // --- Update background particles ---------------------------------------------
+        bool startupShown = UpdateStartup(f);            // Particle intro when the launcher starts
         bool saverShown = UpdateScreenSaver(app, f);     // Black screen after the idle time
         UpdateParticles(app.particles, ScreenSaverParticleStyle(app), f.dt);
         AvatarsUpdate();         // Finished profile picture downloads
@@ -231,7 +232,7 @@ int main(void)
         // ================================================================================
         // Input + logic, depends on the current screen (none while the screen saver is on)
         // ================================================================================
-        if (!saverShown)
+        if (!saverShown && !startupShown)
         switch (app.screen)
         {
         case SCREEN_PROFILES:    UpdateProfilesScreen(app, f);   break;
@@ -282,6 +283,7 @@ int main(void)
         if (app.fade > 0.0f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, app.fade));
 
         DrawScreenSaver(app, f);        // Over everything, when idle long enough
+        DrawStartup(f);                 // Intro over everything (only at startup)
 
         EndMode2D();
 

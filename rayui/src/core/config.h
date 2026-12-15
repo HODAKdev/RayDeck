@@ -42,6 +42,8 @@
 #define SCROLLBAR_TOP (SETTINGS_LIST_TOP + SECTION_TITLE_Y)   // Starts level with the first title
 #define SCROLL_FADE   40.0f      // Scrolling lists fade out over this many px before the ends of the scroll bar
 #define COLOR_CYCLE_SECONDS 90.0f  // "Animated colors": seconds for one trip around the color wheel
+#define STARTUP_SCREEN 1        // Startup: 1 = "RayDeck" title before the profile select, 0 = start straight in the profile select
+#define STARTUP_SHADER 0        // Startup: 1 = shader animation (orbiting dots) behind the RayDeck title, 0 = only the title (no GPU load)
                                 // (followed by one row per game store)
 #define GEAR_RADIUS     14.0f   // Size of the settings gear in the top bar
 #define TOPBAR_CY       57.0f   // Vertical middle of the top bar row (tabs, avatar, icons)

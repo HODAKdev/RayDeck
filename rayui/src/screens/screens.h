@@ -68,3 +68,7 @@ extern const int kScreenSaverMinutes[SCREEN_SAVER_OPTIONS];   // 0 = off
 bool UpdateScreenSaver(App& app, const Frame& f);   // true = the saver is shown (the screen gets no input)
 int  ScreenSaverParticleStyle(const App& app);      // Particle style to use (bubbles while the saver is on, even if off)
 void DrawScreenSaver(const App& app, const Frame& f);
+
+// Startup animation over everything when the launcher starts   (screen_startup.cpp)
+bool UpdateStartup(const Frame& f);     // true = still running (the screen gets no input)
+void DrawStartup(const Frame& f);
