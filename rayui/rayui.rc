@@ -1,4 +1,4 @@
 // Windows resources: the icon of the exe (Explorer, taskbar, Alt+Tab).
 // The name GLFW_ICON makes raylib (GLFW) use it also for the window title bar.
 
-GLFW_ICON ICON "..\\logo\\icon\\raydeck.ico"
+GLFW_ICON ICON "..\\logo\\icon\\raydeck_button.ico"
