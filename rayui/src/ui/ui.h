@@ -23,6 +23,7 @@ float MouseWheel(void);
 // Text whose capital letters are vertically centered on "middleY" (lines up texts of
 // different sizes and icons on one row, e.g. the top bar)
 void  UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color);
+void  UiTextMiddleBold(const char* text, int x, float middleY, int fontSize, Color color);   // Faked bold (drawn twice)
 float UiCapMiddle(int fontSize);
 
 // Draws text horizontally centered around centerX

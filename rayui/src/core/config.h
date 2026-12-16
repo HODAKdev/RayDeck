@@ -31,8 +31,8 @@
 
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
-#define SETTINGS_BASE_COUNT 11  // Fixed options on the settings screen: time, date, theme, animated colors, background, particles, parallax, screen saver, sounds, volume, resolution
-#define SETTINGS_SECTIONS   6   // Groups of the settings list: Clock, Appearance, Sound, Display, Accounts, About
+#define SETTINGS_BASE_COUNT 12  // Fixed options on the settings screen: time, date, battery percent, theme, animated colors, background, particles, parallax, screen saver, sounds, volume, resolution
+#define SETTINGS_SECTIONS   6   // Groups of the settings list: Top bar (clock, date, battery), Appearance, Sound, Display, Accounts, About
 #define SCREEN_SAVER_OPTIONS 7   // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
 #define SETTINGS_LIST_TOP   128.0f  // Visible area of the settings list and the licenses (they scroll):
                                     // below the line under the title ...
@@ -48,6 +48,11 @@
 #define GEAR_RADIUS     14.0f   // Size of the settings gear in the top bar
 #define TOPBAR_CY       57.0f   // Vertical middle of the top bar row (tabs, avatar, icons)
 #define POWER_RADIUS    12.0f   // Size of the power icon (left of the gear)
+#define TOPBAR_ICONS    0       // Top bar: 1 = power + settings icons on the right (focusable with the arrows),
+                                // 0 = no icons (ESC = power menu, S = settings), the clock is on the right
+#define TOPBAR_LINE     0       // Top bar: 1 = thin line under it (menu, game details), 0 = no line
+#define TAB_UNDERLINE   0       // Menu tabs: 1 = line under the active tab, 0 = no line (the active tab is just white)
+#define TAB_BOLD        0       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
 #define POWER_ITEM_COUNT 5      // Switch profile, Sleep, Restart, Shut down, Close launcher
 
 // Game stores (Steam, Epic...)

@@ -48,10 +48,17 @@ void UpdateMenuScreen(App& app, const Frame& f)
     // Moving the mouse focuses an icon only while the mouse is over it.
     bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
     bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
+#if TOPBAR_ICONS
     bool gearHover = CheckCollisionPointCircle(f.mouse, GetGearCenter(), 22.0f);
     bool powerHover = CheckCollisionPointCircle(f.mouse, GetPowerCenter(), 22.0f);
     if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f)
         app.topFocus = gearHover ? TOP_GEAR : powerHover ? TOP_POWER : TOP_NONE;
+#else
+    // Icons are not drawn: nothing to hover or focus (ESC / S still work)
+    bool gearHover = false, powerHover = false;
+    up = false;
+    app.topFocus = TOP_NONE;
+#endif
 
     int oldFocus = app.topFocus;
     if (app.topFocus == TOP_NONE)
@@ -181,14 +188,15 @@ static BatteryInfo GetBattery(double time)
     return info;
 }
 
-// Draws "85%" + a slim battery icon whose right edge is at "right". Returns the left edge.
-static int DrawBattery(const BatteryInfo& b, int right, float centerY)
+// Draws "85%" (unless hidden in the settings) + a slim battery icon whose right edge is at "right". Returns the left edge.
+static int DrawBattery(const BatteryInfo& b, int right, float centerY, bool showPercent)
 {
     const float bodyW = 26.0f, bodyH = 13.0f, nubW = 2.5f, nubH = 5.0f, line = 1.5f, gap = 1.5f;
     float bodyX = right - nubW - bodyW;
     float bodyY = centerY - bodyH / 2.0f;
     bool  low = (b.percent <= 20 && !b.charging);
-    Color fillCol = low ? Color{ 235, 70, 70, 255 } : b.charging ? Color{ 90, 220, 120, 255 } : WHITE;
+    // Charging used to be green, Color{ 90, 220, 120, 255 }; now it is white like the rest
+    Color fillCol = low ? Color{ 235, 70, 70, 255 } : WHITE;
     Color frame = Fade(WHITE, 0.85f);
 
     // Thin outline + positive terminal
@@ -210,6 +218,7 @@ static int DrawBattery(const BatteryInfo& b, int right, float centerY)
         DrawTriangle(Vector2{ cx - 0.5f, cy - 1 }, Vector2{ cx - 1.5f, cy + 7 }, Vector2{ cx + 4, cy - 1 }, fillCol);
         textRight = cx - 8.0f;
     }
+    if (!showPercent) return (int)(b.charging ? bodyX - 13.0f : bodyX);   // Settings: icon only, no "85%" (left edge of the bolt or the icon)
 
     // Percentage text on the left
     char text[8];
@@ -225,19 +234,24 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // ----- Top bar --------------------------------------------------------
 
-    // Category tabs, with an underline below the active one
+    // Category tabs: the active one is white, the others dimmed
+    // (+ bold when TAB_BOLD is 1, + an underline when TAB_UNDERLINE is 1)
     for (int t = 0; t < FILTER_COUNT; t++)
     {
         Rectangle tr = GetMenuTabRect(t);
         bool      active = (t == app.filter);
-        UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, active ? WHITE : Fade(WHITE, 0.45f));
+        if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, WHITE);
+        else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, active ? WHITE : Fade(WHITE, 0.45f));
+#if TAB_UNDERLINE
         if (active) DrawRectangle((int)tr.x, 78, (int)tr.width, 3, WHITE);
+#endif
     }
 
     // Small "syncing" note while a store library is being downloaded (under the tabs)
     if (LibraryAnySyncing(app))
         UiText("Syncing library...", (int)GetMenuTabRect(0).x, 84, 14, Fade(WHITE, 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
 
+#if TOPBAR_ICONS
     // Power icon + settings gear (far right of the top bar), with a pulsing highlight when focused
     {
         float   iconPulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
@@ -255,32 +269,13 @@ void DrawMenuScreen(const App& app, const Frame& f)
         DrawGear(gc, GEAR_RADIUS, WHITE);
         DrawPowerIcon(pc, POWER_RADIUS, WHITE);
     }
+#endif
 
-    // Battery (laptops only), between the clock and the power icon
-    int iconsLeft = (int)(GetPowerCenter().x - POWER_RADIUS);
-    int clockRight = iconsLeft - 28;
-    BatteryInfo battery = GetBattery(f.time);
-    if (battery.present)
-        clockRight = DrawBattery(battery, iconsLeft - 24, TOPBAR_CY) - 26;
-
-    // Clock (real system time) in the format chosen in the settings: centered on the
-    // top bar row, moved up a little when the date is shown below it
+    // Clock text and the width of the whole clock block: the wider of the clock and the date,
+    // and at least the width of a full time ("00:00" / "00:00 PM"), so nothing left of it
+    // jumps as the time changes
     struct tm tmInfo = GetLocalTime();
     const char* clockText = FormatClock(&tmInfo, app.settings.use24h);
-    int clockX = clockRight - UiMeasure(clockText, 28);
-    UiTextMiddle(clockText, clockX, app.settings.showDate ? TOPBAR_CY - 8.0f : TOPBAR_CY, 28, WHITE);
-
-    // Optional date under the clock
-    if (app.settings.showDate)
-    {
-        const char* dateText = FormatDate(&tmInfo);
-        UiText(dateText, clockRight - UiMeasure(dateText, 16), 66, 16, Fade(WHITE, 0.6f));
-    }
-
-    // Active profile: name + colored avatar
-    const Profile* activeP = &app.profiles[app.activeProfile];
-    // Left of the whole clock block: the wider of the clock and the date, and at least the
-    // width of a full time ("00:00" / "00:00 PM") so the name does not jump as the time changes
     int blockW = UiMeasure(clockText, 28);
     int fullW  = UiMeasure(app.settings.use24h ? "00:00" : "00:00 PM", 28);
     if (fullW > blockW) blockW = fullW;
@@ -289,7 +284,40 @@ void DrawMenuScreen(const App& app, const Frame& f)
         int dateW = UiMeasure(FormatDate(&tmInfo), 16);
         if (dateW > blockW) blockW = dateW;
     }
-    int nameX = clockRight - blockW - 36 - UiMeasure(activeP->name, 22);
+
+    // Battery (laptops only)
+    BatteryInfo battery = GetBattery(f.time);
+    bool showPercent = !app.settings.hideBatteryPercent;
+#if TOPBAR_ICONS
+    // Icons far right, then the battery, then the clock
+    int iconsLeft = (int)(GetPowerCenter().x - POWER_RADIUS);
+    int clockRight = iconsLeft - 28;
+    if (battery.present)
+        clockRight = DrawBattery(battery, iconsLeft - 24, TOPBAR_CY, showPercent) - 26;
+    int nameRight = clockRight - blockW - 36;
+#else
+    // Clock far right (on the margin), the battery left of it, then the profile
+    int clockRight = SCREEN_W - 60;
+    int nameRight = clockRight - blockW - 36;
+    if (battery.present)
+        nameRight = DrawBattery(battery, clockRight - blockW - 26, TOPBAR_CY, showPercent) - 36;
+#endif
+
+    // Clock (real system time) in the format chosen in the settings: centered on the
+    // top bar row, moved up a little when the date is shown below it
+    int clockX = clockRight - UiMeasure(clockText, 28);
+    UiTextMiddle(clockText, clockX, app.settings.showDate ? TOPBAR_CY - 11.0f : TOPBAR_CY, 28, WHITE);
+
+    // Optional date under the clock
+    if (app.settings.showDate)
+    {
+        const char* dateText = FormatDate(&tmInfo);
+        UiText(dateText, clockRight - UiMeasure(dateText, 16), 63, 16, Fade(WHITE, 0.6f));
+    }
+
+    // Active profile: name + colored avatar
+    const Profile* activeP = &app.profiles[app.activeProfile];
+    int nameX = nameRight - UiMeasure(activeP->name, 22);
     UiTextMiddle(activeP->name, nameX, TOPBAR_CY, 22, Fade(WHITE, 0.8f));
     if (AvatarTexture(activeP->avatarStyle, activeP->avatarSeed) != NULL)
         DrawProfileAvatar(Vector2{ (float)(nameX - 30), TOPBAR_CY }, 16.0f, *activeP);
@@ -300,7 +328,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
         UiTextMiddle(letter, nameX - 30 - UiMeasure(letter, 20) / 2, TOPBAR_CY, 20, WHITE);
     }
 
-    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
+#if TOPBAR_LINE
+    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));   // Line under the top bar
+#endif
 
     // ----- Empty state ----------------------------------------------------
     if (f.visibleCount == 0)

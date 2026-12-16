@@ -102,7 +102,9 @@ void DrawDetailsScreen(const App& app, const Frame& f)
 
     // Header
     UiText("GAME DETAILS", 60, 40, 28, Fade(WHITE, 0.8f));
-    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
+#if TOPBAR_LINE
+    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));   // Line under the top bar
+#endif
 
     // ----- Cover (left side) ------------------------------------------------
     Rectangle cover = { 150, 125, 260, 390 };       // Portrait 2:3, like the store covers

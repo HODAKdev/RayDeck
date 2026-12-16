@@ -320,6 +320,16 @@ void UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color co
     DrawTextEx(gFont, text, Vector2{ (float)x, roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);
 }
 
+// The font is a variable font and raylib loads only its Regular weight, so bold is faked:
+// the text drawn twice, the second copy a little to the right (thicker vertical strokes)
+void UiTextMiddleBold(const char* text, int x, float middleY, int fontSize, Color color)
+{
+    float y = roundf(middleY - UiCapMiddle(fontSize));
+    float shift = fontSize * 0.035f;     // ~0.8 px at 22 px
+    DrawTextEx(gFont, text, Vector2{ (float)x, y }, (float)fontSize, FONT_SPACING, color);
+    DrawTextEx(gFont, text, Vector2{ (float)x + shift, y }, (float)fontSize, FONT_SPACING, color);
+}
+
 // Loads a TTF so that it stays smooth when drawn much smaller than "size": the glyph
 // atlas gets wide padding (so the smaller mipmap levels do not mix neighbouring glyphs)
 // and mipmaps with trilinear filtering. raylib's LoadFontEx has neither, which makes a

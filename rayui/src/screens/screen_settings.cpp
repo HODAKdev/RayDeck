@@ -153,36 +153,40 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.showDate = !app.settings.showDate;
             break;
 
-        case 2:     // Color theme (saved in the profile)
+        case 2:     // Show / hide the battery percentage next to the battery icon
+            app.settings.hideBatteryPercent = !app.settings.hideBatteryPercent;
+            break;
+
+        case 3:     // Color theme (saved in the profile)
             app.themeIndex = (app.themeIndex + dir + app.themeCount) % app.themeCount;
             AppSaveActive(app);
             break;
 
-        case 3:     // Animated colors on / off
+        case 4:     // Animated colors on / off
             app.settings.animatedColors = !app.settings.animatedColors;
             break;
 
-        case 4:     // Background: game art <-> plain colors
+        case 5:     // Background: game art <-> plain colors
             app.settings.plainBackground = !app.settings.plainBackground;
             break;
 
-        case 5:     // Particles: bubbles -> rain -> snow -> off (LEFT goes back)
+        case 6:     // Particles: bubbles -> rain -> snow -> off (LEFT goes back)
             app.settings.particleStyle = (unsigned char)((app.settings.particleStyle + dir + PARTICLE_STYLE_COUNT) % PARTICLE_STYLE_COUNT);
             break;
 
-        case 6:     // Parallax on / off
+        case 7:     // Parallax on / off
             app.settings.noParallax = !app.settings.noParallax;
             break;
 
-        case 7:     // Screen saver: off, 1, 2, 5, 10, 15, 30 minutes (LEFT goes back)
+        case 8:     // Screen saver: off, 1, 2, 5, 10, 15, 30 minutes (LEFT goes back)
             app.settings.screenSaver = (unsigned char)((app.settings.screenSaver + dir + SCREEN_SAVER_OPTIONS) % SCREEN_SAVER_OPTIONS);
             break;
 
-        case 8:     // UI sounds on / off
+        case 9:     // UI sounds on / off
             app.settings.muted = !app.settings.muted;
             break;
 
-        case 9:     // Volume 0..10 (ENTER wraps around from 10 to 0)
+        case 10:     // Volume 0..10 (ENTER wraps around from 10 to 0)
         {
             int v = app.settings.volume + dir;
             if (dir > 0 && v > 10) v = IsKeyPressed(KEY_RIGHT) ? 10 : 0;
@@ -191,7 +195,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             break;
         }
 
-        case 10:     // Resolution: window sizes that fit the monitor + fullscreen (LEFT goes back)
+        case 11:     // Resolution: window sizes that fit the monitor + fullscreen (LEFT goes back)
             app.settings.resolution = (unsigned char)NextResolution(app.settings.resolution, dir);
             ApplyDisplay(app.settings);
             break;
@@ -247,21 +251,26 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "%s", app.settings.showDate ? "On" : "Off");
             break;
         case 2:
+            snprintf(label, sizeof(label), "Battery percentage");
+            snprintf(sub, sizeof(sub), "Percent next to the battery icon (laptops only)");
+            snprintf(value, sizeof(value), "%s", app.settings.hideBatteryPercent ? "Off" : "On");
+            break;
+        case 3:
             snprintf(label, sizeof(label), "Color theme");
             snprintf(sub, sizeof(sub), "Background of the launcher");
             snprintf(value, sizeof(value), "%s", themeValue);
             break;
-        case 3:
+        case 4:
             snprintf(label, sizeof(label), "Animated colors");
             snprintf(sub, sizeof(sub), "Background colors slowly change over time");
             snprintf(value, sizeof(value), "%s", app.settings.animatedColors ? "On" : "Off");
             break;
-        case 4:
+        case 5:
             snprintf(label, sizeof(label), "Background");
             snprintf(sub, sizeof(sub), "Behind the menu and game details");
             snprintf(value, sizeof(value), "%s", app.settings.plainBackground ? "Colors only" : "Game art");
             break;
-        case 5:
+        case 6:
         {
             static const char* names[PARTICLE_STYLE_COUNT] = { "Bubbles", "Rain", "Snow", "Off" };
             int style = app.settings.particleStyle < PARTICLE_STYLE_COUNT ? app.settings.particleStyle : 0;
@@ -269,28 +278,28 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Little things moving over the background");
             snprintf(value, sizeof(value), "<  %s  >", names[style]);
         } break;
-        case 6:
+        case 7:
             snprintf(label, sizeof(label), "Parallax");
             snprintf(sub, sizeof(sub), "Particles move a little with the scrolling, like a 3D depth");
             snprintf(value, sizeof(value), "%s", app.settings.noParallax ? "Off" : "On");
             break;
-        case 7:
+        case 8:
             snprintf(label, sizeof(label), "Screen saver");
             snprintf(sub, sizeof(sub), "Black screen when nothing is pressed, protects OLED screens");
             if (kScreenSaverMinutes[app.settings.screenSaver] == 0) snprintf(value, sizeof(value), "<  Off  >");
             else snprintf(value, sizeof(value), "<  %d min  >", kScreenSaverMinutes[app.settings.screenSaver]);
             break;
-        case 8:
+        case 9:
             snprintf(label, sizeof(label), "Sounds");
             snprintf(sub, sizeof(sub), "Clicks and effects of the launcher");
             snprintf(value, sizeof(value), "%s", app.settings.muted ? "Off" : "On");
             break;
-        case 9:
+        case 10:
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
             snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
             break;
-        case 10:
+        case 11:
         {
             char res[48];
             ResolutionName(app.settings.resolution, res, sizeof(res));
@@ -351,8 +360,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
     }
 
-    // Section titles (Clock, Appearance, Sound, Accounts) with a thin line after the text
-    static const char* kSectionNames[SETTINGS_SECTIONS] = { "CLOCK", "APPEARANCE", "SOUND", "DISPLAY", "ACCOUNTS", "ABOUT" };
+    // Section titles (Top bar, Appearance, Sound, Display, Accounts, About) with a thin line after the text
+    static const char* kSectionNames[SETTINGS_SECTIONS] = { "TOP BAR", "APPEARANCE", "SOUND", "DISPLAY", "ACCOUNTS", "ABOUT" };
     for (int s = 0; s < SETTINGS_SECTIONS; s++)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)
