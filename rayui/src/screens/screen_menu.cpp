@@ -11,6 +11,9 @@
 #include <math.h>
 #include <stdio.h>
 
+// Classic main menu (MENU_STYLE 0). The console-style one is in screen_menu_hero.cpp.
+#if MENU_STYLE == 0
+
 // Names of the menu tabs (order = GameFilter)
 static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Installed" };
 
@@ -470,3 +473,5 @@ void DrawMenuScreen(const App& app, const Frame& f)
     DrawPowerMenu(app, f);
     DrawToast(app.toastText, app.toastTimer);
 }
+
+#endif // MENU_STYLE == 0

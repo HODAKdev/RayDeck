@@ -80,6 +80,8 @@ struct App
     int         settingsSel = 0;         // Highlighted option on the settings screen
     float       settingsScroll = 0.0f;   // First visible settings row (animated, for long lists)
     int         topFocus = TOP_NONE;     // Focused icon of the top bar (power / settings), TOP_NONE = tiles
+    int         menuRow = 0;             // Console-style menu (MENU_STYLE 1): 0 = cover row, 1 = buttons under the title
+    int         menuButton = 0;          // Console-style menu: 0 = Play, 1 = "..." (game details)
 
     // Power menu (shut down, restart, sleep, switch profile, close)
     bool        powerOpen = false;

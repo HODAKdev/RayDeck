@@ -57,6 +57,9 @@
     <ClCompile Include="src\screens\screen_menu.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\screen_menu_hero.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\screen_new_avatar.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>

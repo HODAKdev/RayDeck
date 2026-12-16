@@ -10,14 +10,22 @@
 #define PARTICLE_COUNT  160     // Background particles (rain uses all, snow 110, bubbles 70)
 #define THEME_COUNT     4       // Number of color themes
 
+#define MENU_STYLE      1       // Main menu: 0 = classic (big covers in the middle, screen_menu.cpp),
+                                // 1 = console style (small covers on top, game art + Play below, screen_menu_hero.cpp)
+
 #define TILE_W          180.0f  // Base width of a (not selected) tile
 #define TILE_H          270.0f  // Base height: portrait 2:3, same as the 600x900 store covers
 #define TILE_GAP        30.0f   // Gap between neighbouring tiles
 #define TILE_ZOOM       0.35f   // How much the selected tile is enlarged (35%)
 #define TILE_CENTER_Y   320.0f  // Vertical center of the tile row
 
+#if MENU_STYLE == 1
+#define COVER_LOAD_RANGE    12  // Covers within this many tiles of the selection are loaded (small tiles: more on screen)
+#define COVER_KEEP_RANGE    16  // Covers further away than this are unloaded from the GPU
+#else
 #define COVER_LOAD_RANGE    6   // Covers within this many tiles of the selection are loaded
 #define COVER_KEEP_RANGE    10  // Covers further away than this are unloaded from the GPU
+#endif
 #define BG_PRELOAD_RANGE    2       // Background art prepared for this many games left/right of the selection
 
 #define DETAIL_BUTTONS  3       // Buttons on the details screen: PLAY, Favorite, Back
@@ -52,7 +60,7 @@
                                 // 0 = no icons (ESC = power menu, S = settings), the clock is on the right
 #define TOPBAR_LINE     0       // Top bar: 1 = thin line under it (menu, game details), 0 = no line
 #define TAB_UNDERLINE   0       // Menu tabs: 1 = line under the active tab, 0 = no line (the active tab is just white)
-#define TAB_BOLD        0       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
+#define TAB_BOLD        1       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
 #define POWER_ITEM_COUNT 5      // Switch profile, Sleep, Restart, Shut down, Close launcher
 
 // Game stores (Steam, Epic...)
