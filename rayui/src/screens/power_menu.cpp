@@ -112,8 +112,8 @@ void UpdatePowerMenu(App& app, const Frame& f)
     }
 
     // Move between the items (moving away cancels a pending confirmation)
-    bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
-    bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
+    bool up = NavUp();                  // Held arrows repeat
+    bool down = NavDown();
     int  oldSel = app.powerSel;
     if (up && app.powerSel > FirstItem(app))      app.powerSel--;
     if (down && app.powerSel < POWER_ITEM_COUNT - 1) app.powerSel++;

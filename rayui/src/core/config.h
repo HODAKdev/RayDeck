@@ -18,8 +18,8 @@
 #define TILE_GAP        30.0f   // Gap between neighbouring tiles
 #define TILE_ZOOM       0.35f   // How much the selected tile is enlarged (35%)
 #define TILE_CENTER_Y   320.0f  // Vertical center of the tile row
-#define NAV_REPEAT_DELAY 0.35f  // Held LEFT / RIGHT in the game row: seconds before it starts repeating
-#define NAV_REPEAT_RATE  0.09f  // ...then one game per this many seconds (twice as fast after 2 s)
+#define NAV_REPEAT_DELAY 0.35f  // Held arrow (game row, settings list): seconds before it starts repeating
+#define NAV_REPEAT_RATE  0.09f  // ...then one step per this many seconds (twice as fast after 2 s)
 
 #if MENU_STYLE == 1
 #define COVER_LOAD_RANGE    12  // Covers within this many tiles of the selection are loaded (small tiles: more on screen)
@@ -41,8 +41,8 @@
 
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
-#define SETTINGS_BASE_COUNT 12  // Fixed options on the settings screen: time, date, battery percent, theme, animated colors, background, particles, parallax, screen saver, sounds, volume, resolution
-#define SETTINGS_SECTIONS   6   // Groups of the settings list: Top bar (clock, date, battery), Appearance, Sound, Display, Accounts, About
+#define SETTINGS_BASE_COUNT 13  // Fixed options on the settings screen: time, date, battery percent, theme, animated colors, background, particles, parallax, screen saver, sounds, volume, resolution, hold to repeat
+#define SETTINGS_SECTIONS   7   // Groups of the settings list: Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts, About
 #define SCREEN_SAVER_OPTIONS 7   // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
 #define SETTINGS_LIST_TOP   128.0f  // Visible area of the settings list and the licenses (they scroll):
                                     // below the line under the title ...

@@ -210,6 +210,7 @@ int main(void)
         AvatarsUpdate();         // Finished profile picture downloads
         UpdateInputDevice();     // Keyboard or gamepad icons in the hints
         SetParallaxEnabled(!app.settings.noParallax);
+        SetNavRepeatEnabled(!app.settings.noNavRepeat);
 
         // --- Update timers -------------------------------------------------------------
         if (app.fade > 0.0f) { app.fade -= f.dt * 3.0f;  if (app.fade < 0.0f)       app.fade = 0.0f; }

@@ -509,10 +509,14 @@ float MouseWheel(void)
 // ------------------------------------------------------------------------------------
 // Held arrows repeat (moving through a long game list without pressing every time)
 // ------------------------------------------------------------------------------------
+static bool gNavRepeatOn = true;
+void SetNavRepeatEnabled(bool on) { gNavRepeatOn = on; }
+
 static bool NavRepeat(bool pressed, bool down, float& heldTime, float& nextRepeat)
 {
     if (pressed) { heldTime = 0.0f; nextRepeat = NAV_REPEAT_DELAY; return true; }
     if (!down)   { heldTime = 0.0f; return false; }
+    if (!gNavRepeatOn) return false;          // Settings: one step per press only
 
     heldTime += GetFrameTime();
     if (heldTime < nextRepeat) return false;
@@ -535,6 +539,22 @@ bool NavRight(void)
     bool pad = IsGamepadAvailable(0);
     return NavRepeat(IsKeyPressed(KEY_RIGHT) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT)),
                      IsKeyDown(KEY_RIGHT) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT)), held, next);
+}
+
+bool NavUp(void)
+{
+    static float held = 0.0f, next = 0.0f;
+    bool pad = IsGamepadAvailable(0);
+    return NavRepeat(IsKeyPressed(KEY_UP) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP)),
+                     IsKeyDown(KEY_UP) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_UP)), held, next);
+}
+
+bool NavDown(void)
+{
+    static float held = 0.0f, next = 0.0f;
+    bool pad = IsGamepadAvailable(0);
+    return NavRepeat(IsKeyPressed(KEY_DOWN) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN)),
+                     IsKeyDown(KEY_DOWN) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN)), held, next);
 }
 
 void DrawScrollBar(float x, float top, float bottom, float view, float content, float scroll)

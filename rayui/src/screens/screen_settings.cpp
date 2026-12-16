@@ -53,8 +53,8 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     int  count = SettingsCount();
 
     // Move between the options
-    bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
-    bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
+    bool up = NavUp();                  // Held arrows repeat
+    bool down = NavDown();
     int  oldSel = app.settingsSel;
     if (up && app.settingsSel > 0)          app.settingsSel--;
     if (down && app.settingsSel < count - 1) app.settingsSel++;
@@ -199,6 +199,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.resolution = (unsigned char)NextResolution(app.settings.resolution, dir);
             ApplyDisplay(app.settings);
             break;
+
+        case 12:     // Held arrows: repeat on / off
+            app.settings.noNavRepeat = !app.settings.noNavRepeat;
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -307,6 +311,11 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Size of the window, or fullscreen (also F11)");
             snprintf(value, sizeof(value), "<  %s  >", res);
         } break;
+        case 12:
+            snprintf(label, sizeof(label), "Hold to repeat");
+            snprintf(sub, sizeof(sub), "Holding an arrow keeps moving through games, settings and menus");
+            snprintf(value, sizeof(value), "%s", app.settings.noNavRepeat ? "Off" : "On");
+            break;
         default:
         if (i == SysInfoRow())
         {
@@ -360,8 +369,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
     }
 
-    // Section titles (Top bar, Appearance, Sound, Display, Accounts, About) with a thin line after the text
-    static const char* kSectionNames[SETTINGS_SECTIONS] = { "TOP BAR", "APPEARANCE", "SOUND", "DISPLAY", "ACCOUNTS", "ABOUT" };
+    // Section titles (Top bar, Appearance, Sound, Display, Controls, Accounts, About) with a thin line after the text
+    static const char* kSectionNames[SETTINGS_SECTIONS] = { "TOP BAR", "APPEARANCE", "SOUND", "DISPLAY", "CONTROLS", "ACCOUNTS", "ABOUT" };
     for (int s = 0; s < SETTINGS_SECTIONS; s++)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)

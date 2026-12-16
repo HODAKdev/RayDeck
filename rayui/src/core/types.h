@@ -109,6 +109,7 @@ typedef struct {
     unsigned char resolution;   // Window size index, RESOLUTION_FULLSCREEN = fullscreen (ui/display.h)
     bool         noParallax;    // true = the particles do not follow the scrolling (Parallax off)
     bool         hideBatteryPercent; // true = only the battery icon in the top bar, without "85%"
+    bool         noNavRepeat;   // true = a held arrow moves only one step (no auto-repeat)
 } Settings;
 
 // Which screen is currently shown

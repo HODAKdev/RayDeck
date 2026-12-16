@@ -91,7 +91,7 @@ Vector2 GetGearCenter(void)
 // Delete profile), About (Licenses)
 static int SectionFirst(int section)
 {
-    const int first[SETTINGS_SECTIONS] = { 0, 3, 9, 11, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount() + 1 };
+    const int first[SETTINGS_SECTIONS] = { 0, 3, 9, 11, 12, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount() + 1 };
     return first[section];
 }
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
