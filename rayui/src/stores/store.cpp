@@ -1,11 +1,12 @@
 #include "stores/store.h"
 
-// List of the stores shown in the settings. Add Epic here later, or swap the Steam
-// API-key login for another Steam implementation (e.g. e-mail + password).
+// List of the stores shown in the settings. To change how a store logs in, swap its
+// implementation here (e.g. Steam e-mail + password instead of the API key).
 static GameStore* RegisteredStores(int index)
 {
     static GameStore* stores[] = {
         CreateSteamApiStore(),
+        CreateEpicStore(),
     };
     static const int count = (int)(sizeof(stores) / sizeof(stores[0]));
     return (index >= 0 && index < count) ? stores[index] : nullptr;

@@ -4,6 +4,7 @@
 #include "screens/screens.h"
 #include "ui/keyboard.h"
 #include "stores/library.h"
+#include "platform/platform.h"
 #include "audio/sound.h"
 #include "ui/ui.h"
 
@@ -24,6 +25,7 @@ void OpenStoreLogin(App& app, int store)
     app.loginStep = 0;
     app.loginAccount = StoreAccount();
     BeginField(app);
+    if (GetStore(store)->LoginUrl()) OpenUrl(GetStore(store)->LoginUrl());     // E.g. Epic: sign-in page that shows the code
     app.screen = SCREEN_STORE_LOGIN;
     app.fade = 1.0f;
 }

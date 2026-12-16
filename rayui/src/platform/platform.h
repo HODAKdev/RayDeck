@@ -14,6 +14,11 @@
 // "status" receives the HTTP status code (200 = OK).
 bool HttpGet(const std::string& url, std::vector<unsigned char>& body, int& status);
 
+// Any HTTP request (GET, POST...) with extra headers ("Name: value" lines joined with
+// "\r\n", or "") and a request body ("" = none). Same return values as HttpGet.
+bool HttpRequest(const std::string& method, const std::string& url, const std::string& headers,
+                 const std::string& requestBody, std::vector<unsigned char>& body, int& status);
+
 // Decodes a JPG / PNG / BMP / GIF image into 8-bit RGBA pixels
 bool DecodeImageRGBA(const std::vector<unsigned char>& data, std::vector<unsigned char>& rgba, int& width, int& height);
 

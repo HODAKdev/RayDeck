@@ -1,0 +1,383 @@
+// Epic Games library. Epic has no public API key like Steam, so the login works like the
+// open-source launchers (Legendary, Heroic, Playnite): the user signs in on the Epic web
+// page, which shows a one-time "authorizationCode"; that code is exchanged for a refresh
+// token, which is saved (encrypted) instead of the code and renewed with every sync.
+//
+//   Game id in RayDeck = Epic "app name" (used by the launcher URL, the install manifests
+//   and the play time service). Titles and images come from the catalog and are cached
+//   in cache/covers/epic_catalog.txt, so only new games are looked up.
+
+#include "stores/store.h"
+#include "util/json.h"
+#include "platform/platform.h"
+
+#include <atomic>
+#include <ctype.h>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <mutex>
+#include <set>
+#include <stdlib.h>
+#include <thread>
+
+namespace fs = std::filesystem;
+
+namespace {
+
+// Client of the Epic Games Launcher (the same public id the open-source launchers use)
+const char* kBasicAuth   = "Basic MzRhMDJjZjhmNDQxNGUyOWIxNTkyMTg3NmRhMzZmOWE6ZGFhZmJjY2M3Mzc3NDUwMzlkZmZlNTNkOTRmYzc2Y2Y=";
+const char* kUserAgent   = "User-Agent: UELauncher/11.0.1-14907503+++Portal+Release-Live Windows/10.0.19041.1.256.64bit";
+const char* kTokenUrl    = "https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token";
+const char* kLibraryUrl  = "https://library-service.live.use1a.on.epicgames.com/library/api/public/items?includeMetadata=true";
+const char* kPlaytimeUrl = "https://library-service.live.use1a.on.epicgames.com/library/api/public/playtime/account/";
+const char* kCatalogUrl  = "https://catalog-public-service-prod06.ol.epicgames.com/catalog/api/shared/namespace/";
+const char* kLoginPage   = "https://www.epicgames.com/id/login?redirectUrl=https%3A%2F%2Fwww.epicgames.com%2Fid%2Fapi%2Fredirect%3FclientId%3D34a02cf8f4414e29b15921876da36f9a%26responseType%3Dcode";
+
+std::string Trim(const std::string& s)
+{
+    size_t a = 0, b = s.size();
+    while (a < b && isspace((unsigned char)s[a])) a++;
+    while (b > a && isspace((unsigned char)s[b - 1])) b--;
+    return s.substr(a, b - a);
+}
+
+std::string UrlEncode(const std::string& s)
+{
+    static const char* hex = "0123456789ABCDEF";
+    std::string out;
+    for (unsigned char c : s)
+    {
+        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') out += (char)c;
+        else { out += '%'; out += hex[c >> 4]; out += hex[c & 15]; }
+    }
+    return out;
+}
+
+// The one-time code is 32 hex characters. Accepts the bare code, or the whole JSON /
+// link copied from the page (the code is found in it).
+bool FindAuthCode(const std::string& text, std::string& code)
+{
+    size_t key = text.find("authorizationCode");
+    size_t from = (key != std::string::npos) ? key : 0;
+    for (size_t i = from; i + 32 <= text.size(); i++)
+    {
+        size_t n = 0;
+        while (i + n < text.size() && isxdigit((unsigned char)text[i + n])) n++;
+        if (n == 32 && (i == 0 || !isalnum((unsigned char)text[i - 1]))) { code = text.substr(i, 32); return true; }
+        if (n > 0) i += n - 1;
+    }
+    return false;
+}
+
+// HTTP + JSON. Returns the HTTP status (0 = network error, -1 = not JSON)
+int RequestJson(const char* method, const std::string& url, const std::string& headers, const std::string& body, JsonValue& json)
+{
+    std::vector<unsigned char> resp;
+    int status = 0;
+    if (!HttpRequest(method, url, headers, body, resp, status)) return 0;
+    if (!JsonParse(std::string(resp.begin(), resp.end()), json)) return status == 200 ? -1 : status;
+    return status;
+}
+
+// What the catalog says about one game
+struct CatalogInfo
+{
+    std::string title;
+    std::string tallUrl;    // Portrait cover
+    std::string wideUrl;    // 16:9 art for the background
+    bool        game = true;  // false = DLC, add-on, engine asset... (not listed)
+};
+
+class EpicStore : public GameStore
+{
+public:
+    const char* Id() const override { return "epic"; }
+    const char* Name() const override { return "Epic Games"; }
+    int         FieldCount() const override { return 1; }
+    const char* LoginUrl() const override { return kLoginPage; }
+
+    const StoreField& Field(int index) const override
+    {
+        static const StoreField fields[1] = {
+            { "Epic authorization code",
+              "Sign in on the page that opened, copy the authorizationCode and paste it here (CTRL+V)", 128, false, true },
+        };
+        (void)index;
+        return fields[0];
+    }
+
+    // ------------------------------------------------------------------------------
+    StoreLibraryResult FetchLibrary(const StoreAccount& account) override
+    {
+        StoreLibraryResult res;
+        std::string value = Trim(account.values[0]);
+        if (value.empty()) { res.error = "Paste the authorization code from the Epic page"; res.errorField = 0; return res; }
+
+        // --- Log in: a typed one-time code, or the saved refresh token ---
+        std::string code, body;
+        bool typedCode = FindAuthCode(value, code) && value.size() < 200;
+        if (typedCode) body = "grant_type=authorization_code&code=" + code + "&token_type=eg1";
+        else           body = "grant_type=refresh_token&refresh_token=" + UrlEncode(value) + "&token_type=eg1";
+
+        JsonValue token;
+        int status = RequestJson("POST", kTokenUrl,
+            std::string("Authorization: ") + kBasicAuth + "\r\nContent-Type: application/x-www-form-urlencoded\r\n" + kUserAgent,
+            body, token);
+        if (status == 0) { res.error = "Cannot reach Epic Games. Check the internet connection"; return res; }
+        if (status != 200 || token.Str("access_token").empty())
+        {
+            res.errorField = 0;
+            res.error = typedCode ? "Epic did not accept the code. It works only once and only for a few minutes, get a new one"
+                                  : "The Epic login has expired. Disconnect Epic in Settings and connect it again";
+            return res;
+        }
+
+        std::string auth = "Authorization: bearer " + token.Str("access_token") + "\r\n" + kUserAgent;
+        std::string accountId = token.Str("account_id");
+        res.displayName = token.Str("displayName", "Epic account");
+        res.newValues = true;
+        res.values[0] = token.Str("refresh_token");          // Saved instead of the one-time code
+
+        // --- Owned items (paged) ---
+        struct Owned { std::string ns, catalogId, appName; };
+        std::vector<Owned> owned;
+        std::string cursor;
+        for (int page = 0; page < 100; page++)
+        {
+            JsonValue lib;
+            std::string url = kLibraryUrl;
+            if (!cursor.empty()) url += "&cursor=" + UrlEncode(cursor);
+            status = RequestJson("GET", url, auth, "", lib);
+            if (status != 200) { res.error = "Epic library error " + std::to_string(status) + ", try again later"; return res; }
+
+            const JsonValue* records = lib.Get("records");
+            if (records && records->type == JsonValue::Array)
+                for (const JsonValue& r : records->items)
+                {
+                    Owned o{ r.Str("namespace"), r.Str("catalogItemId"), r.Str("appName") };
+                    // "ue" = Unreal Engine marketplace assets, not games
+                    if (o.ns.empty() || o.catalogId.empty() || o.appName.empty() || o.ns == "ue") continue;
+                    if (r.Str("sandboxType") == "PRIVATE") continue;
+                    owned.push_back(o);
+                }
+
+            const JsonValue* meta = lib.Get("responseMetadata");
+            cursor = meta ? meta->Str("nextCursor") : "";
+            if (cursor.empty()) break;
+        }
+
+        // --- Titles + images: cached, the unknown ones looked up in the catalog (in parallel) ---
+        LoadCatalogCache();
+        std::vector<size_t> unknown;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            for (size_t i = 0; i < owned.size(); i++)
+                if (!catalog.count(owned[i].appName)) unknown.push_back(i);
+        }
+        if (!unknown.empty())
+        {
+            std::atomic<size_t> next{ 0 };
+            auto worker = [&]()
+                {
+                    for (;;)
+                    {
+                        size_t k = next++;
+                        if (k >= unknown.size()) break;
+                        const Owned& o = owned[unknown[k]];
+                        CatalogInfo info;
+                        if (!LookUp(o.ns, o.catalogId, auth, info)) continue;      // Network error: tried again next sync
+                        std::lock_guard<std::mutex> lock(mutex);
+                        catalog[o.appName] = info;
+                    }
+                };
+            std::thread helpers[5];
+            for (std::thread& t : helpers) t = std::thread(worker);
+            worker();
+            for (std::thread& t : helpers) t.join();
+            SaveCatalogCache();
+        }
+
+        // --- Play time (seconds per app name) + installed games ---
+        std::map<std::string, double> playtime;
+        JsonValue times;
+        if (!accountId.empty() && RequestJson("GET", kPlaytimeUrl + accountId + "/all", auth, "", times) == 200 &&
+            times.type == JsonValue::Array)
+            for (const JsonValue& t : times.items) playtime[t.Str("artifactId")] += t.Num("totalTime");
+
+        std::set<std::string> installed = FindInstalledGames();
+
+        std::set<std::string> seen;
+        std::lock_guard<std::mutex> lock(mutex);
+        for (const Owned& o : owned)
+        {
+            if (!seen.insert(o.appName).second) continue;
+            auto it = catalog.find(o.appName);
+            if (it != catalog.end() && !it->second.game) continue;      // DLC / add-on
+
+            StoreGameInfo g;
+            g.id = o.appName;
+            g.title = (it != catalog.end() && !it->second.title.empty()) ? it->second.title : o.appName;
+            g.playSeconds = (float)playtime[o.appName];
+            g.installed = installed.count(o.appName) > 0;
+            res.games.push_back(g);
+        }
+
+        res.ok = true;
+        return res;
+    }
+
+    // ------------------------------------------------------------------------------
+    // Portrait cover (Epic: 3:4, usually 1200x1600, asked for at 600x800)
+    FetchResult FetchCover(const std::string& id, std::vector<unsigned char>& image) override
+    {
+        return Download(id, false, image);
+    }
+
+    // 16:9 art (usually 2560x1440, asked for at 1920x1080)
+    FetchResult FetchBackground(const std::string& id, std::vector<unsigned char>& image) override
+    {
+        return Download(id, true, image);
+    }
+
+    void Launch(const std::string& id) override  { OpenUrl("com.epicgames.launcher://apps/" + UrlEncode(id) + "?action=launch&silent=true"); }
+    void Install(const std::string& id) override { OpenUrl("com.epicgames.launcher://apps/" + UrlEncode(id) + "?action=install"); }
+
+private:
+    std::mutex                         mutex;
+    std::map<std::string, CatalogInfo> catalog;     // By app name
+    bool                               cacheLoaded = false;
+
+    static std::string CachePath() { return std::string(COVERS_DIR) + "/epic_catalog.txt"; }
+
+    // One catalog lookup. Returns false on a network error.
+    static bool LookUp(const std::string& ns, const std::string& catalogId, const std::string& auth, CatalogInfo& info)
+    {
+        JsonValue json;
+        int status = RequestJson("GET", std::string(kCatalogUrl) + UrlEncode(ns) + "/bulk/items?id=" + UrlEncode(catalogId) +
+            "&includeDLCDetails=true&includeMainGameDetails=true&country=US&locale=en-US", auth, "", json);
+        if (status != 200) return false;            // Asked again next sync; meanwhile listed under its app name
+        if (json.type != JsonValue::Object || json.items.empty()) { info.game = false; return true; }   // Not in the catalog
+
+        const JsonValue& item = json.items[0];
+        info.title = item.Str("title");
+        if (item.Get("mainGameItem")) info.game = false;               // DLC of another game
+
+        const JsonValue* cats = item.Get("categories");
+        if (cats && cats->type == JsonValue::Array)
+            for (const JsonValue& c : cats->items)
+            {
+                std::string path = c.Str("path");
+                if (path == "addons" || path.rfind("addons/", 0) == 0 || path == "digitalextras") info.game = false;
+            }
+
+        // Best image of each shape
+        const JsonValue* images = item.Get("keyImages");
+        if (images && images->type == JsonValue::Array)
+        {
+            static const char* tall[] = { "DieselGameBoxTall", "OfferImageTall", "Thumbnail" };
+            static const char* wide[] = { "DieselGameBox", "OfferImageWide", "DieselGameBoxWide" };
+            for (const char* type : tall)
+                for (const JsonValue& im : images->items)
+                    if (info.tallUrl.empty() && im.Str("type") == type && im.Num("height") >= im.Num("width")) info.tallUrl = im.Str("url");
+            for (const char* type : wide)
+                for (const JsonValue& im : images->items)
+                    if (info.wideUrl.empty() && im.Str("type") == type && im.Num("width") > im.Num("height")) info.wideUrl = im.Str("url");
+        }
+        return true;
+    }
+
+    FetchResult Download(const std::string& id, bool wide, std::vector<unsigned char>& image)
+    {
+        LoadCatalogCache();
+        std::string url;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            auto it = catalog.find(id);
+            if (it == catalog.end()) return FETCH_ERROR;                // Not looked up yet: next sync
+            url = wide ? it->second.wideUrl : it->second.tallUrl;
+        }
+        if (url.empty()) return FETCH_NOT_FOUND;
+
+        // The Epic image CDN can scale down: smaller files, faster loading
+        int status = 0;
+        std::string sized = url + (url.find('?') == std::string::npos ? "?" : "&") +
+            (wide ? "w=1920&h=1080&resize=1" : "w=600&h=800&resize=1");
+        if (HttpGet(sized, image, status) && status == 200 && image.size() > 1000) return FETCH_OK;
+        if (!HttpGet(url, image, status)) return FETCH_ERROR;
+        if (status == 200 && image.size() > 1000) return FETCH_OK;
+        return (status == 404 || status == 403) ? FETCH_NOT_FOUND : FETCH_ERROR;
+    }
+
+    // Cache file: app name \t game (1/0) \t tall url \t wide url \t title
+    void LoadCatalogCache()
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        if (cacheLoaded) return;
+        cacheLoaded = true;
+
+        std::ifstream f(fs::u8path(CachePath()));
+        std::string line;
+        while (std::getline(f, line))
+        {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            size_t a = line.find('\t'), b = line.find('\t', a + 1), c = line.find('\t', b + 1), d = line.find('\t', c + 1);
+            if (a == std::string::npos || b == std::string::npos || c == std::string::npos || d == std::string::npos) continue;
+            CatalogInfo info;
+            info.game = line.substr(a + 1, b - a - 1) == "1";
+            info.tallUrl = line.substr(b + 1, c - b - 1);
+            info.wideUrl = line.substr(c + 1, d - c - 1);
+            info.title = line.substr(d + 1);
+            catalog[line.substr(0, a)] = info;
+        }
+    }
+
+    void SaveCatalogCache()
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        std::error_code ec;
+        fs::create_directories(fs::u8path(COVERS_DIR), ec);
+        std::ofstream f(fs::u8path(CachePath()), std::ios::trunc);
+        for (const auto& kv : catalog)
+            f << kv.first << "\t" << (kv.second.game ? 1 : 0) << "\t" << kv.second.tallUrl << "\t"
+              << kv.second.wideUrl << "\t" << kv.second.title << "\n";
+    }
+
+    // App names of the games installed by the Epic Games Launcher (its *.item manifests)
+    static std::set<std::string> FindInstalledGames()
+    {
+        std::set<std::string> names;
+        std::string programData = "C:\\ProgramData";
+#ifdef _MSC_VER
+        char* env = nullptr;
+        size_t len = 0;
+        if (_dupenv_s(&env, &len, "ProgramData") == 0 && env) { programData = env; free(env); }
+#else
+        if (const char* env = getenv("ProgramData")) programData = env;
+#endif
+        fs::path dir = fs::u8path(programData) / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests";
+
+        std::error_code ec;
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        {
+            if (it->path().extension() != ".item") continue;
+            std::ifstream f(it->path(), std::ios::binary);
+            std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+            JsonValue json;
+            if (!JsonParse(text, json)) continue;
+            const JsonValue* incomplete = json.Get("bIsIncompleteInstall");
+            if (incomplete && incomplete->boolean) continue;
+            std::string name = json.Str("AppName");
+            if (!name.empty()) names.insert(name);
+        }
+        return names;
+    }
+};
+
+} // namespace
+
+GameStore* CreateEpicStore(void)
+{
+    static EpicStore store;
+    return &store;
+}

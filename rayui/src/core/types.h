@@ -29,7 +29,7 @@ typedef struct {
 
     // Store games only
     int         store;          // -1 = demo game, otherwise index of the store (see store.h)
-    char        storeId[32];    // Id of the game in its store (Steam: appid)
+    char        storeId[64];    // Id of the game in its store (Steam: appid, Epic: app name)
     bool        installed;
     CoverState  coverState;
     Texture2D   cover;          // Valid when coverState == COVER_READY

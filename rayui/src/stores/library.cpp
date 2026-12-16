@@ -1028,6 +1028,8 @@ void LibraryPoll(App& app)
             if (e.result.ok)
             {
                 st.account = e.account;
+                if (e.result.newValues)
+                    for (int i = 0; i < STORE_MAX_FIELDS; i++) st.account.values[i] = e.result.values[i];
                 st.account.connected = true;
                 st.account.displayName = e.result.displayName;
                 st.error[0] = '\0';

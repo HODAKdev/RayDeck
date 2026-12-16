@@ -5,7 +5,7 @@
 It puts your PC games on one full-screen row of covers, the way a game console does. You pick your
 profile, scroll through your games with a controller or the keyboard and press **A** to play.
 
-It connects to your Steam library, so the covers and the list of games are filled in for you.
+It connects to your Steam and Epic Games libraries, so the covers and the list of games are filled in for you.
 
 Written in C++17 with [raylib](https://www.raylib.com/).
 
@@ -15,7 +15,7 @@ Everything is drawn straight with OpenGL. No Electron, no Chromium / CEF, no Qt,
 small native exe that starts fast and stays smooth.
 
 > **Platforms:** Windows only for now. Linux and RayDeckOS are planned.<br>
-> **Stores:** Steam for now. Epic Games is planned.
+> **Stores:** Steam and Epic Games.
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/mPeKnsJRFF)
 
@@ -34,9 +34,9 @@ small native exe that starts fast and stays smooth.
 
 **Library**
 - Steam library with 600x900 covers (SteamID or profile name + Steam Web API key)
-- Epic Games library: planned
+- Epic Games library with covers and play time (sign in on the Epic page, paste the code it shows)
 - Tabs: All Games, Favorites and Installed
-- Game details, and launching the game through its store (Steam)
+- Game details, and launching the game through its store (Steam, Epic Games Launcher)
 
 **Look and feel**
 - The background follows the selected game: its colors or its art, with smooth cross-fades
@@ -75,6 +75,7 @@ the Windows-only code is kept in `rayui/src/platform/`, so other systems can be 
 - Windows 10 or Windows 11 (64-bit)
 - A graphics card with OpenGL 3.3
 - For the Steam library: a Steam account and a [Steam Web API key](https://steamcommunity.com/dev/apikey)
+- For the Epic Games library: an Epic account (the Epic Games Launcher to play the games)
 
 ## Build
 
@@ -93,7 +94,7 @@ rayui/
   src/
     core/         app state, settings, saving and loading
     screens/      one file per screen (profiles, menu, settings, ...)
-    stores/       game stores (Steam) and the merged library
+    stores/       game stores (Steam, Epic Games) and the merged library
     ui/           drawing helpers, layout, on-screen keyboard, hints, display
     audio/        UI sounds
     platform/     Windows-only code (HTTP, images, power, system info)
@@ -107,7 +108,7 @@ These files are created when you use the launcher and are not stored in the repo
 (see `.gitignore`):
 
 - `rayui/data/profiles.dat`, `rayui/data/settings.dat`: profiles and settings
-- `rayui/data/stores/`: store logins (the Steam API key is encrypted with Windows DPAPI)
+- `rayui/data/stores/`: store logins (the Steam API key and the Epic login token are encrypted with Windows DPAPI)
 - `cache/` next to the exe: downloaded covers and background art
 
 ## License

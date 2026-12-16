@@ -51,7 +51,8 @@ static HINTERNET HttpSession()
     return session;
 }
 
-bool HttpGet(const std::string& url, std::vector<unsigned char>& body, int& status)
+bool HttpRequest(const std::string& method, const std::string& url, const std::string& headers,
+                 const std::string& requestBody, std::vector<unsigned char>& body, int& status)
 {
     body.clear();
     status = 0;
@@ -73,15 +74,20 @@ bool HttpGet(const std::string& url, std::vector<unsigned char>& body, int& stat
     if (uc.dwExtraInfoLength > 0) path.append(uc.lpszExtraInfo, uc.dwExtraInfoLength);
     if (path.empty()) path = L"/";
 
+    std::wstring wheaders = Widen(headers);
+
     bool ok = false;
     HINTERNET connect = WinHttpConnect(session, host.c_str(), uc.nPort, 0);
     HINTERNET request = NULL;
     if (connect)
-        request = WinHttpOpenRequest(connect, L"GET", path.c_str(), NULL, WINHTTP_NO_REFERER,
+        request = WinHttpOpenRequest(connect, Widen(method).c_str(), path.c_str(), NULL, WINHTTP_NO_REFERER,
             WINHTTP_DEFAULT_ACCEPT_TYPES, (uc.nScheme == INTERNET_SCHEME_HTTPS) ? WINHTTP_FLAG_SECURE : 0);
 
     if (request &&
-        WinHttpSendRequest(request, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
+        WinHttpSendRequest(request,
+            headers.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : wheaders.c_str(), headers.empty() ? 0 : (DWORD)-1L,
+            requestBody.empty() ? WINHTTP_NO_REQUEST_DATA : (LPVOID)requestBody.data(), (DWORD)requestBody.size(),
+            (DWORD)requestBody.size(), 0) &&
         WinHttpReceiveResponse(request, NULL))
     {
         DWORD code = 0, size = sizeof(code);
@@ -107,6 +113,11 @@ bool HttpGet(const std::string& url, std::vector<unsigned char>& body, int& stat
     if (request) WinHttpCloseHandle(request);
     if (connect) WinHttpCloseHandle(connect);
     return ok;
+}
+
+bool HttpGet(const std::string& url, std::vector<unsigned char>& body, int& status)
+{
+    return HttpRequest("GET", url, "", "", body, status);
 }
 
 // ------------------------------------------------------------------------------------

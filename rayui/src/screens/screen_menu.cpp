@@ -347,7 +347,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         else if (app.filter == FILTER_INSTALLED)
         {
             DrawTextCentered("No installed games", SCREEN_W / 2, 300, 36, WHITE);
-            DrawTextCentered("Games installed in Steam show up here. Press TAB to switch the list.",
+            DrawTextCentered("Games installed in Steam or Epic Games show up here. Press TAB to switch the list.",
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
         else if (LibraryAnySyncing(app))
@@ -363,7 +363,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
             DrawTextCentered("No games yet", SCREEN_W / 2, 300, 36, WHITE);
             DrawTextCentered(anyConnected ? "The connected store has no games on this account."
-                                          : "Connect your Steam account in Settings (S) to see your games here.",
+                                          : "Connect Steam or Epic Games in Settings (S) to see your games here.",
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
     }

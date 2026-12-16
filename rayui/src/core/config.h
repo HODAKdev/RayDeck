@@ -60,7 +60,7 @@
                                 // 0 = no icons (ESC = power menu, S = settings), the clock is on the right
 #define TOPBAR_LINE     0       // Top bar: 1 = thin line under it (menu, game details), 0 = no line
 #define TAB_UNDERLINE   0       // Menu tabs: 1 = line under the active tab, 0 = no line (the active tab is just white)
-#define TAB_BOLD        1       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
+#define TAB_BOLD        0       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
 #define POWER_ITEM_COUNT 5      // Switch profile, Sleep, Restart, Shut down, Close launcher
 
 // Game stores (Steam, Epic...)

@@ -164,6 +164,7 @@
     <ClCompile Include="src\stores\library.cpp" />
     <ClCompile Include="src\stores\store.cpp" />
     <ClCompile Include="src\stores\store_steam.cpp" />
+    <ClCompile Include="src\stores\store_epic.cpp" />
     <ClCompile Include="src\ui\avatars.cpp" />
     <ClCompile Include="src\ui\display.cpp" />
     <ClCompile Include="src\ui\hints.cpp" />

@@ -64,6 +64,11 @@ struct StoreLibraryResult
     int                        errorField = -1; // Field that is wrong (-1 = general error)
     std::string                displayName;     // Account name
     std::vector<StoreGameInfo> games;
+
+    // Login values to save instead of the typed ones (e.g. Epic: the one-time code is
+    // swapped for a refresh token, and every refresh gives a new token)
+    bool                       newValues = false;
+    std::string                values[STORE_MAX_FIELDS];
 };
 
 class GameStore
@@ -75,6 +80,9 @@ public:
     virtual const char*       Name() const = 0;             // "Steam"
     virtual int               FieldCount() const = 0;
     virtual const StoreField& Field(int index) const = 0;
+
+    // Web page opened in the browser when the login starts (nullptr = none)
+    virtual const char*       LoginUrl() const { return nullptr; }
 
     // --- Called on worker threads ---------------------------------------------------
     virtual StoreLibraryResult FetchLibrary(const StoreAccount& account) = 0;
@@ -101,3 +109,4 @@ GameStore* GetStore(int index);
 
 // Store implementations
 GameStore* CreateSteamApiStore(void);       // store_steam.cpp
+GameStore* CreateEpicStore(void);           // store_epic.cpp
