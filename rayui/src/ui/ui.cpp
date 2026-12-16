@@ -506,6 +506,37 @@ float MouseWheel(void)
 #endif
 }
 
+// ------------------------------------------------------------------------------------
+// Held arrows repeat (moving through a long game list without pressing every time)
+// ------------------------------------------------------------------------------------
+static bool NavRepeat(bool pressed, bool down, float& heldTime, float& nextRepeat)
+{
+    if (pressed) { heldTime = 0.0f; nextRepeat = NAV_REPEAT_DELAY; return true; }
+    if (!down)   { heldTime = 0.0f; return false; }
+
+    heldTime += GetFrameTime();
+    if (heldTime < nextRepeat) return false;
+    // Faster after 2 s of holding
+    nextRepeat += (heldTime > NAV_REPEAT_DELAY + 2.0f) ? NAV_REPEAT_RATE * 0.5f : NAV_REPEAT_RATE;
+    return true;
+}
+
+bool NavLeft(void)
+{
+    static float held = 0.0f, next = 0.0f;
+    bool pad = IsGamepadAvailable(0);
+    return NavRepeat(IsKeyPressed(KEY_LEFT) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT)),
+                     IsKeyDown(KEY_LEFT) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT)), held, next);
+}
+
+bool NavRight(void)
+{
+    static float held = 0.0f, next = 0.0f;
+    bool pad = IsGamepadAvailable(0);
+    return NavRepeat(IsKeyPressed(KEY_RIGHT) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT)),
+                     IsKeyDown(KEY_RIGHT) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT)), held, next);
+}
+
 void DrawScrollBar(float x, float top, float bottom, float view, float content, float scroll)
 {
     if (content <= view) return;                    // Everything fits: no bar

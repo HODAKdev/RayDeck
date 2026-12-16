@@ -18,6 +18,8 @@
 #define TILE_GAP        30.0f   // Gap between neighbouring tiles
 #define TILE_ZOOM       0.35f   // How much the selected tile is enlarged (35%)
 #define TILE_CENTER_Y   320.0f  // Vertical center of the tile row
+#define NAV_REPEAT_DELAY 0.35f  // Held LEFT / RIGHT in the game row: seconds before it starts repeating
+#define NAV_REPEAT_RATE  0.09f  // ...then one game per this many seconds (twice as fast after 2 s)
 
 #if MENU_STYLE == 1
 #define COVER_LOAD_RANGE    12  // Covers within this many tiles of the selection are loaded (small tiles: more on screen)

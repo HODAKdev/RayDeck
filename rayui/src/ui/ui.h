@@ -20,6 +20,12 @@ int UiMeasure(const char* text, int fontSize);
 bool  MouseClicked(void);
 float MouseWheel(void);
 
+// Arrow LEFT / RIGHT (keyboard or gamepad d-pad) with auto-repeat while held: true on the
+// press, then after NAV_REPEAT_DELAY every NAV_REPEAT_RATE seconds (a bit faster the
+// longer it is held). Call once per frame.
+bool NavLeft(void);
+bool NavRight(void);
+
 // Text whose capital letters are vertically centered on "middleY" (lines up texts of
 // different sizes and icons on one row, e.g. the top bar)
 void  UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color);

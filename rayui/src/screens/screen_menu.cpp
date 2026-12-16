@@ -38,8 +38,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
 
     // Navigation
-    bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
-    bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
+    bool left = NavLeft();            // Held arrows repeat
+    bool right = NavRight();
 
     // Mouse wheel scrolls through the games too
     float wheel = MouseWheel();

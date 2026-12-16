@@ -114,8 +114,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
 
     // Navigation: LEFT / RIGHT move in the focused row, UP / DOWN switch between the cover
     // row and the buttons
-    bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
-    bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
+    bool left = NavLeft();            // Held arrows repeat
+    bool right = NavRight();
     bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
     bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
 
