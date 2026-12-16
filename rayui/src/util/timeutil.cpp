@@ -35,5 +35,6 @@ const char* FormatPlaytime(float seconds)
     int total = (int)seconds;
     int hours = total / 3600;
     int minutes = (total % 3600) / 60;
-    return TextFormat("%dh %02dm", hours, minutes);
+    if (hours == 0) return TextFormat("%dm", minutes);      // "47m" instead of "0h 47m"
+    return TextFormat("%dh %dm", hours, minutes);           // "10h 1m" (no leading zero)
 }
