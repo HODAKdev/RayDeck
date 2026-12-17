@@ -18,7 +18,7 @@ static void PressPinKey(App& app, int k)
         app.pinLen = 0;
         app.pinText[0] = '\0';
         app.pinMessage[0] = '\0';
-        app.screen = (app.pinMode == PIN_UNLOCK) ? SCREEN_PROFILES : SCREEN_NEW_PINASK;
+        app.screen = (app.pinMode == PIN_UNLOCK) ? SCREEN_PROFILES : (app.pinMode == PIN_RENAME ? SCREEN_RENAME : SCREEN_NEW_PINASK);
         app.fade = 1.0f;
         return;
     }
@@ -101,6 +101,19 @@ void UpdatePinScreen(App& app, const Frame& f)
                 snprintf(app.pinMessage, sizeof(app.pinMessage), "Wrong PIN, try again");
             }
         }
+        else if (app.pinMode == PIN_RENAME)         // Renaming: check the PIN against the old name, then rename
+        {
+            bool ok = (HashPin(app.profiles[app.pinTarget].name, app.pinText) == app.profiles[app.pinTarget].pinHash);
+            if (ok) AppRenameActiveProfile(app, app.pinText);
+            else
+            {
+                app.pinShake = 1.0f;
+                PlayUiSound(SND_ERROR);
+                snprintf(app.pinMessage, sizeof(app.pinMessage), "Wrong PIN, try again");
+            }
+            app.pinLen = 0;
+            app.pinText[0] = '\0';
+        }
         else if (app.pinMode == PIN_SET)            // New profile: remember the first PIN, ask again
         {
             snprintf(app.pinFirst, sizeof(app.pinFirst), "%s", app.pinText);
@@ -135,11 +148,13 @@ void DrawPinScreen(const App& app, const Frame& f)
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
 
     // Who is the PIN for: an existing profile, or the profile being created
-    const char* pinName = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].name : app.input.text;
-    Color       pinColor = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].color : PaletteColor(app.newColor);
-    const char* pinStyle = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].avatarStyle : app.newStyle;
-    const char* pinSeed = (app.pinMode == PIN_UNLOCK) ? app.profiles[app.pinTarget].avatarSeed : app.newSeed;
+    bool        existing = (app.pinMode == PIN_UNLOCK || app.pinMode == PIN_RENAME);
+    const char* pinName = existing ? app.profiles[app.pinTarget].name : app.input.text;
+    Color       pinColor = existing ? app.profiles[app.pinTarget].color : PaletteColor(app.newColor);
+    const char* pinStyle = existing ? app.profiles[app.pinTarget].avatarStyle : app.newStyle;
+    const char* pinSeed = existing ? app.profiles[app.pinTarget].avatarSeed : app.newSeed;
     const char* pinTitle = (app.pinMode == PIN_UNLOCK) ? "Enter your PIN"
+        : (app.pinMode == PIN_RENAME) ? TextFormat("Enter your PIN to rename to %s", app.input.text)
         : (app.pinMode == PIN_SET ? "Choose a 4-digit PIN" : "Repeat the PIN");
 
     DrawGameBackground(app, f);

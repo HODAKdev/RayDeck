@@ -22,6 +22,9 @@ void LibraryUnloadProfile(App& app);
 // Writes the store logins, favorites and cached libraries of the active profile
 void LibrarySaveProfile(App& app);
 
+// Gives the active profile a new name and moves its store files along (they are named after it)
+void LibraryRenameProfile(App& app, const char* newName);
+
 // Tries to log in to a store with the typed values; the result arrives in LibraryPoll()
 void LibraryConnect(App& app, int store, const StoreAccount& account);
 

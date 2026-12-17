@@ -42,7 +42,7 @@
 #define TEXT_INPUT_MAX  128     // Longest text the on-screen keyboard can edit
 
 #define SETTINGS_BASE_COUNT 13  // Fixed options on the settings screen: time, date, battery percent, theme, animated colors, background, particles, parallax, screen saver, sounds, volume, resolution, hold to repeat
-#define SETTINGS_SECTIONS   7   // Groups of the settings list: Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts, About
+#define SETTINGS_SECTIONS   8   // Groups of the settings list: Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts, Profile (name, picture, delete), About
 #define SCREEN_SAVER_OPTIONS 7   // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
 #define SETTINGS_LIST_TOP   128.0f  // Visible area of the settings list and the licenses (they scroll):
                                     // below the line under the title ...
@@ -63,6 +63,7 @@
 #define TOPBAR_LINE     0       // Top bar: 1 = thin line under it (menu, game details), 0 = no line
 #define TAB_UNDERLINE   0       // Menu tabs: 1 = line under the active tab, 0 = no line (the active tab is just white)
 #define TAB_BOLD        0       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
+#define BATTERY_SQUARE  1       // Battery icon: 1 = square, thicker frame (sharp corners), 0 = old slim rounded one
 #define POWER_ITEM_COUNT 5      // Switch profile, Sleep, Restart, Shut down, Close launcher
 
 // Game stores (Steam, Epic...)

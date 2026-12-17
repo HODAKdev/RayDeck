@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 // Finishes the name: checks it and moves on to the "PIN or no PIN" question
 static void ConfirmName(App& app)
@@ -38,6 +39,7 @@ static void ConfirmName(App& app)
     app.newStyle[0] = '\0';
     app.newSeed[0] = '\0';
     app.avatarRow = 0;
+    app.avatarEdit = false;
     app.avatarCol = app.newColor;
     MakeAvatarSeed(app.avatarSeed, sizeof(app.avatarSeed));
     app.screen = SCREEN_NEW_AVATAR;
@@ -65,6 +67,84 @@ void DrawNewNameScreen(const App& app, const Frame& f)
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
     DrawTextCentered("Create a profile", SCREEN_W / 2, 40, 36, WHITE);
+
+    TextInputDraw(app.input, f, "Name");
+}
+
+// ------------------------------------------------------------------------------------
+// SCREEN_RENAME (from the settings): same keyboard, starts with the current name
+// ------------------------------------------------------------------------------------
+void OpenRenameProfile(App& app)
+{
+    if (app.activeProfile < 0) return;
+    TextInputBegin(app.input, app.profiles[app.activeProfile].name, NAME_MAX_LEN, true, false);
+    while (GetCharPressed() > 0) {}
+    app.screen = SCREEN_RENAME;
+    app.fade = 1.0f;
+}
+
+static void ConfirmRename(App& app)
+{
+    TextInputTrim(app.input);
+    const Profile& me = app.profiles[app.activeProfile];
+
+    if (app.input.len == 0)
+    {
+        PlayUiSound(SND_ERROR);
+        snprintf(app.input.message, sizeof(app.input.message), "Type a name first");
+        return;
+    }
+    if (strcmp(app.input.text, me.name) == 0)          // Nothing changed
+    {
+        PlayUiSound(SND_BACK);
+        app.screen = SCREEN_SETTINGS;
+        app.fade = 1.0f;
+        return;
+    }
+    for (int i = 0; i < app.profileCount; i++)
+    {
+        if (i != app.activeProfile && NamesEqualIgnoreCase(app.profiles[i].name, app.input.text))
+        {
+            PlayUiSound(SND_ERROR);
+            snprintf(app.input.message, sizeof(app.input.message), "This name is already used");
+            return;
+        }
+    }
+
+    if (me.pinHash == 0) { AppRenameActiveProfile(app, NULL); return; }
+
+    // The PIN is stored together with the name: ask for it, then rename (screen_pin.cpp)
+    PlayUiSound(SND_SELECT);
+    app.pinMode = PIN_RENAME;
+    app.pinTarget = app.activeProfile;
+    app.pinLen = 0;
+    app.pinText[0] = '\0';
+    app.pinMessage[0] = '\0';
+    app.pinKey = 4;
+    app.pinShake = 0.0f;
+    while (GetCharPressed() > 0) {}
+    app.screen = SCREEN_PIN;
+    app.fade = 1.0f;
+}
+
+void UpdateRenameScreen(App& app, const Frame& f)
+{
+    TextInputResult result = TextInputUpdate(app.input, f);
+
+    if (result == TEXT_INPUT_OK) ConfirmRename(app);
+    else if (result == TEXT_INPUT_CANCEL)
+    {
+        app.screen = SCREEN_SETTINGS;
+        app.fade = 1.0f;
+    }
+}
+
+void DrawRenameScreen(const App& app, const Frame& f)
+{
+    DrawGameBackground(app, f);
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+
+    DrawTextCentered("Rename profile", SCREEN_W / 2, 40, 36, WHITE);
 
     TextInputDraw(app.input, f, "Name");
 }

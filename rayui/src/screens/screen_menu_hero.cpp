@@ -270,6 +270,44 @@ static BatteryInfo GetBattery(double time)
 // Draws "85%" (unless hidden in the settings) + a slim battery icon whose right edge is at "right". Returns the left edge.
 static int DrawBattery(const BatteryInfo& b, int right, float centerY, bool showPercent)
 {
+#if BATTERY_SQUARE
+    // Square icon on whole pixels: 2 px frame, sharp corners, nub on the right
+    const int bodyW = 30, bodyH = 15, nubW = 3, nubH = 7, line = 2, gap = 2;
+    int   bodyX = right - nubW - bodyW;
+    int   bodyY = (int)roundf(centerY - bodyH / 2.0f);
+    bool  low = (b.percent <= 20 && !b.charging);
+    // Charging used to be green, Color{ 90, 220, 120, 255 }; now it is white like the rest
+    Color fillCol = low ? Color{ 235, 70, 70, 255 } : WHITE;
+    Color frame = WHITE;
+
+    DrawRectangle(bodyX, bodyY, bodyW, line, frame);                        // top
+    DrawRectangle(bodyX, bodyY + bodyH - line, bodyW, line, frame);         // bottom
+    DrawRectangle(bodyX, bodyY + line, line, bodyH - 2 * line, frame);      // left
+    DrawRectangle(bodyX + bodyW - line, bodyY + line, line, bodyH - 2 * line, frame); // right
+    DrawRectangle(bodyX + bodyW, bodyY + (bodyH - nubH) / 2, nubW, nubH, frame);       // nub
+
+    int inset = line + gap;
+    int innerW = (int)roundf((bodyW - 2 * inset) * b.percent / 100.0f);
+    if (b.percent > 0 && innerW < 2) innerW = 2;
+    if (innerW > 0)
+        DrawRectangle(bodyX + inset, bodyY + inset, innerW, bodyH - 2 * inset, fillCol);
+
+    float textRight = bodyX - 8.0f;
+    if (b.charging)
+    {
+        float cx = bodyX - 10.0f, cy = (float)bodyY + bodyH / 2.0f;
+        DrawTriangle(Vector2{ cx + 2.0f, cy - 8 }, Vector2{ cx - 5, cy + 1 }, Vector2{ cx + 0.5f, cy + 1 }, fillCol);
+        DrawTriangle(Vector2{ cx - 0.5f, cy - 1 }, Vector2{ cx - 2.0f, cy + 8 }, Vector2{ cx + 5, cy - 1 }, fillCol);
+        textRight = cx - 9.0f;
+    }
+    if (!showPercent) return b.charging ? bodyX - 15 : bodyX;
+
+    char text[8];
+    snprintf(text, sizeof(text), "%d%%", b.percent);
+    int textX = (int)textRight - UiMeasure(text, 17);
+    UiTextMiddle(text, textX, centerY, 17, low ? fillCol : Fade(WHITE, 0.8f));
+    return textX;
+#else
     const float bodyW = 26.0f, bodyH = 13.0f, nubW = 2.5f, nubH = 5.0f, line = 1.5f, gap = 1.5f;
     float bodyX = right - nubW - bodyW;
     float bodyY = centerY - bodyH / 2.0f;
@@ -301,6 +339,7 @@ static int DrawBattery(const BatteryInfo& b, int right, float centerY, bool show
     int textX = (int)textRight - UiMeasure(text, 17);
     UiTextMiddle(text, textX, centerY, 17, low ? fillCol : Fade(WHITE, 0.8f));
     return textX;
+#endif
 }
 
 // One info card: small label on top, big value, dim line under it

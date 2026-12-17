@@ -13,9 +13,13 @@ void DrawProfilesScreen(const App& app, const Frame& f);
 // New profile: name keyboard + "PIN or no PIN?"     (screen_new_profile.cpp)
 void UpdateNewNameScreen(App& app, const Frame& f);
 void DrawNewNameScreen(const App& app, const Frame& f);
+void UpdateRenameScreen(App& app, const Frame& f);     // Rename the logged in profile (from the settings)
+void DrawRenameScreen(const App& app, const Frame& f);
+void OpenRenameProfile(App& app);
 void UpdateNewPinAskScreen(App& app, const Frame& f);
 void DrawNewPinAskScreen(const App& app, const Frame& f);
 void UpdateNewAvatarScreen(App& app, const Frame& f);   // Color or generated picture (screen_new_avatar.cpp)
+void OpenChangeAvatar(App& app);                        // Same screen from the settings: new picture for the logged in profile
 void DrawNewAvatarScreen(const App& app, const Frame& f);
 
 // PIN pad                                           (screen_pin.cpp)

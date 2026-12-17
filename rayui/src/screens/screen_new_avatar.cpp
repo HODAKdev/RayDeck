@@ -6,6 +6,7 @@
 #include "audio/sound.h"
 #include "ui/avatars.h"
 #include "ui/ui.h"
+#include "core/storage.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -37,6 +38,40 @@ void DrawSpinner(Vector2 c, float r, double time, float alpha)
 }
 
 } // namespace
+
+// From the settings: the same screen changes the picture of the logged in profile,
+// starting on the look it has now
+void OpenChangeAvatar(App& app)
+{
+    if (app.activeProfile < 0) return;
+    const Profile& p = app.profiles[app.activeProfile];
+
+    snprintf(app.input.text, sizeof(app.input.text), "%s", p.name);    // Name shown on the previews
+    app.input.len = (int)strlen(app.input.text);
+
+    app.newColor = 0;
+    for (int i = 0; i < kColorCount; i++)
+    {
+        Color c = PaletteColor(i);
+        if (c.r == p.color.r && c.g == p.color.g && c.b == p.color.b) { app.newColor = i; break; }
+    }
+    snprintf(app.newStyle, sizeof(app.newStyle), "%s", p.avatarStyle);
+    snprintf(app.newSeed, sizeof(app.newSeed), "%s", p.avatarSeed);
+
+    app.avatarRow = 0;
+    app.avatarCol = app.newColor;
+    if (p.avatarStyle[0] != '\0' && p.avatarSeed[0] != '\0')
+    {
+        for (int s = 0; s < AVATAR_STYLE_COUNT; s++)
+            if (strcmp(kAvatarStyles[s], p.avatarStyle) == 0) { app.avatarRow = 1; app.avatarCol = s; }
+        snprintf(app.avatarSeed, sizeof(app.avatarSeed), "%s", p.avatarSeed);  // Same pictures as now
+    }
+    else MakeAvatarSeed(app.avatarSeed, sizeof(app.avatarSeed));
+
+    app.avatarEdit = true;
+    app.screen = SCREEN_NEW_AVATAR;
+    app.fade = 1.0f;
+}
 
 void UpdateNewAvatarScreen(App& app, const Frame& f)
 {
@@ -88,7 +123,7 @@ void UpdateNewAvatarScreen(App& app, const Frame& f)
     if (back)
     {
         PlayUiSound(SND_BACK);
-        app.screen = SCREEN_NEW_NAME;           // Go back and edit the name
+        app.screen = app.avatarEdit ? SCREEN_SETTINGS : SCREEN_NEW_NAME;     // Back to the settings, or edit the name
         app.fade = 1.0f;
         return;
     }
@@ -112,6 +147,23 @@ void UpdateNewAvatarScreen(App& app, const Frame& f)
             snprintf(app.newStyle, sizeof(app.newStyle), "%s", style);
             snprintf(app.newSeed, sizeof(app.newSeed), "%s", app.avatarSeed);
         }
+
+        if (app.avatarEdit)                     // From the settings: save the new look of the logged in profile
+        {
+            Profile& p = app.profiles[app.activeProfile];
+            if (app.avatarRow == 0) p.color = PaletteColor(app.newColor);
+            snprintf(p.avatarStyle, sizeof(p.avatarStyle), "%s", app.newStyle);
+            snprintf(p.avatarSeed, sizeof(p.avatarSeed), "%s", app.newSeed);
+            SaveProfiles(app.profiles, app.profileCount);
+
+            PlayUiSound(SND_SELECT);
+            snprintf(app.toastText, sizeof(app.toastText), "Picture changed");
+            app.toastTimer = 2.0f;
+            app.avatarEdit = false;
+            app.screen = SCREEN_SETTINGS;
+            app.fade = 1.0f;
+            return;
+        }
         PlayUiSound(SND_SELECT);
         app.choiceSel = 0;
         app.screen = SCREEN_NEW_PINASK;
@@ -126,7 +178,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered("Choose a picture", SCREEN_W / 2, 40, 36, WHITE);
+    DrawTextCentered(app.avatarEdit ? "Change picture" : "Choose a picture", SCREEN_W / 2, 40, 36, WHITE);
 
     // Preview of what is highlighted
     Vector2 preview = { SCREEN_W / 2.0f, 165.0f };

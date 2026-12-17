@@ -967,6 +967,27 @@ void LibrarySaveProfile(App& app)
     }
 }
 
+void LibraryRenameProfile(App& app, const char* newName)
+{
+    if (app.activeProfile < 0) return;
+
+    std::string oldPaths[MAX_STORES];
+    for (int s = 0; s < StoreCount(); s++) oldPaths[s] = StoreFilePath(app, s);
+
+    Profile& p = app.profiles[app.activeProfile];
+    snprintf(p.name, sizeof(p.name), "%s", newName);
+
+    // Same file name when only the case changed (the key is the lower-case name)
+    std::error_code ec;
+    for (int s = 0; s < StoreCount(); s++)
+    {
+        std::string newPath = StoreFilePath(app, s);
+        if (newPath != oldPaths[s] && PathExists(oldPaths[s]))
+            fs::rename(fs::u8path(oldPaths[s]), fs::u8path(newPath), ec);
+    }
+    LibrarySaveProfile(app);        // Writes the files again under the new name (also if a move failed)
+}
+
 void LibraryConnect(App& app, int s, const StoreAccount& account)
 {
     StoreState& st = app.stores[s];

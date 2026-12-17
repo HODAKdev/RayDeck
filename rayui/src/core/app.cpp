@@ -197,6 +197,26 @@ void AppDeleteActiveProfile(App& app)
 }
 
 // ------------------------------------------------------------------------------------
+// Renaming the logged in profile
+// ------------------------------------------------------------------------------------
+void AppRenameActiveProfile(App& app, const char* pin)
+{
+    int idx = app.activeProfile;
+    if (idx < 0 || idx >= app.profileCount) return;
+
+    LibraryRenameProfile(app, app.input.text);
+    Profile* p = &app.profiles[idx];
+    if (pin != NULL) p->pinHash = HashPin(p->name, pin);    // The PIN hash includes the name
+    SaveProfiles(app.profiles, app.profileCount);
+
+    PlayUiSound(SND_SELECT);
+    snprintf(app.toastText, sizeof(app.toastText), "Profile renamed to %s", p->name);
+    app.toastTimer = 2.5f;
+    app.screen = SCREEN_SETTINGS;
+    app.fade = 1.0f;
+}
+
+// ------------------------------------------------------------------------------------
 // Logging out (switch profile)
 // ------------------------------------------------------------------------------------
 void AppLogout(App& app)

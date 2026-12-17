@@ -11,9 +11,11 @@
 #include <math.h>
 #include <stdio.h>
 
-// Fixed options + one row per game store + "Delete profile" + "System info" + "Licenses" at the end
-static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 3; }
-static int DeleteRow(void) { return SETTINGS_BASE_COUNT + StoreCount(); }
+// Fixed options + one row per game store + "Profile name" + "Profile picture" + "Delete profile" + "System info" + "Licenses" at the end
+static int SettingsCount(void) { return SETTINGS_BASE_COUNT + StoreCount() + 5; }
+static int RenameRow(void) { return SETTINGS_BASE_COUNT + StoreCount(); }
+static int PictureRow(void) { return RenameRow() + 1; }
+static int DeleteRow(void) { return RenameRow() + 2; }
 static int SysInfoRow(void) { return DeleteRow() + 1; }
 static int LicensesRow(void) { return DeleteRow() + 2; }
 
@@ -117,6 +119,18 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         OpenLicensesScreen(app);
     }
     else if (dir != 0 && app.settingsSel == LicensesRow()) { }   // LEFT: nothing
+    else if (dir > 0 && app.settingsSel == RenameRow())
+    {
+        PlayUiSound(SND_SELECT);
+        OpenRenameProfile(app);
+    }
+    else if (dir != 0 && app.settingsSel == RenameRow()) { }     // LEFT: nothing
+    else if (dir > 0 && app.settingsSel == PictureRow())
+    {
+        PlayUiSound(SND_SELECT);
+        OpenChangeAvatar(app);
+    }
+    else if (dir != 0 && app.settingsSel == PictureRow()) { }    // LEFT: nothing
     else if (dir > 0 && app.settingsSel == DeleteRow())
     {
         // Delete the profile: the first press asks, the second (within 3 s) deletes
@@ -329,6 +343,18 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Libraries, sounds, icons and pictures used by the launcher");
             snprintf(value, sizeof(value), "Show  >");
         }
+        else if (i == RenameRow())
+        {
+            snprintf(label, sizeof(label), "Profile name");
+            snprintf(sub, sizeof(sub), "Shown on \"Who's playing?\" and in the top bar");
+            snprintf(value, sizeof(value), "%s  >", app.activeProfile >= 0 ? app.profiles[app.activeProfile].name : "");
+        }
+        else if (i == PictureRow())
+        {
+            snprintf(label, sizeof(label), "Profile picture");
+            snprintf(sub, sizeof(sub), "A color with the first letter, or a generated picture");
+            snprintf(value, sizeof(value), "Change  >");
+        }
         else if (i == DeleteRow())
         {
             snprintf(label, sizeof(label), "Delete profile");
@@ -369,8 +395,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
     }
 
-    // Section titles (Top bar, Appearance, Sound, Display, Controls, Accounts, About) with a thin line after the text
-    static const char* kSectionNames[SETTINGS_SECTIONS] = { "TOP BAR", "APPEARANCE", "SOUND", "DISPLAY", "CONTROLS", "ACCOUNTS", "ABOUT" };
+    // Section titles (Top bar, Appearance, Sound, Display, Controls, Accounts, Profile, About) with a thin line after the text
+    static const char* kSectionNames[SETTINGS_SECTIONS] = { "TOP BAR", "APPEARANCE", "SOUND", "DISPLAY", "CONTROLS", "ACCOUNTS", "PROFILE", "ABOUT" };
     for (int s = 0; s < SETTINGS_SECTIONS; s++)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)

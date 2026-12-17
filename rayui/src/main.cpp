@@ -251,6 +251,7 @@ int main(void)
         case SCREEN_STORE_LOGIN: UpdateStoreLoginScreen(app, f); break;
         case SCREEN_LICENSES:    UpdateLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     UpdateSysInfoScreen(app, f);    break;
+        case SCREEN_RENAME:      UpdateRenameScreen(app, f);     break;
         }
 
         // The update may have replaced the games (other profile logged in, library synced,
@@ -280,6 +281,7 @@ int main(void)
         case SCREEN_STORE_LOGIN: DrawStoreLoginScreen(app, f); break;
         case SCREEN_LICENSES:    DrawLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     DrawSysInfoScreen(app, f);    break;
+        case SCREEN_RENAME:      DrawRenameScreen(app, f);     break;
         }
 
         // Black overlay used for fade-in transitions between screens

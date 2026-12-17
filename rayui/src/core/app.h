@@ -98,6 +98,7 @@ struct App
     int         avatarRow = 0;           // Avatar screen: 0 = colors, 1 = pictures
     int         avatarCol = 0;
     char        avatarSeed[16] = "";     // Seed of the pictures offered (new one = new pictures)
+    bool        avatarEdit = false;      // Avatar screen opened from the settings (change the picture of the logged in profile)
 
     int          loginStore = 0;         // Store being connected on SCREEN_STORE_LOGIN
     int          loginStep = 0;          // Login field being typed
@@ -135,6 +136,9 @@ void AppCreateProfile(App& app, const char* pin);
 
 // Deletes the logged in profile with its store logins and goes to "Who's playing?"
 void AppDeleteActiveProfile(App& app);
+
+// Renames the logged in profile to input.text; "pin" = its PIN (needed to keep the PIN working), NULL if it has none
+void AppRenameActiveProfile(App& app, const char* pin);
 
 // Saves and logs out the active profile, then shows "Who's playing?" (a locked profile
 // needs its PIN again)
