@@ -21,9 +21,9 @@ void UpdateProfilesScreen(App& app, const Frame& f)
         return;
     }
 
-    // Move the highlight between the tiles
-    bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
-    bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
+    // Move the highlight between the tiles (held arrow keeps moving)
+    bool left = NavLeft();
+    bool right = NavRight();
     int  oldSel = app.profileSel;
     if (left && app.profileSel > 0)              app.profileSel--;
     if (right && app.profileSel < tileCount - 1)  app.profileSel++;
