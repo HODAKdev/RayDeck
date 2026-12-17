@@ -245,6 +245,6 @@ void DrawBottomHints(const char* text, float alpha)
     const int fontSize = 18;
     std::vector<Piece> pieces;
     BuildPieces(text, pieces);
-    float right = SCREEN_W - 40.0f;
+    float right = SCREEN_W - 60.0f;     // Same right margin as the clock and the rest of the UI
     DrawPieces(pieces, right - PiecesWidth(pieces, fontSize), SCREEN_H - 30.0f, fontSize, Fade(WHITE, 0.7f * alpha));
 }
