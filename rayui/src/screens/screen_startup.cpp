@@ -174,6 +174,7 @@ int             gTexW = 0, gTexH = 0;
 
 bool  gActive = STARTUP_SCREEN != 0;   // Runs once, at startup (off in config.h: never)
 bool  gInit = false;
+Texture2D gLogo = { 0 };   // 17 x 17 px pixel logo, drawn scaled up with sharp pixels (STARTUP_LOGO)
 float gTime = 0.0f;     // Seconds since the start
 
 // 0 before a, 1 after b, smooth in between
@@ -242,6 +243,7 @@ void EnsureTextures(void)
 void Shutdown(void)
 {
     gActive = false;
+    if (gLogo.id != 0) { UnloadTexture(gLogo); gLogo = Texture2D{ 0 }; }
 #if STARTUP_SHADER
     UnloadTextures();
     UnloadShader(gA);
@@ -253,6 +255,13 @@ void Shutdown(void)
 void Init(void)
 {
     gInit = true;
+#if STARTUP_LOGO
+    if (FileExists(STARTUP_LOGO_PATH))
+    {
+        gLogo = LoadTexture(STARTUP_LOGO_PATH);
+        SetTextureFilter(gLogo, TEXTURE_FILTER_POINT);     // Whole pixels, no blur
+    }
+#endif
 #if !STARTUP_SHADER
     return;         // Shader switched off in config.h: nothing is loaded or rendered
 #endif
@@ -361,6 +370,34 @@ void DrawStartup(const Frame& f)
         int size = 72;
         int w = UiMeasure(name, size);
         int x = (SCREEN_W - w) / 2, y = SCREEN_H / 2 - size / 2;
-        UiText(name, x, y, size, Fade(WHITE, title * 0.95f));
+
+        // Logo on the left of the name (6 screen px per logo pixel), both centered together
+        if (gLogo.id != 0)
+        {
+            // The logo has a black outline (1 logo pixel on every side) that is invisible on the
+            // black background: the centering uses only the visible colors
+            // Pixel perfect: one logo pixel = a whole number of real screen pixels (about 6 UI px),
+            // placed on whole screen pixels. Same window scaling as the camera in main.cpp.
+            const float cellUi = 6.0f, gapUi = 36.0f;      // Gap between the visible logo and the text
+            float winW = (float)GetScreenWidth(), winH = (float)GetScreenHeight();
+            float viewScale = fminf(winW / SCREEN_W, winH / SCREEN_H);
+            float offX = (winW - SCREEN_W * viewScale) / 2.0f, offY = (winH - SCREEN_H * viewScale) / 2.0f;
+
+            int   cell = (int)fmaxf(1.0f, roundf(cellUi * viewScale));         // Screen px per logo pixel
+            float visibleW = (float)((gLogo.width - 2) * cell);                 // Without the outline
+            float totalW = visibleW + gapUi * viewScale + w * viewScale;
+            float visLeft = roundf(offX + (SCREEN_W * viewScale - totalW) / 2.0f);
+            float top = roundf(offY + (SCREEN_H * viewScale - gLogo.height * cell) / 2.0f);
+
+            // Back to UI coordinates: the camera turns them into exactly these screen pixels
+            float uiX = (visLeft - cell - offX) / viewScale, uiY = (top - offY) / viewScale;
+            float uiSize = gLogo.width * cell / viewScale;
+            DrawTexturePro(gLogo, Rectangle{ 0, 0, (float)gLogo.width, (float)gLogo.height },
+                Rectangle{ uiX, uiY, uiSize, uiSize }, Vector2{ 0, 0 }, 0.0f, Fade(WHITE, title));
+
+            int textX = (int)roundf((visLeft + visibleW - offX) / viewScale + gapUi);
+            UiTextMiddle(name, textX, uiY + uiSize / 2.0f, size, Fade(WHITE, title * 0.95f));
+        }
+        else UiText(name, x, y, size, Fade(WHITE, title * 0.95f));
     }
 }
