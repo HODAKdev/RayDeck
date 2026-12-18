@@ -170,6 +170,7 @@
     <ClCompile Include="src\ui\hints.cpp" />
     <ClCompile Include="src\ui\keyboard.cpp" />
     <ClCompile Include="src\ui\layout.cpp" />
+    <ClCompile Include="src\ui\topbar.cpp" />
     <ClCompile Include="src\ui\ui.cpp" />
     <ClCompile Include="src\util\json.cpp" />
     <ClCompile Include="src\util\timeutil.cpp" />
@@ -188,6 +189,7 @@
     <ClInclude Include="src\ui\display.h" />
     <ClInclude Include="src\ui\keyboard.h" />
     <ClInclude Include="src\ui\layout.h" />
+    <ClInclude Include="src\ui\topbar.h" />
     <ClInclude Include="src\ui\ui.h" />
     <ClInclude Include="src\util\json.h" />
     <ClInclude Include="src\util\timeutil.h" />

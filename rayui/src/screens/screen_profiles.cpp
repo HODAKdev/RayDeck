@@ -4,6 +4,7 @@
 #include "audio/sound.h"
 #include "ui/ui.h"
 #include "ui/avatars.h"
+#include "ui/topbar.h"
 
 #include <math.h>
 
@@ -101,6 +102,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.25f));
 
+    DrawTopBarStatus(app, f);       // Battery, clock and date: same place as in the main menu
     DrawTextCentered("Who's playing?", SCREEN_W / 2, 110, 48, WHITE);
 
     for (int i = 0; i < tileCount; i++)
