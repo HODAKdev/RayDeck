@@ -73,7 +73,7 @@ void ReadRows(void)
 
     gRows.push_back({ 1, "OpenGL", "Graphics driver used for drawing", gGl });
     gRows.push_back({ 1, "raylib", "Library for the graphics, input and sound", RAYLIB_VERSION });
-    gRows.push_back({ 1, WINDOW_NAME, "Version of the launcher", "Built " __DATE__ });
+    gRows.push_back({ 1, WINDOW_NAME, "Version of the launcher, built " __DATE__, "Version " APP_VERSION });
 
     // --- Display ----------------------------------------------------------------
     int monitor = GetCurrentMonitor();

@@ -8,6 +8,7 @@
 // Window
 // ------------------------------------------------------------------------------------
 #define WINDOW_NAME     "RayDeck"
+#define APP_VERSION     "0.1.0" // Version of the launcher (System info)
 #define SCREEN_W        1280    // Virtual resolution the whole UI is designed for
 #define SCREEN_H        720
 #define SHOW_FPS        0       // 1 = small FPS counter in the top-left corner (debug), 0 = hidden

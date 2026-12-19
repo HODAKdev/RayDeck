@@ -30,6 +30,12 @@ small native exe that starts fast and stays smooth.
 ![No games yet](screenshot/no_games.png)
 <p align="center"><b>Empty library and top bar icons</b></p>
 
+![Battery panel](screenshot/right_panel.png)
+<p align="center"><b>Quick panel of a top bar icon (battery)</b></p>
+
+![Power menu](screenshot/power.png)
+<p align="center"><b>Power menu</b></p>
+
 ![Settings](screenshot/settings.png)
 <p align="center"><b>Settings</b></p>
 
