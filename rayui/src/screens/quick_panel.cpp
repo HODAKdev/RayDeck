@@ -208,6 +208,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         Color dimColor = sel ? Color{ 70, 70, 100, 255 } : Fade(WHITE, 0.6f);
 
         char label[32], sub[64], value[32];
+        int  toggle = -1;                   // 0 / 1: an on / off switch instead of the value text
         switch (rows[i])
         {
         case QR_VOLUME:
@@ -218,7 +219,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_SOUNDS:
             snprintf(label, sizeof(label), "Sounds");
             snprintf(sub, sizeof(sub), "Clicks and music of the launcher");
-            snprintf(value, sizeof(value), "%s", app.settings.muted ? "Off" : "On");
+            value[0] = 0; toggle = app.settings.muted ? 0 : 1;
             break;
         case QR_NETWORK:
             snprintf(label, sizeof(label), "%s", net == NET_WIRED ? "Ethernet" : "Wi-Fi");
@@ -238,12 +239,12 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_BATTERY_SAVER:
             snprintf(label, sizeof(label), "Battery saver");
             snprintf(sub, sizeof(sub), "%s", "Dimmer screen, less work in the back");
-            snprintf(value, sizeof(value), "%s", GetBatterySaver() ? "On" : "Off");
+            value[0] = 0; toggle = GetBatterySaver() ? 1 : 0;
             break;
         case QR_CHARGE_LIMIT:
             snprintf(label, sizeof(label), "Charge limit");
             snprintf(sub, sizeof(sub), "%s", "80 % keeps the battery healthy longer");
-            snprintf(value, sizeof(value), "%s", GetChargeLimit() >= 100 ? "Off" : "80%");
+            value[0] = 0; toggle = GetChargeLimit() < 100 ? 1 : 0;   // On = stop at 80 %
             break;
         default:
             snprintf(label, sizeof(label), "Date and time");
@@ -262,6 +263,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
         int valueW = UiMeasure(value, 24);
         UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
+        if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, 1.0f, 200 + rows[i]);
     }
 
     DrawBottomHints(app.quickItem == STATUS_SOUND || app.quickItem == STATUS_BATTERY ? "[^][v] Move    [<][>] Change    [ENTER] Select    [ESC] Close"

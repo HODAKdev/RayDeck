@@ -608,3 +608,76 @@ float ScrollFade(float top, float bottom, float scroll, float maxScroll)
     float vis = fminf(top - edgeTop, edgeBottom - bottom) / SCROLL_FADE;
     return fminf(fmaxf(vis, 0.0f), 1.0f);
 }
+
+// ------------------------------------------------------------------------------------
+// On / off switch. raylib draws shapes without antialiasing (hard pixel steps), so its parts
+// are made once on the CPU 8x bigger with soft edges, mipmapped, and drawn scaled down.
+// ------------------------------------------------------------------------------------
+
+// Capsule w x h (UI px): filled, or only an outline "stroke" thick
+static Texture2D SoftCapsule(float w, float h, float stroke)
+{
+    const float k = 8.0f;
+    int W = (int)(w * k), H = (int)(h * k);
+    float r = H / 2.0f, st = stroke * k;
+    Image img = GenImageColor(W, H, Color{ 255, 255, 255, 0 });
+    Color* px = (Color*)img.data;
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+        {
+            float cx = fminf(fmaxf(x + 0.5f, r), W - r);                 // Nearest point on the middle line
+            float d = sqrtf((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - r) * (y + 0.5f - r)) - r;   // < 0 inside
+            float a = fminf(fmaxf(0.5f - d, 0.0f), 1.0f);
+            if (st > 0.0f) a *= fminf(fmaxf(d + st + 0.5f, 0.0f), 1.0f);
+            px[y * W + x].a = (unsigned char)(a * 255.0f + 0.5f);
+        }
+    Texture2D t = LoadTextureFromImage(img);
+    UnloadImage(img);
+    GenTextureMipmaps(&t);
+    SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+    return t;
+}
+
+static void DrawSoft(Texture2D t, Rectangle dst, Color c)
+{
+    DrawTexturePro(t, Rectangle{ 0, 0, (float)t.width, (float)t.height }, dst, Vector2{ 0, 0 }, 0.0f, c);
+}
+
+static Color MixColor(Color a, Color b, float t)
+{
+    return Color{ (unsigned char)(a.r + (b.r - a.r) * t), (unsigned char)(a.g + (b.g - a.g) * t),
+                  (unsigned char)(a.b + (b.b - a.b) * t), (unsigned char)(a.a + (b.a - a.a) * t) };
+}
+
+void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
+{
+    static Texture2D fill = SoftCapsule(TOGGLE_W, TOGGLE_H, 0.0f);
+    static Texture2D outline = SoftCapsule(TOGGLE_W, TOGGLE_H, 2.0f);
+    static Texture2D knob = SoftCapsule(64.0f, 64.0f, 0.0f);          // A circle
+    static float     anim[256];                                         // 0 = off .. 1 = on, per switch
+    static bool      started[256];
+
+    // Slide: quick, soft stop
+    int   slot = ((id % 256) + 256) % 256;
+    float target = on ? 1.0f : 0.0f;
+    if (!started[slot]) { anim[slot] = target; started[slot] = true; }
+    anim[slot] += (target - anim[slot]) * fminf(1.0f, 14.0f * GetFrameTime());
+    float t = anim[slot];
+
+    // Right end of the row, like the value text (30 px in), centered on the row
+    Rectangle tr = { roundf(row.x + row.width - 30.0f - TOGGLE_W), roundf(row.y + (row.height - TOGGLE_H) / 2.0f), TOGGLE_W, TOGGLE_H };
+    const Color ink = { 20, 20, 40, 255 };
+    Color main = selected ? ink : WHITE;                    // Filled track when on, outline when off
+    Color knobOff = Fade(main, selected ? 0.45f : 0.6f);
+    Color knobOn = selected ? WHITE : ink;
+
+    DrawSoft(outline, tr, Fade(main, (selected ? 0.4f : 0.5f) * (1.0f - t) * alpha));
+    DrawSoft(fill, tr, Fade(main, t * alpha));
+
+    float rOff = 8.0f, rOn = 10.0f, r = rOff + (rOn - rOff) * t;
+    float cxOff = tr.x + TOGGLE_H / 2.0f, cxOn = tr.x + TOGGLE_W - TOGGLE_H / 2.0f;
+    float cx = cxOff + (cxOn - cxOff) * t, cy = tr.y + TOGGLE_H / 2.0f;
+    Color kc = MixColor(knobOff, knobOn, t);
+    kc.a = (unsigned char)(kc.a * alpha);
+    DrawSoft(knob, Rectangle{ cx - r, cy - r, 2.0f * r, 2.0f * r }, kc);
+}

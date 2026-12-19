@@ -53,6 +53,12 @@ bool GamepadUsed(void);
 // Returns a nice avatar color for the profile with the given index
 Color PaletteColor(int i);
 
+// On / off switch at the right end of a settings row (like on a phone): an outline when off, filled
+// when on, the knob slides over. "selected" = the row is the white highlighted one (colors swap).
+// "id" keeps the slide animation of each switch apart (any number that is unique on the screen).
+void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id);
+const float TOGGLE_W = 52.0f, TOGGLE_H = 28.0f;
+
 // Draws a filled 5-point star (used for favorites and ratings)
 void DrawStarShape(Vector2 c, float outerR, Color col);
 

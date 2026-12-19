@@ -268,6 +268,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         Color     dimColor = sel ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
 
         char label[64], sub[160], value[128];
+        int  toggle = -1;                   // 0 / 1: an on / off switch is drawn instead of the value text
         switch (i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1)
         {
         case 0:
@@ -278,12 +279,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 1:
             snprintf(label, sizeof(label), "Show date");
             snprintf(sub, sizeof(sub), "Date under the clock in the top bar");
-            snprintf(value, sizeof(value), "%s", app.settings.showDate ? "On" : "Off");
+            value[0] = 0; toggle = app.settings.showDate ? 1 : 0;
             break;
         case 2:
             snprintf(label, sizeof(label), "Battery percentage");
             snprintf(sub, sizeof(sub), "Percent next to the battery icon (laptops only)");
-            snprintf(value, sizeof(value), "%s", app.settings.hideBatteryPercent ? "Off" : "On");
+            value[0] = 0; toggle = app.settings.hideBatteryPercent ? 0 : 1;
             break;
         case 3:
             snprintf(label, sizeof(label), "Color theme");
@@ -293,7 +294,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 4:
             snprintf(label, sizeof(label), "Animated colors");
             snprintf(sub, sizeof(sub), "Background colors slowly change over time");
-            snprintf(value, sizeof(value), "%s", app.settings.animatedColors ? "On" : "Off");
+            value[0] = 0; toggle = app.settings.animatedColors ? 1 : 0;
             break;
         case 5:
             snprintf(label, sizeof(label), "Background");
@@ -311,7 +312,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 7:
             snprintf(label, sizeof(label), "Parallax");
             snprintf(sub, sizeof(sub), "Particles move a little with the scrolling, like a 3D depth");
-            snprintf(value, sizeof(value), "%s", app.settings.noParallax ? "Off" : "On");
+            value[0] = 0; toggle = app.settings.noParallax ? 0 : 1;
             break;
         case 8:
             snprintf(label, sizeof(label), "Screen saver");
@@ -322,7 +323,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 9:
             snprintf(label, sizeof(label), "Sounds");
             snprintf(sub, sizeof(sub), "Clicks and effects of the launcher");
-            snprintf(value, sizeof(value), "%s", app.settings.muted ? "Off" : "On");
+            value[0] = 0; toggle = app.settings.muted ? 0 : 1;
             break;
         case 10:
             snprintf(label, sizeof(label), "Volume");
@@ -340,7 +341,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 12:
             snprintf(label, sizeof(label), "Hold to repeat");
             snprintf(sub, sizeof(sub), "Holding an arrow keeps moving through games, settings and menus");
-            snprintf(value, sizeof(value), "%s", app.settings.noNavRepeat ? "Off" : "On");
+            value[0] = 0; toggle = app.settings.noNavRepeat ? 0 : 1;
             break;
         default:
         if (i == SysInfoRow())
@@ -405,6 +406,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
         int valueW = UiMeasure(value, 24);
         UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
+        if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i);
     }
 
     // Section titles (Top bar, Appearance, Sound, Display, Controls, Accounts, Profile, About) with a thin line after the text
