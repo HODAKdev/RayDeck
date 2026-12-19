@@ -202,6 +202,7 @@ std::mutex         gEventMutex;
 std::vector<Event> gEvents;
 
 std::atomic<bool>        gQuit{ false };
+std::atomic<bool>        gWideTiles{ false };        // Covers are the 16:9 tile art (settings: Game tiles)
 std::atomic<int>         gStoreGen[MAX_STORES];     // Changes when a store result becomes outdated
 std::vector<std::thread> gJobs;                     // Sync threads (main thread only)
 
@@ -220,15 +221,18 @@ void PushEvent(Event&& e)
 // ------------------------------------------------------------------------------------
 // Files
 // ------------------------------------------------------------------------------------
-std::string CoverPath(int store, const std::string& id)
+// Cover files: portrait ("steam_123.img") or the 16:9 tile art ("steam_123.wide.img"), both stay cached
+std::string CoverPath(int store, const std::string& id, bool wide)
 {
-    return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".img";
+    return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + (wide ? ".wide.img" : ".img");
 }
+std::string CoverPath(int store, const std::string& id) { return CoverPath(store, id, gWideTiles); }
 
-std::string MissingPath(int store, const std::string& id)
+std::string MissingPath(int store, const std::string& id, bool wide)
 {
-    return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".none";
+    return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + (wide ? ".wide.none" : ".none");
 }
+std::string MissingPath(int store, const std::string& id) { return MissingPath(store, id, gWideTiles); }
 
 std::string BgPath(int store, const std::string& id)
 {
@@ -323,6 +327,7 @@ void SyncJob(int s, int gen, StoreAccount account, bool login)
 {
     GameStore* store = GetStore(s);
     StoreLibraryResult res = store->FetchLibrary(account);
+    bool wide = gWideTiles;         // Kind of covers this sync downloads
 
     // Covers that are not in the cache yet, most played games first
     std::vector<StoreGameInfo> order = res.games;
@@ -330,7 +335,7 @@ void SyncJob(int s, int gen, StoreAccount account, bool login)
     std::vector<std::string> ids;
     if (res.ok)
         for (const StoreGameInfo& g : order)
-            if (!PathExists(CoverPath(s, g.id)) && !PathExists(MissingPath(s, g.id))) ids.push_back(g.id);
+            if (!PathExists(CoverPath(s, g.id, wide)) && !PathExists(MissingPath(s, g.id, wide))) ids.push_back(g.id);
 
     Event e;
     e.type = Event::LIBRARY;
@@ -353,9 +358,9 @@ void SyncJob(int s, int gen, StoreAccount account, bool login)
                 if (i >= ids.size()) break;
 
                 image.clear();
-                FetchResult r = store->FetchCover(ids[i], image);
-                if (r == FETCH_OK)             WriteFileSafe(CoverPath(s, ids[i]), image);
-                else if (r == FETCH_NOT_FOUND) WriteFileSafe(MissingPath(s, ids[i]), std::vector<unsigned char>());
+                FetchResult r = wide ? store->FetchWideCover(ids[i], image) : store->FetchCover(ids[i], image);
+                if (r == FETCH_OK)             WriteFileSafe(CoverPath(s, ids[i], wide), image);
+                else if (r == FETCH_NOT_FOUND) WriteFileSafe(MissingPath(s, ids[i], wide), std::vector<unsigned char>());
                 // FETCH_ERROR: nothing is written, the next sync tries again
 
                 Event c;
@@ -928,6 +933,7 @@ void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
 
 void LibraryLoadProfile(App& app)
 {
+    gWideTiles = app.settings.wideTiles;
     for (int s = 0; s < StoreCount(); s++)
     {
         gStoreGen[s]++;                     // Drop results that belong to the previous profile
@@ -1009,6 +1015,15 @@ void LibraryDisconnect(App& app, int s)
     app.stores[s] = StoreState();
     SaveStoreFile(app, s);              // Not connected: removes the file
     RebuildGames(app);
+}
+
+void LibrarySetWideTiles(App& app, bool wide)
+{
+    if (gWideTiles == wide) return;
+    gWideTiles = wide;
+    UnloadCovers(app);              // The other kind is loaded from its own files
+    RebuildGames(app);              // Cached / missing / to download, for the new kind
+    for (int s = 0; s < StoreCount(); s++) LibraryRefresh(app, s);     // Downloads the missing ones
 }
 
 void LibraryRefresh(App& app, int s)

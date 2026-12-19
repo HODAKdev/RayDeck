@@ -157,6 +157,17 @@ public:
     }
 
     // ------------------------------------------------------------------------------
+    // Wide tile: the 616x353 store capsule (about 16:9, with the logo), then the 460x215 header
+    FetchResult FetchWideCover(const std::string& id, std::vector<unsigned char>& image) override
+    {
+        bool netError = false;
+        if (DownloadFromCdn(id, "/capsule_616x353.jpg", image, netError)) return FETCH_OK;
+        if (FindLocalCover(id, "header.jpg", image)) return FETCH_OK;
+        if (DownloadFromCdn(id, "/header.jpg", image, netError)) return FETCH_OK;
+        return netError ? FETCH_ERROR : FETCH_NOT_FOUND;
+    }
+
+    // ------------------------------------------------------------------------------
     // Background: the "library hero" art (3840x1240, no logo or text) that Steam shows
     // behind a game's page, then the 1x hero (1920x620), then the 16:9 store page background.
     FetchResult FetchBackground(const std::string& id, std::vector<unsigned char>& image) override

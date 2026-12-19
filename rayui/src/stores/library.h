@@ -34,6 +34,9 @@ void LibraryCancelConnect(App& app, int store);
 // Removes the store login from the active profile
 void LibraryDisconnect(App& app, int store);
 
+// Switches the covers between portrait and the 16:9 tile art (settings: Game tiles)
+void LibrarySetWideTiles(App& app, bool wide);
+
 // Downloads the library of a connected store again
 void LibraryRefresh(App& app, int store);
 

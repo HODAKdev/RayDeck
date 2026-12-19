@@ -110,6 +110,7 @@ typedef struct {
     bool         noParallax;    // true = the particles do not follow the scrolling (Parallax off)
     bool         hideBatteryPercent; // true = only the battery icon in the top bar, without "85%"
     bool         noNavRepeat;   // true = a held arrow moves only one step (no auto-repeat)
+    bool         wideTiles;     // true = 16:9 game tiles in the main menu (wide store art), false = portrait covers
 } Settings;
 
 // Which screen is currently shown

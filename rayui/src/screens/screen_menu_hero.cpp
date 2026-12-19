@@ -25,8 +25,14 @@ static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Instal
 // always sits on the left margin; the row slides left as the selection moves right
 const float kRowX     = 60.0f;      // Left edge of the selected tile
 const float kRowY     = 106.0f;     // Top of the small tiles (below the name of a focused top bar icon)
-const float kTileW    = 92.0f;
-const float kTileH    = 138.0f;
+// Tile size: portrait 2:3 (92x138) or wide 16:9 (196x110, settings: Game tiles); set every frame
+static float kTileW   = 92.0f;
+static float kTileH   = 138.0f;
+static void  SetTileShape(const App& app)
+{
+    kTileW = app.settings.wideTiles ? 196.0f : 92.0f;
+    kTileH = app.settings.wideTiles ? 110.0f : 138.0f;
+}
 const float kTileZoom = 0.3f;       // Selected tile: 30 % bigger
 const float kTileGap  = 14.0f;
 
@@ -101,6 +107,7 @@ static void PlayGame(App& app, int gameIndex)
 
 void UpdateMenuScreen(App& app, const Frame& f)
 {
+    SetTileShape(app);
     bool gamepad = IsGamepadAvailable(0);
 
     // Power menu / quick panel: fade in / out; while one is open it gets all the input
@@ -316,6 +323,7 @@ static void DrawPlayIcon(Vector2 c, float s, Color col)
 
 void DrawMenuScreen(const App& app, const Frame& f)
 {
+    SetTileShape(app);
     DrawGameBackground(app, f);
 
     // Darker on the left and at the top, so the text and the cover row stay readable over the art

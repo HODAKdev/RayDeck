@@ -25,11 +25,15 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    for (int opt = 0; ; opt++)
+    // Display order of the options (13 = game tiles, added later, sits under the background)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 6, 7, 8, 9, 10, 11, 12 };
+    for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
+        int opt = kOrder[k];
         if ((opt == 1 && !TOPBAR_DATE) || (opt == 2 && !TOPBAR_PERCENT)) continue;
         if (i-- == 0) return opt;
     }
+    return -1;
 }
 
 // Largest scroll position of the list
@@ -230,6 +234,11 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         case 12:     // Held arrows: repeat on / off
             app.settings.noNavRepeat = !app.settings.noNavRepeat;
             break;
+
+        case 13:     // Game tiles: portrait covers <-> 16:9 store art
+            app.settings.wideTiles = !app.settings.wideTiles;
+            LibrarySetWideTiles(app, app.settings.wideTiles);
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -349,6 +358,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(label, sizeof(label), "Hold to repeat");
             snprintf(sub, sizeof(sub), "Holding an arrow keeps moving through games, settings and menus");
             value[0] = 0; toggle = app.settings.noNavRepeat ? 0 : 1;
+            break;
+        case 13:
+            snprintf(label, sizeof(label), "Game tiles");
+            snprintf(sub, sizeof(sub), "Shape of the games in the main menu");
+            snprintf(value, sizeof(value), "%s", app.settings.wideTiles ? "Wide 16:9" : "Portrait");
+            choice = app.settings.wideTiles ? 1 : 0; choices = 2;
             break;
         default:
         if (i == SysInfoRow())

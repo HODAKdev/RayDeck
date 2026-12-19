@@ -90,6 +90,14 @@ public:
     // Portrait cover for the tiles (ideally 600x900)
     virtual FetchResult FetchCover(const std::string& gameId, std::vector<unsigned char>& imageFile) = 0;
 
+    // Wide 16:9 tile art with the game logo (ideally 616x353 or bigger), for the "Wide 16:9" game tiles.
+    // Stores without it can keep this default: the tile shows the plain color and the title letter.
+    virtual FetchResult FetchWideCover(const std::string& gameId, std::vector<unsigned char>& imageFile)
+    {
+        (void)gameId; (void)imageFile;
+        return FETCH_NOT_FOUND;
+    }
+
     // Wide art for the screen background (any size, it is cropped to 16:9).
     // Stores without such images can keep this default: the plain colors are used.
     virtual FetchResult FetchBackground(const std::string& gameId, std::vector<unsigned char>& imageFile)

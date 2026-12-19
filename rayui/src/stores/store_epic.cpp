@@ -240,6 +240,12 @@ public:
         return Download(id, true, image);
     }
 
+    // Wide tile: the same 16:9 art (with the logo), asked for at 640x360
+    FetchResult FetchWideCover(const std::string& id, std::vector<unsigned char>& image) override
+    {
+        return Download(id, true, image, "w=640&h=360&resize=1");
+    }
+
     void Launch(const std::string& id) override  { OpenUrl("com.epicgames.launcher://apps/" + UrlEncode(id) + "?action=launch&silent=true"); }
     void Install(const std::string& id) override { OpenUrl("com.epicgames.launcher://apps/" + UrlEncode(id) + "?action=install"); }
 
@@ -287,7 +293,7 @@ private:
         return true;
     }
 
-    FetchResult Download(const std::string& id, bool wide, std::vector<unsigned char>& image)
+    FetchResult Download(const std::string& id, bool wide, std::vector<unsigned char>& image, const char* size = nullptr)
     {
         LoadCatalogCache();
         std::string url;
@@ -302,7 +308,7 @@ private:
         // The Epic image CDN can scale down: smaller files, faster loading
         int status = 0;
         std::string sized = url + (url.find('?') == std::string::npos ? "?" : "&") +
-            (wide ? "w=1920&h=1080&resize=1" : "w=600&h=800&resize=1");
+            (size ? size : wide ? "w=1920&h=1080&resize=1" : "w=600&h=800&resize=1");
         if (HttpGet(sized, image, status) && status == 200 && image.size() > 1000) return FETCH_OK;
         if (!HttpGet(url, image, status)) return FETCH_ERROR;
         if (status == 200 && image.size() > 1000) return FETCH_OK;
