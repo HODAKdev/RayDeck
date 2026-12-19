@@ -59,6 +59,13 @@ Color PaletteColor(int i);
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id);
 const float TOGGLE_W = 52.0f, TOGGLE_H = 28.0f;
 
+// Value with several choices at the right end of a settings row: the value with small arrows on both
+// sides (only on the highlighted row) and a dot per choice
+// under it, right-aligned (no dots for more than 8 choices). "index" = the current choice, 0 .. count - 1.
+// Everything hangs on the right end of the row. Not highlighted, the value ends on the row margin like
+// the other values; highlighted, it slides left and the arrows fade in. "id": as in DrawToggle.
+void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id);
+
 // Draws a filled 5-point star (used for favorites and ratings)
 void DrawStarShape(Vector2 c, float outerR, Color col);
 

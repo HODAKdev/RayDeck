@@ -681,3 +681,82 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
     kc.a = (unsigned char)(kc.a * alpha);
     DrawSoft(knob, Rectangle{ cx - r, cy - r, 2.0f * r, 2.0f * r }, kc);
 }
+
+// Arrow ">" (UI px box 10 x 15, line 2.5 thick, round ends), soft edges like the switch
+static Texture2D SoftChevron()
+{
+    const float k = 8.0f, bw = 10.0f, bh = 15.0f, half = 1.25f;
+    const float ax = 3.0f, ay = 3.0f, bx = 7.0f, by = 7.5f, cx = 3.0f, cy = 12.0f;
+    int W = (int)(bw * k), H = (int)(bh * k);
+    Image img = GenImageColor(W, H, Color{ 255, 255, 255, 0 });
+    Color* px = (Color*)img.data;
+    auto segDist = [](float px_, float py, float x0, float y0, float x1, float y1) {
+        float dx = x1 - x0, dy = y1 - y0;
+        float t = fminf(fmaxf(((px_ - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy), 0.0f), 1.0f);
+        float ex = px_ - (x0 + t * dx), ey = py - (y0 + t * dy);
+        return sqrtf(ex * ex + ey * ey);
+    };
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+        {
+            float ux = (x + 0.5f) / k, uy = (y + 0.5f) / k;
+            float d = fminf(segDist(ux, uy, ax, ay, bx, by), segDist(ux, uy, bx, by, cx, cy)) - half;   // UI px, < 0 inside
+            float a = fminf(fmaxf(0.5f - d * k, 0.0f), 1.0f);
+            px[y * W + x].a = (unsigned char)(a * 255.0f + 0.5f);
+        }
+    Texture2D t = LoadTextureFromImage(img);
+    UnloadImage(img);
+    GenTextureMipmaps(&t);
+    SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+    return t;
+}
+
+void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id)
+{
+    static float anim[256];                                      // 0 = plain .. 1 = highlighted, per selector
+    int   slot = ((id % 256) + 256) % 256;
+    anim[slot] += ((selected ? 1.0f : 0.0f) - anim[slot]) * fminf(1.0f, 16.0f * GetFrameTime());
+    float s = anim[slot];
+    static Texture2D chevron = SoftChevron();
+    static Texture2D dot = SoftCapsule(64.0f, 64.0f, 0.0f);
+    const Color ink = { 20, 20, 40, 255 };
+    Color main = selected ? ink : WHITE;
+    main.a = (unsigned char)(255 * alpha);
+
+    const float fs = 24.0f, arrowW = 10.0f, arrowH = 15.0f, gap = 7.0f;   // 9 px between the arrow and the text
+    const float arrowPad = 1.75f;                                 // Empty side of the arrow box next to its point
+    bool  dots = count > 1 && count <= 8;
+    float right = row.x + row.width - 30.0f;
+    float tw = (float)UiMeasure(text, (int)fs);
+    // Not highlighted: the value ends on the row margin like the switches and the other texts.
+    // Highlighted: it slides left to make room for the right arrow, whose point ends on the margin.
+    float textRight = right - s * (arrowW - arrowPad + gap);
+    float textX = roundf(textRight - tw);
+    float textY = roundf(row.y + (row.height - fs) / 2.0f - (dots ? 5.0f : 0.0f));
+    UiText(text, (int)textX, (int)textY, (int)fs, main);
+
+    if (s > 0.01f)
+    {
+        Color ac = main;
+        ac.a = (unsigned char)(ac.a * s);                         // The arrows fade in while the value slides
+        // Middle of the capitals and digits
+        float cy = textY + UiCapTop((int)fs) + UiCapHeight((int)fs) / 2.0f;
+        Rectangle src = { 0, 0, (float)chevron.width, (float)chevron.height };
+        DrawTexturePro(chevron, src, Rectangle{ right + arrowPad - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, ac);
+        src.width = -src.width;                                   // Mirrored: "<"
+        DrawTexturePro(chevron, src, Rectangle{ textX + UiInkLeft(text, (int)fs) - gap - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, ac);
+    }
+    if (dots)
+    {
+        const float r = 2.5f, step = 10.0f;
+        float cx0 = roundf(textRight) - r - (count - 1) * step;         // Right-aligned under the value
+        float cy = textY + fs + 6.0f;
+        for (int i = 0; i < count; i++)
+        {
+            Color c = main;
+            if (i != index) c.a = (unsigned char)(c.a * (selected ? 0.25f : 0.3f));
+            DrawTexturePro(dot, Rectangle{ 0, 0, (float)dot.width, (float)dot.height },
+                Rectangle{ cx0 + i * step - r, cy - r, 2.0f * r, 2.0f * r }, Vector2{ 0, 0 }, 0.0f, c);
+        }
+    }
+}

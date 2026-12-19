@@ -255,7 +255,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     snprintf(nowText, sizeof(nowText), "Now: %s", FormatClock(&tmInfo, app.settings.use24h));
 
     char themeValue[48];
-    snprintf(themeValue, sizeof(themeValue), "<  %s  >", app.themes[app.themeIndex].name);
+    snprintf(themeValue, sizeof(themeValue), "%s", app.themes[app.themeIndex].name);
 
     for (int i = 0; i < count; i++)
     {
@@ -269,6 +269,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
         char label[64], sub[160], value[128];
         int  toggle = -1;                   // 0 / 1: an on / off switch is drawn instead of the value text
+        int  choice = -1, choices = 0;      // Several choices: arrows + dots (DrawSelector)
         switch (i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1)
         {
         case 0:
@@ -290,6 +291,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(label, sizeof(label), "Color theme");
             snprintf(sub, sizeof(sub), "Background of the launcher");
             snprintf(value, sizeof(value), "%s", themeValue);
+            choice = app.themeIndex; choices = app.themeCount;
             break;
         case 4:
             snprintf(label, sizeof(label), "Animated colors");
@@ -307,7 +309,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             int style = app.settings.particleStyle < PARTICLE_STYLE_COUNT ? app.settings.particleStyle : 0;
             snprintf(label, sizeof(label), "Particles");
             snprintf(sub, sizeof(sub), "Little things moving over the background");
-            snprintf(value, sizeof(value), "<  %s  >", names[style]);
+            snprintf(value, sizeof(value), "%s", names[style]);
+            choice = style; choices = PARTICLE_STYLE_COUNT;
         } break;
         case 7:
             snprintf(label, sizeof(label), "Parallax");
@@ -317,8 +320,9 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 8:
             snprintf(label, sizeof(label), "Screen saver");
             snprintf(sub, sizeof(sub), "Black screen when nothing is pressed, protects OLED screens");
-            if (kScreenSaverMinutes[app.settings.screenSaver] == 0) snprintf(value, sizeof(value), "<  Off  >");
-            else snprintf(value, sizeof(value), "<  %d min  >", kScreenSaverMinutes[app.settings.screenSaver]);
+            if (kScreenSaverMinutes[app.settings.screenSaver] == 0) snprintf(value, sizeof(value), "Off");
+            else snprintf(value, sizeof(value), "%d min", kScreenSaverMinutes[app.settings.screenSaver]);
+            choice = app.settings.screenSaver; choices = SCREEN_SAVER_OPTIONS;
             break;
         case 9:
             snprintf(label, sizeof(label), "Sounds");
@@ -328,7 +332,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 10:
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
-            snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
+            snprintf(value, sizeof(value), "%d%%", app.settings.volume * 10);
+            choice = app.settings.volume; choices = 11;
             break;
         case 11:
         {
@@ -336,7 +341,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             ResolutionName(app.settings.resolution, res, sizeof(res));
             snprintf(label, sizeof(label), "Resolution");
             snprintf(sub, sizeof(sub), "Size of the window, or fullscreen (also F11)");
-            snprintf(value, sizeof(value), "<  %s  >", res);
+            snprintf(value, sizeof(value), "%s", res);
+            choice = app.settings.resolution; choices = RESOLUTION_COUNT;
         } break;
         case 12:
             snprintf(label, sizeof(label), "Hold to repeat");
@@ -405,7 +411,9 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
 
         int valueW = UiMeasure(value, 24);
-        UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
+        if (choices > 0) DrawSelector(rr, value, choice, choices, sel, vis, i);
+        else
+            UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
         if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i);
     }
 

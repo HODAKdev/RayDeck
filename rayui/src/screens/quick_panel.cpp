@@ -209,12 +209,14 @@ void DrawQuickPanel(const App& app, const Frame& f)
 
         char label[32], sub[64], value[32];
         int  toggle = -1;                   // 0 / 1: an on / off switch instead of the value text
+        int  choice = -1, choices = 0;      // Several choices: arrows + dots (DrawSelector)
         switch (rows[i])
         {
         case QR_VOLUME:
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
-            snprintf(value, sizeof(value), "<  %d%%  >", app.settings.volume * 10);
+            snprintf(value, sizeof(value), "%d%%", app.settings.volume * 10);
+            choice = app.settings.volume; choices = 11;
             break;
         case QR_SOUNDS:
             snprintf(label, sizeof(label), "Sounds");
@@ -234,7 +236,8 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_POWER_MODE:
             snprintf(label, sizeof(label), "Power mode");
             snprintf(sub, sizeof(sub), "%s", "Speed or longer battery life");
-            snprintf(value, sizeof(value), "<  %s  >", kPowerProfileNames[GetPowerProfile()]);
+            snprintf(value, sizeof(value), "%s", kPowerProfileNames[GetPowerProfile()]);
+            choice = GetPowerProfile(); choices = POWER_PROFILE_COUNT;
             break;
         case QR_BATTERY_SAVER:
             snprintf(label, sizeof(label), "Battery saver");
@@ -262,7 +265,9 @@ void DrawQuickPanel(const App& app, const Frame& f)
         UiText(label, (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
         UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
         int valueW = UiMeasure(value, 24);
-        UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
+        if (choices > 0) DrawSelector(rr, value, choice, choices, sel, 1.0f, 200 + rows[i]);
+        else
+            UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
         if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, 1.0f, 200 + rows[i]);
     }
 
