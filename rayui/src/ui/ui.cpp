@@ -725,6 +725,8 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
 
     const float fs = 24.0f, arrowW = 10.0f, arrowH = 15.0f, gap = 7.0f;   // 9 px between the arrow and the text
     const float arrowPad = 1.75f;                                 // Empty side of the arrow box next to its point
+    bool  link = count < 0;                                       // Opens something: only the right arrow
+    if (link) s = 1.0f;                                           // Its arrow is always there, nothing moves
     bool  dots = count > 1 && count <= 8;
     float right = row.x + row.width - 30.0f;
     float tw = (float)UiMeasure(text, (int)fs);
@@ -744,7 +746,8 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
         Rectangle src = { 0, 0, (float)chevron.width, (float)chevron.height };
         DrawTexturePro(chevron, src, Rectangle{ right + arrowPad - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, ac);
         src.width = -src.width;                                   // Mirrored: "<"
-        DrawTexturePro(chevron, src, Rectangle{ textX + UiInkLeft(text, (int)fs) - gap - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, ac);
+        if (!link)
+            DrawTexturePro(chevron, src, Rectangle{ textX + UiInkLeft(text, (int)fs) - gap - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, ac);
     }
     if (dots)
     {

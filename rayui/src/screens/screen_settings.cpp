@@ -9,6 +9,7 @@
 #include "ui/display.h"
 
 #include <math.h>
+#include <string.h>
 #include <stdio.h>
 
 // Fixed options + one row per game store + "Profile name" + "Profile picture" + "Delete profile" + "System info" + "Licenses" at the end
@@ -410,8 +411,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         UiText(label, (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
         UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
 
+        // "...  >": a row that opens something; the ">" becomes the drawn arrow (DrawSelector, no dots)
+        size_t valueLen = strlen(value);
+        bool   link = valueLen >= 3 && strcmp(value + valueLen - 3, "  >") == 0;
+        if (link) value[valueLen - 3] = 0;
         int valueW = UiMeasure(value, 24);
-        if (choices > 0) DrawSelector(rr, value, choice, choices, sel, vis, i);
+        if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i);
         else
             UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
         if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i);

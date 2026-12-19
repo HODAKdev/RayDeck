@@ -64,6 +64,8 @@ const float TOGGLE_W = 52.0f, TOGGLE_H = 28.0f;
 // under it, right-aligned (no dots for more than 8 choices). "index" = the current choice, 0 .. count - 1.
 // Everything hangs on the right end of the row. Not highlighted, the value ends on the row margin like
 // the other values; highlighted, it slides left and the arrows fade in. "id": as in DrawToggle.
+// count < 0: a row that opens something (screen, keyboard, Windows settings): only the right arrow, always
+// shown (no slide), no dots.
 void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id);
 
 // Draws a filled 5-point star (used for favorites and ratings)
