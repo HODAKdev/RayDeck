@@ -22,13 +22,28 @@ small native exe that starts fast and stays smooth.
 ## Screenshots
 
 ![Main menu](screenshot/main_menu.png)
+<p align="center"><b>Main menu</b></p>
 
-| | |
-|:---:|:---:|
-| ![Profile select](screenshot/profile_select.png)<br>**Profile select** | ![No games yet](screenshot/no_games.png)<br>**Empty library and top bar icons** |
-| ![Settings](screenshot/settings.png)<br>**Settings** | ![Profile picture](screenshot/change_picture.png)<br>**Profile picture** |
-| ![On-screen keyboard](screenshot/virtual_keyboard.png)<br>**On-screen keyboard** | ![System info](screenshot/system_info.png)<br>**System info** |
-| ![Licenses](screenshot/text.png)<br>**Licenses** | |
+![Profile select](screenshot/profile_select.png)
+<p align="center"><b>Profile select</b></p>
+
+![No games yet](screenshot/no_games.png)
+<p align="center"><b>Empty library and top bar icons</b></p>
+
+![Settings](screenshot/settings.png)
+<p align="center"><b>Settings</b></p>
+
+![Profile picture](screenshot/change_picture.png)
+<p align="center"><b>Profile picture</b></p>
+
+![On-screen keyboard](screenshot/virtual_keyboard.png)
+<p align="center"><b>On-screen keyboard</b></p>
+
+![System info](screenshot/system_info.png)
+<p align="center"><b>System info</b></p>
+
+![Licenses](screenshot/text.png)
+<p align="center"><b>Licenses</b></p>
 
 ## Features
 
