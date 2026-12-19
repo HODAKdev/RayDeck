@@ -1,5 +1,6 @@
 #include "screens/screens.h"
 #include "ui/layout.h"
+#include "stores/library.h"
 #include "audio/sound.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
@@ -110,7 +111,9 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     Rectangle cover = { 150, 125, 260, 390 };       // Portrait 2:3, like the store covers
     DrawRectangleRec(Rectangle{ cover.x + 10, cover.y + 16, cover.width, cover.height }, Fade(BLACK, 0.4f));
 
-    if (g->coverState == COVER_READY) DrawCoverImage(g->cover, cover, g->color, 1.0f);
+    Texture2D portrait;
+    if (LibraryPortraitCover(*g, portrait))  DrawCoverImage(portrait, cover, g->color, 1.0f);
+    else if (g->coverState == COVER_READY)  DrawCoverImage(g->cover, cover, g->color, 1.0f);    // Wide art while the portrait loads
     else
     {
         DrawRectangleGradientV((int)cover.x, (int)cover.y, (int)cover.width, (int)cover.height,

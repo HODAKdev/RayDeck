@@ -1184,3 +1184,74 @@ void LibraryUpdateCovers(App& app, const Frame& f)
     }
     gDecodeCv.notify_one();
 }
+
+// ------------------------------------------------------------------------------------
+// Portrait cover for the details screen while the menu shows the wide 16:9 tile art
+// ------------------------------------------------------------------------------------
+std::string       gPortraitKey;             // "store:id" of the game below
+Texture2D         gPortraitTex = { 0 };
+bool              gPortraitReady = false;
+bool              gPortraitAsked = false;   // Download started for gPortraitKey (once per game)
+std::thread       gPortraitThread;
+std::atomic<bool> gPortraitBusy{ false };
+
+bool LibraryPortraitCover(const Game& g, Texture2D& tex)
+{
+    if (!gWideTiles || g.store < 0)
+    {
+        if (g.coverState != COVER_READY) return false;
+        tex = g.cover;
+        return true;
+    }
+
+    std::string key = BgKey(g.store, g.storeId);
+    if (key != gPortraitKey)
+    {
+        if (gPortraitReady) UnloadTexture(gPortraitTex);
+        gPortraitReady = false;
+        gPortraitAsked = false;
+        gPortraitKey = key;
+    }
+    if (gPortraitReady) { tex = gPortraitTex; return true; }
+
+    // Cached: decoded right here (one 600x900 image, only when the details open)
+    std::string path = CoverPath(g.store, g.storeId, false);
+    if (!gPortraitBusy && PathExists(path))
+    {
+        std::ifstream f(fs::u8path(path), std::ios::binary);
+        std::vector<unsigned char> file((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        std::vector<unsigned char> rgba;
+        int w = 0, h = 0;
+        if (!file.empty() && DecodeImageRGBA(file, rgba, w, h))
+        {
+            Image img = { rgba.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };
+            gPortraitTex = LoadTextureFromImage(img);
+            GenTextureMipmaps(&gPortraitTex);
+            SetTextureFilter(gPortraitTex, TEXTURE_FILTER_TRILINEAR);
+            gPortraitReady = true;
+            tex = gPortraitTex;
+            return true;
+        }
+        gPortraitAsked = true;      // Broken file: show the tile art instead
+        return false;
+    }
+
+    // Not downloaded yet: fetched in the background, shown as soon as it is there
+    if (!gPortraitAsked && !gPortraitBusy && !PathExists(MissingPath(g.store, g.storeId, false)))
+    {
+        gPortraitAsked = true;
+        if (gPortraitThread.joinable()) gPortraitThread.join();
+        gPortraitBusy = true;
+        int s = g.store;
+        std::string id = g.storeId;
+        gPortraitThread = std::thread([s, id]()
+            {
+                std::vector<unsigned char> image;
+                FetchResult r = GetStore(s)->FetchCover(id, image);
+                if (r == FETCH_OK)             WriteFileSafe(CoverPath(s, id, false), image);
+                else if (r == FETCH_NOT_FOUND) WriteFileSafe(MissingPath(s, id, false), std::vector<unsigned char>());
+                gPortraitBusy = false;
+            });
+    }
+    return false;
+}

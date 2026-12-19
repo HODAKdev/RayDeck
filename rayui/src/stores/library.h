@@ -37,6 +37,10 @@ void LibraryDisconnect(App& app, int store);
 // Switches the covers between portrait and the 16:9 tile art (settings: Game tiles)
 void LibrarySetWideTiles(App& app, bool wide);
 
+// Portrait cover of a game for the details screen (also while the menu shows the wide tile art).
+// false = not there (yet): the caller draws the tile art or the placeholder.
+bool LibraryPortraitCover(const Game& g, Texture2D& tex);
+
 // Downloads the library of a connected store again
 void LibraryRefresh(App& app, int store);
 
