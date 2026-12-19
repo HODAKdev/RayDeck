@@ -89,6 +89,14 @@ struct App
     float       powerAnim = 0.0f;        // 0 = hidden, 1 = fully shown (fade + zoom)
     int         powerConfirm = -1;       // Item waiting for a second press (restart / shut down)
     float       powerConfirmTimer = 0.0f;
+
+    // Quick panel (sound, network, battery, time) sliding in from the right (quick_panel.cpp)
+    int         statusFocus = -1;        // Focused top bar item on "Who's playing?" (StatusItem), -1 = the tiles
+    bool        quickOpen = false;
+    int         quickItem = 0;           // Which item opened it (StatusItem): its own rows
+    int         quickSel = 0;            // Highlighted row (index in the rows of that item)
+    float       quickAnim = 0.0f;        // 0 = hidden, 1 = fully in
+
     int         choiceSel = 0;           // Highlighted button on the "PIN or no PIN" screen
 
     // Profile being created: its look, chosen on SCREEN_NEW_AVATAR

@@ -19,6 +19,18 @@ static int DeleteRow(void) { return RenameRow() + 2; }
 static int SysInfoRow(void) { return DeleteRow() + 1; }
 static int LicensesRow(void) { return DeleteRow() + 2; }
 
+// Fixed option shown in row "i" (the cases below): options switched off in config.h are
+// skipped ("Show date" = 1 with TOPBAR_DATE 0, "Battery percentage" = 2 with TOPBAR_PERCENT 0)
+// and the rows after them move up
+static int OptionOf(int i)
+{
+    for (int opt = 0; ; opt++)
+    {
+        if ((opt == 1 && !TOPBAR_DATE) || (opt == 2 && !TOPBAR_PERCENT)) continue;
+        if (i-- == 0) return opt;
+    }
+}
+
 // Largest scroll position of the list
 static float MaxScroll(int count) { return fmaxf(SettingsContentHeight(count) + 8.0f - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f); }
 
@@ -157,7 +169,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     }
     else if (dir != 0)
     {
-        switch (app.settingsSel)
+        switch (OptionOf(app.settingsSel))
         {
         case 0:     // Time format: 24-hour <-> 12-hour (AM/PM)
             app.settings.use24h = !app.settings.use24h;
@@ -256,7 +268,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         Color     dimColor = sel ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
 
         char label[64], sub[160], value[128];
-        switch (i)
+        switch (i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1)
         {
         case 0:
             snprintf(label, sizeof(label), "Time format");

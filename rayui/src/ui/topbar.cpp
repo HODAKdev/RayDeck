@@ -1,4 +1,4 @@
-// Right side of the top bar: battery (laptops) + clock + date. Shared by the main menu
+// Right side of the top bar: sound, Wi-Fi, battery (laptops), clock (+ date). Shared by the main menu
 // (MENU_STYLE 1) and the profile select, so the clock stays in the same place between them.
 
 #include "ui/topbar.h"
@@ -8,15 +8,18 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <chrono>
+#include <future>
 
 namespace {
 
-// Battery indicator in the top bar (same as in the classic menu)
+// ------------------------------------------------------------------------------------
+// System state (battery, network), read now and then: it changes slowly
 // ------------------------------------------------------------------------------------
 
 struct BatteryInfo { bool present; int percent; bool charging; };
 
-// Reads the battery state at most once per 5 seconds (the value changes slowly)
+// Reads the battery state at most once per 5 seconds
 BatteryInfo GetBattery(double time)
 {
     static BatteryInfo info = { false, 0, false };
@@ -29,84 +32,167 @@ BatteryInfo GetBattery(double time)
     return info;
 }
 
-// Draws "85%" (unless hidden in the settings) + a slim battery icon whose right edge is at "right". Returns the left edge.
-int DrawBattery(const BatteryInfo& b, int right, float centerY, bool showPercent)
+// Network state and Wi-Fi signal, read on a worker thread every 5 seconds (the Windows calls can take a moment)
+struct NetInfo { NetState state = NET_NONE; int signal = -1; };
+
+NetInfo GetNet(double time)
 {
-#if BATTERY_SQUARE
-    // Square icon on whole pixels: 2 px frame, sharp corners, nub on the right
-    const int bodyW = 30, bodyH = 15, nubW = 3, nubH = 7, line = 2, gap = 2;
-    int   bodyX = right - nubW - bodyW;
-    int   bodyY = (int)roundf(centerY - bodyH / 2.0f);
-    bool  low = (b.percent <= 20 && !b.charging);
-    // Charging used to be green, Color{ 90, 220, 120, 255 }; now it is white like the rest
-    Color fillCol = low ? Color{ 235, 70, 70, 255 } : WHITE;
-    Color frame = WHITE;
-
-    DrawRectangle(bodyX, bodyY, bodyW, line, frame);                        // top
-    DrawRectangle(bodyX, bodyY + bodyH - line, bodyW, line, frame);         // bottom
-    DrawRectangle(bodyX, bodyY + line, line, bodyH - 2 * line, frame);      // left
-    DrawRectangle(bodyX + bodyW - line, bodyY + line, line, bodyH - 2 * line, frame); // right
-    DrawRectangle(bodyX + bodyW, bodyY + (bodyH - nubH) / 2, nubW, nubH, frame);       // nub
-
-    int inset = line + gap;
-    int innerW = (int)roundf((bodyW - 2 * inset) * b.percent / 100.0f);
-    if (b.percent > 0 && innerW < 2) innerW = 2;
-    if (innerW > 0)
-        DrawRectangle(bodyX + inset, bodyY + inset, innerW, bodyH - 2 * inset, fillCol);
-
-    float textRight = bodyX - 8.0f;
-    if (b.charging)
+    static NetInfo              info;
+    static std::future<NetInfo> pending;
+    static double                lastStart = -100.0;
+    if (pending.valid() && pending.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+        info = pending.get();
+    if (!pending.valid() && (time - lastStart >= 5.0 || time < lastStart))
     {
-        float cx = bodyX - 10.0f, cy = (float)bodyY + bodyH / 2.0f;
-        DrawTriangle(Vector2{ cx + 2.0f, cy - 8 }, Vector2{ cx - 5, cy + 1 }, Vector2{ cx + 0.5f, cy + 1 }, fillCol);
-        DrawTriangle(Vector2{ cx - 0.5f, cy - 1 }, Vector2{ cx - 2.0f, cy + 8 }, Vector2{ cx + 5, cy - 1 }, fillCol);
-        textRight = cx - 9.0f;
+        lastStart = time;
+        pending = std::async(std::launch::async, []() {
+            NetInfo n;
+            n.state = GetNetworkStatus();
+            if (n.state == NET_WIFI) n.signal = GetWifiSignal();
+            return n;
+        });
     }
-    if (!showPercent) return b.charging ? bodyX - 15 : bodyX;
+    return info;
+}
 
-    char text[8];
-    snprintf(text, sizeof(text), "%d%%", b.percent);
-    int textX = (int)textRight - UiMeasure(text, 17);
-    UiTextMiddle(text, textX, centerY, 17, low ? fillCol : Fade(WHITE, 0.8f));
-    return textX;
-#else
-    const float bodyW = 26.0f, bodyH = 13.0f, nubW = 2.5f, nubH = 5.0f, line = 1.5f, gap = 1.5f;
-    float bodyX = right - nubW - bodyW;
-    float bodyY = centerY - bodyH / 2.0f;
-    bool  low = (b.percent <= 20 && !b.charging);
-    // Charging used to be green, Color{ 90, 220, 120, 255 }; now it is white like the rest
-    Color fillCol = low ? Color{ 235, 70, 70, 255 } : WHITE;
-    Color frame = Fade(WHITE, 0.85f);
+// ------------------------------------------------------------------------------------
+// PNG icons (data/icons/ui), loaded the first time they are drawn. The empty border around
+// the picture is cut off (found from the pixels), so "h" is the height of the visible part.
+// They are drawn much smaller than the file: mipmaps keep them smooth.
+// ------------------------------------------------------------------------------------
 
-    DrawRectangleRoundedLinesEx(Rectangle{ bodyX, bodyY, bodyW, bodyH }, 0.35f, 8, line, frame);
-    DrawRectangleRounded(Rectangle{ bodyX + bodyW + 0.5f, centerY - nubH / 2.0f, nubW, nubH }, 0.6f, 4, frame);
+struct CroppedIcon { Texture2D tex = { 0 }; Rectangle src = { 0 }; bool tried = false; };
 
-    float inset = line + gap;
-    float innerW = (bodyW - 2.0f * inset) * b.percent / 100.0f;
-    if (innerW >= 1.0f)
-        DrawRectangleRounded(Rectangle{ bodyX + inset, bodyY + inset, innerW, bodyH - 2.0f * inset }, 0.3f, 4, fillCol);
+void LoadCroppedIcon(CroppedIcon& ic, const char* path)
+{
+    if (ic.tried) return;
+    ic.tried = true;
+    Image img = LoadImage(path);
+    if (img.data == NULL) return;
 
-    float textRight = bodyX - 7.0f;
-    if (b.charging)
+    ImageFormat(&img, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+    const unsigned char* px = (const unsigned char*)img.data;
+    int x0 = img.width, y0 = img.height, x1 = -1, y1 = -1;
+    for (int y = 0; y < img.height; y++)
+        for (int x = 0; x < img.width; x++)
+            if (px[(y * img.width + x) * 4 + 3] > 0)
+            {
+                if (x < x0) x0 = x;
+                if (y < y0) y0 = y;
+                if (x > x1) x1 = x;
+                if (y > y1) y1 = y;
+            }
+    if (x1 >= x0)
     {
-        float cx = bodyX - 9.0f, cy = centerY;
-        DrawTriangle(Vector2{ cx + 1.5f, cy - 7 }, Vector2{ cx - 4, cy + 1 }, Vector2{ cx + 0.5f, cy + 1 }, fillCol);
-        DrawTriangle(Vector2{ cx - 0.5f, cy - 1 }, Vector2{ cx - 1.5f, cy + 7 }, Vector2{ cx + 4, cy - 1 }, fillCol);
-        textRight = cx - 8.0f;
+        ic.src = Rectangle{ (float)x0, (float)y0, (float)(x1 - x0 + 1), (float)(y1 - y0 + 1) };
+        ic.tex = LoadTextureFromImage(img);
+        GenTextureMipmaps(&ic.tex);
+        SetTextureFilter(ic.tex, TEXTURE_FILTER_TRILINEAR);
     }
-    if (!showPercent) return (int)(b.charging ? bodyX - 13.0f : bodyX);
+    UnloadImage(img);
+}
 
-    char text[8];
-    snprintf(text, sizeof(text), "%d%%", b.percent);
-    int textX = (int)textRight - UiMeasure(text, 17);
-    UiTextMiddle(text, textX, centerY, 17, low ? fillCol : Fade(WHITE, 0.8f));
-    return textX;
-#endif
+// Draws the icon with its right edge at "right", centered on "centerY". Returns its left edge.
+float DrawCroppedIcon(CroppedIcon& ic, const char* path, float right, float centerY, float h, Color tint)
+{
+    LoadCroppedIcon(ic, path);
+    if (ic.tex.id == 0) return right;               // Missing file: nothing drawn
+    // Whole pixels (left, right, width), so the gaps between the icons come out exact
+    float w = 2.0f * roundf(ic.src.width * h / ic.src.height / 2.0f);   // Even: centered exactly in the 36 px highlight
+    right = roundf(right);
+    DrawTexturePro(ic.tex, ic.src, Rectangle{ right - w, centerY - h / 2.0f, w, h }, Vector2{ 0, 0 }, 0.0f, tint);
+    return right - w;
+}
+
+// Draws a variant of an icon (a PNG of the same size: fewer Wi-Fi arcs, another battery bar...) exactly
+// where and as big as the normal icon would be: the part the normal icon shows is cut out of the variant,
+// so an icon with less in it is never moved or scaled up. Missing variant: the normal icon.
+float DrawIconVariant(CroppedIcon& base, const char* basePath, CroppedIcon& var, const char* varPath,
+                      float right, float centerY, float h, Color tint)
+{
+    LoadCroppedIcon(base, basePath);
+    LoadCroppedIcon(var, varPath);
+    if (var.tex.id == 0 || base.tex.id == 0 || var.tex.width != base.tex.width || var.tex.height != base.tex.height)
+        return DrawCroppedIcon(base, basePath, right, centerY, h, tint);
+    float w = 2.0f * roundf(base.src.width * h / base.src.height / 2.0f);
+    right = roundf(right);
+    DrawTexturePro(var.tex, base.src, Rectangle{ right - w, centerY - h / 2.0f, w, h }, Vector2{ 0, 0 }, 0.0f, tint);
+    return right - w;
+}
+
+// Width of a PNG icon drawn "h" tall (whole pixels, as DrawCroppedIcon draws it), 0 = missing
+float CroppedIconWidth(CroppedIcon& ic, const char* path, float h)
+{
+    LoadCroppedIcon(ic, path);
+    return ic.tex.id != 0 ? 2.0f * roundf(ic.src.width * h / ic.src.height / 2.0f) : 0.0f;
+}
+
+CroppedIcon gBatteryIcon, gWifiIcon, gSoundIcon, gSoundLowIcon, gSoundZeroIcon, gSoundMutedIcon;
+CroppedIcon gBatteryLevelIcon[5];
+CroppedIcon gWifiVariantIcon[4];
+const char* kWifiVariantPaths[4] = { WIFI_0_ICON_PATH, WIFI_1_ICON_PATH, WIFI_2_ICON_PATH, WIFI_OFF_ICON_PATH };
+const char* kBatteryLevelPaths[5] = { BATTERY_0_ICON_PATH, BATTERY_1_ICON_PATH, BATTERY_2_ICON_PATH,
+                                      BATTERY_3_ICON_PATH, BATTERY_4_ICON_PATH };
+
+// Where the status items were drawn last frame (for the mouse and the profile screen)
+bool      gShown[STATUS_COUNT];
+Rectangle gItem[STATUS_COUNT];          // Visible part (icon / digits)
+
+float     gMid = 0.0f;                  // Vertical middle of the items
+
+// Smooth white disc or ring: raylib draws shapes without antialiasing (hard pixel steps), so they are
+// made once on the CPU, 256 px big with soft edges, mipmapped and drawn scaled down. "inner" is the
+// hole of a ring as a part of the outer radius (0 = full disc).
+Texture2D SoftCircleTexture(float inner)
+{
+    const int   S = 256;
+    const float R = S / 2.0f, Rin = R * inner;
+    Image img = GenImageColor(S, S, Color{ 255, 255, 255, 0 });
+    Color* px = (Color*)img.data;
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++)
+        {
+            float d = sqrtf((x + 0.5f - R) * (x + 0.5f - R) + (y + 0.5f - R) * (y + 0.5f - R));
+            float a = fminf(fmaxf(R - d, 0.0f), 1.0f);                              // Outer edge
+            if (inner > 0.0f) a *= fminf(fmaxf(d - Rin + 0.5f, 0.0f), 1.0f);    // Inner edge
+            px[y * S + x].a = (unsigned char)(a * 255.0f + 0.5f);
+        }
+    Texture2D t = LoadTextureFromImage(img);
+    UnloadImage(img);
+    GenTextureMipmaps(&t);
+    SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+    return t;
+}
+
+// Draws a soft circle texture with its center at "c", "r" = outer radius (UI px)
+void DrawSoftCircle(Texture2D t, Vector2 c, float r, Color tint)
+{
+    DrawTexturePro(t, Rectangle{ 0, 0, (float)t.width, (float)t.height }, Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r },
+        Vector2{ 0, 0 }, 0.0f, tint);
+}
+
+// Highlight around a focused item, centered on the top bar row. Every icon gets the
+// same square (its slot), the clock one is as wide as the time.
+const float HL_SIZE = 36.0f;            // Highlight height (icons: a square)
+const float HL_PAD_X = 9.0f;            // Clock highlight: space left and right of the digits (+1 on the left:
+                                        // the first digit starts with a soft, almost invisible pixel column)
+
+Rectangle HighlightRect(int item)
+{
+    Rectangle r = gItem[item];
+    float top = roundf(gMid - HL_SIZE / 2.0f);
+    if (item == STATUS_CLOCK)
+    {
+        float x0 = roundf(r.x - HL_PAD_X) + 1.0f, x1 = roundf(r.x + r.width + HL_PAD_X);
+        return Rectangle{ x0, top, x1 - x0, HL_SIZE };
+    }
+    float w = fmaxf(HL_SIZE, r.width);
+    return Rectangle{ roundf(r.x + r.width / 2.0f - w / 2.0f), top, w, HL_SIZE };
 }
 
 } // namespace
 
-int DrawTopBarStatus(const App& app, const Frame& f)
+int DrawTopBarStatus(const App& app, const Frame& f, int focus)
 {
     // Clock block width: the wider of the clock and the date, and at least a full time
     struct tm tmInfo = GetLocalTime();
@@ -114,25 +200,206 @@ int DrawTopBarStatus(const App& app, const Frame& f)
     int blockW = UiMeasure(clockText, 28);
     int fullW  = UiMeasure(app.settings.use24h ? "00:00" : "00:00 PM", 28);
     if (fullW > blockW) blockW = fullW;
-    if (app.settings.showDate)
+    if (TOPBAR_DATE && app.settings.showDate)
     {
         int dateW = UiMeasure(FormatDate(&tmInfo), 16);
         if (dateW > blockW) blockW = dateW;
     }
 
-    // Clock far right (on the margin), the battery left of it
-    BatteryInfo battery = GetBattery(f.time);
-    int clockRight = SCREEN_W - 60;
-    int left = clockRight - blockW;
-    if (battery.present)
-        left = DrawBattery(battery, clockRight - blockW - 26, TOPBAR_CY, !app.settings.hideBatteryPercent);
+    // Exact top of the clock digits and bottom of the date (or of the clock without the date):
+    // the icons are centered on this block, their sizes are parts of its height
+    float clockMid = (TOPBAR_DATE && app.settings.showDate) ? TOPBAR_CY - 11.0f : TOPBAR_CY;
+    float clockY = roundf(clockMid - UiCapMiddle(28));                  // Same rounding as UiTextMiddle
+    float blockTop = clockY + UiCapTop(28);
+    float blockBottom = (TOPBAR_DATE && app.settings.showDate) ? 63.0f + UiCapTop(16) + UiCapHeight(16)
+                                              : blockTop + UiCapHeight(28);
+    float iconH = blockBottom - blockTop, iconMid = (blockTop + blockBottom) / 2.0f;
 
-    int clockX = clockRight - UiMeasure(clockText, 28);
-    UiTextMiddle(clockText, clockX, app.settings.showDate ? TOPBAR_CY - 11.0f : TOPBAR_CY, 28, WHITE);
-    if (app.settings.showDate)
+    // ----- Layout, right to left: clock far right (on the margin), then battery, Wi-Fi, sound -----
+    for (int i = 0; i < STATUS_COUNT; i++) gShown[i] = false;
+    gMid = iconMid;
+    int   clockRight = SCREEN_W - 60;
+    int   clockX = clockRight - UiMeasure(clockText, 28);
+    float clockInk = clockX + UiInkLeft(clockText, 28);
+    gShown[STATUS_CLOCK] = true;
+    gItem[STATUS_CLOCK] = Rectangle{ clockInk, blockTop, clockRight - clockInk, blockBottom - blockTop };
+    // Every icon sits in the middle of a slot as wide as its highlight square; the slots and the
+    // clock highlight are TOPBAR_SLOT_GAP apart, so the highlights are evenly spaced
+#if TOPBAR_GAP_LIVE
+    // From the first visible digit of the current time (the icons move a few px when the time
+    // gets wider or narrower, like on phones)
+    float x = roundf(clockInk - HL_PAD_X) + 1.0f - TOPBAR_SLOT_GAP;         // Right edge of the first slot
+#else
+    float x = (float)(clockRight - blockW - 26);         // Fixed: room for the widest time
+#endif
+    float left = (float)(clockRight - blockW);
+    auto place = [&](int item, float w, float ih)
+    {
+        float slot = fmaxf(HL_SIZE, w);
+        gShown[item] = true;
+        gItem[item] = Rectangle{ x - slot / 2.0f - w / 2.0f, iconMid - ih / 2.0f, w, ih };
+        x -= slot + TOPBAR_SLOT_GAP;
+    };
+
+    BatteryInfo battery = GetBattery(f.time);
+    bool  low = battery.present && battery.percent <= 20 && !battery.charging;
+    float batH = iconH * PNG_BATTERY_SIZE, h = iconH * PNG_ICON_SIZE;
+    char  percentText[8] = "";
+    bool  showPercent = TOPBAR_PERCENT && !app.settings.hideBatteryPercent;
+    if (battery.present)
+    {
+        // The battery item is the icon + "85%" left of it (when shown)
+        float w = CroppedIconWidth(gBatteryIcon, BATTERY_ICON_PATH, batH);
+        if (showPercent)
+        {
+            snprintf(percentText, sizeof(percentText), "%d%%", battery.percent);
+            w += 6.0f + UiMeasure(percentText, 17);
+        }
+        place(STATUS_BATTERY, w, batH);
+    }
+#if TOPBAR_STATUS_ICONS
+    place(STATUS_WIFI, CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h), h);
+    place(STATUS_SOUND, CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h), h);
+#endif
+    for (int i = 0; i < STATUS_COUNT; i++)
+        if (gShown[i] && gItem[i].x < left) left = gItem[i].x;
+
+    // ----- Focused item -----
+    // TOPBAR_SELECT_STYLE 0: white pill with a pulsing glow and dark ink (like the buttons)
+    // TOPBAR_SELECT_STYLE 1: see-through light square, the ink stays white (like Windows 11 / macOS)
+    // TOPBAR_SELECT_STYLE 2: white circle with dark ink and a thin pulsing ring around it, a few px out
+    //                        (the clock: a rounded box and ring)
+    const Color ink = TOPBAR_SELECT_STYLE == 1 ? WHITE : Color{ 20, 20, 40, 255 };
+    // TOPBAR_DEBUG_HIGHLIGHT: all of them highlighted at once (no glow), to check the spacing
+    auto isFocus = [&](int item) { return TOPBAR_DEBUG_HIGHLIGHT ? true : item == focus; };
+    for (int i = 0; i < STATUS_COUNT; i++)
+    {
+        if (!gShown[i] || !isFocus(i)) continue;
+        float     pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
+        Rectangle hr = HighlightRect(i);
+        if (TOPBAR_SELECT_STYLE == 1)
+        {
+            DrawRectangleRounded(hr, 0.5f, 12, Fade(WHITE, 0.18f + 0.04f * pulse));
+            continue;
+        }
+        if (TOPBAR_SELECT_STYLE == 2)
+        {
+            // Corner radius 9 inside, the ring follows it (radius 9 + gap), so they stay parallel
+            const float radius = 9.0f, gap = 4.0f, thick = 2.0f;
+            Color ringColor = Fade(WHITE, TOPBAR_DEBUG_HIGHLIGHT ? 0.7f : 0.45f + 0.4f * pulse);
+            if (i != STATUS_CLOCK)          // Icons: a white circle and a round ring (the clock keeps its rounded box)
+            {
+                Vector2 c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
+                float   r = hr.height / 2.0f;
+                static Texture2D disc = SoftCircleTexture(0.0f);
+                static Texture2D ring = SoftCircleTexture((r + gap) / (r + gap + thick));   // Made once (the sizes never change)
+                DrawSoftCircle(disc, c, r, WHITE);
+                DrawSoftCircle(ring, c, r + gap + thick, ringColor);
+                continue;
+            }
+            DrawRectangleRounded(hr, 2.0f * radius / fminf(hr.width, hr.height), 12, WHITE);
+            Rectangle ring = { hr.x - gap - thick, hr.y - gap - thick, hr.width + 2.0f * (gap + thick), hr.height + 2.0f * (gap + thick) };
+            DrawRectangleRoundedLinesEx(ring, 2.0f * (radius + gap + thick) / fminf(ring.width, ring.height), 16, thick, ringColor);
+            continue;
+        }
+        if (!TOPBAR_DEBUG_HIGHLIGHT)
+            DrawRectangleRounded(Rectangle{ hr.x - 5, hr.y - 5, hr.width + 10, hr.height + 10 }, 0.6f, 12,
+                Fade(WHITE, 0.15f + 0.15f * pulse));
+        DrawRectangleRounded(hr, 0.6f, 12, WHITE);
+    }
+    // Dim when there is no network / the sounds are off; dark on the white pill
+    auto tint = [&](int item, bool on, Color normal) -> Color
+    {
+        Color c = isFocus(item) ? ink : normal;
+        return on ? c : Fade(c, 0.3f);
+    };
+
+    // ----- Draw -----
+    // The icon variants (battery charge, Wi-Fi signal, volume) are drawn in the frame of the normal
+    // icon (DrawIconVariant), so they never move or change size
+    if (gShown[STATUS_BATTERY])
+    {
+        Rectangle r = gItem[STATUS_BATTERY];
+        Color c = tint(STATUS_BATTERY, true, low ? Color{ 235, 70, 70, 255 } : WHITE);
+        // The bar shows the charge: 0-10 / -35 / -60 / -85 / more %
+        int level = battery.percent <= 10 ? 0 : battery.percent <= 35 ? 1 : battery.percent <= 60 ? 2 : battery.percent <= 85 ? 3 : 4;
+        float iconLeft = DrawIconVariant(gBatteryIcon, BATTERY_ICON_PATH, gBatteryLevelIcon[level], kBatteryLevelPaths[level],
+            r.x + r.width, iconMid, batH, c);
+        if (percentText[0]) UiTextMiddle(percentText, (int)iconLeft - 6 - UiMeasure(percentText, 17), iconMid, 17, c);
+    }
+    if (gShown[STATUS_WIFI])
+    {
+        // No network: X; Wi-Fi: arcs by the signal (75+ / 50+ / 25+ / less %); cable: the full icon
+        Rectangle r = gItem[STATUS_WIFI];
+        NetInfo   net = GetNet(f.time);
+        int       v = -1;                                   // -1 = the normal icon
+        if (net.state == NET_NONE) v = 3;
+        else if (net.state == NET_WIFI && net.signal >= 0)
+            v = net.signal >= 75 ? -1 : net.signal >= 50 ? 2 : net.signal >= 25 ? 1 : 0;
+        if (v < 0) DrawCroppedIcon(gWifiIcon, WIFI_ICON_PATH, r.x + r.width, iconMid, h, tint(STATUS_WIFI, true, WHITE));
+        else DrawIconVariant(gWifiIcon, WIFI_ICON_PATH, gWifiVariantIcon[v], kWifiVariantPaths[v], r.x + r.width, iconMid, h,
+            tint(STATUS_WIFI, true, WHITE));
+    }
+    if (gShown[STATUS_SOUND])
+    {
+        // Off: X; volume 0: no arcs; 10-40 %: one arc; more: both
+        Rectangle r = gItem[STATUS_SOUND];
+        Color c = tint(STATUS_SOUND, true, WHITE);
+        if (app.settings.muted)
+            DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundMutedIcon, SOUND_MUTED_ICON_PATH, r.x + r.width, iconMid, h, c);
+        else if (app.settings.volume == 0)
+            DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundZeroIcon, SOUND_ZERO_ICON_PATH, r.x + r.width, iconMid, h, c);
+        else if (app.settings.volume <= 4)
+            DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundLowIcon, SOUND_LOW_ICON_PATH, r.x + r.width, iconMid, h, c);
+        else
+            DrawCroppedIcon(gSoundIcon, SOUND_ICON_PATH, r.x + r.width, iconMid, h, c);
+    }
+
+    UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : WHITE);
+    if (TOPBAR_DATE && app.settings.showDate)
     {
         const char* dateText = FormatDate(&tmInfo);
-        UiText(dateText, clockRight - UiMeasure(dateText, 16), 63, 16, Fade(WHITE, 0.6f));
+        UiText(dateText, clockRight - UiMeasure(dateText, 16), 63, 16, Fade(isFocus(STATUS_CLOCK) ? ink : WHITE, 0.6f));
     }
-    return left;
+
+#if TOPBAR_SELECT_LABEL
+    // Name of the focused item under its highlight (and its ring), centered
+    if (focus >= 0 && focus < STATUS_COUNT && gShown[focus])
+    {
+        static const char* kNames[STATUS_COUNT] = { "Volume", "Wi-Fi", "Battery", "Time" };
+        const char* name = (focus == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : kNames[focus];
+        Rectangle hr = HighlightRect(focus);
+        int w = UiMeasure(name, 16);
+        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? 6 : 0) + 8), 16, Fade(WHITE, 0.85f));
+    }
+#endif
+    return (int)left;
+}
+
+// Items that can be focused and clicked (the clock only with TOPBAR_CLOCK_SELECT)
+bool StatusItemShown(int item)
+{
+    if (item == STATUS_CLOCK && !TOPBAR_CLOCK_SELECT) return false;
+    return item >= 0 && item < STATUS_COUNT && gShown[item];
+}
+
+int StatusItemAt(Vector2 p)
+{
+    for (int i = 0; i < STATUS_COUNT; i++)
+        if (StatusItemShown(i) && CheckCollisionPointRec(p, HighlightRect(i)))
+            return i;
+    return -1;
+}
+
+bool TopBarBattery(double time, int& percent, bool& charging)
+{
+    BatteryInfo b = GetBattery(time);
+    percent = b.percent;
+    charging = b.charging;
+    return b.present;
+}
+
+NetState TopBarNetwork(double time)
+{
+    return GetNet(time).state;
 }

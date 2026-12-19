@@ -282,7 +282,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     int blockW = UiMeasure(clockText, 28);
     int fullW  = UiMeasure(app.settings.use24h ? "00:00" : "00:00 PM", 28);
     if (fullW > blockW) blockW = fullW;
-    if (app.settings.showDate)
+    if (TOPBAR_DATE && app.settings.showDate)
     {
         int dateW = UiMeasure(FormatDate(&tmInfo), 16);
         if (dateW > blockW) blockW = dateW;
@@ -290,7 +290,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // Battery (laptops only)
     BatteryInfo battery = GetBattery(f.time);
-    bool showPercent = !app.settings.hideBatteryPercent;
+    bool showPercent = TOPBAR_PERCENT && !app.settings.hideBatteryPercent;
 #if TOPBAR_ICONS
     // Icons far right, then the battery, then the clock
     int iconsLeft = (int)(GetPowerCenter().x - POWER_RADIUS);
@@ -309,10 +309,10 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // Clock (real system time) in the format chosen in the settings: centered on the
     // top bar row, moved up a little when the date is shown below it
     int clockX = clockRight - UiMeasure(clockText, 28);
-    UiTextMiddle(clockText, clockX, app.settings.showDate ? TOPBAR_CY - 11.0f : TOPBAR_CY, 28, WHITE);
+    UiTextMiddle(clockText, clockX, (TOPBAR_DATE && app.settings.showDate) ? TOPBAR_CY - 11.0f : TOPBAR_CY, 28, WHITE);
 
     // Optional date under the clock
-    if (app.settings.showDate)
+    if (TOPBAR_DATE && app.settings.showDate)
     {
         const char* dateText = FormatDate(&tmInfo);
         UiText(dateText, clockRight - UiMeasure(dateText, 16), 63, 16, Fade(WHITE, 0.6f));

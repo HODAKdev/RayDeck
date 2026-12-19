@@ -39,6 +39,13 @@ void OpenPowerMenu(App& app);
 void UpdatePowerMenu(App& app, const Frame& f);
 void DrawPowerMenu(const App& app, const Frame& f);
 
+// Quick panel from the right with the rows of one top bar item: sound (volume, on / off),
+// network, battery or date and time (quick_panel.cpp).
+// "statusItem": StatusItem that was pressed.
+void OpenQuickPanel(App& app, int statusItem);
+void UpdateQuickPanel(App& app, const Frame& f);
+void DrawQuickPanel(const App& app, const Frame& f);
+
 // Game details                                      (screen_details.cpp)
 void UpdateDetailsScreen(App& app, const Frame& f);
 void DrawDetailsScreen(const App& app, const Frame& f);

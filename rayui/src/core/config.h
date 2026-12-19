@@ -29,9 +29,39 @@
 #define TOPBAR_ICONS    0       // Top bar: 1 = power + settings icons on the right (focusable with the arrows),
                                 // 0 = no icons (ESC = power menu, S = settings), the clock is on the right
 #define TOPBAR_LINE     0       // Top bar: 1 = thin line under it (menu, game details), 0 = no line
+#define TOPBAR_DATE     0       // Top bar: 1 = date under the clock (on / off in Settings > Top bar > Show date),
+                                // 0 = no date and no "Show date" row, the clock and battery are one line
+#define TOPBAR_PERCENT  0       // Top bar: 1 = "85%" next to the battery (on / off in Settings > Top bar > Battery percentage),
+                                // 0 = only the battery icon and no "Battery percentage" row
 #define TAB_UNDERLINE   0       // Menu tabs: 1 = line under the active tab, 0 = no line (the active tab is just white)
 #define TAB_BOLD        0       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
-#define BATTERY_SQUARE  1       // Battery icon: 1 = square, thicker frame (sharp corners), 0 = old slim rounded one
+#define TOPBAR_STATUS_ICONS 1   // Top bar: 1 = sound and Wi-Fi icons left of the battery, 0 = only the battery
+#define BATTERY_ICON_PATH "data/icons/ui/battery.png"     // Top bar icons (white PNG, any size: the empty border is cut off)
+#define BATTERY_0_ICON_PATH "data/icons/ui/battery_0.png"         // Battery by charge: 0-10 %
+#define BATTERY_1_ICON_PATH "data/icons/ui/battery_1.png"         // 11-35 %
+#define BATTERY_2_ICON_PATH "data/icons/ui/battery_2.png"         // 36-60 %
+#define BATTERY_3_ICON_PATH "data/icons/ui/battery_3.png"         // 61-85 %
+#define BATTERY_4_ICON_PATH "data/icons/ui/battery_4.png"         // 86-100 %
+#define WIFI_ICON_PATH    "data/icons/ui/wifi2.png"
+#define WIFI_2_ICON_PATH   "data/icons/ui/wifi2_2.png"   // Wi-Fi signal 50-74 %
+#define WIFI_1_ICON_PATH   "data/icons/ui/wifi2_1.png"   // 25-49 %
+#define WIFI_0_ICON_PATH   "data/icons/ui/wifi2_0.png"   // Less
+#define WIFI_OFF_ICON_PATH "data/icons/ui/wifi2_x.png"   // No network
+#define SOUND_ICON_PATH   "data/icons/ui/volume.png"
+#define SOUND_LOW_ICON_PATH   "data/icons/ui/volume_1.png"   // Volume 10-40 %
+#define SOUND_ZERO_ICON_PATH  "data/icons/ui/volume_0.png"   // Volume 0
+#define SOUND_MUTED_ICON_PATH "data/icons/ui/volume_x.png"   // Sounds off
+#define PNG_ICON_SIZE     1.12f  // Wi-Fi and sound icon height, as a part of the clock digit height
+#define PNG_BATTERY_SIZE  0.97f  // Battery icon height, the same way (lower than the others, it is wide)
+#define TOPBAR_SLOT_GAP   10.0f  // Space between the highlights of the sound, Wi-Fi, battery and clock (UI px); every
+                                 // icon is centered in a 36 px slot (the size of its highlight square)
+#define TOPBAR_SELECT_STYLE 2    // Top bar highlight: 0 = white pill with dark ink + glow, 1 = see-through light square,
+                                 // 2 = white circle with dark ink + a thin ring around it
+#define TOPBAR_SELECT_LABEL 1    // 1 = name of the focused top bar item under it ("Volume", "Wi-Fi", ...)
+#define TOPBAR_CLOCK_SELECT 0    // 1 = the clock can be focused / clicked too (opens the date and time panel)
+#define TOPBAR_DEBUG_HIGHLIGHT 0 // 1 = all top bar items highlighted at once (to check the spacing), 0 = normal
+#define TOPBAR_GAP_LIVE   1      // 1 = the gap before the clock is from its first visible digit (icons move with the time),
+                                 // 0 = fixed place with room for the widest time
 
 // ------------------------------------------------------------------------------------
 // Controls
@@ -83,7 +113,7 @@
 // ------------------------------------------------------------------------------------
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
-#define SETTINGS_BASE_COUNT 13  // Fixed options: time, date, battery percent, theme, animated colors, background, particles,
+#define SETTINGS_BASE_COUNT (11 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, background, particles,
                                 // parallax, screen saver, sounds, volume, resolution, hold to repeat
                                 // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS   8   // Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts,

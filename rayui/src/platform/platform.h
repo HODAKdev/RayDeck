@@ -37,6 +37,23 @@ bool UnprotectString(const std::string& hexIn, std::string& plain);
 // "percent" is 0..100, "charging" is true while the charger is plugged in.
 bool GetBatteryStatus(int& percent, bool& charging);
 
+// Battery and power settings that Linux has (power-profiles-daemon, the charge threshold of the battery).
+// Windows does nothing with them yet: PowerSettingsSupported() is false there and the values are only
+// kept while the launcher runs, so the battery panel can already show and change them.
+enum PowerProfile { POWER_SAVER, POWER_BALANCED, POWER_PERFORMANCE, POWER_PROFILE_COUNT };
+bool PowerSettingsSupported();
+int  GetPowerProfile();                 // PowerProfile
+bool SetPowerProfile(int profile);
+bool GetBatterySaver();                 // Lower brightness and background work while on battery
+bool SetBatterySaver(bool on);
+int  GetChargeLimit();                  // Stop charging at this % (80 keeps the battery healthy longer, 100 = off)
+bool SetChargeLimit(int percent);
+
+// Network connection of the computer (top bar)
+enum NetState { NET_NONE, NET_WIFI, NET_WIRED };
+NetState GetNetworkStatus();
+int      GetWifiSignal();            // Signal of the connected Wi-Fi, 0-100 %; -1 = unknown / none
+
 // Power actions of the computer. Return false when Windows refused (e.g. no permission).
 bool SystemShutdown();      // Turns the computer off
 bool SystemRestart();       // Restarts the computer

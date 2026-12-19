@@ -315,6 +315,25 @@ float UiCapMiddle(int fontSize)
     return (gFont.glyphs[idx].offsetY + gFont.recs[idx].height / 2.0f) * scale;
 }
 
+float UiCapTop(int fontSize)
+{
+    int idx = GetGlyphIndex(gFont, 'H');
+    return gFont.glyphs[idx].offsetY * (float)fontSize / (float)gFont.baseSize;
+}
+
+float UiCapHeight(int fontSize)
+{
+    int idx = GetGlyphIndex(gFont, 'H');
+    return gFont.recs[idx].height * (float)fontSize / (float)gFont.baseSize;
+}
+
+float UiInkLeft(const char* text, int fontSize)
+{
+    if (text == NULL || text[0] == 0) return 0.0f;
+    int idx = GetGlyphIndex(gFont, (unsigned char)text[0]);
+    return gFont.glyphs[idx].offsetX * (float)fontSize / (float)gFont.baseSize;
+}
+
 void UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color)
 {
     DrawTextEx(gFont, text, Vector2{ (float)x, roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);

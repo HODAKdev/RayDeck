@@ -14,38 +14,84 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     int  tileCount = ProfileTileCount(app.profileCount);
     if (app.profileSel >= tileCount) app.profileSel = tileCount - 1;
 
-    // Power menu (ESC while nobody is logged in): fades in / out, gets all input while open
+    // Power menu (ESC while nobody is logged in) and the quick panel (top bar items): they fade
+    // in / out and get all input while open
     app.powerAnim += ((app.powerOpen ? 1.0f : 0.0f) - app.powerAnim) * (1.0f - expf(-f.dt * 14.0f));
+    app.quickAnim += ((app.quickOpen ? 1.0f : 0.0f) - app.quickAnim) * (1.0f - expf(-f.dt * 14.0f));
     if (app.powerOpen)
     {
         UpdatePowerMenu(app, f);
         return;
     }
+    if (app.quickOpen)
+    {
+        UpdateQuickPanel(app, f);
+        return;
+    }
 
-    // Move the highlight between the tiles (held arrow keeps moving)
+    // Arrows (held ones keep moving): LEFT / RIGHT in the focused row, UP to the top bar items
+    // (sound, Wi-Fi, battery, clock), DOWN back to the profiles
     bool left = NavLeft();
     bool right = NavRight();
-    int  oldSel = app.profileSel;
-    if (left && app.profileSel > 0)              app.profileSel--;
-    if (right && app.profileSel < tileCount - 1)  app.profileSel++;
+    bool up = NavUp();
+    bool down = NavDown();
+    int  oldSel = app.profileSel, oldFocus = app.statusFocus;
+    if (app.statusFocus >= 0 && !StatusItemShown(app.statusFocus))       // Battery gone: the item left of it
+    {
+        int i = app.statusFocus - 1;
+        while (i >= 0 && !StatusItemShown(i)) i--;
+        app.statusFocus = i;
+    }
+    if (app.statusFocus >= 0)
+    {
+        if (left)
+            for (int i = app.statusFocus - 1; i >= 0; i--) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+        if (right)
+            for (int i = app.statusFocus + 1; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+        if (down) app.statusFocus = -1;
+    }
+    else
+    {
+        if (left && app.profileSel > 0)              app.profileSel--;
+        if (right && app.profileSel < tileCount - 1)  app.profileSel++;
+        if (up)
+            for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+    }
 
     bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
+    bool back = IsKeyPressed(KEY_ESCAPE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
 
-    // Mouse: moving over a tile highlights it, clicking selects it
+    // Mouse: moving over a tile / top bar item highlights it, clicking selects it
+    bool moved = (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f);
     for (int i = 0; i < tileCount; i++)
     {
         if (CheckCollisionPointCircle(f.mouse, GetProfileCenter(i, tileCount), PROFILE_RADIUS * 1.15f))
         {
-            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.profileSel = i;
-            if (MouseClicked()) { app.profileSel = i; confirm = true; }
+            if (moved) { app.profileSel = i; app.statusFocus = -1; }
+            if (MouseClicked()) { app.profileSel = i; app.statusFocus = -1; confirm = true; }
         }
     }
-    if (app.profileSel != oldSel) PlayUiSound(SND_MOVE);
+    int hover = StatusItemAt(f.mouse);
+    if (hover >= 0)
+    {
+        if (moved) app.statusFocus = hover;
+        if (MouseClicked()) { app.statusFocus = hover; confirm = true; }
+    }
+    if (app.profileSel != oldSel || app.statusFocus != oldFocus) PlayUiSound(SND_MOVE);
 
-    // Zoom animation: the highlighted tile grows, the others shrink back
+    // Zoom animation: the highlighted tile grows, the others shrink back (all small while
+    // the top bar has the focus)
     for (int i = 0; i < tileCount; i++)
-        app.profileAnim[i] += ((i == app.profileSel ? 1.0f : 0.0f) - app.profileAnim[i]) * 12.0f * f.dt;
+        app.profileAnim[i] += ((i == app.profileSel && app.statusFocus < 0 ? 1.0f : 0.0f) - app.profileAnim[i]) * 12.0f * f.dt;
+
+    // Top bar item: ENTER opens the quick panel on its row, ESC goes back to the profiles
+    if (app.statusFocus >= 0)
+    {
+        if (confirm) OpenQuickPanel(app, app.statusFocus);
+        else if (back) { app.statusFocus = -1; PlayUiSound(SND_BACK); }
+        return;
+    }
 
     if (confirm)
     {
@@ -84,8 +130,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
             else AppLogin(app, app.profileSel);     // No PIN: log in directly
         }
     }
-    else if (IsKeyPressed(KEY_ESCAPE) ||
-        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
+    else if (back)
     {
         // Somebody still logged in: back to the menu. Nobody: the power menu (sleep, shut
         // down, close the launcher); the locked profile stays locked
@@ -102,7 +147,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.25f));
 
-    DrawTopBarStatus(app, f);       // Battery, clock and date: same place as in the main menu
+    DrawTopBarStatus(app, f, app.statusFocus);     // Same place as in the main menu; UP focuses its items
     DrawTextCentered("Who's playing?", SCREEN_W / 2, 110, 48, WHITE);
 
     for (int i = 0; i < tileCount; i++)
@@ -126,7 +171,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
         else DrawProfileAvatar(c, r, app.profiles[i]);
 
         // Pulsing ring around the highlighted tile
-        if (i == app.profileSel)
+        if (i == app.profileSel && app.statusFocus < 0)
         {
             for (int ring = 1; ring <= 3; ring++)
                 DrawRing(c, r + ring * 5.0f, r + ring * 5.0f + 2.0f, 0.0f, 360.0f, 64,
@@ -147,8 +192,12 @@ void DrawProfilesScreen(const App& app, const Frame& f)
             (int)c.x, (int)(c.y + r + 22), 26, Fade(WHITE, 0.5f + 0.5f * anim));
     }
 
-    DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [ENTER] Choose    [ESC] Back"
-        : "[<][>] Select    [ENTER] Choose    [ESC] Power");
+    if (app.statusFocus >= 0)
+        DrawBottomHints("[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
+    else
+        DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Back"
+            : "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Power", 1.0f - app.quickAnim);
+    DrawQuickPanel(app, f);                         // Slides in from the right
     DrawPowerMenu(app, f);                          // Over everything when open
     DrawToast(app.toastText, app.toastTimer);      // "Profile ... deleted"
 }

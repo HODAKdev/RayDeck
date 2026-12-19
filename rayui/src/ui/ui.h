@@ -34,6 +34,9 @@ void SetNavRepeatEnabled(bool on);      // Settings > Controls > Hold to repeat
 void  UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color);
 void  UiTextMiddleBold(const char* text, int x, float middleY, int fontSize, Color color);   // Faked bold (drawn twice)
 float UiCapMiddle(int fontSize);
+float UiCapTop(int fontSize);       // From the top of a text line to the top of its capital letters
+float UiCapHeight(int fontSize);    // Height of the capital letters
+float UiInkLeft(const char* text, int fontSize);   // From the text x to where its first letter really starts (its empty side)
 
 // Draws text horizontally centered around centerX
 void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color color);

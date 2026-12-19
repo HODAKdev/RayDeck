@@ -2,6 +2,7 @@
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <winsock2.h>     // Before windows.h: needed by iphlpapi.h (network status)
 #include <windows.h>
 #include <winhttp.h>
 #include <wincodec.h>
@@ -9,6 +10,8 @@
 #include <shellapi.h>
 #include <powrprof.h>
 #include <dwmapi.h>
+#include <iphlpapi.h>
+#include <wlanapi.h>
 #include <GL/gl.h>
 
 #include <mutex>
@@ -25,6 +28,8 @@
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "iphlpapi.lib")
+#pragma comment(lib, "wlanapi.lib")
 
 static std::wstring Widen(const std::string& s)
 {
@@ -242,6 +247,62 @@ bool GetBatteryStatus(int& percent, bool& charging)
 }
 
 // ------------------------------------------------------------------------------------
+// Network (top bar): an adapter that is up and has a default gateway counts as connected.
+// Wi-Fi wins over a cable.
+// ------------------------------------------------------------------------------------
+NetState GetNetworkStatus()
+{
+    ULONG size = 16 * 1024;
+    std::vector<unsigned char> buf(size);
+    ULONG flags = GAA_FLAG_INCLUDE_GATEWAYS | GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER;
+    ULONG r = GetAdaptersAddresses(AF_UNSPEC, flags, NULL, (PIP_ADAPTER_ADDRESSES)buf.data(), &size);
+    if (r == ERROR_BUFFER_OVERFLOW)
+    {
+        buf.resize(size);
+        r = GetAdaptersAddresses(AF_UNSPEC, flags, NULL, (PIP_ADAPTER_ADDRESSES)buf.data(), &size);
+    }
+    if (r != NO_ERROR) return NET_NONE;
+
+    bool wifi = false, wired = false;
+    for (PIP_ADAPTER_ADDRESSES a = (PIP_ADAPTER_ADDRESSES)buf.data(); a != NULL; a = a->Next)
+    {
+        if (a->OperStatus != IfOperStatusUp || a->FirstGatewayAddress == NULL) continue;
+        if (a->IfType == IF_TYPE_IEEE80211) wifi = true;
+        else if (a->IfType == IF_TYPE_ETHERNET_CSMACD) wired = true;
+    }
+    if (wifi) return NET_WIFI;
+    return wired ? NET_WIRED : NET_NONE;
+}
+
+int GetWifiSignal()
+{
+    HANDLE client = NULL;
+    DWORD  version = 0;
+    if (WlanOpenHandle(2, NULL, &version, &client) != ERROR_SUCCESS) return -1;
+
+    int signal = -1;
+    PWLAN_INTERFACE_INFO_LIST list = NULL;
+    if (WlanEnumInterfaces(client, NULL, &list) == ERROR_SUCCESS)
+    {
+        for (DWORD i = 0; i < list->dwNumberOfItems && signal < 0; i++)
+        {
+            if (list->InterfaceInfo[i].isState != wlan_interface_state_connected) continue;
+            DWORD size = 0;
+            PWLAN_CONNECTION_ATTRIBUTES conn = NULL;
+            if (WlanQueryInterface(client, &list->InterfaceInfo[i].InterfaceGuid, wlan_intf_opcode_current_connection,
+                                   NULL, &size, (PVOID*)&conn, NULL) == ERROR_SUCCESS && conn != NULL)
+            {
+                signal = (int)conn->wlanAssociationAttributes.wlanSignalQuality;
+                WlanFreeMemory(conn);
+            }
+        }
+        WlanFreeMemory(list);
+    }
+    WlanCloseHandle(client, NULL);
+    return signal;
+}
+
+// ------------------------------------------------------------------------------------
 // Power (shut down / restart / sleep)
 // ------------------------------------------------------------------------------------
 
@@ -402,3 +463,19 @@ std::string GetGlVersion()
     if (vendor) text += std::string("  -  ") + vendor;
     return text;
 }
+
+// ------------------------------------------------------------------------------------
+// Battery and power settings: only on Linux for now. Here the values just live in memory.
+// ------------------------------------------------------------------------------------
+
+static int  gPowerProfile = POWER_BALANCED;
+static bool gBatterySaver = false;
+static int  gChargeLimit  = 100;
+
+bool PowerSettingsSupported()          { return false; }
+int  GetPowerProfile()                 { return gPowerProfile; }
+bool SetPowerProfile(int profile)      { gPowerProfile = profile; return false; }
+bool GetBatterySaver()                 { return gBatterySaver; }
+bool SetBatterySaver(bool on)          { gBatterySaver = on; return false; }
+int  GetChargeLimit()                  { return gChargeLimit; }
+bool SetChargeLimit(int percent)       { gChargeLimit = percent; return false; }

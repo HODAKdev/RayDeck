@@ -1,7 +1,21 @@
 #pragma once
 
 #include "core/app.h"
+#include "platform/platform.h"
 
-// Draws the battery (if there is one), the clock and the date on the right of the top bar.
+// Items on the right of the top bar, left to right
+enum StatusItem { STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STATUS_CLOCK, STATUS_COUNT };
+
+// Draws the sound, Wi-Fi and battery icons, the clock and the date on the right of the top bar.
+// "focus" (StatusItem, -1 = none) gets the white highlight (profile select: up arrow).
 // Returns the left edge of what was drawn (the main menu puts the profile left of it).
-int DrawTopBarStatus(const App& app, const Frame& f);
+int DrawTopBarStatus(const App& app, const Frame& f, int focus = -1);
+
+// From the last drawn frame: is the item there (no battery on a desktop PC), which one is under
+// the mouse (-1 = none)
+bool StatusItemShown(int item);
+int  StatusItemAt(Vector2 p);
+
+// The same state the top bar shows (read every few seconds): false = no battery
+bool     TopBarBattery(double time, int& percent, bool& charging);
+NetState TopBarNetwork(double time);
