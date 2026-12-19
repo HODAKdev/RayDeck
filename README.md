@@ -19,6 +19,17 @@ small native exe that starts fast and stays smooth.
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/mPeKnsJRFF)
 
+## Screenshots
+
+![Main menu](screenshot/main_menu.png)
+
+| | |
+|:---:|:---:|
+| ![Profile select](screenshot/profile_select.png)<br>**Profile select** | ![No games yet](screenshot/no_games.png)<br>**Empty library and top bar icons** |
+| ![Settings](screenshot/settings.png)<br>**Settings** | ![Profile picture](screenshot/change_picture.png)<br>**Profile picture** |
+| ![On-screen keyboard](screenshot/virtual_keyboard.png)<br>**On-screen keyboard** | ![System info](screenshot/system_info.png)<br>**System info** |
+| ![Licenses](screenshot/text.png)<br>**Licenses** | |
+
 ## Features
 
 **Lightweight**
@@ -100,6 +111,7 @@ rayui/
     platform/     Windows-only code (HTTP, images, power, system info)
     util/         JSON and time helpers
 logo/             RayDeck logo
+screenshot/       screenshots for this README
 ```
 
 ## Your data
