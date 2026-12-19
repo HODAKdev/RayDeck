@@ -42,11 +42,11 @@
 #define BATTERY_2_ICON_PATH "data/icons/ui/battery_2.png"         // 36-60 %
 #define BATTERY_3_ICON_PATH "data/icons/ui/battery_3.png"         // 61-85 %
 #define BATTERY_4_ICON_PATH "data/icons/ui/battery_4.png"         // 86-100 %
-#define WIFI_ICON_PATH    "data/icons/ui/wifi2.png"
-#define WIFI_2_ICON_PATH   "data/icons/ui/wifi2_2.png"   // Wi-Fi signal 50-74 %
-#define WIFI_1_ICON_PATH   "data/icons/ui/wifi2_1.png"   // 25-49 %
-#define WIFI_0_ICON_PATH   "data/icons/ui/wifi2_0.png"   // Less
-#define WIFI_OFF_ICON_PATH "data/icons/ui/wifi2_x.png"   // No network
+#define WIFI_ICON_PATH    "data/icons/ui/wifi.png"
+#define WIFI_2_ICON_PATH   "data/icons/ui/wifi_2.png"   // Wi-Fi signal 50-74 %
+#define WIFI_1_ICON_PATH   "data/icons/ui/wifi_1.png"   // 25-49 %
+#define WIFI_0_ICON_PATH   "data/icons/ui/wifi_0.png"   // Less
+#define WIFI_OFF_ICON_PATH "data/icons/ui/wifi_x.png"   // No network
 #define SOUND_ICON_PATH   "data/icons/ui/volume.png"
 #define SOUND_LOW_ICON_PATH   "data/icons/ui/volume_1.png"   // Volume 10-40 %
 #define SOUND_ZERO_ICON_PATH  "data/icons/ui/volume_0.png"   // Volume 0
