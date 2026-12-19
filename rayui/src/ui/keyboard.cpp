@@ -116,10 +116,10 @@ TextInputResult TextInputUpdate(TextInput& in, const Frame& f)
     bool gamepad = IsGamepadAvailable(0);
 
     // Move the highlight over the on-screen keyboard
-    bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
-    bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
-    bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
-    bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
+    bool left = NavLeft();              // Held arrows repeat
+    bool right = NavRight();
+    bool up = NavUp();
+    bool down = NavDown();
     int  oldRow = in.row, oldCol = in.col;
     if (left && in.col > 0)                      in.col--;
     if (right && in.col < kbCount[in.row] - 1)   in.col++;

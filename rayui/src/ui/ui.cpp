@@ -512,10 +512,12 @@ float MouseWheel(void)
 static bool gNavRepeatOn = true;
 void SetNavRepeatEnabled(bool on) { gNavRepeatOn = on; }
 
-static bool NavRepeat(bool pressed, bool down, float& heldTime, float& nextRepeat)
+static bool NavRepeat(bool pressed, bool down, bool blocked, float& heldTime, float& nextRepeat)
 {
     if (pressed) { heldTime = 0.0f; nextRepeat = NAV_REPEAT_DELAY; return true; }
-    if (!down)   { heldTime = 0.0f; return false; }
+    // Not held, or the opposite arrow was pressed later and is held too: no repeat. Starts again
+    // (after the delay) once the other arrow is released.
+    if (!down || blocked) { heldTime = 0.0f; nextRepeat = NAV_REPEAT_DELAY; return false; }
     if (!gNavRepeatOn) return false;          // Settings: one step per press only
 
     heldTime += GetFrameTime();
@@ -525,36 +527,46 @@ static bool NavRepeat(bool pressed, bool down, float& heldTime, float& nextRepea
     return true;
 }
 
+// One arrow (keyboard key or d-pad button): pressed this frame / held
+static bool ArrowPressed(int key, int button) { return IsKeyPressed(key) || (IsGamepadAvailable(0) && IsGamepadButtonPressed(0, button)); }
+static bool ArrowDown(int key, int button)    { return IsKeyDown(key) || (IsGamepadAvailable(0) && IsGamepadButtonDown(0, button)); }
+
+// Both arrows of an axis held (left + right, up + down): only the one pressed last repeats,
+// so the selection does not jump back and forth. "last" = -1 / +1, the arrow pressed last.
+static int gLastH = 0, gLastV = 0;
+
+static bool NavAxis(int dir, int key, int button, int otherKey, int otherButton, int& last, float& held, float& next)
+{
+    bool pressed = ArrowPressed(key, button);
+    bool otherPressed = ArrowPressed(otherKey, otherButton);
+    if (pressed && !otherPressed) last = dir;
+    else if (otherPressed && !pressed) last = -dir;
+    bool blocked = ArrowDown(otherKey, otherButton) && last == -dir;
+    return NavRepeat(pressed, ArrowDown(key, button), blocked, held, next);
+}
+
 bool NavLeft(void)
 {
     static float held = 0.0f, next = 0.0f;
-    bool pad = IsGamepadAvailable(0);
-    return NavRepeat(IsKeyPressed(KEY_LEFT) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT)),
-                     IsKeyDown(KEY_LEFT) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT)), held, next);
+    return NavAxis(-1, KEY_LEFT, GAMEPAD_BUTTON_LEFT_FACE_LEFT, KEY_RIGHT, GAMEPAD_BUTTON_LEFT_FACE_RIGHT, gLastH, held, next);
 }
 
 bool NavRight(void)
 {
     static float held = 0.0f, next = 0.0f;
-    bool pad = IsGamepadAvailable(0);
-    return NavRepeat(IsKeyPressed(KEY_RIGHT) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT)),
-                     IsKeyDown(KEY_RIGHT) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT)), held, next);
+    return NavAxis(1, KEY_RIGHT, GAMEPAD_BUTTON_LEFT_FACE_RIGHT, KEY_LEFT, GAMEPAD_BUTTON_LEFT_FACE_LEFT, gLastH, held, next);
 }
 
 bool NavUp(void)
 {
     static float held = 0.0f, next = 0.0f;
-    bool pad = IsGamepadAvailable(0);
-    return NavRepeat(IsKeyPressed(KEY_UP) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP)),
-                     IsKeyDown(KEY_UP) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_UP)), held, next);
+    return NavAxis(-1, KEY_UP, GAMEPAD_BUTTON_LEFT_FACE_UP, KEY_DOWN, GAMEPAD_BUTTON_LEFT_FACE_DOWN, gLastV, held, next);
 }
 
 bool NavDown(void)
 {
     static float held = 0.0f, next = 0.0f;
-    bool pad = IsGamepadAvailable(0);
-    return NavRepeat(IsKeyPressed(KEY_DOWN) || (pad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN)),
-                     IsKeyDown(KEY_DOWN) || (pad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN)), held, next);
+    return NavAxis(1, KEY_DOWN, GAMEPAD_BUTTON_LEFT_FACE_DOWN, KEY_UP, GAMEPAD_BUTTON_LEFT_FACE_UP, gLastV, held, next);
 }
 
 void DrawScrollBar(float x, float top, float bottom, float view, float content, float scroll)

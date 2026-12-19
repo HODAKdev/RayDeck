@@ -130,8 +130,8 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
     if (f.time - gReadTime >= 1.0) { ReadRows(); gReadTime = f.time; }     // Live values
     int count = (int)gRows.size();
 
-    bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
-    bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
+    bool up = NavUp();                  // Held arrows repeat
+    bool down = NavDown();
     int  oldSel = gSel;
     if (up && gSel > 0)          gSel--;
     if (down && gSel < count - 1) gSel++;
