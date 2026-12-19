@@ -24,7 +24,7 @@ static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Instal
 // Cover row: small portrait tiles (2:3 like the store covers), the selected one is bigger and
 // always sits on the left margin; the row slides left as the selection moves right
 const float kRowX     = 60.0f;      // Left edge of the selected tile
-const float kRowY     = 102.0f;     // Top of the small tiles
+const float kRowY     = 106.0f;     // Top of the small tiles (below the name of a focused top bar icon)
 const float kTileW    = 92.0f;
 const float kTileH    = 138.0f;
 const float kTileZoom = 0.3f;       // Selected tile: 30 % bigger
@@ -103,11 +103,17 @@ void UpdateMenuScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
 
-    // Power menu: fades in / out; while it is open it gets all the input
+    // Power menu / quick panel: fade in / out; while one is open it gets all the input
     app.powerAnim += ((app.powerOpen ? 1.0f : 0.0f) - app.powerAnim) * (1.0f - expf(-f.dt * 14.0f));
+    app.quickAnim += ((app.quickOpen ? 1.0f : 0.0f) - app.quickAnim) * (1.0f - expf(-f.dt * 14.0f));
     if (app.powerOpen)
     {
         UpdatePowerMenu(app, f);
+        return;
+    }
+    if (app.quickOpen)
+    {
+        UpdateQuickPanel(app, f);
         return;
     }
     app.topFocus = TOP_NONE;        // No top bar icons in this menu (ESC = power, S = settings)
@@ -125,6 +131,47 @@ void UpdateMenuScreen(App& app, const Frame& f)
     if (wheel != 0.0f && app.menuRow != 0) app.menuRow = 0;
     if (wheel > 0.0f) left = true;
     if (wheel < 0.0f) right = true;
+
+    // ----- Top bar items (sound, Wi-Fi, battery): UP from the covers, like on the profile select -----
+    // ENTER / click opens the quick panel of the item, DOWN / ESC goes back to the covers
+    {
+        int  oldFocus = app.statusFocus;
+        bool moved = (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f);
+        if (app.statusFocus >= 0 && !StatusItemShown(app.statusFocus))   // Battery gone: the item left of it
+        {
+            int i = app.statusFocus - 1;
+            while (i >= 0 && !StatusItemShown(i)) i--;
+            app.statusFocus = i;
+        }
+        int hover = StatusItemAt(f.mouse);
+        if (hover >= 0 && (moved || MouseClicked())) app.statusFocus = hover;
+        else if (app.statusFocus >= 0 && MouseClicked()) app.statusFocus = -1;        // A click somewhere else
+        else if (app.statusFocus < 0 && app.menuRow == 0 && up)
+        {
+            for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+        }
+        else if (app.statusFocus >= 0)
+        {
+            if (left)
+                for (int i = app.statusFocus - 1; i >= 0; i--) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+            if (right)
+                for (int i = app.statusFocus + 1; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+            if (down) app.statusFocus = -1;
+        }
+        if (app.statusFocus != oldFocus) PlayUiSound(SND_MOVE);
+
+        if (app.statusFocus >= 0)
+        {
+            bool open = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
+                (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) || (hover >= 0 && MouseClicked());
+            bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
+                (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
+            if (open) OpenQuickPanel(app, app.statusFocus);
+            else if (back) { app.statusFocus = -1; PlayUiSound(SND_BACK); }
+            return;
+        }
+        if (oldFocus >= 0) return;          // Just came down from the top bar: this DOWN / click is used up
+    }
 
     if (app.menuRow == 0)
     {
@@ -298,7 +345,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // Battery, clock and date on the right (ui/topbar.cpp, same as on the profile select), the profile left of them
-    int nameRight = DrawTopBarStatus(app, f) - 36;
+    int nameRight = DrawTopBarStatus(app, f, app.statusFocus) - 36;     // UP from the covers focuses its items
 
     // Active profile: name + colored avatar
     const Profile* activeP = &app.profiles[app.activeProfile];
@@ -348,7 +395,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // ----- Cover row ------------------------------------------------------
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-    bool  rowFocused = (app.menuRow == 0);
+    bool  rowFocused = (app.menuRow == 0 && app.statusFocus < 0);
     for (int slot = 0; slot < f.visibleCount; slot++)
     {
         float d = slot - app.scroll;
@@ -462,11 +509,15 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Controls hint ----------------------------------------------------
-    DrawBottomHints(app.menuRow == 0
-        ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power"
-        : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Power");
+    if (app.statusFocus >= 0)
+        DrawBottomHints("[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
+    else
+        DrawBottomHints(app.menuRow == 0
+            ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power"
+            : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Power", 1.0f - app.quickAnim);
 
-    // ----- Power menu (dims everything above) + toast notification ------------
+    // ----- Quick panel (from the right), power menu (dims everything above), toast -----
+    DrawQuickPanel(app, f);
     DrawPowerMenu(app, f);
     DrawToast(app.toastText, app.toastTimer);
 }

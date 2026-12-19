@@ -370,7 +370,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus)
         const char* name = (focus == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : kNames[focus];
         Rectangle hr = HighlightRect(focus);
         int w = UiMeasure(name, 16);
-        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? 6 : 0) + 8), 16, Fade(WHITE, 0.85f));
+        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? 6 : 0) + 3), 16, Fade(WHITE, 0.85f));
     }
 #endif
     return (int)left;
