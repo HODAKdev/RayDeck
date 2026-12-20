@@ -509,12 +509,12 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
         // Big title
         int titleSize = UiFitSize(g->title, 52, 760, 28);
-        // Description from the store, wrapped to the width of the info cards (up to 4 lines, the
+        // Description from the store, wrapped to the width of the info cards (up to 3 lines, the
         // title moves up for the extra ones). Too long: whole sentences only, as many as fit.
         // Until it is there (or when the store has none): the install state + last played.
         const char* summary = LibraryGameSummary(*g);
         const char* info = summary ? summary : g->description[0] ? g->description : g->genre;
-        const int   maxW = (int)(4 * kCardW + 3 * kCardGap), kMaxLines = 4;
+        const int   maxW = (int)(4 * kCardW + 3 * kCardGap), kMaxLines = 3;
         const float lineH = 26.0f;
 
         char text[1024];                                    // One space between words
@@ -526,7 +526,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
         char lines[kMaxLines][256];
         bool more = false;
         int  count = WrapText(text, 19, maxW, lines, kMaxLines, more);
-        if (more)
+        // The store text itself already cut with "..." / "\xE2\x80\xA6" (Steam does that): also whole sentences only
+        bool cutShort = (n >= 3 && strcmp(text + n - 3, "...") == 0) || (n >= 3 && strcmp(text + n - 3, "\xE2\x80\xA6") == 0);
+        if (more || cutShort)
         {
             // Shorter and shorter: cut after the last sentence end (". ", "! ", "? ") that still fits
             char cut[1024];
@@ -541,9 +543,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
             if (!done)                                      // Not even one sentence fits: "..." at the end
             {
                 count = WrapText(text, 19, maxW, lines, kMaxLines, more);
-                char* last = lines[kMaxLines - 1];
+                char* last = lines[count - 1];
                 int   len = (int)strlen(last);
-                for (;;)
+                for (; more;)                               // (the store "..." stays when it all fits)
                 {
                     snprintf(last + len, 256 - len, "...");
                     if (UiMeasure(last, 19) <= maxW || len == 0) break;
