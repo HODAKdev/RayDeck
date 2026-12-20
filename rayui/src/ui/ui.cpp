@@ -30,25 +30,51 @@ Color PaletteColor(int i)
     return palette[i % 8];
 }
 
-void DrawStarShape(Vector2 c, float outerR, Color col)
+// Five-pointed star (inner radius 0.45 of the outer one, a point up), soft edges: made once on
+// the CPU at 256 x 256 from the distance to its outline, mipmapped, drawn scaled down
+static const float kStarTexR = 124.0f;          // Outer radius inside the 256 px texture (2 px free)
+static Texture2D SoftStar()
 {
-    float innerR = outerR * 0.45f;
-
+    const int S = 256;
+    const float c = S / 2.0f, R = kStarTexR, r = R * 0.45f;
+    Vector2 pts[10];
     for (int i = 0; i < 10; i++)
     {
-        float a1 = -PI / 2.0f + i * PI / 5.0f;
-        float a2 = -PI / 2.0f + (i + 1) * PI / 5.0f;
-        float r1 = (i % 2 == 0) ? outerR : innerR;
-        float r2 = ((i + 1) % 2 == 0) ? outerR : innerR;
-
-        Vector2 p1 = { c.x + cosf(a1) * r1, c.y + sinf(a1) * r1 };
-        Vector2 p2 = { c.x + cosf(a2) * r2, c.y + sinf(a2) * r2 };
-
-        // raylib only draws triangles with the right winding order,
-        // so we draw each triangle in both orientations
-        DrawTriangle(c, p1, p2, col);
-        DrawTriangle(c, p2, p1, col);
+        float a = -PI / 2.0f + i * PI / 5.0f, rad = (i % 2 == 0) ? R : r;
+        pts[i] = Vector2{ c + cosf(a) * rad, c + sinf(a) * rad };
     }
+    Image img = GenImageColor(S, S, Color{ 255, 255, 255, 0 });
+    Color* px = (Color*)img.data;
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++)
+        {
+            float qx = x + 0.5f, qy = y + 0.5f, best = 1e9f;
+            bool  inside = false;
+            for (int i = 0, j = 9; i < 10; j = i++)
+            {
+                Vector2 a = pts[j], b = pts[i];
+                if (((a.y > qy) != (b.y > qy)) && (qx < (b.x - a.x) * (qy - a.y) / (b.y - a.y) + a.x)) inside = !inside;
+                float dx = b.x - a.x, dy = b.y - a.y;
+                float t = fminf(fmaxf(((qx - a.x) * dx + (qy - a.y) * dy) / (dx * dx + dy * dy), 0.0f), 1.0f);
+                float ex = qx - (a.x + t * dx), ey = qy - (a.y + t * dy);
+                best = fminf(best, ex * ex + ey * ey);
+            }
+            float d = sqrtf(best) * (inside ? -1.0f : 1.0f);         // Texture px, < 0 inside
+            px[y * S + x].a = (unsigned char)(fminf(fmaxf(0.5f - d / 2.0f, 0.0f), 1.0f) * 255.0f + 0.5f);   // Smooth edge, the mipmaps do the rest
+        }
+    Texture2D t = LoadTextureFromImage(img);
+    UnloadImage(img);
+    GenTextureMipmaps(&t);
+    SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+    return t;
+}
+
+void DrawStarShape(Vector2 c, float outerR, Color col)
+{
+    static Texture2D star = SoftStar();
+    float half = outerR * (star.width / 2.0f) / kStarTexR;          // Texture edge around the star
+    DrawTexturePro(star, Rectangle{ 0, 0, (float)star.width, (float)star.height },
+        Rectangle{ c.x - half, c.y - half, 2.0f * half, 2.0f * half }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
 void DrawRating(int rating, float x, float y)

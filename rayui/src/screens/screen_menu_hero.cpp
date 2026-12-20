@@ -469,9 +469,13 @@ void DrawMenuScreen(const App& app, const Frame& f)
         // Store games that are not installed are a bit darker
         if (g->store >= 0 && !g->installed) DrawRectangleRec(r, Fade(BLACK, 0.3f * alpha));
 
-        // Favorite star in the top-right corner
+        // Favorite star in the top-right corner: its top point and its right point the same
+        // distance from the tile edges (the right points reach 0.951 of the radius)
         if (g->favorite)
-            DrawStarShape(Vector2{ r.x + r.width - 14, r.y + 14 }, 8.0f + 2.0f * focus, Color{ 255, 200, 40, 255 });
+        {
+            float starR = 8.0f + 2.0f * focus, margin = 8.0f + 2.0f * focus;
+            DrawStarShape(Vector2{ r.x + r.width - margin - starR * 0.951f, r.y + margin + starR }, starR, Color{ 255, 200, 40, 255 });
+        }
 
         // Selected tile: white frame (+ pulsing glow while the row has the focus)
         if (fabsf(d) < 0.5f)
