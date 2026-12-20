@@ -147,7 +147,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     if (wheel > 0.0f) left = true;
     if (wheel < 0.0f) right = true;
 
-    // ----- Top bar items (sound, Wi-Fi, battery): UP from the covers, like on the profile select -----
+    // ----- Top bar items (profile, sound, Wi-Fi, battery): UP from the covers, like on the profile select -----
     // ENTER / click opens the quick panel of the item, DOWN / ESC goes back to the covers
     {
         int  oldFocus = app.statusFocus;
@@ -163,7 +163,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         else if (app.statusFocus >= 0 && MouseClicked()) app.statusFocus = -1;        // A click somewhere else
         else if (app.statusFocus < 0 && app.menuRow == 0 && up)
         {
-            for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+            for (int i = STATUS_SOUND; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }   // Volume first, as on the profile select
         }
         else if (app.statusFocus >= 0)
         {
@@ -181,7 +181,13 @@ void UpdateMenuScreen(App& app, const Frame& f)
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) || (hover >= 0 && MouseClicked());
             bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
-            if (open) OpenQuickPanel(app, app.statusFocus);
+            if (open && app.statusFocus == STATUS_PROFILE)          // The avatar: switch profile (like P)
+            {
+                app.statusFocus = -1;
+                PlayUiSound(SND_BACK);
+                AppLogout(app);
+            }
+            else if (open) OpenQuickPanel(app, app.statusFocus);
             else if (back) { app.statusFocus = -1; PlayUiSound(SND_BACK); }
             return;
         }
@@ -391,21 +397,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
             Fade(WHITE, 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
     }
 
-    // Battery, clock and date on the right (ui/topbar.cpp, same as on the profile select), the profile left of them
-    int nameRight = DrawTopBarStatus(app, f, app.statusFocus) - 36;     // UP from the covers focuses its items
-
-    // Active profile: name + colored avatar
-    const Profile* activeP = &app.profiles[app.activeProfile];
-    int nameX = nameRight - UiMeasure(activeP->name, 22);
-    UiTextMiddle(activeP->name, nameX, TOPBAR_CY, 22, Fade(WHITE, 0.8f));
-    if (AvatarTexture(activeP->avatarStyle, activeP->avatarSeed) != NULL)
-        DrawProfileAvatar(Vector2{ (float)(nameX - 30), TOPBAR_CY }, 16.0f, *activeP);
-    else
-    {
-        DrawCircle(nameX - 30, (int)TOPBAR_CY, 16, activeP->color);
-        char letter[2] = { (char)toupper((unsigned char)activeP->name[0]), '\0' };
-        UiTextMiddle(letter, nameX - 30 - UiMeasure(letter, 20) / 2, TOPBAR_CY, 20, WHITE);
-    }
+    // Profile avatar, sound, Wi-Fi, battery, clock and date on the right (ui/topbar.cpp, the same as on the
+    // profile select); UP from the covers focuses them
+    DrawTopBarStatus(app, f, app.statusFocus, &app.profiles[app.activeProfile]);
 
     // ----- Empty state ----------------------------------------------------
     if (f.visibleCount == 0)
@@ -608,7 +602,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // ----- Controls hint ----------------------------------------------------
     if (app.statusFocus >= 0)
-        DrawBottomHints("[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
+        DrawBottomHints(app.statusFocus == STATUS_PROFILE ? "[<][>] Select    [ENTER] Switch profile    [ESC] Back"
+                                                          : "[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
     else
         DrawBottomHints(app.menuRow == 0
             ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power"

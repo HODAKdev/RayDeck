@@ -27,7 +27,7 @@ static const float kRowX   = 24.0f;        // From the panel's left edge
 static const float kRowH   = 66.0f;        // Same as the settings rows
 static const float kRowGap = 12.0f;
 
-static const char* kTitles[STATUS_COUNT] = { "SOUND", "NETWORK", "BATTERY", "DATE AND TIME" };
+static const char* kTitles[STATUS_COUNT] = { "PROFILE", "SOUND", "NETWORK", "BATTERY", "DATE AND TIME" };
 
 // Rows of the panel of a top bar item
 static int PanelRows(int item, int* rows)

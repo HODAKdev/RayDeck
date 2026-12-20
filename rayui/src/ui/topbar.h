@@ -4,12 +4,14 @@
 #include "platform/platform.h"
 
 // Items on the right of the top bar, left to right
-enum StatusItem { STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STATUS_CLOCK, STATUS_COUNT };
+// STATUS_PROFILE: the avatar of the logged-in profile (main menu only), ENTER logs out
+enum StatusItem { STATUS_PROFILE, STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STATUS_CLOCK, STATUS_COUNT };
 
 // Draws the sound, Wi-Fi and battery icons, the clock and the date on the right of the top bar.
 // "focus" (StatusItem, -1 = none) gets the white highlight (profile select: up arrow).
 // Returns the left edge of what was drawn (the main menu puts the profile left of it).
-int DrawTopBarStatus(const App& app, const Frame& f, int focus = -1);
+// "profile": its avatar is drawn left of the icons, in a slot like theirs (main menu)
+int DrawTopBarStatus(const App& app, const Frame& f, int focus = -1, const Profile* profile = nullptr);
 
 // From the last drawn frame: is the item there (no battery on a desktop PC), which one is under
 // the mouse (-1 = none)

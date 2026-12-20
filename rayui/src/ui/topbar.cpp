@@ -5,7 +5,9 @@
 #include "platform/platform.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
+#include "ui/avatars.h"
 
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <chrono>
@@ -192,7 +194,7 @@ Rectangle HighlightRect(int item)
 
 } // namespace
 
-int DrawTopBarStatus(const App& app, const Frame& f, int focus)
+int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
     // Clock block width: the wider of the clock and the date, and at least a full time
     struct tm tmInfo = GetLocalTime();
@@ -261,6 +263,10 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus)
     place(STATUS_WIFI, CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h), h);
     place(STATUS_SOUND, CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h), h);
 #endif
+    // The profile avatar: a circle as big as the highlight disc minus a thin edge (it shows as a
+    // white ring when focused)
+    const float avatarR = HL_SIZE / 2.0f - 2.0f;
+    if (profile) place(STATUS_PROFILE, 2.0f * avatarR, 2.0f * avatarR);
     for (int i = 0; i < STATUS_COUNT; i++)
         if (gShown[i] && gItem[i].x < left) left = gItem[i].x;
 
@@ -355,6 +361,19 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus)
             DrawCroppedIcon(gSoundIcon, SOUND_ICON_PATH, r.x + r.width, iconMid, h, c);
     }
 
+    if (gShown[STATUS_PROFILE])
+    {
+        Rectangle r = gItem[STATUS_PROFILE];
+        Vector2   c = { r.x + r.width / 2.0f, iconMid };
+        if (AvatarTexture(profile->avatarStyle, profile->avatarSeed) != NULL) DrawProfileAvatar(c, avatarR, *profile);
+        else
+        {
+            DrawCircleV(c, avatarR, profile->color);
+            char letter[2] = { (char)toupper((unsigned char)profile->name[0]), '\0' };
+            UiTextMiddle(letter, (int)roundf(c.x - UiMeasure(letter, 20) / 2.0f), c.y, 20, WHITE);
+        }
+    }
+
     UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : WHITE);
     if (TOPBAR_DATE && app.settings.showDate)
     {
@@ -366,8 +385,9 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus)
     // Name of the focused item under its highlight (and its ring), centered
     if (focus >= 0 && focus < STATUS_COUNT && gShown[focus])
     {
-        static const char* kNames[STATUS_COUNT] = { "Volume", "Wi-Fi", "Battery", "Time" };
+        static const char* kNames[STATUS_COUNT] = { "Profile", "Volume", "Wi-Fi", "Battery", "Time" };
         const char* name = (focus == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : kNames[focus];
+        if (focus == STATUS_PROFILE) name = profile->name;
         Rectangle hr = HighlightRect(focus);
         int w = UiMeasure(name, 16);
         UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? 6 : 0) + 3), 16, Fade(WHITE, 0.85f));
