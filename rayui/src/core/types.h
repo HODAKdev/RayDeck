@@ -47,6 +47,7 @@ typedef struct {
     bool  padMode;              // true: ENTER presses the highlighted key, false (after typing): ENTER confirms
     int   shift;                // On-screen SHIFT: 0 = off, 1 = next letter only, 2 = CAPS until the word ends
     bool  autoCaps;             // Capital letter at the start and after a space (names)
+    bool  noAutoCap;            // SHIFT pressed on an automatic capital: the next letter is small
     bool  masked;               // Show **** instead of the text (passwords)
     char  message[96];          // Error shown under the text box
 } TextInput;

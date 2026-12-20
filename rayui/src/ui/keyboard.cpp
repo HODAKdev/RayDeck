@@ -17,6 +17,7 @@ static void AddChar(TextInput& in, char c)
     if (in.len >= in.maxLen) return;
     if (c == ' ' && (in.len == 0 || in.text[in.len - 1] == ' ')) return;    // No leading/double spaces
     in.text[in.len++] = c;
+    in.noAutoCap = false;      // Only for the one letter
     in.text[in.len] = '\0';
     in.message[0] = '\0';
 }
@@ -25,6 +26,7 @@ static void AddChar(TextInput& in, char c)
 static void DeleteChar(TextInput& in)
 {
     if (in.len > 0) in.text[--in.len] = '\0';
+    in.noAutoCap = false;
     in.message[0] = '\0';
 }
 
@@ -33,14 +35,21 @@ static void ClearText(TextInput& in)
 {
     in.len = 0;
     in.text[0] = '\0';
+    in.noAutoCap = false;
     in.message[0] = '\0';
     in.shift = 0;
+}
+
+// true at the start of a name and after a space (where a capital comes by itself)
+static bool AutoCapital(const TextInput& in)
+{
+    return in.autoCaps && (in.len == 0 || in.text[in.len - 1] == ' ');
 }
 
 // true if the next letter typed on the on-screen keyboard will be a capital
 static bool NextIsCapital(const TextInput& in)
 {
-    return in.shift != 0 || (in.autoCaps && (in.len == 0 || in.text[in.len - 1] == ' '));
+    return in.shift != 0 || (AutoCapital(in) && !in.noAutoCap);
 }
 
 // Presses a key on the on-screen keyboard
@@ -53,7 +62,13 @@ static TextInputResult PressKey(TextInput& in, int row, int col)
     else if (strcmp(label, "CLEAR") == 0) ClearText(in);
     else if (strcmp(label, "CANCEL") == 0) return TEXT_INPUT_CANCEL;
     else if (strcmp(label, "OK") == 0) return TEXT_INPUT_OK;
-    else if (strcmp(label, "SHIFT") == 0) in.shift = (in.shift + 1) % 3;      // off -> one letter -> CAPS -> off
+    else if (strcmp(label, "SHIFT") == 0)
+    {
+        // On an automatic capital the first press makes the letter small,
+        // otherwise: off -> one letter -> CAPS -> off
+        if (in.shift == 0 && AutoCapital(in) && !in.noAutoCap) in.noAutoCap = true;
+        else { in.shift = (in.shift + 1) % 3; in.noAutoCap = false; }
+    }
     else
     {
         // Letters: capital at the start of the name and after a space, small otherwise
@@ -101,6 +116,7 @@ void TextInputBegin(TextInput& in, const char* initial, int maxLen, bool autoCap
     in.padMode = true;
     in.shift = 0;
     in.autoCaps = autoCaps;
+    in.noAutoCap = false;
     in.masked = masked;
     in.message[0] = '\0';
 }
