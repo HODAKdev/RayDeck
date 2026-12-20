@@ -701,6 +701,27 @@ static void DrawSoft(Texture2D t, Rectangle dst, Color c)
     DrawTexturePro(t, Rectangle{ 0, 0, (float)t.width, (float)t.height }, dst, Vector2{ 0, 0 }, 0.0f, c);
 }
 
+// Rectangle with round corners of "radius" (UI px) and soft edges: the four quarters of a smooth
+// disc in the corners + plain rectangles between them (nothing drawn twice, so see-through colors
+// stay even). The corners are exact circles at any size, unlike DrawRectangleRounded.
+void DrawSoftRoundedRect(Rectangle r, float radius, Color c)
+{
+    static Texture2D disc = SoftCapsule(64.0f, 64.0f, 0.0f);
+    float rad = fminf(radius, fminf(r.width, r.height) / 2.0f);
+    float h = disc.width / 2.0f;
+    float x0 = r.x, y0 = r.y, x1 = r.x + r.width, y1 = r.y + r.height;
+    DrawTexturePro(disc, Rectangle{ 0, 0, h, h }, Rectangle{ x0, y0, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    DrawTexturePro(disc, Rectangle{ h, 0, h, h }, Rectangle{ x1 - rad, y0, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    DrawTexturePro(disc, Rectangle{ 0, h, h, h }, Rectangle{ x0, y1 - rad, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    DrawTexturePro(disc, Rectangle{ h, h, h, h }, Rectangle{ x1 - rad, y1 - rad, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    if (r.width > 2.0f * rad) DrawRectangleRec(Rectangle{ x0 + rad, y0, r.width - 2.0f * rad, r.height }, c);
+    if (r.height > 2.0f * rad)
+    {
+        DrawRectangleRec(Rectangle{ x0, y0 + rad, rad, r.height - 2.0f * rad }, c);
+        DrawRectangleRec(Rectangle{ x1 - rad, y0 + rad, rad, r.height - 2.0f * rad }, c);
+    }
+}
+
 static Color MixColor(Color a, Color b, float t)
 {
     return Color{ (unsigned char)(a.r + (b.r - a.r) * t), (unsigned char)(a.g + (b.g - a.g) * t),

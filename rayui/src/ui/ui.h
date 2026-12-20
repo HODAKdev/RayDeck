@@ -72,6 +72,7 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
 void DrawStarShape(Vector2 c, float outerR, Color col);
 void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triangle pointing right, filling box
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
+void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round corners, soft edges
 
 // Draws "rating" filled stars out of 5, starting at x (left aligned)
 void DrawRating(int rating, float x, float y);

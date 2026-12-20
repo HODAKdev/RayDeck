@@ -618,11 +618,13 @@ void DrawMenuScreen(const App& app, const Frame& f)
         {
             Rectangle br = HeroButtonRect(b);
             bool      sel = (app.menuRow == 1 && app.menuButton == b);
-            float     round = (b == 0) ? 0.3f : 1.0f;
+            // Corner radius 8 (the "..." button: round); the glow is 5 px out all around, its
+            // corners follow (radius + 5), so the edge is equally thick everywhere
+            float     radius = (b == 0) ? 8.0f : br.height / 2.0f;
             if (sel)
-                DrawRectangleRounded(Rectangle{ br.x - 5, br.y - 5, br.width + 10, br.height + 10 }, round, 12,
+                DrawSoftRoundedRect(Rectangle{ br.x - 5, br.y - 5, br.width + 10, br.height + 10 }, radius + 5.0f,
                     Fade(WHITE, 0.15f + 0.15f * pulse));
-            DrawRectangleRounded(br, round, 12, sel ? WHITE : Fade(WHITE, 0.16f));
+            DrawSoftRoundedRect(br, radius, sel ? WHITE : Fade(WHITE, 0.16f));
             Color ink = sel ? Color{ 20, 20, 40, 255 } : WHITE;
 
             if (b == 0)
