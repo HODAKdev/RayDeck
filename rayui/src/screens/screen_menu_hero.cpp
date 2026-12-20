@@ -423,7 +423,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         float focus = fmaxf(0.0f, 1.0f - fabsf(d));
         float alpha = (d < -0.5f) ? 0.5f : 0.8f + 0.2f * focus;       // Games left of the selection are dimmed
 
-        DrawRectangleRec(Rectangle{ r.x + 4, r.y + 8, r.width, r.height }, Fade(BLACK, 0.35f * alpha));
+        DrawRectangleRec(Rectangle{ r.x + 6, r.y + 6, r.width, r.height }, Fade(BLACK, 0.35f * alpha));     // Same offset right and down
         if (g->coverState == COVER_READY) DrawCoverImage(g->cover, r, g->color, alpha);
         else
         {
