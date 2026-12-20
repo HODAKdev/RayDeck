@@ -359,13 +359,6 @@ static void DrawInfoCard(Rectangle r, const char* label, const char* value, cons
     UiText(sub, (int)r.x + 16, (int)r.y + 62, 14, Fade(WHITE, 0.55f));
 }
 
-// Small "play" triangle (pointing right) centered at c
-static void DrawPlayIcon(Vector2 c, float s, Color col)
-{
-    DrawTriangle(Vector2{ c.x - s * 0.4f, c.y - s * 0.5f }, Vector2{ c.x - s * 0.4f, c.y + s * 0.5f },
-        Vector2{ c.x + s * 0.5f, c.y }, col);
-}
-
 void DrawMenuScreen(const App& app, const Frame& f)
 {
     SetTileShape(app);
@@ -568,17 +561,20 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
             if (b == 0)
             {
-                const char* label = playable ? "Play" : "Install";
-                int textW = UiMeasure(label, 22);
-                float iconW = playable ? 26.0f : 0.0f;
-                float x = br.x + (br.width - textW - iconW) / 2.0f;
-                if (playable) DrawPlayIcon(Vector2{ x + 7.0f, br.y + br.height / 2.0f }, 16.0f, ink);
-                UiTextMiddle(label, (int)(x + iconW), br.y + br.height / 2.0f, 22, ink);
+                // HERO_PLAY_ICON 1: a soft "play" triangle (14 x 16) + 10 px before "Play"; 0: only the text
+                // "Play Game". The visible letters (and the triangle) are centered as one group on whole pixels.
+                const char* label = !playable ? "Install" : HERO_PLAY_ICON ? "Play" : "Play Game";
+                const float triW = 14.0f, triH = 16.0f, gap = 10.0f;
+                float inkL = UiInkLeft(label, 22), inkW = UiMeasure(label, 22) - inkL;
+                float lead = (playable && HERO_PLAY_ICON) ? triW + gap : 0.0f;
+                float x = roundf(br.x + (br.width - lead - inkW) / 2.0f), midY = br.y + br.height / 2.0f;
+                if (lead > 0.0f) DrawPlayTriangle(Rectangle{ x, roundf(midY - triH / 2.0f), triW, triH }, ink);
+                UiTextMiddle(label, (int)roundf(x + lead - inkL), midY, 22, ink);
             }
             else
             {
                 for (int i = -1; i <= 1; i++)
-                    DrawCircleV(Vector2{ br.x + br.width / 2.0f + i * 9.0f, br.y + br.height / 2.0f }, 2.6f, ink);
+                    DrawSmoothDot(Vector2{ br.x + br.width / 2.0f + i * 9.0f, br.y + br.height / 2.0f }, 2.6f, ink);
             }
         }
 

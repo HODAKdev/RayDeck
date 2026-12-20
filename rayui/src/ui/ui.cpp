@@ -33,16 +33,10 @@ Color PaletteColor(int i)
 // Five-pointed star (inner radius 0.45 of the outer one, a point up), soft edges: made once on
 // the CPU at 256 x 256 from the distance to its outline, mipmapped, drawn scaled down
 static const float kStarTexR = 124.0f;          // Outer radius inside the 256 px texture (2 px free)
-static Texture2D SoftStar()
+// Polygon (corners in px of a 256 x 256 texture), white, soft edges
+static Texture2D SoftPolygon(const Vector2* pts, int n)
 {
     const int S = 256;
-    const float c = S / 2.0f, R = kStarTexR, r = R * 0.45f;
-    Vector2 pts[10];
-    for (int i = 0; i < 10; i++)
-    {
-        float a = -PI / 2.0f + i * PI / 5.0f, rad = (i % 2 == 0) ? R : r;
-        pts[i] = Vector2{ c + cosf(a) * rad, c + sinf(a) * rad };
-    }
     Image img = GenImageColor(S, S, Color{ 255, 255, 255, 0 });
     Color* px = (Color*)img.data;
     for (int y = 0; y < S; y++)
@@ -50,7 +44,7 @@ static Texture2D SoftStar()
         {
             float qx = x + 0.5f, qy = y + 0.5f, best = 1e9f;
             bool  inside = false;
-            for (int i = 0, j = 9; i < 10; j = i++)
+            for (int i = 0, j = n - 1; i < n; j = i++)
             {
                 Vector2 a = pts[j], b = pts[i];
                 if (((a.y > qy) != (b.y > qy)) && (qx < (b.x - a.x) * (qy - a.y) / (b.y - a.y) + a.x)) inside = !inside;
@@ -66,7 +60,20 @@ static Texture2D SoftStar()
     UnloadImage(img);
     GenTextureMipmaps(&t);
     SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+    SetTextureWrap(t, TEXTURE_WRAP_CLAMP);          // Repeat would bleed one edge onto the other side (a faint line)
     return t;
+}
+
+static Texture2D SoftStar()
+{
+    const float c = 128.0f, R = kStarTexR, r = R * 0.45f;
+    Vector2 pts[10];
+    for (int i = 0; i < 10; i++)
+    {
+        float a = -PI / 2.0f + i * PI / 5.0f, rad = (i % 2 == 0) ? R : r;
+        pts[i] = Vector2{ c + cosf(a) * rad, c + sinf(a) * rad };
+    }
+    return SoftPolygon(pts, 10);
 }
 
 void DrawStarShape(Vector2 c, float outerR, Color col)
@@ -75,6 +82,31 @@ void DrawStarShape(Vector2 c, float outerR, Color col)
     float half = outerR * (star.width / 2.0f) / kStarTexR;          // Texture edge around the star
     DrawTexturePro(star, Rectangle{ 0, 0, (float)star.width, (float)star.height },
         Rectangle{ c.x - half, c.y - half, 2.0f * half, 2.0f * half }, Vector2{ 0, 0 }, 0.0f, col);
+}
+
+// "Play" triangle pointing right, soft edges, filling "box" (4 px of the 256 px texture left free
+// around it, so the edge pixels are not cut)
+void DrawPlayTriangle(Rectangle box, Color col)
+{
+    static const Vector2 pts[3] = { { 4.0f, 4.0f }, { 4.0f, 252.0f }, { 252.0f, 128.0f } };
+    static Texture2D tri = SoftPolygon(pts, 3);
+    float sx = box.width / 248.0f, sy = box.height / 248.0f;
+    DrawTexturePro(tri, Rectangle{ 0, 0, 256.0f, 256.0f },
+        Rectangle{ box.x - 4.0f * sx, box.y - 4.0f * sy, 256.0f * sx, 256.0f * sy }, Vector2{ 0, 0 }, 0.0f, col);
+}
+
+// Round dot, soft edges (raylib draws circles without antialiasing)
+void DrawSmoothDot(Vector2 c, float r, Color col)
+{
+    static Texture2D dot = [] {
+        const float R = 124.0f;
+        Vector2 pts[96];
+        for (int i = 0; i < 96; i++) pts[i] = Vector2{ 128.0f + R * cosf(i * 2.0f * PI / 96), 128.0f + R * sinf(i * 2.0f * PI / 96) };
+        return SoftPolygon(pts, 96);
+    }();
+    float half = r * 128.0f / 124.0f;
+    DrawTexturePro(dot, Rectangle{ 0, 0, 256.0f, 256.0f }, Rectangle{ c.x - half, c.y - half, 2.0f * half, 2.0f * half },
+        Vector2{ 0, 0 }, 0.0f, col);
 }
 
 void DrawRating(int rating, float x, float y)
