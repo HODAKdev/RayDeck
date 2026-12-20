@@ -21,7 +21,7 @@ small native exe that starts fast and stays smooth.
 
 ## Screenshots
 
-![Main menu](screenshot/main_menu.png)
+![Main menu](screenshot/main_menu_2.png)
 <p align="center"><b>Main menu</b></p>
 
 ![Profile select](screenshot/profile_select.png)
