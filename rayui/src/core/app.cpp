@@ -33,6 +33,7 @@ void AppInit(App& app)
 
     // --- Settings ----------------------------------------------------------------------
     LoadSettings(&app.settings);
+    app.profileSel = (app.settings.lastProfile < app.profileCount) ? app.settings.lastProfile : 0;
 
     // --- Background particles --------------------------------------------------------
     for (int i = 0; i < PARTICLE_COUNT; i++)
@@ -47,10 +48,15 @@ void AppInit(App& app)
 void AppLogin(App& app, int idx)
 {
     app.activeProfile = idx;
+    app.settings.lastProfile = (unsigned char)idx;      // Highlighted again at the next start
+    SaveSettings(&app.settings);
     app.themeIndex = app.profiles[idx].themeIndex;
-    app.selected = 0;
-    app.scroll = 0.0f;
-    app.filter = FILTER_ALL;
+    // The tab and games where this profile left the menu (kept in the list by main.cpp)
+    const Profile& p = app.profiles[idx];
+    app.filter = (p.lastFilter >= 0 && p.lastFilter < FILTER_COUNT) ? p.lastFilter : FILTER_ALL;
+    for (int t = 0; t < FILTER_COUNT; t++) app.filterSelected[t] = p.lastSelected[t] > 0 ? p.lastSelected[t] : 0;
+    app.selected = app.filterSelected[app.filter];
+    app.scroll = (float)app.selected;
     LibraryLoadProfile(app);        // Store logins + cached libraries
     snprintf(app.toastText, sizeof(app.toastText), "Welcome, %s", app.profiles[idx].name);
     app.toastTimer = 2.5f;
@@ -63,7 +69,12 @@ void AppSaveActive(App& app)
 {
     if (app.activeProfile < 0) return;
 
-    app.profiles[app.activeProfile].themeIndex = app.themeIndex;
+    Profile& p = app.profiles[app.activeProfile];
+    p.themeIndex = app.themeIndex;
+    // Where the menu was, so the next start opens on the same tab and game
+    app.filterSelected[app.filter] = app.selected;
+    p.lastFilter = app.filter;
+    for (int t = 0; t < FILTER_COUNT; t++) p.lastSelected[t] = app.filterSelected[t];
     SaveProfiles(app.profiles, app.profileCount);
 
     LibrarySaveProfile(app);        // Store logins, favorites and cached libraries
@@ -190,6 +201,8 @@ void AppDeleteActiveProfile(App& app)
 
     app.activeProfile = -1;
     app.profileSel = 0;
+    app.settings.lastProfile = 0;                       // The indexes moved
+    SaveSettings(&app.settings);
     snprintf(app.toastText, sizeof(app.toastText), "Profile %s deleted", name);
     app.toastTimer = 2.5f;
     app.screen = SCREEN_PROFILES;

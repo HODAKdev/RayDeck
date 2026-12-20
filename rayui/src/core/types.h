@@ -85,6 +85,8 @@ typedef struct {
     int          themeIndex;                // Preferred color theme
     char         avatarStyle[24];           // DiceBear style of the profile picture, "" = colored circle
     char         avatarSeed[16];            // Seed of the picture (same seed = same picture)
+    int          lastFilter;                // Menu tab open when the profile was last used (GameFilter)
+    int          lastSelected[3];           // Selected game slot in each tab (All Games, Favorites, Installed)
 } Profile;
 
 // Header of the save file (used to detect old or corrupted files)
@@ -112,6 +114,7 @@ typedef struct {
     bool         noNavRepeat;   // true = a held arrow moves only one step (no auto-repeat)
     bool         wideTiles;     // true = 16:9 game tiles in the main menu (wide store art), false = portrait covers
     bool         hideInfoCards; // Main menu: no cards (your time, status, favorite, count) under the buttons
+    unsigned char lastProfile;  // Profile used last: highlighted on "Who's playing?" at the next start
 } Settings;
 
 // Which screen is currently shown

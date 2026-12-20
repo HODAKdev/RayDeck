@@ -261,9 +261,10 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
     if (newFilter != app.filter)
     {
+        app.filterSelected[app.filter] = app.selected;     // Remembered for when this tab comes back
         app.filter = newFilter;
-        app.selected = 0;
-        app.scroll = 0.0f;
+        app.selected = app.filterSelected[newFilter];      // Kept in the list by main.cpp if it got shorter
+        app.scroll = (float)app.selected;                  // Jumps there, no long slide
         app.menuRow = 0;
         PlayUiSound(SND_TAB);
     }

@@ -2,6 +2,7 @@
 #include "ui/keyboard.h"
 #include "ui/layout.h"
 #include "audio/sound.h"
+#include "core/storage.h"
 #include "ui/ui.h"
 #include "ui/avatars.h"
 #include "ui/topbar.h"
@@ -79,6 +80,12 @@ void UpdateProfilesScreen(App& app, const Frame& f)
         if (MouseClicked()) { app.statusFocus = hover; confirm = true; }
     }
     if (app.profileSel != oldSel || app.statusFocus != oldFocus) PlayUiSound(SND_MOVE);
+    // The highlighted profile is remembered for the next start, also without logging in
+    if (app.profileSel != oldSel && app.profileSel < app.profileCount && app.settings.lastProfile != app.profileSel)
+    {
+        app.settings.lastProfile = (unsigned char)app.profileSel;
+        SaveSettings(&app.settings);
+    }
 
     // Zoom animation: the highlighted tile grows, the others shrink back (all small while
     // the top bar has the focus)

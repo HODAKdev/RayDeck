@@ -54,6 +54,7 @@ struct App
     int         selected = 0;        // Index in the *visible* list
     float       scroll = 0.0f;     // Smoothly animated version of "selected"
     int         filter = FILTER_ALL;        // Tab of the menu: All Games / Favorites / Installed
+    int         filterSelected[FILTER_COUNT] = {};  // Selection of every tab, so switching back returns to it
     int         currentGame = -1;       // Index in the games array of the running game
     float       loadProgress = 0.0f;     // 0..1
     float       sessionTime = 0.0f;     // Seconds since the game was started
