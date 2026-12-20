@@ -163,7 +163,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         else if (app.statusFocus >= 0 && MouseClicked()) app.statusFocus = -1;        // A click somewhere else
         else if (app.statusFocus < 0 && app.menuRow == 0 && up)
         {
-            for (int i = STATUS_SOUND; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }   // Volume first, as on the profile select
+            for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }   // The first one: the profile
         }
         else if (app.statusFocus >= 0)
         {
