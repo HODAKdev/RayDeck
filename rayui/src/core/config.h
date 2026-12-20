@@ -114,7 +114,7 @@
 // ------------------------------------------------------------------------------------
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
-#define SETTINGS_BASE_COUNT (12 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, background, game tiles, particles,
+#define SETTINGS_BASE_COUNT (13 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, background, game tiles, info cards, particles,
                                 // parallax, screen saver, sounds, volume, resolution, hold to repeat
                                 // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS   8   // Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts,

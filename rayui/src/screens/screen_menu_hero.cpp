@@ -25,6 +25,10 @@ static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Instal
 // always sits on the left margin; the row slides left as the selection moves right
 const float kRowX     = 60.0f;      // Left edge of the selected tile
 const float kRowY     = 106.0f;     // Top of the small tiles (below the name of a focused top bar icon)
+// Moved down to the place of the info cards when they are hidden (settings: Info cards), see SetTileShape
+static float kTitleY  = 408.0f;     // Middle of the game title
+static float kInfoY   = 456.0f;     // Middle of the info line
+static float kButtonY = 486.0f;     // Top of the Play / "..." buttons
 // Tile size: portrait 2:3 (92x138) or wide 16:9 (196x110, settings: Game tiles); set every frame
 static float kTileW   = 92.0f;
 static float kTileH   = 138.0f;
@@ -32,14 +36,16 @@ static void  SetTileShape(const App& app)
 {
     kTileW = app.settings.wideTiles ? 196.0f : 92.0f;
     kTileH = app.settings.wideTiles ? 110.0f : 138.0f;
+    // No info cards: the buttons end where the cards ended (566 + 86 = 652, buttons 486 + 52 = 538)
+    float down = app.settings.hideInfoCards ? 114.0f : 0.0f;
+    kTitleY = 408.0f + down;
+    kInfoY = 456.0f + down;
+    kButtonY = 486.0f + down;
 }
 const float kTileZoom = 0.3f;       // Selected tile: 30 % bigger
 const float kTileGap  = 14.0f;
 
 // Under the art: title, info line, buttons and cards
-const float kTitleY   = 408.0f;     // Middle of the game title
-const float kInfoY    = 456.0f;     // Middle of the info line
-const float kButtonY  = 486.0f;     // Top of the Play / "..." buttons
 const float kButtonH  = 52.0f;
 const float kPlayW    = 220.0f;
 const float kCardY    = 566.0f;     // Top of the info cards
@@ -501,18 +507,21 @@ void DrawMenuScreen(const App& app, const Frame& f)
             }
         }
 
-        // Info cards
+        // Info cards (hidden in the settings: the title and buttons sit lower instead)
         const char* storeName = (g->store >= 0) ? GetStore(g->store)->Name() : "Demo game";
-        DrawInfoCard(HeroCardRect(0), "Your time", FormatPlaytime(g->playSeconds), "Played on this profile");
-        DrawInfoCard(HeroCardRect(1), "Status", g->installed || g->store < 0 ? "Installed" : "Not installed",
-            TextFormat("Library: %s", storeName));
-        DrawInfoCard(HeroCardRect(2), "Favorite", g->favorite ? "Yes" : "No", "F to change");
-        DrawInfoCard(HeroCardRect(3), kMenuTabs[app.filter], TextFormat("%d / %d", app.selected + 1, f.visibleCount),
-            "Games in this list");
-        if (g->favorite)
+        if (!app.settings.hideInfoCards)
         {
-            Rectangle c = HeroCardRect(2);
-            DrawStarShape(Vector2{ c.x + 16 + UiMeasure("Yes", 26) + 18.0f, c.y + 46 }, 10.0f, Color{ 255, 200, 40, 255 });
+            DrawInfoCard(HeroCardRect(0), "Your time", FormatPlaytime(g->playSeconds), "Played on this profile");
+            DrawInfoCard(HeroCardRect(1), "Status", g->installed || g->store < 0 ? "Installed" : "Not installed",
+                TextFormat("Library: %s", storeName));
+            DrawInfoCard(HeroCardRect(2), "Favorite", g->favorite ? "Yes" : "No", "F to change");
+            DrawInfoCard(HeroCardRect(3), kMenuTabs[app.filter], TextFormat("%d / %d", app.selected + 1, f.visibleCount),
+                "Games in this list");
+            if (g->favorite)
+            {
+                Rectangle c = HeroCardRect(2);
+                DrawStarShape(Vector2{ c.x + 16 + UiMeasure("Yes", 26) + 18.0f, c.y + 46 }, 10.0f, Color{ 255, 200, 40, 255 });
+            }
         }
     }
 

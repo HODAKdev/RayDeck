@@ -25,8 +25,8 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, added later, sits under the background)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 6, 7, 8, 9, 10, 11, 12 };
+    // Display order of the options (13 = game tiles, 14 = info cards, added later, sit under the background)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 6, 7, 8, 9, 10, 11, 12 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -239,6 +239,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.wideTiles = !app.settings.wideTiles;
             LibrarySetWideTiles(app, app.settings.wideTiles);
             break;
+
+        case 14:     // Info cards under the buttons in the main menu: on / off
+            app.settings.hideInfoCards = !app.settings.hideInfoCards;
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -364,6 +368,11 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Shape of the games in the main menu");
             snprintf(value, sizeof(value), "%s", app.settings.wideTiles ? "Wide 16:9" : "Portrait");
             choice = app.settings.wideTiles ? 1 : 0; choices = 2;
+            break;
+        case 14:
+            snprintf(label, sizeof(label), "Info cards");
+            snprintf(sub, sizeof(sub), "Play time, status and favorite under the game in the main menu");
+            value[0] = 0; toggle = app.settings.hideInfoCards ? 0 : 1;
             break;
         default:
         if (i == SysInfoRow())

@@ -92,7 +92,7 @@ Vector2 GetGearCenter(void)
 static int SectionFirst(int section)
 {
     const int d = TOPBAR_DATE + TOPBAR_PERCENT;     // Rows switched off in config.h (date, battery percent): the rest moves up
-    const int first[SETTINGS_SECTIONS] = { 0, 1 + d, 8 + d, 10 + d, 11 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount(), SETTINGS_BASE_COUNT + StoreCount() + 3 };
+    const int first[SETTINGS_SECTIONS] = { 0, 1 + d, 9 + d, 11 + d, 12 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount(), SETTINGS_BASE_COUNT + StoreCount() + 3 };
     return first[section];
 }
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
