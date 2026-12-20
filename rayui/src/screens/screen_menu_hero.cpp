@@ -97,8 +97,9 @@ static void PlayGame(App& app, int gameIndex)
         }
         else
         {
-            PlayUiSound(SND_ERROR);
-            snprintf(app.toastText, sizeof(app.toastText), "%s is not installed", g->title);
+            PlayUiSound(SND_SELECT);
+            store->Install(g->storeId);           // Opens the install in the store app
+            snprintf(app.toastText, sizeof(app.toastText), "Installing %s in %s", g->title, store->Name());
         }
         app.toastTimer = 2.5f;
     }
@@ -493,7 +494,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
             if (b == 0)
             {
-                const char* label = playable ? "Play" : "Not installed";
+                const char* label = playable ? "Play" : "Install";
                 int textW = UiMeasure(label, 22);
                 float iconW = playable ? 26.0f : 0.0f;
                 float x = br.x + (br.width - textW - iconW) / 2.0f;

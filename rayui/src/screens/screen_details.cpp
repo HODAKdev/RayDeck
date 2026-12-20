@@ -62,8 +62,9 @@ void UpdateDetailsScreen(App& app, const Frame& f)
                 }
                 else
                 {
-                    PlayUiSound(SND_ERROR);
-                    snprintf(app.toastText, sizeof(app.toastText), "%s is not installed", g->title);
+                    PlayUiSound(SND_SELECT);
+                    store->Install(g->storeId);           // Opens the install in the store app
+                    snprintf(app.toastText, sizeof(app.toastText), "Installing %s in %s", g->title, store->Name());
                 }
                 app.toastTimer = 2.5f;
             }
@@ -150,7 +151,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     }
 
     // ----- Buttons ----------------------------------------------------------
-    const char* playLabel = (g->store >= 0 && !g->installed) ? "Not installed" : "PLAY";
+    const char* playLabel = (g->store >= 0 && !g->installed) ? "INSTALL" : "PLAY";
     const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? "Remove Favorite" : "Add Favorite", "Back" };
 
     for (int b = 0; b < DETAIL_BUTTONS; b++)
