@@ -113,6 +113,28 @@ static void PlayGame(App& app, int gameIndex)
     }
 }
 
+// Shows another tab's list (All Games / Favorites / Installed), back where it was last time
+static void SwitchFilter(App& app, int newFilter)
+{
+    if (newFilter == app.filter) return;
+    app.filterSelected[app.filter] = app.selected;     // Remembered for when this tab comes back
+    app.filter = newFilter;
+    app.selected = app.filterSelected[newFilter];      // Kept in the list by main.cpp if it got shorter
+    app.scroll = (float)app.selected;                  // Jumps there, no long slide
+    app.menuRow = 0;
+    PlayUiSound(SND_TAB);
+}
+
+// Focus box of a category tab: its visible letters + 9 px on each side (like the clock), as tall
+// as the top bar highlights, centered on the row
+static Rectangle TabFocusRect(int t)
+{
+    Rectangle tr = GetMenuTabRect(t);
+    float inkL = tr.x + UiInkLeft(kMenuTabs[t], 22), inkR = tr.x + UiMeasure(kMenuTabs[t], 22);
+    float x0 = roundf(inkL - 9.0f), x1 = roundf(inkR + 9.0f), top = roundf(TOPBAR_CY - 18.0f);
+    return Rectangle{ x0, top, x1 - x0, 36.0f };
+}
+
 void UpdateMenuScreen(App& app, const Frame& f)
 {
     SetTileShape(app);
@@ -147,7 +169,44 @@ void UpdateMenuScreen(App& app, const Frame& f)
     if (wheel > 0.0f) left = true;
     if (wheel < 0.0f) right = true;
 
-    // ----- Top bar items (profile, sound, Wi-Fi, battery): UP from the covers, like on the profile select -----
+    // ----- Category tabs: UP from the covers focuses the shown one; LEFT / RIGHT move along the
+    // top row (past the last tab to the profile), ENTER / click shows that list, DOWN / ESC back -----
+    {
+        int  oldTab = app.tabFocus;
+        bool moved = (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f);
+        int  hoverTab = -1;
+        for (int t = 0; t < FILTER_COUNT; t++)
+            if (CheckCollisionPointRec(f.mouse, TabFocusRect(t))) hoverTab = t;
+        bool toStatus = false;                              // RIGHT from the last tab
+        if (hoverTab >= 0 && (moved || MouseClicked())) { app.tabFocus = hoverTab; app.statusFocus = -1; }
+        else if (app.tabFocus >= 0 && StatusItemAt(f.mouse) >= 0 && moved) app.tabFocus = -1;   // The mouse on a top bar item
+        else if (app.tabFocus >= 0 && MouseClicked()) app.tabFocus = -1;            // A click somewhere else
+        else if (app.tabFocus < 0 && app.statusFocus < 0 && app.menuRow == 0 && up) app.tabFocus = app.filter;
+        else if (app.tabFocus >= 0)
+        {
+            if (left && app.tabFocus > 0) app.tabFocus--;
+            else if (right && app.tabFocus < FILTER_COUNT - 1) app.tabFocus++;
+            else if (right)                                     // On to the top bar items
+                for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; app.tabFocus = -1; toStatus = true; break; }
+            if (down) app.tabFocus = -1;
+        }
+        if (app.tabFocus != oldTab && app.tabFocus >= 0) PlayUiSound(SND_MOVE);
+
+        if (app.tabFocus >= 0)
+        {
+            bool open = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
+                (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) || (hoverTab >= 0 && MouseClicked());
+            bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
+                (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
+            if (open) SwitchFilter(app, app.tabFocus);
+            else if (back) { app.tabFocus = -1; PlayUiSound(SND_BACK); }
+            return;
+        }
+        if (toStatus) { PlayUiSound(SND_MOVE); return; }    // On the profile now: the same RIGHT must not move it again
+        if (oldTab >= 0 && app.statusFocus < 0 && StatusItemAt(f.mouse) < 0) return;   // Just came down from the tabs: this DOWN / click is used up
+    }
+
+    // ----- Top bar items (profile, sound, Wi-Fi, battery): RIGHT from the last tab -----
     // ENTER / click opens the quick panel of the item, DOWN / ESC goes back to the covers
     {
         int  oldFocus = app.statusFocus;
@@ -161,12 +220,11 @@ void UpdateMenuScreen(App& app, const Frame& f)
         int hover = StatusItemAt(f.mouse);
         if (hover >= 0 && (moved || MouseClicked())) app.statusFocus = hover;
         else if (app.statusFocus >= 0 && MouseClicked()) app.statusFocus = -1;        // A click somewhere else
-        else if (app.statusFocus < 0 && app.menuRow == 0 && up)
-        {
-            for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }   // The first one: the profile
-        }
         else if (app.statusFocus >= 0)
         {
+            int first = 0;
+            while (first < STATUS_COUNT && !StatusItemShown(first)) first++;
+            if (left && app.statusFocus == first) { app.statusFocus = -1; app.tabFocus = FILTER_COUNT - 1; PlayUiSound(SND_MOVE); return; }   // Back to the tabs
             if (left)
                 for (int i = app.statusFocus - 1; i >= 0; i--) if (StatusItemShown(i)) { app.statusFocus = i; break; }
             if (right)
@@ -266,15 +324,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         for (int t = 0; t < FILTER_COUNT; t++)
             if (CheckCollisionPointRec(f.mouse, GetMenuTabRect(t))) newFilter = t;
     }
-    if (newFilter != app.filter)
-    {
-        app.filterSelected[app.filter] = app.selected;     // Remembered for when this tab comes back
-        app.filter = newFilter;
-        app.selected = app.filterSelected[newFilter];      // Kept in the list by main.cpp if it got shorter
-        app.scroll = (float)app.selected;                  // Jumps there, no long slide
-        app.menuRow = 0;
-        PlayUiSound(SND_TAB);
-    }
+    SwitchFilter(app, newFilter);
 
     // Switch profile: logs out (saves first), a locked profile needs its PIN again
     if (IsKeyPressed(KEY_P) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT)))
@@ -375,8 +425,24 @@ void DrawMenuScreen(const App& app, const Frame& f)
     {
         Rectangle tr = GetMenuTabRect(t);
         bool      active = (t == app.filter);
-        if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, WHITE);
-        else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, active ? WHITE : Fade(WHITE, 0.45f));
+        bool      focused = (t == app.tabFocus);              // UP from the covers: the top bar focus look
+        Color     col = active ? WHITE : Fade(WHITE, 0.45f);
+        if (focused && TAB_FOCUS_STYLE == 0)
+        {
+            DrawTopBarFocusBox(TabFocusRect(t), f.time);
+            col = Color{ 20, 20, 40, 255 };
+        }
+        else if (focused)
+        {
+            // Line under the visible letters, 12 px below them, 3 px thick with round ends
+            float inkL = roundf(tr.x + UiInkLeft(kMenuTabs[t], 22)), inkR = roundf(tr.x + UiMeasure(kMenuTabs[t], 22));
+            float y = roundf(TOPBAR_CY + UiCapHeight(22) / 2.0f + 12.0f);
+            float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
+            DrawRectangleRounded(Rectangle{ inkL, y, inkR - inkL, 3.0f }, 1.0f, 8, Fade(WHITE, 0.6f + 0.4f * pulse));
+            col = WHITE;
+        }
+        if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
+        else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
 #if TAB_UNDERLINE
         if (active) DrawRectangle((int)tr.x, 78, (int)tr.width, 3, WHITE);
 #endif
@@ -429,7 +495,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // ----- Cover row ------------------------------------------------------
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-    bool  rowFocused = (app.menuRow == 0 && app.statusFocus < 0);
+    bool  rowFocused = (app.menuRow == 0 && app.statusFocus < 0 && app.tabFocus < 0);
     for (int slot = 0; slot < f.visibleCount; slot++)
     {
         float d = slot - app.scroll;
@@ -597,7 +663,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Controls hint ----------------------------------------------------
-    if (app.statusFocus >= 0)
+    if (app.tabFocus >= 0)
+        DrawBottomHints("[<][>] Select    [ENTER] Show    [ESC] Back", 1.0f - app.quickAnim);
+    else if (app.statusFocus >= 0)
         DrawBottomHints(app.statusFocus == STATUS_PROFILE ? "[<][>] Select    [ENTER] Switch profile    [ESC] Back"
                                                           : "[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
     else

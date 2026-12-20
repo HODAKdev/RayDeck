@@ -423,3 +423,15 @@ NetState TopBarNetwork(double time)
 {
     return GetNet(time).state;
 }
+
+// The focus look of the top bar (TOPBAR_SELECT_STYLE 2, like the clock): a white box with
+// rounded corners and a thin pulsing ring around it, a few px out
+void DrawTopBarFocusBox(Rectangle hr, double time)
+{
+    const float radius = 9.0f, gap = 4.0f, thick = 2.0f;
+    float pulse = 0.5f + 0.5f * sinf((float)time * 4.0f);
+    DrawRectangleRounded(hr, 2.0f * radius / fminf(hr.width, hr.height), 12, WHITE);
+    Rectangle ring = { hr.x - gap - thick, hr.y - gap - thick, hr.width + 2.0f * (gap + thick), hr.height + 2.0f * (gap + thick) };
+    DrawRectangleRoundedLinesEx(ring, 2.0f * (radius + gap + thick) / fminf(ring.width, ring.height), 16, thick,
+        Fade(WHITE, 0.45f + 0.4f * pulse));
+}

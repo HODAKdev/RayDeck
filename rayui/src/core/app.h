@@ -93,6 +93,7 @@ struct App
 
     // Quick panel (sound, network, battery, time) sliding in from the right (quick_panel.cpp)
     int         statusFocus = -1;        // Focused top bar item on "Who's playing?" (StatusItem), -1 = the tiles
+    int         tabFocus = -1;           // Main menu: focused category tab (FILTER_*), -1 = none
     bool        quickOpen = false;
     int         quickItem = 0;           // Which item opened it (StatusItem): its own rows
     int         quickSel = 0;            // Highlighted row (index in the rows of that item)

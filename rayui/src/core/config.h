@@ -36,6 +36,8 @@
                                 // 0 = only the battery icon and no "Battery percentage" row
 #define TAB_UNDERLINE   0       // Menu tabs: 1 = line under the active tab, 0 = no line (the active tab is just white)
 #define TAB_BOLD        0       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
+#define TAB_FOCUS_STYLE 1       // Focused menu tab (UP from the covers): 0 = white box + ring like the top bar icons,
+                                // 1 = the text white + a soft pulsing line under its letters
 #define TOPBAR_STATUS_ICONS 1   // Top bar: 1 = sound and Wi-Fi icons left of the battery, 0 = only the battery
 #define BATTERY_ICON_PATH "data/icons/ui/battery.png"     // Top bar icons (white PNG, any size: the empty border is cut off)
 #define BATTERY_0_ICON_PATH "data/icons/ui/battery_0.png"         // Battery by charge: 0-10 %
