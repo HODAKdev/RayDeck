@@ -86,6 +86,8 @@ struct CatalogInfo
     std::string title;
     std::string tallUrl;    // Portrait cover
     std::string wideUrl;    // 16:9 art for the background
+    std::string description; // Short text about the game (one line, no tabs)
+    bool        described = false; // Looked up with the description (older cache lines are looked up again)
     bool        game = true;  // false = DLC, add-on, engine asset... (not listed)
 };
 
@@ -173,7 +175,10 @@ public:
         {
             std::lock_guard<std::mutex> lock(mutex);
             for (size_t i = 0; i < owned.size(); i++)
-                if (!catalog.count(owned[i].appName)) unknown.push_back(i);
+            {
+                auto it = catalog.find(owned[i].appName);
+                if (it == catalog.end() || !it->second.described) unknown.push_back(i);
+            }
         }
         if (!unknown.empty())
         {
@@ -240,6 +245,17 @@ public:
         return Download(id, true, image);
     }
 
+    // Short description from the catalog (looked up with the library)
+    FetchResult FetchSummary(const std::string& id, std::string& text) override
+    {
+        LoadCatalogCache();
+        std::lock_guard<std::mutex> lock(mutex);
+        auto it = catalog.find(id);
+        if (it == catalog.end() || !it->second.described) return FETCH_ERROR;     // Not looked up yet: asked again later
+        text = it->second.description;
+        return text.empty() ? FETCH_NOT_FOUND : FETCH_OK;
+    }
+
     // Wide tile: the same 16:9 art (with the logo), asked for at 640x360
     FetchResult FetchWideCover(const std::string& id, std::vector<unsigned char>& image) override
     {
@@ -254,7 +270,16 @@ private:
     std::map<std::string, CatalogInfo> catalog;     // By app name
     bool                               cacheLoaded = false;
 
-    static std::string CachePath() { return std::string(COVERS_DIR) + "/epic_catalog.txt"; }
+    // "2": with the descriptions (the first file is not read, its games are looked up again)
+    static std::string CachePath() { return std::string(COVERS_DIR) + "/epic_catalog2.txt"; }
+
+    static bool SameText(const std::string& a, const std::string& b)
+    {
+        if (a.size() != b.size()) return false;
+        for (size_t i = 0; i < a.size(); i++)
+            if (tolower((unsigned char)a[i]) != tolower((unsigned char)b[i])) return false;
+        return true;
+    }
 
     // One catalog lookup. Returns false on a network error.
     static bool LookUp(const std::string& ns, const std::string& catalogId, const std::string& auth, CatalogInfo& info)
@@ -263,10 +288,23 @@ private:
         int status = RequestJson("GET", std::string(kCatalogUrl) + UrlEncode(ns) + "/bulk/items?id=" + UrlEncode(catalogId) +
             "&includeDLCDetails=true&includeMainGameDetails=true&country=US&locale=en-US", auth, "", json);
         if (status != 200) return false;            // Asked again next sync; meanwhile listed under its app name
-        if (json.type != JsonValue::Object || json.items.empty()) { info.game = false; return true; }   // Not in the catalog
+        if (json.type != JsonValue::Object || json.items.empty()) { info.game = false; info.described = true; return true; }   // Not in the catalog
 
         const JsonValue& item = json.items[0];
         info.title = item.Str("title");
+        // "description" is often only the title again: then the start of "longDescription"
+        info.description = StorePlainText(item.Str("description"));
+        if (info.description.size() < 20 || SameText(info.description, info.title))
+        {
+            info.description = StorePlainText(item.Str("longDescription"));
+            if (SameText(info.description, info.title)) info.description.clear();
+            if (info.description.size() > 400)          // A few lines in the menu: whole sentences up to 400 characters
+            {
+                size_t dot = info.description.rfind(". ", 400);
+                info.description.resize(dot != std::string::npos && dot > 60 ? dot + 1 : 400);
+            }
+        }
+        info.described = true;
         if (item.Get("mainGameItem")) info.game = false;               // DLC of another game
 
         const JsonValue* cats = item.Get("categories");
@@ -315,14 +353,18 @@ private:
         return (status == 404 || status == 403) ? FETCH_NOT_FOUND : FETCH_ERROR;
     }
 
-    // Cache file: app name \t game (1/0) \t tall url \t wide url \t title
+    // Cache file: app name \t game (1/0) \t tall url \t wide url \t title \t description
     void LoadCatalogCache()
     {
         std::lock_guard<std::mutex> lock(mutex);
         if (cacheLoaded) return;
         cacheLoaded = true;
 
+        // The first file (without good descriptions) still gives the titles and pictures right
+        // away; its games are looked up again with the next sync
+        bool          old = false;
         std::ifstream f(fs::u8path(CachePath()));
+        if (!f) { f.open(fs::u8path(std::string(COVERS_DIR) + "/epic_catalog.txt")); old = true; }
         std::string line;
         while (std::getline(f, line))
         {
@@ -333,7 +375,9 @@ private:
             info.game = line.substr(a + 1, b - a - 1) == "1";
             info.tallUrl = line.substr(b + 1, c - b - 1);
             info.wideUrl = line.substr(c + 1, d - c - 1);
-            info.title = line.substr(d + 1);
+            size_t e = line.find('\t', d + 1);              // Description at the end (newer files)
+            info.title = line.substr(d + 1, e == std::string::npos ? std::string::npos : e - d - 1);
+            if (e != std::string::npos && !old) { info.description = line.substr(e + 1); info.described = true; }
             catalog[line.substr(0, a)] = info;
         }
     }
@@ -346,7 +390,7 @@ private:
         std::ofstream f(fs::u8path(CachePath()), std::ios::trunc);
         for (const auto& kv : catalog)
             f << kv.first << "\t" << (kv.second.game ? 1 : 0) << "\t" << kv.second.tallUrl << "\t"
-              << kv.second.wideUrl << "\t" << kv.second.title << "\n";
+              << kv.second.wideUrl << "\t" << kv.second.title << "\t" << kv.second.description << "\n";
     }
 
     // App names of the games installed by the Epic Games Launcher (its *.item manifests)

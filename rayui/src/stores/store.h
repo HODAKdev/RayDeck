@@ -98,6 +98,14 @@ public:
         return FETCH_NOT_FOUND;
     }
 
+    // Short description of the game (one line of plain text), shown under its title in the menu.
+    // Stores without it can keep this default: the install status is shown instead.
+    virtual FetchResult FetchSummary(const std::string& gameId, std::string& text)
+    {
+        (void)gameId; (void)text;
+        return FETCH_NOT_FOUND;
+    }
+
     // Wide art for the screen background (any size, it is cropped to 16:9).
     // Stores without such images can keep this default: the plain colors are used.
     virtual FetchResult FetchBackground(const std::string& gameId, std::vector<unsigned char>& imageFile)
@@ -112,6 +120,9 @@ public:
 };
 
 // Registered stores (see store.cpp)
+// HTML / Markdown text of a store to one line of plain text (tags and marks out, entities decoded)
+std::string StorePlainText(const std::string& html);
+
 int        StoreCount(void);
 GameStore* GetStore(int index);
 

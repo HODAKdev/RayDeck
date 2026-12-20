@@ -11,6 +11,7 @@
 #include <mutex>
 #include <set>
 #include <sstream>
+#include <string.h>
 
 namespace fs = std::filesystem;
 
@@ -165,6 +166,20 @@ public:
         if (FindLocalCover(id, "header.jpg", image)) return FETCH_OK;
         if (DownloadFromCdn(id, "/header.jpg", image, netError)) return FETCH_OK;
         return netError ? FETCH_ERROR : FETCH_NOT_FOUND;
+    }
+
+    // ------------------------------------------------------------------------------
+    // Short description from the store page (plain text: tags removed, entities decoded)
+    FetchResult FetchSummary(const std::string& id, std::string& text) override
+    {
+        JsonValue json;
+        int status = GetJson("https://store.steampowered.com/api/appdetails?appids=" + id + "&filters=basic&l=english", json);
+        if (status == 0 || status == 429 || status >= 500) return FETCH_ERROR;
+        const JsonValue* app  = json.Get(id.c_str());
+        const JsonValue* data = app ? app->Get("data") : nullptr;
+        if (!data) return status == 200 ? FETCH_NOT_FOUND : FETCH_ERROR;
+        text = StorePlainText(data->Str("short_description"));
+        return text.empty() ? FETCH_NOT_FOUND : FETCH_OK;
     }
 
     // ------------------------------------------------------------------------------

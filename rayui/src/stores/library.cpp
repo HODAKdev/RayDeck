@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <set>
 #include <thread>
 #include <time.h>
 
@@ -722,6 +723,8 @@ void LibraryInit(void)
     gBgThread = std::thread(BackgroundWorker);
 }
 
+void JoinLateThreads();
+
 void LibraryShutdown(App& app)
 {
     gQuit = true;
@@ -730,6 +733,7 @@ void LibraryShutdown(App& app)
     gBgCv.notify_all();
     if (gDecodeThread.joinable()) gDecodeThread.join();
     if (gBgThread.joinable()) gBgThread.join();
+    JoinLateThreads();              // Portrait cover + description downloads (defined at the end)
     for (std::thread& t : gJobs) if (t.joinable()) t.join();
     gJobs.clear();
     UnloadCovers(app);
@@ -1254,4 +1258,94 @@ bool LibraryPortraitCover(const Game& g, Texture2D& tex)
             });
     }
     return false;
+}
+
+// ------------------------------------------------------------------------------------
+// Short description of the selected game (menu line under the title), cached as text
+// ------------------------------------------------------------------------------------
+std::map<std::string, std::string> gSummaries;          // "store:id" -> text ("" = the store has none)
+std::set<std::string>              gSummaryAsked;       // Download started once per game and run
+std::string                        gSummaryWanted;      // Game asked for last, and since when
+double                             gSummaryWantedSince = 0.0;
+std::thread                        gSummaryThread;
+std::atomic<bool>                  gSummaryBusy{ false };
+std::atomic<bool>                  gSummaryFailed{ false };   // Last download failed (offline, Epic not looked up yet)
+std::string                        gSummaryLastKey;           // Game of the last download
+double                             gSummaryRetryAt = 0.0;     // No new download before (after a failure)
+
+std::string SummaryPath(int store, const std::string& id)
+{
+    return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".about.txt";
+}
+
+static bool SameTextNoCase(const std::string& a, const std::string& b)
+{
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); i++)
+        if (tolower((unsigned char)a[i]) != tolower((unsigned char)b[i])) return false;
+    return true;
+}
+
+const char* LibraryGameSummary(const Game& g)
+{
+    if (g.store < 0) return nullptr;
+    std::string key = BgKey(g.store, g.storeId);
+    auto it = gSummaries.find(key);
+    if (it != gSummaries.end()) return it->second.empty() ? nullptr : it->second.c_str();
+
+    // Cached: read here (a few hundred bytes)
+    std::string path = SummaryPath(g.store, g.storeId);
+    if (!gSummaryBusy && PathExists(path))
+    {
+        std::ifstream f(fs::u8path(path), std::ios::binary);
+        std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        f.close();
+        if (!SameTextNoCase(text, g.title))
+        {
+            auto& slot = gSummaries[key];
+            slot = text;
+            return slot.empty() ? nullptr : slot.c_str();
+        }
+        std::error_code ec;                     // Only the title again (older Epic lookups): asked again
+        fs::remove(fs::u8path(path), ec);
+    }
+
+    // A failed game may be asked again, after a pause
+    if (!gSummaryBusy && gSummaryFailed)
+    {
+        gSummaryFailed = false;
+        gSummaryAsked.erase(gSummaryLastKey);
+        gSummaryRetryAt = GetTime() + 10.0;
+    }
+
+    // Downloaded once the selection stays on the game for a moment (fast scrolling asks nothing)
+    if (key != gSummaryWanted) { gSummaryWanted = key; gSummaryWantedSince = GetTime(); }
+    if (GetTime() < gSummaryRetryAt || GetTime() - gSummaryWantedSince < 0.3 || gSummaryBusy || gSummaryAsked.count(key)) return nullptr;
+
+    gSummaryAsked.insert(key);
+    gSummaryLastKey = key;
+    if (gSummaryThread.joinable()) gSummaryThread.join();
+    gSummaryBusy = true;
+    int s = g.store;
+    std::string id = g.storeId;
+    std::string title = g.title;
+    gSummaryThread = std::thread([s, id, title]()
+        {
+            std::string text;
+            FetchResult r = GetStore(s)->FetchSummary(id, text);
+            if (r == FETCH_OK && SameTextNoCase(text, title)) { text.clear(); r = FETCH_NOT_FOUND; }   // Says nothing new
+            if (r == FETCH_OK || r == FETCH_NOT_FOUND)          // FETCH_ERROR: asked again at the next start
+                WriteFileSafe(SummaryPath(s, id), std::vector<unsigned char>(text.begin(), text.end()));
+            else gSummaryFailed = true;
+            gSummaryBusy = false;
+        });
+    return nullptr;
+}
+
+// A std::thread that is still joinable when the program ends stops it with an error
+void JoinLateThreads()
+{
+    if (gPortraitThread.joinable()) gPortraitThread.join();
+    if (gSummaryThread.joinable()) gSummaryThread.join();
+    if (gPortraitReady) { UnloadTexture(gPortraitTex); gPortraitReady = false; gPortraitKey.clear(); }
 }
