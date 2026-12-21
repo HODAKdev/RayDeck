@@ -118,13 +118,54 @@ void DrawRating(int rating, float x, float y)
     }
 }
 
+// Padlock "s" wide, its whole shape (shackle top to body bottom) centered on c, soft edges: drawn
+// once into a texture (4 x 4 samples per pixel), mipmapped and scaled down
 void DrawLockIcon(Vector2 c, float s, Color col)
 {
-    // Shackle (the arch on top)
-    DrawRing(Vector2{ c.x, c.y - s * 0.1f }, s * 0.22f, s * 0.34f, 180.0f, 360.0f, 16, col);
-
-    // Body
-    DrawRectangleRounded(Rectangle{ c.x - s / 2.0f, c.y - s * 0.1f, s, s * 0.7f }, 0.25f, 6, col);
+    // Shape in units of s, centered: shackle top at -0.52, body bottom at +0.52
+    static Texture2D tex = [] {
+        const int S = 256;
+        const float span = 1.1f;                                   // Texture side in units of s
+        auto inside = [](float x, float y) {
+            // Body: x -0.5..0.5, y -0.18..0.52, corner radius 0.0875
+            float bx = fabsf(x) - (0.5f - 0.0875f), by = fabsf(y - 0.17f) - (0.35f - 0.0875f);
+            if (bx <= 0.0f && by <= 0.0f) return true;
+            if (bx <= 0.0875f && by <= 0.0f) return true;
+            if (by <= 0.0875f && bx <= 0.0f) return true;
+            if (bx > 0.0f && by > 0.0f && bx * bx + by * by <= 0.0875f * 0.0875f) return true;
+            // Shackle: the upper half of a ring around (0, -0.18), radii 0.22..0.34
+            if (y <= -0.18f)
+            {
+                float d = sqrtf(x * x + (y + 0.18f) * (y + 0.18f));
+                if (d >= 0.22f && d <= 0.34f) return true;
+            }
+            return false;
+        };
+        Image img = GenImageColor(S, S, Color{ 255, 255, 255, 0 });
+        Color* px = (Color*)img.data;
+        for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                int n = 0;
+                for (int sy = 0; sy < 4; sy++)
+                    for (int sx = 0; sx < 4; sx++)
+                    {
+                        float ux = ((x + (sx + 0.5f) / 4.0f) / S - 0.5f) * span;
+                        float uy = ((y + (sy + 0.5f) / 4.0f) / S - 0.5f) * span;
+                        if (inside(ux, uy)) n++;
+                    }
+                px[y * S + x].a = (unsigned char)(n * 255 / 16);
+            }
+        Texture2D t = LoadTextureFromImage(img);
+        UnloadImage(img);
+        GenTextureMipmaps(&t);
+        SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+        SetTextureWrap(t, TEXTURE_WRAP_CLAMP);
+        return t;
+    }();
+    float half = s * 1.1f / 2.0f;
+    DrawTexturePro(tex, Rectangle{ 0, 0, (float)tex.width, (float)tex.height },
+        Rectangle{ c.x - half, c.y - half, 2.0f * half, 2.0f * half }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
 void DrawGear(Vector2 c, float r, Color col)

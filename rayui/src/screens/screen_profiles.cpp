@@ -164,16 +164,19 @@ void DrawProfilesScreen(const App& app, const Frame& f)
         float   anim = app.profileAnim[i];
         float   r = PROFILE_RADIUS * (1.0f + 0.25f * anim);     // Highlighted tile is bigger
 
-        // Shadow
-        DrawCircle((int)c.x + 6, (int)c.y + 10, r, Fade(BLACK, 0.35f));
+        // Shadow: the same distance right and down (like the game tiles), soft edge
+        DrawSmoothDot(Vector2{ c.x + 6.0f, c.y + 6.0f }, r, Fade(BLACK, 0.35f));
 
         if (isAdd)
         {
             // Round tile with a plus sign
             float arm = r * 0.4f;
-            DrawCircle((int)c.x, (int)c.y, r, Fade(WHITE, 0.12f + 0.1f * anim));
-            DrawRectangleRounded(Rectangle{ c.x - arm, c.y - 4.0f, arm * 2.0f, 8.0f }, 0.5f, 6, WHITE);
-            DrawRectangleRounded(Rectangle{ c.x - 4.0f, c.y - arm, 8.0f, arm * 2.0f }, 0.5f, 6, WHITE);
+            // Solid (the shadow under it must not show through), soft edge; lighter when highlighted
+            Color fill = { (unsigned char)(50 + 26 * anim), (unsigned char)(46 + 26 * anim), (unsigned char)(56 + 28 * anim), 255 };
+            DrawSmoothDot(c, r, fill);
+            // The plus: two bars 8 px thick with round ends, soft edges, centered exactly on the circle
+            DrawSoftRoundedRect(Rectangle{ c.x - arm, c.y - 4.0f, arm * 2.0f, 8.0f }, 4.0f, WHITE);
+            DrawSoftRoundedRect(Rectangle{ c.x - 4.0f, c.y - arm, 8.0f, arm * 2.0f }, 4.0f, WHITE);
         }
         else DrawProfileAvatar(c, r, app.profiles[i]);
 
@@ -190,7 +193,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
         if (!isAdd && app.profiles[i].pinHash != 0)
         {
             Vector2 lockPos = { c.x + r * 0.72f, c.y + r * 0.72f };
-            DrawCircle((int)lockPos.x, (int)lockPos.y, 18, Fade(BLACK, 0.7f));
+            DrawSmoothDot(lockPos, 18.0f, Fade(BLACK, 0.7f));      // Same center as the lock (no rounding to whole px)
             DrawLockIcon(lockPos, 18.0f, WHITE);
         }
 

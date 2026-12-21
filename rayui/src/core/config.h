@@ -4,6 +4,10 @@
 // RayDeck configuration. Switches (1 / 0) come first, then sizes, then files.
 // ====================================================================================
 
+
+
+
+
 // ------------------------------------------------------------------------------------
 // Window
 // ------------------------------------------------------------------------------------
@@ -14,6 +18,10 @@
 #define SHOW_FPS        0       // 1 = small FPS counter in the top-left corner (debug), 0 = hidden
 #define DISABLE_MOUSE   1       // 1 = the mouse does nothing (no hover, clicks or wheel), 0 = mouse works
 
+
+
+
+
 // ------------------------------------------------------------------------------------
 // Startup screen
 // ------------------------------------------------------------------------------------
@@ -21,6 +29,10 @@
 #define STARTUP_SHADER  0       // 1 = shader animation (orbiting dots) behind the RayDeck title, 0 = only the title (no GPU load)
 #define STARTUP_LOGO    1       // 1 = pixel logo left of the RayDeck title, 0 = only the title, exactly as before
 #define STARTUP_LOGO_PATH "data/logo/raydeck_stack.png"
+
+
+
+
 
 // ------------------------------------------------------------------------------------
 // Look switches (main menu, top bar)
