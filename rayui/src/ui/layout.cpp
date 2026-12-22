@@ -65,21 +65,29 @@ Rectangle GetPinKeyRect(int index)
 
 Rectangle GetKbKeyRect(int row, int col)
 {
-    const float h = 60.0f, gap = 10.0f;
-    float y = 230.0f + row * (h + gap);
+    // Every row is 890 px wide (10 keys of 80 px + 9 gaps), so both sides of the keyboard are straight
+    const float w = 80.0f, h = 60.0f, gap = 10.0f, rowW = 10 * w + 9 * gap;
+    const float left = (SCREEN_W - rowW) / 2.0f;
+    const float y = 230.0f + row * (h + gap);
 
-    if (row == 4)       // Bottom row has four wide keys: SPACE, CLEAR, CANCEL, OK
+    if (row == 2)       // A - L: 9 keys, each a bit wider
     {
-        const float widths[4] = { 280.0f, 160.0f, 160.0f, 160.0f };
-        float x = SCREEN_W / 2.0f - (280.0f + 160.0f + 160.0f + 160.0f + 3 * gap) / 2.0f;
-        for (int c = 0; c < col; c++) x += widths[c] + gap;
-        return Rectangle{ x, y, widths[col], h };
+        const float wide = (rowW - 8 * gap) / 9.0f;             // 90 px
+        return Rectangle{ left + col * (wide + gap), y, wide, h };
     }
-
-    const float w = 80.0f;
-    int   n = kbCount[row];
-    float x = SCREEN_W / 2.0f - (n * w + (n - 1) * gap) / 2.0f + col * (w + gap);
-    return Rectangle{ x, y, w, h };
+    if (row == 3)       // SHIFT and DEL fill the sides, the letters are as wide as in the upper rows
+    {
+        const float side = (rowW - 7 * w - 8 * gap) / 2.0f;     // 125 px
+        if (col == 0) return Rectangle{ left, y, side, h };
+        return Rectangle{ left + side + gap + (col - 1) * (w + gap), y, col == 8 ? side : w, h };
+    }
+    if (row == 4)       // SPACE is as wide as 4 keys, CLEAR, CANCEL and OK as 2: their edges match the upper rows
+    {
+        const float two = 2 * w + gap, four = 4 * w + 3 * gap;  // 170 and 350 px
+        if (col == 0) return Rectangle{ left, y, four, h };
+        return Rectangle{ left + four + gap + (col - 1) * (two + gap), y, two, h };
+    }
+    return Rectangle{ left + col * (w + gap), y, w, h };
 }
 
 Vector2 GetGearCenter(void)
