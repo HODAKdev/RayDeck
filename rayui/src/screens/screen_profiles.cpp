@@ -90,7 +90,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     // Zoom animation: the highlighted tile grows, the others shrink back (all small while
     // the top bar has the focus)
     for (int i = 0; i < tileCount; i++)
-        app.profileAnim[i] += ((i == app.profileSel && app.statusFocus < 0 ? 1.0f : 0.0f) - app.profileAnim[i]) * 12.0f * f.dt;
+        app.profileAnim[i] += ((i == app.profileSel && app.statusFocus < 0 ? 1.0f : 0.0f) - app.profileAnim[i]) * (1.0f - expf(-12.0f * f.dt));   // Never past the target, even in a very long frame (start)
 
     // Top bar item: ENTER opens the quick panel on its row, ESC goes back to the profiles
     if (app.statusFocus >= 0)

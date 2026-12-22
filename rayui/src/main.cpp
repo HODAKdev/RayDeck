@@ -157,6 +157,9 @@ int main(void)
     ApplyDisplay(app.settings);   // Saved window size / fullscreen
     LibraryInit();
     SoundInit();             // UI sounds from data/sounds/<pack> (missing files stay silent)
+    BeginDrawing();          // A black picture first, so the window does not flash white when it appears
+    ClearBackground(BLACK);
+    EndDrawing();
     ClearWindowState(FLAG_WINDOW_HIDDEN);   // Show the window, already in its final size
 
     // ================================================================================
@@ -213,7 +216,18 @@ int main(void)
         SetNavRepeatEnabled(!app.settings.noNavRepeat);
 
         // --- Update timers -------------------------------------------------------------
-        if (app.fade > 0.0f) { app.fade -= f.dt * 3.0f;  if (app.fade < 0.0f)       app.fade = 0.0f; }
+        // Start of the program: the first frames are long (pictures still load), they would eat the whole
+        // fade. The screen stays black until 3 smooth frames in a row (1 second at most), then it fades in.
+        static int   smoothFrames = 0;
+        static float startWait = 0.0f;
+        if (smoothFrames < 3 && startWait < 1.0f)
+        {
+            smoothFrames = (f.dt > 0.0f && f.dt < 0.03f) ? smoothFrames + 1 : 0;
+            startWait += fminf(f.dt, 0.1f);
+            app.fade = 1.0f;
+        }
+        // One long frame (a screen that loads something) takes only a small step
+        else if (app.fade > 0.0f) app.fade = fmaxf(app.fade - fminf(f.dt, 1.0f / 30.0f) * 3.0f, 0.0f);
         if (app.toastTimer > 0.0f) { app.toastTimer -= f.dt;   if (app.toastTimer < 0.0f) app.toastTimer = 0.0f; }
         if (app.pinShake > 0.0f) { app.pinShake -= f.dt * 2.0f; if (app.pinShake < 0.0f)  app.pinShake = 0.0f; }
         if (app.disconnectTimer > 0.0f) { app.disconnectTimer -= f.dt; if (app.disconnectTimer < 0.0f) app.disconnectTimer = 0.0f; }
@@ -222,7 +236,7 @@ int main(void)
         // Smooth scrolling: the animated position chases the selected index
         // Parallax: the particles follow the tile row sideways (one tile = TILE_W + TILE_GAP px)
         float oldScroll = app.scroll;
-        app.scroll += (app.selected - app.scroll) * 10.0f * f.dt;
+        app.scroll += (app.selected - app.scroll) * (1.0f - expf(-10.0f * f.dt));     // Never past the target, even in a very long frame
         if (app.screen == SCREEN_MENU) ParticlesParallax((app.scroll - oldScroll) * (TILE_W + TILE_GAP), 0.0f);
 
         // Load the covers near the selection, free the far ones
