@@ -192,12 +192,29 @@ Rectangle HighlightRect(int item)
     return Rectangle{ roundf(r.x + r.width / 2.0f - w / 2.0f), top, w, HL_SIZE };
 }
 
+// Width of the visible digits of the widest time of the day, measured once per format (12 / 24 hour)
+float WidestClock(bool use24h)
+{
+    static float widest[2] = { 0.0f, 0.0f };
+    float& w = widest[use24h ? 1 : 0];
+    if (w > 0.0f) return w;
+    struct tm t = {};
+    for (t.tm_hour = 0; t.tm_hour < 24; t.tm_hour++)
+        for (t.tm_min = 0; t.tm_min < 60; t.tm_min++)
+        {
+            const char* text = FormatClock(&t, use24h);
+            w = fmaxf(w, UiMeasure(text, 28) - UiInkLeft(text, 28));
+        }
+    return w;
+}
+
 } // namespace
 
 int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
     // Clock block width: the wider of the clock and the date, and at least a full time
     struct tm tmInfo = GetLocalTime();
+    const float widestClock = WidestClock(app.settings.use24h);     // Before clockText: both use the same text buffers
     const char* clockText = FormatClock(&tmInfo, app.settings.use24h);
     int blockW = UiMeasure(clockText, 28);
     int fullW  = UiMeasure(app.settings.use24h ? "00:00" : "00:00 PM", 28);
@@ -232,7 +249,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     // gets wider or narrower, like on phones)
     float x = roundf(clockInk - HL_PAD_X) + 1.0f - TOPBAR_SLOT_GAP;         // Right edge of the first slot
 #else
-    float x = (float)(clockRight - blockW - 26);         // Fixed: room for the widest time
+    // Fixed: the same gap, but from the widest time of the day, so the icons never move with the time
+    float x = roundf(clockRight - widestClock - HL_PAD_X) + 1.0f - TOPBAR_SLOT_GAP;
 #endif
     float left = (float)(clockRight - blockW);
     auto place = [&](int item, float w, float ih)
