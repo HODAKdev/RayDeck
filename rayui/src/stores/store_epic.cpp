@@ -8,8 +8,9 @@
 //   in cache/covers/epic_catalog.txt, so only new games are looked up.
 
 #include "stores/store.h"
-#include "util/json.h"
 #include "platform/platform.h"
+
+#include "json/json.hpp"
 
 #include <atomic>
 #include <ctype.h>
@@ -24,6 +25,30 @@
 namespace fs = std::filesystem;
 
 namespace {
+
+using Json = nlohmann::json;
+
+// Safe reading of the store answers: the library throws an exception (or worse) when a value is
+// missing or has another type, these give null / the default instead
+const Json& At(const Json& j, const char* key)
+{
+    static const Json null;
+    auto it = j.find(key);              // end() also when j is not an object
+    return it != j.end() ? *it : null;
+}
+
+std::string Str(const Json& j, const char* key, const char* def = "")
+{
+    const Json& v = At(j, key);
+    return v.is_string() ? v.get<std::string>() : std::string(def);
+}
+
+double Num(const Json& j, const char* key)
+{
+    const Json& v = At(j, key);
+    if (v.is_string()) return atof(v.get_ref<const std::string&>().c_str());
+    return v.is_number() ? v.get<double>() : 0.0;
+}
 
 // Client of the Epic Games Launcher (the same public id the open-source launchers use)
 const char* kBasicAuth   = "Basic MzRhMDJjZjhmNDQxNGUyOWIxNTkyMTg3NmRhMzZmOWE6ZGFhZmJjY2M3Mzc3NDUwMzlkZmZlNTNkOTRmYzc2Y2Y=";
@@ -71,12 +96,13 @@ bool FindAuthCode(const std::string& text, std::string& code)
 }
 
 // HTTP + JSON. Returns the HTTP status (0 = network error, -1 = not JSON)
-int RequestJson(const char* method, const std::string& url, const std::string& headers, const std::string& body, JsonValue& json)
+int RequestJson(const char* method, const std::string& url, const std::string& headers, const std::string& body, Json& json)
 {
     std::vector<unsigned char> resp;
     int status = 0;
     if (!HttpRequest(method, url, headers, body, resp, status)) return 0;
-    if (!JsonParse(std::string(resp.begin(), resp.end()), json)) return status == 200 ? -1 : status;
+    json = Json::parse(resp, nullptr, false);        // No exceptions: "discarded" when it is not JSON
+    if (json.is_discarded()) return status == 200 ? -1 : status;
     return status;
 }
 
@@ -122,12 +148,12 @@ public:
         if (typedCode) body = "grant_type=authorization_code&code=" + code + "&token_type=eg1";
         else           body = "grant_type=refresh_token&refresh_token=" + UrlEncode(value) + "&token_type=eg1";
 
-        JsonValue token;
+        Json token;
         int status = RequestJson("POST", kTokenUrl,
             std::string("Authorization: ") + kBasicAuth + "\r\nContent-Type: application/x-www-form-urlencoded\r\n" + kUserAgent,
             body, token);
         if (status == 0) { res.error = "Cannot reach Epic Games. Check the internet connection"; return res; }
-        if (status != 200 || token.Str("access_token").empty())
+        if (status != 200 || Str(token, "access_token").empty())
         {
             res.errorField = 0;
             res.error = typedCode ? "Epic did not accept the code. It works only once and only for a few minutes, get a new one"
@@ -135,11 +161,11 @@ public:
             return res;
         }
 
-        std::string auth = "Authorization: bearer " + token.Str("access_token") + "\r\n" + kUserAgent;
-        std::string accountId = token.Str("account_id");
-        res.displayName = token.Str("displayName", "Epic account");
+        std::string auth = "Authorization: bearer " + Str(token, "access_token") + "\r\n" + kUserAgent;
+        std::string accountId = Str(token, "account_id");
+        res.displayName = Str(token, "displayName", "Epic account");
         res.newValues = true;
-        res.values[0] = token.Str("refresh_token");          // Saved instead of the one-time code
+        res.values[0] = Str(token, "refresh_token");          // Saved instead of the one-time code
 
         // --- Owned items (paged) ---
         struct Owned { std::string ns, catalogId, appName; };
@@ -147,25 +173,24 @@ public:
         std::string cursor;
         for (int page = 0; page < 100; page++)
         {
-            JsonValue lib;
+            Json lib;
             std::string url = kLibraryUrl;
             if (!cursor.empty()) url += "&cursor=" + UrlEncode(cursor);
             status = RequestJson("GET", url, auth, "", lib);
             if (status != 200) { res.error = "Epic library error " + std::to_string(status) + ", try again later"; return res; }
 
-            const JsonValue* records = lib.Get("records");
-            if (records && records->type == JsonValue::Array)
-                for (const JsonValue& r : records->items)
+            const Json& records = At(lib, "records");
+            if (records.is_array())
+                for (const Json& r : records)
                 {
-                    Owned o{ r.Str("namespace"), r.Str("catalogItemId"), r.Str("appName") };
+                    Owned o{ Str(r, "namespace"), Str(r, "catalogItemId"), Str(r, "appName") };
                     // "ue" = Unreal Engine marketplace assets, not games
                     if (o.ns.empty() || o.catalogId.empty() || o.appName.empty() || o.ns == "ue") continue;
-                    if (r.Str("sandboxType") == "PRIVATE") continue;
+                    if (Str(r, "sandboxType") == "PRIVATE") continue;
                     owned.push_back(o);
                 }
 
-            const JsonValue* meta = lib.Get("responseMetadata");
-            cursor = meta ? meta->Str("nextCursor") : "";
+            cursor = Str(At(lib, "responseMetadata"), "nextCursor");
             if (cursor.empty()) break;
         }
 
@@ -205,10 +230,10 @@ public:
 
         // --- Play time (seconds per app name) + installed games ---
         std::map<std::string, double> playtime;
-        JsonValue times;
+        Json times;
         if (!accountId.empty() && RequestJson("GET", kPlaytimeUrl + accountId + "/all", auth, "", times) == 200 &&
-            times.type == JsonValue::Array)
-            for (const JsonValue& t : times.items) playtime[t.Str("artifactId")] += t.Num("totalTime");
+            times.is_array())
+            for (const Json& t : times) playtime[Str(t, "artifactId")] += Num(t, "totalTime");
 
         std::set<std::string> installed = FindInstalledGames();
 
@@ -284,19 +309,20 @@ private:
     // One catalog lookup. Returns false on a network error.
     static bool LookUp(const std::string& ns, const std::string& catalogId, const std::string& auth, CatalogInfo& info)
     {
-        JsonValue json;
+        Json json;
         int status = RequestJson("GET", std::string(kCatalogUrl) + UrlEncode(ns) + "/bulk/items?id=" + UrlEncode(catalogId) +
             "&includeDLCDetails=true&includeMainGameDetails=true&country=US&locale=en-US", auth, "", json);
         if (status != 200) return false;            // Asked again next sync; meanwhile listed under its app name
-        if (json.type != JsonValue::Object || json.items.empty()) { info.game = false; info.described = true; return true; }   // Not in the catalog
+        if (!json.is_object() || json.empty()) { info.game = false; info.described = true; return true; }   // Not in the catalog
 
-        const JsonValue& item = json.items[0];
-        info.title = item.Str("title");
+        auto found = json.find(catalogId);
+        const Json& item = found != json.end() ? *found : *json.begin();
+        info.title = Str(item, "title");
         // "description" is often only the title again: then the start of "longDescription"
-        info.description = StorePlainText(item.Str("description"));
+        info.description = StorePlainText(Str(item, "description"));
         if (info.description.size() < 20 || SameText(info.description, info.title))
         {
-            info.description = StorePlainText(item.Str("longDescription"));
+            info.description = StorePlainText(Str(item, "longDescription"));
             if (SameText(info.description, info.title)) info.description.clear();
             if (info.description.size() > 400)          // A few lines in the menu: whole sentences up to 400 characters
             {
@@ -305,28 +331,28 @@ private:
             }
         }
         info.described = true;
-        if (item.Get("mainGameItem")) info.game = false;               // DLC of another game
+        if (item.contains("mainGameItem")) info.game = false;               // DLC of another game
 
-        const JsonValue* cats = item.Get("categories");
-        if (cats && cats->type == JsonValue::Array)
-            for (const JsonValue& c : cats->items)
+        const Json& cats = At(item, "categories");
+        if (cats.is_array())
+            for (const Json& c : cats)
             {
-                std::string path = c.Str("path");
+                std::string path = Str(c, "path");
                 if (path == "addons" || path.rfind("addons/", 0) == 0 || path == "digitalextras") info.game = false;
             }
 
         // Best image of each shape
-        const JsonValue* images = item.Get("keyImages");
-        if (images && images->type == JsonValue::Array)
+        const Json& images = At(item, "keyImages");
+        if (images.is_array())
         {
             static const char* tall[] = { "DieselGameBoxTall", "OfferImageTall", "Thumbnail" };
             static const char* wide[] = { "DieselGameBox", "OfferImageWide", "DieselGameBoxWide" };
             for (const char* type : tall)
-                for (const JsonValue& im : images->items)
-                    if (info.tallUrl.empty() && im.Str("type") == type && im.Num("height") >= im.Num("width")) info.tallUrl = im.Str("url");
+                for (const Json& im : images)
+                    if (info.tallUrl.empty() && Str(im, "type") == type && Num(im, "height") >= Num(im, "width")) info.tallUrl = Str(im, "url");
             for (const char* type : wide)
-                for (const JsonValue& im : images->items)
-                    if (info.wideUrl.empty() && im.Str("type") == type && im.Num("width") > im.Num("height")) info.wideUrl = im.Str("url");
+                for (const Json& im : images)
+                    if (info.wideUrl.empty() && Str(im, "type") == type && Num(im, "width") > Num(im, "height")) info.wideUrl = Str(im, "url");
         }
         return true;
     }
@@ -413,11 +439,10 @@ private:
             if (it->path().extension() != ".item") continue;
             std::ifstream f(it->path(), std::ios::binary);
             std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-            JsonValue json;
-            if (!JsonParse(text, json)) continue;
-            const JsonValue* incomplete = json.Get("bIsIncompleteInstall");
-            if (incomplete && incomplete->boolean) continue;
-            std::string name = json.Str("AppName");
+            Json json = Json::parse(text, nullptr, false);
+            if (json.is_discarded()) continue;
+            if (At(json, "bIsIncompleteInstall") == true) continue;
+            std::string name = Str(json, "AppName");
             if (!name.empty()) names.insert(name);
         }
         return names;

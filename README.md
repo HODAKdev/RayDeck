@@ -115,7 +115,7 @@ the Windows-only code is kept in `rayui/src/platform/`, so other systems can be 
 2. Build **x64** (Debug or Release).
 3. Run it from Visual Studio. The working directory is `rayui/`, where the `data` folder is.
 
-raylib headers and libraries are in `rayui/include` and `rayui/lib`. `raylib.dll` is copied next
+raylib, spdlog and nlohmann/json headers are in `rayui/include`, the raylib library is in `rayui/lib`. `raylib.dll` is copied next
 to the exe after each build.
 
 ## Project structure
@@ -124,13 +124,13 @@ to the exe after each build.
 rayui/
   data/           fonts, sounds, icons, avatars, licenses.txt
   src/
-    core/         app state, settings, saving and loading
+    core/         app state, settings, saving and loading, log
     screens/      one file per screen (profiles, menu, settings, ...)
     stores/       game stores (Steam, Epic Games) and the merged library
     ui/           drawing helpers, layout, on-screen keyboard, hints, display
     audio/        UI sounds
     platform/     Windows-only code (HTTP, images, power, system info)
-    util/         JSON and time helpers
+    util/         time helpers
 logo/             RayDeck logo
 screenshot/       screenshots for this README
 ```

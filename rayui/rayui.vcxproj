@@ -143,6 +143,9 @@
   <ItemGroup>
     <ClCompile Include="src\audio\sound.cpp" />
     <ClCompile Include="src\core\app.cpp" />
+    <ClCompile Include="src\core\log.cpp">
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="src\core\storage.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\platform\platform_win.cpp" />
@@ -173,12 +176,12 @@
     <ClCompile Include="src\ui\layout.cpp" />
     <ClCompile Include="src\ui\topbar.cpp" />
     <ClCompile Include="src\ui\ui.cpp" />
-    <ClCompile Include="src\util\json.cpp" />
     <ClCompile Include="src\util\timeutil.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\audio\sound.h" />
     <ClInclude Include="src\core\app.h" />
+    <ClInclude Include="src\core\log.h" />
     <ClInclude Include="src\core\config.h" />
     <ClInclude Include="src\core\storage.h" />
     <ClInclude Include="src\core\types.h" />
@@ -192,7 +195,6 @@
     <ClInclude Include="src\ui\layout.h" />
     <ClInclude Include="src\ui\topbar.h" />
     <ClInclude Include="src\ui\ui.h" />
-    <ClInclude Include="src\util\json.h" />
     <ClInclude Include="src\util\timeutil.h" />
   </ItemGroup>
   <ItemGroup>

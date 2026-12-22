@@ -33,6 +33,9 @@
     <ClCompile Include="src\core\app.cpp">
       <Filter>src\core</Filter>
     </ClCompile>
+    <ClCompile Include="src\core\log.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
     <ClCompile Include="src\core\storage.cpp">
       <Filter>src\core</Filter>
     </ClCompile>
@@ -123,9 +126,6 @@
     <ClCompile Include="src\ui\ui.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
-    <ClCompile Include="src\util\json.cpp">
-      <Filter>src\util</Filter>
-    </ClCompile>
     <ClCompile Include="src\util\timeutil.cpp">
       <Filter>src\util</Filter>
     </ClCompile>
@@ -135,6 +135,9 @@
       <Filter>src\audio</Filter>
     </ClInclude>
     <ClInclude Include="src\core\app.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\log.h">
       <Filter>src\core</Filter>
     </ClInclude>
     <ClInclude Include="src\core\config.h">
@@ -175,9 +178,6 @@
     </ClInclude>
     <ClInclude Include="src\ui\ui.h">
       <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="src\util\json.h">
-      <Filter>src\util</Filter>
     </ClInclude>
     <ClInclude Include="src\util\timeutil.h">
       <Filter>src\util</Filter>

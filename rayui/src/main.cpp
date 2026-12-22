@@ -76,6 +76,7 @@
 //   core/      config.h          constants (screen size, limits, file paths, font)
 //              types.h           data types (Game, Theme, Profile, Settings, TextInput, ScreenState, ...)
 //              app.h/.cpp        App state struct + login / save / create profile
+//              log.h/.cpp        console log (spdlog)
 //              storage.h/.cpp    settings and profiles saving/loading, PIN hashing
 //   ui/        ui.h/.cpp         font + drawing helpers (text, stars, gear, avatar, background, covers, toast)
 //              layout.h/.cpp     positions/rectangles of tiles, buttons and keys
@@ -88,11 +89,11 @@
 //   audio/     sound.h/.cpp      UI sounds (data/sounds/<pack>)
 //   platform/  platform.h        OS services: HTTP, image decoding, encryption, battery, URLs
 //              platform_win.cpp  Windows implementation of platform.h
-//   util/      json.h/.cpp       small JSON reader for the store APIs
-//              timeutil.h/.cpp   clock, date and play time formatting
+//   util/      timeutil.h/.cpp   clock, date and play time formatting
 
 #include "raylib.h"
 #include "core/app.h"
+#include "core/log.h"
 #include "stores/library.h"
 #include "audio/sound.h"
 #include "platform/platform.h"
@@ -125,6 +126,16 @@ static void BuildVisibleList(App& app, Frame& f)
 
 int main(void)
 {
+    // --- Log: every message of raylib goes through spdlog, the level name is colored ------
+    LogInit("%H:%M:%S  %^%-8l%$  %v");      // Style: 22:05:01  info      TEXTURE: ...
+    LogSetColor(LOG_DEBUG,   LOGC_CYAN);
+    LogSetColor(LOG_INFO,    LOGC_GREEN);
+    LogSetColor(LOG_WARNING, LOGC_YELLOW);
+    LogSetColor(LOG_ERROR,   LOGC_RED);
+    LogSetColor(LOG_FATAL,   LOGC_PURPLE);
+    SetTraceLogCallback(LogRaylib);
+    TraceLog(LOG_INFO, "%s %s", WINDOW_NAME, APP_VERSION);
+
     // Window flags (must be set BEFORE the window is created):
     //  - 4x MSAA antialiasing
     //  - Hidden until the saved size is applied (no small window flashing first)

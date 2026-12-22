@@ -2,8 +2,9 @@
 // No password is needed; the profile's "Game details" must be public.
 
 #include "stores/store.h"
-#include "util/json.h"
 #include "platform/platform.h"
+
+#include "json/json.hpp"
 
 #include <ctype.h>
 #include <filesystem>
@@ -11,11 +12,36 @@
 #include <mutex>
 #include <set>
 #include <sstream>
+#include <stdlib.h>
 #include <string.h>
 
 namespace fs = std::filesystem;
 
 namespace {
+
+using Json = nlohmann::json;
+
+// Safe reading of the store answers: the library throws an exception (or worse) when a value is
+// missing or has another type, these give null / the default instead
+const Json& At(const Json& j, const char* key)
+{
+    static const Json null;
+    auto it = j.find(key);              // end() also when j is not an object
+    return it != j.end() ? *it : null;
+}
+
+std::string Str(const Json& j, const char* key, const char* def = "")
+{
+    const Json& v = At(j, key);
+    return v.is_string() ? v.get<std::string>() : std::string(def);
+}
+
+double Num(const Json& j, const char* key)
+{
+    const Json& v = At(j, key);
+    if (v.is_string()) return atof(v.get_ref<const std::string&>().c_str());
+    return v.is_number() ? v.get<double>() : 0.0;
+}
 
 std::string Trim(const std::string& s)
 {
@@ -46,13 +72,14 @@ bool ReadFile(const fs::path& path, std::vector<unsigned char>& data)
 }
 
 // GET + JSON parse. Returns the HTTP status (0 = network error, -1 = not JSON).
-int GetJson(const std::string& url, JsonValue& json)
+int GetJson(const std::string& url, Json& json)
 {
     std::vector<unsigned char> body;
     int status = 0;
     if (!HttpGet(url, body, status)) return 0;
     if (status != 200) return status;
-    if (!JsonParse(std::string(body.begin(), body.end()), json)) return -1;
+    json = Json::parse(body, nullptr, false);        // No exceptions: "discarded" when it is not JSON
+    if (json.is_discarded()) return -1;
     return 200;
 }
 
@@ -87,16 +114,16 @@ public:
         if (!ResolveSteamId(Trim(account.values[0]), key, steamId, res)) return res;
 
         // --- Owned games ---
-        JsonValue json;
+        Json json;
         int status = GetJson(std::string(kApi) + "/IPlayerService/GetOwnedGames/v1/?key=" + UrlEncode(key) +
             "&steamid=" + steamId + "&include_appinfo=1&include_played_free_games=1&format=json", json);
         if (!CheckStatus(status, res)) return res;
 
-        const JsonValue* response = json.Get("response");
-        const JsonValue* games = response ? response->Get("games") : nullptr;
-        if (!games)
+        const Json& response = At(json, "response");
+        const Json& games = At(response, "games");
+        if (games.is_null())
         {
-            if (response && response->Get("game_count")) { res.ok = true; }     // Really 0 games
+            if (response.contains("game_count")) { res.ok = true; }     // Really 0 games
             else
             {
                 res.error = "Game list is private. Steam > Profile > Privacy: set Game details to Public";
@@ -107,15 +134,15 @@ public:
 
         std::set<std::string> installed = FindInstalledGames();
 
-        if (games && games->type == JsonValue::Array)
+        if (games.is_array())
         {
-            for (const JsonValue& g : games->items)
+            for (const Json& g : games)
             {
                 StoreGameInfo info;
-                info.id = std::to_string((long long)g.Num("appid"));
-                info.title = g.Str("name");
-                info.playSeconds = (float)(g.Num("playtime_forever") * 60.0);
-                info.lastPlayed = (long long)g.Num("rtime_last_played");
+                info.id = std::to_string((long long)Num(g, "appid"));
+                info.title = Str(g, "name");
+                info.playSeconds = (float)(Num(g, "playtime_forever") * 60.0);
+                info.lastPlayed = (long long)Num(g, "rtime_last_played");
                 info.installed = installed.count(info.id) > 0;
                 if (info.title.empty()) info.title = "App " + info.id;
                 res.games.push_back(info);
@@ -124,14 +151,13 @@ public:
 
         // --- Account name (optional) ---
         res.displayName = steamId;
-        JsonValue players;
+        Json players;
         if (GetJson(std::string(kApi) + "/ISteamUser/GetPlayerSummaries/v2/?key=" + UrlEncode(key) + "&steamids=" + steamId, players) == 200)
         {
-            const JsonValue* r = players.Get("response");
-            const JsonValue* list = r ? r->Get("players") : nullptr;
-            if (list && list->type == JsonValue::Array && !list->items.empty())
+            const Json& list = At(At(players, "response"), "players");
+            if (list.is_array() && !list.empty())
             {
-                std::string name = list->items[0].Str("personaname");
+                std::string name = Str(list[0], "personaname");
                 if (!name.empty()) res.displayName = name;
             }
         }
@@ -172,13 +198,12 @@ public:
     // Short description from the store page (plain text: tags removed, entities decoded)
     FetchResult FetchSummary(const std::string& id, std::string& text) override
     {
-        JsonValue json;
+        Json json;
         int status = GetJson("https://store.steampowered.com/api/appdetails?appids=" + id + "&filters=basic&l=english", json);
         if (status == 0 || status == 429 || status >= 500) return FETCH_ERROR;
-        const JsonValue* app  = json.Get(id.c_str());
-        const JsonValue* data = app ? app->Get("data") : nullptr;
-        if (!data) return status == 200 ? FETCH_NOT_FOUND : FETCH_ERROR;
-        text = StorePlainText(data->Str("short_description"));
+        const Json& data = At(At(json, id.c_str()), "data");
+        if (data.is_null()) return status == 200 ? FETCH_NOT_FOUND : FETCH_ERROR;
+        text = StorePlainText(Str(data, "short_description"));
         return text.empty() ? FETCH_NOT_FOUND : FETCH_OK;
     }
 
@@ -233,13 +258,13 @@ private:
         for (char c : input) if (!isdigit((unsigned char)c)) digits = false;
         if (digits) { steamId = input; return true; }
 
-        JsonValue json;
+        Json json;
         int status = GetJson(std::string(kApi) + "/ISteamUser/ResolveVanityURL/v1/?key=" + UrlEncode(key) +
             "&vanityurl=" + UrlEncode(input), json);
         if (!CheckStatus(status, res)) return false;
 
-        const JsonValue* r = json.Get("response");
-        if (r && (int)r->Num("success") == 1) { steamId = r->Str("steamid"); return !steamId.empty(); }
+        const Json& r = At(json, "response");
+        if ((int)Num(r, "success") == 1) { steamId = Str(r, "steamid"); return !steamId.empty(); }
 
         res.error = "Steam profile \"" + input + "\" was not found";
         res.errorField = 0;
