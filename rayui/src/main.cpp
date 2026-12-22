@@ -225,6 +225,7 @@ int main(void)
         UpdateInputDevice();     // Keyboard or gamepad icons in the hints
         SetParallaxEnabled(!app.settings.noParallax);
         SetNavRepeatEnabled(!app.settings.noNavRepeat);
+        SetBottomHintsVisible(!app.settings.hideHints, f.dt);
 
         // --- Update timers -------------------------------------------------------------
         // Start of the program: the first frames are long (pictures still load), they would eat the whole

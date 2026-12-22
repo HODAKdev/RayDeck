@@ -232,8 +232,20 @@ void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color
     DrawPieces(pieces, centerX - PiecesWidth(pieces, fontSize) / 2.0f, y + fontSize * 0.55f, fontSize, color);
 }
 
+// 0 = hidden .. 1 = shown (Settings > Controls > Button hints); -1 = not set yet
+static float gHintsShown = -1.0f;
+
+void SetBottomHintsVisible(bool on, float dt)
+{
+    float target = on ? 1.0f : 0.0f;
+    if (gHintsShown < 0.0f) gHintsShown = target;           // Program start: no fade
+    gHintsShown += (target - gHintsShown) * (1.0f - expf(-14.0f * dt));
+    if (fabsf(target - gHintsShown) < 0.01f) gHintsShown = target;
+}
+
 void DrawBottomHints(const char* text, float alpha)
 {
+    if (gHintsShown >= 0.0f) alpha *= gHintsShown;
     if (alpha <= 0.0f) return;
 
     // Dark strip at the bottom: from transparent to slightly black

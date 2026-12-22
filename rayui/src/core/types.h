@@ -116,6 +116,7 @@ typedef struct {
     bool         wideTiles;     // true = 16:9 game tiles in the main menu (wide store art), false = portrait covers
     bool         hideInfoCards; // Main menu: no cards (your time, status, favorite, count) under the buttons
     unsigned char lastProfile;  // Profile used last: highlighted on "Who's playing?" at the next start
+    bool         hideHints;     // true = no button hints and no dark strip behind them at the bottom of the screens
 } Settings;
 
 // Which screen is currently shown

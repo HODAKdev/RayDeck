@@ -26,7 +26,7 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 static int OptionOf(int i)
 {
     // Display order of the options (13 = game tiles, 14 = info cards, added later, sit under the background)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 6, 7, 8, 9, 10, 11, 12 };
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 6, 7, 8, 9, 10, 11, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -243,6 +243,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         case 14:     // Info cards under the buttons in the main menu: on / off
             app.settings.hideInfoCards = !app.settings.hideInfoCards;
             break;
+
+        case 15:     // Button hints and the dark strip at the bottom of the screens: on / off
+            app.settings.hideHints = !app.settings.hideHints;
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -373,6 +377,11 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(label, sizeof(label), "Info cards");
             snprintf(sub, sizeof(sub), "Play time, status and favorite under the game in the main menu");
             value[0] = 0; toggle = app.settings.hideInfoCards ? 0 : 1;
+            break;
+        case 15:
+            snprintf(label, sizeof(label), "Button hints");
+            snprintf(sub, sizeof(sub), "Keys and buttons with a dark strip at the bottom of the screens");
+            value[0] = 0; toggle = app.settings.hideHints ? 0 : 1;
             break;
         default:
         if (i == SysInfoRow())

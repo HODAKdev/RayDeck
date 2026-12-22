@@ -47,6 +47,7 @@ void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color 
 void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color);
 // Same hints in the bottom-right corner over a dark strip (black fading up into the picture)
 void DrawBottomHints(const char* text, float alpha = 1.0f);
+void SetBottomHintsVisible(bool on, float dt);     // Every frame: Settings > Controls > Button hints (fades in and out)
 void UpdateInputDevice(void);      // Every frame: notices whether keyboard or gamepad is used
 bool GamepadUsed(void);
 
