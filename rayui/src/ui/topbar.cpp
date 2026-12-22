@@ -278,9 +278,37 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     const Color ink = TOPBAR_SELECT_STYLE == 1 ? WHITE : Color{ 20, 20, 40, 255 };
     // TOPBAR_DEBUG_HIGHLIGHT: all of them highlighted at once (no glow), to check the spacing
     auto isFocus = [&](int item) { return TOPBAR_DEBUG_HIGHLIGHT ? true : item == focus; };
+    // TOPBAR_SLIDE (style 2): no jump and no movement: the white circle, its ring and the name under it
+    // fade out on the item that is left and fade in on the new one, in place (each item has its own fade)
+    const bool slide = TOPBAR_SELECT_STYLE == 2 && TOPBAR_SLIDE && !TOPBAR_DEBUG_HIGHLIGHT;
+    static float fadeIn[STATUS_COUNT] = { 0 };               // 0 = not focused .. 1 = fully focused, per item
+    {
+        float k = 1.0f - expf(-GetFrameTime() * 18.0f);
+        for (int i = 0; i < STATUS_COUNT; i++)
+        {
+            bool on = slide && i == focus && gShown[i] && i != STATUS_CLOCK;
+            fadeIn[i] += ((on ? 1.0f : 0.0f) - fadeIn[i]) * k;
+            if (!gShown[i]) fadeIn[i] = 0.0f;
+        }
+    }
+    static Texture2D disc = SoftCircleTexture(0.0f);
+    static Texture2D ringTex = SoftCircleTexture((HL_SIZE / 2.0f + 4.0f) / (HL_SIZE / 2.0f + 6.0f));
+    if (slide)
+    {
+        float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
+        for (int i = 0; i < STATUS_COUNT; i++)
+        {
+            if (fadeIn[i] < 0.01f || i == STATUS_CLOCK) continue;
+            Rectangle hr = HighlightRect(i);
+            Vector2   c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
+            DrawSoftCircle(disc, c, HL_SIZE / 2.0f, Fade(WHITE, fadeIn[i]));
+            DrawSoftCircle(ringTex, c, HL_SIZE / 2.0f + 6.0f, Fade(WHITE, (0.45f + 0.4f * pulse) * fadeIn[i]));
+        }
+    }
     for (int i = 0; i < STATUS_COUNT; i++)
     {
         if (!gShown[i] || !isFocus(i)) continue;
+        if (slide && i != STATUS_CLOCK) continue;           // Drawn above (sliding)
         float     pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
         Rectangle hr = HighlightRect(i);
         if (TOPBAR_SELECT_STYLE == 1)
@@ -316,7 +344,14 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     // Dim when there is no network / the sounds are off; dark on the white pill
     auto tint = [&](int item, bool on, Color normal) -> Color
     {
-        Color c = isFocus(item) ? ink : normal;
+        // How much the white circle is under the item (sliding: partly while it passes)
+        float k = isFocus(item) ? 1.0f : 0.0f;
+        if (slide && item != STATUS_CLOCK)
+        {
+            k = fadeIn[item];
+        }
+        Color c = { (unsigned char)(normal.r + (ink.r - normal.r) * k), (unsigned char)(normal.g + (ink.g - normal.g) * k),
+                    (unsigned char)(normal.b + (ink.b - normal.b) * k), (unsigned char)(normal.a + (ink.a - normal.a) * k) };
         return on ? c : Fade(c, 0.3f);
     };
 
@@ -382,15 +417,18 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     }
 
 #if TOPBAR_SELECT_LABEL
-    // Name of the focused item under its highlight (and its ring), centered
-    if (focus >= 0 && focus < STATUS_COUNT && gShown[focus])
+    // Name of the focused item under its highlight (and its ring), centered; with the fade every
+    // item's name fades with its circle (the old one out, the new one in)
+    for (int i = 0; i < STATUS_COUNT; i++)
     {
+        float a = (slide && i != STATUS_CLOCK) ? fadeIn[i] : (i == focus ? 1.0f : 0.0f);
+        if (!gShown[i] || a < 0.01f) continue;
         static const char* kNames[STATUS_COUNT] = { "Profile", "Volume", "Wi-Fi", "Battery", "Time" };
-        const char* name = (focus == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : kNames[focus];
-        if (focus == STATUS_PROFILE) name = profile->name;
-        Rectangle hr = HighlightRect(focus);
+        const char* name = (i == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : kNames[i];
+        if (i == STATUS_PROFILE && profile) name = profile->name;
+        Rectangle hr = HighlightRect(i);
         int w = UiMeasure(name, 16);
-        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? 6 : 0) + 3), 16, Fade(WHITE, 0.85f));
+        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? 6 : 0) + 3), 16, Fade(WHITE, 0.85f * a));
     }
 #endif
     return (int)left;

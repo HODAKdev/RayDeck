@@ -25,7 +25,7 @@
 // ------------------------------------------------------------------------------------
 // Startup screen
 // ------------------------------------------------------------------------------------
-#define STARTUP_SCREEN  1       // 1 = "RayDeck" title before the profile select, 0 = start straight in the profile select
+#define STARTUP_SCREEN  0       // 1 = "RayDeck" title before the profile select, 0 = start straight in the profile select
 #define STARTUP_SHADER  0       // 1 = shader animation (orbiting dots) behind the RayDeck title, 0 = only the title (no GPU load)
 #define STARTUP_LOGO    1       // 1 = pixel logo left of the RayDeck title, 0 = only the title, exactly as before
 #define STARTUP_LOGO_PATH "data/logo/raydeck_stack.png"
@@ -73,6 +73,7 @@
 #define TOPBAR_SELECT_STYLE 2    // Top bar highlight: 0 = white pill with dark ink + glow, 1 = see-through light square,
                                  // 2 = white circle with dark ink + a thin ring around it
 #define TOPBAR_SELECT_LABEL 1    // 1 = name of the focused top bar item under it ("Volume", "Wi-Fi", ...)
+#define TOPBAR_SLIDE    1        // 1 = the white circle fades out / in in place between the top bar icons (style 2), 0 = it jumps
 #define HERO_PLAY_ICON 0         // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
 #define TOPBAR_CLOCK_SELECT 0    // 1 = the clock can be focused / clicked too (opens the date and time panel)
 #define TOPBAR_DEBUG_HIGHLIGHT 0 // 1 = all top bar items highlighted at once (to check the spacing), 0 = normal

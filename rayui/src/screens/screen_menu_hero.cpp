@@ -420,6 +420,24 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // ----- Top bar --------------------------------------------------------
 
+    // Focused tab (TAB_FOCUS_STYLE 1): the line under its letters fades out on the tab that is left
+    // and fades in under the new one, in place (each tab has its own fade)
+    if (TAB_FOCUS_STYLE == 1)
+    {
+        static float lineA[FILTER_COUNT] = { 0 };
+        float k = 1.0f - expf(-f.dt * 18.0f);
+        float y = roundf(TOPBAR_CY + UiCapHeight(22) / 2.0f + 12.0f);     // 12 px below the letters
+        float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
+        for (int t = 0; t < FILTER_COUNT; t++)
+        {
+            lineA[t] += ((t == app.tabFocus ? 1.0f : 0.0f) - lineA[t]) * k;
+            if (lineA[t] < 0.01f) continue;
+            Rectangle tr = GetMenuTabRect(t);
+            float l = roundf(tr.x + UiInkLeft(kMenuTabs[t], 22)), r = roundf(tr.x + UiMeasure(kMenuTabs[t], 22));
+            DrawSoftRoundedRect(Rectangle{ l, y, r - l, 3.0f }, 1.5f, Fade(WHITE, (0.6f + 0.4f * pulse) * lineA[t]));
+        }
+    }
+
     // Category tabs: the active one is white, the others dimmed
     for (int t = 0; t < FILTER_COUNT; t++)
     {
@@ -432,15 +450,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
             DrawTopBarFocusBox(TabFocusRect(t), f.time);
             col = Color{ 20, 20, 40, 255 };
         }
-        else if (focused)
-        {
-            // Line under the visible letters, 12 px below them, 3 px thick with round ends
-            float inkL = roundf(tr.x + UiInkLeft(kMenuTabs[t], 22)), inkR = roundf(tr.x + UiMeasure(kMenuTabs[t], 22));
-            float y = roundf(TOPBAR_CY + UiCapHeight(22) / 2.0f + 12.0f);
-            float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-            DrawRectangleRounded(Rectangle{ inkL, y, inkR - inkL, 3.0f }, 1.0f, 8, Fade(WHITE, 0.6f + 0.4f * pulse));
-            col = WHITE;
-        }
+        else if (focused) col = WHITE;                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)
         if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
         else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
 #if TAB_UNDERLINE
