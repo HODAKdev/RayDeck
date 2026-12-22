@@ -27,7 +27,7 @@ std::string KeyboardIcon(const std::string& key)
         { "ESC", "escape" }, { "ENTER", "enter" }, { "TAB", "tab" }, { "SPACE", "space" },
         { "BACKSPACE", "backspace" }, { "F11", "f11" }, { "CTRL", "ctrl" }, { "SHIFT", "shift" },
         { "<", "arrow_left" }, { ">", "arrow_right" }, { "^", "arrow_up" }, { "v", "arrow_down" },
-        { "ARROWS", "arrows_all" },
+        { "ARROWS", "arrows_all" }, { "Type", "keyboard" }, { "0-9", "keyboard" },      // The whole keyboard (keyboard.png)
     };
     auto it = names.find(key);
     if (it != names.end()) return it->second;
@@ -78,7 +78,7 @@ const Texture2D* TokenIcon(const std::string& token, bool& hide)
     if (!gGamepadUsed)
     {
         std::string name = KeyboardIcon(key);
-        return name.empty() ? NULL : LoadIcon(HINT_KEYBOARD_ICONS_DIR, "keyboard_" + name);
+        return name.empty() ? NULL : LoadIcon(HINT_KEYBOARD_ICONS_DIR, name == "keyboard" ? name : "keyboard_" + name);
     }
     std::string pad = (bar != std::string::npos) ? token.substr(bar + 1) : XboxIcon(key);
     if (pad.empty() || pad == "-") { hide = true; return NULL; }
