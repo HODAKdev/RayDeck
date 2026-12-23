@@ -136,11 +136,26 @@ struct SteamInfo
     int         count = 0;      // All reviews, 0 = no reviews
     int         year = 0;       // Released, 0 = not known
     std::string developer, publisher;
+    std::string appId;          // On Steam
     std::vector<std::string> tags;      // "Strategy", "Turn-Based" ...
 
     bool Empty() const { return count == 0 && year == 0 && developer.empty() && publisher.empty() && tags.empty(); }
 };
 FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& info);
+
+// One line of the hardware requirements: "Memory", "4 GB RAM", "8 GB RAM" (a column can be empty)
+struct GameRequirement { std::string label, minimum, recommended; };
+
+// What one player wrote (English, the most helpful ones first)
+struct PlayerReview
+{
+    bool        positive = false;
+    int         minutes = 0;        // Played when it was written
+    int         helpful = 0;        // Players who found it helpful
+    std::string date, text;         // "7 Dec 2026", plain text
+};
+FetchResult SteamRequirements(const std::string& id, std::vector<GameRequirement>& rows);
+FetchResult SteamPlayerReviews(const std::string& id, std::vector<PlayerReview>& reviews);
 
 int        StoreCount(void);
 GameStore* GetStore(int index);

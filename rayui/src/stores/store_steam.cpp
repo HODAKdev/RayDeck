@@ -470,6 +470,7 @@ FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& i
     const Json& items = At(At(json, "response"), "store_items");
     if (!items.is_array() || items.empty()) return FETCH_NOT_FOUND;
     const Json& sum = At(At(items[0], "reviews"), "summary_filtered");
+    info.appId = id;
     info.label = Str(sum, "review_score_label");
     info.percent = (int)Num(sum, "percent_positive");
     info.count = (int)Num(sum, "review_count");
@@ -496,4 +497,126 @@ FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& i
         }
     }
     return !info.Empty() ? FETCH_OK : FETCH_NOT_FOUND;
+}
+
+// Only the characters the UI font has (see main.cpp): emojis and other alphabets are left out and counted
+static std::string FontText(const std::string& s, int& dropped)
+{
+    std::string out;
+    for (size_t i = 0; i < s.size(); )
+    {
+        unsigned char c = (unsigned char)s[i];
+        size_t len = c < 0x80 ? 1 : c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : 2;
+        if (i + len > s.size()) break;
+        unsigned int cp = len == 1 ? c : c & (0xFF >> (len + 1));
+        for (size_t k = 1; k < len; k++) cp = (cp << 6) | ((unsigned char)s[i + k] & 0x3F);
+
+        if (cp == '\n' || cp == '\r' || cp == '\t' || cp == 0xA0) cp = ' ';
+        if (cp == 0x2010 || cp == 0x2011) cp = '-';
+        bool known = (cp >= 32 && cp <= 126) || (cp > 160 && cp <= 383) || cp == 0x2013 || cp == 0x2014 || cp == 0x2018 ||
+            cp == 0x2019 || cp == 0x201C || cp == 0x201D || cp == 0x2022 || cp == 0x2026 || cp == 0x2122;
+        if (!known) dropped++;
+        else if (cp < 128) { if (cp != ' ' || (!out.empty() && out.back() != ' ')) out += (char)cp; }
+        else out += s.substr(i, len);
+        i += len;
+    }
+    while (!out.empty() && out.back() == ' ') out.pop_back();
+    return out;
+}
+
+// "<strong>Memory:</strong> 4 GB RAM<br>..." -> { "Memory", "4 GB RAM" }, into the minimum or the recommended column
+static void ReadRequirements(const std::string& html, bool recommended, std::vector<GameRequirement>& rows)
+{
+    int dropped = 0;
+    for (size_t pos = html.find("<strong>"); pos != std::string::npos; )
+    {
+        size_t close = html.find("</strong>", pos);
+        if (close == std::string::npos) break;
+        size_t next = html.find("<strong>", close);
+        std::string label = FontText(StorePlainText(html.substr(pos + 8, close - pos - 8)), dropped);
+        std::string value = FontText(StorePlainText(html.substr(close + 9, next == std::string::npos ? next : next - close - 9)), dropped);
+        pos = next;
+        while (!label.empty() && (label.back() == ':' || label.back() == ' ')) label.pop_back();
+        if (label == "Minimum" || label == "Recommended") label = "General";    // Text right after the heading
+        if (label.empty() || value.empty()) continue;
+
+        GameRequirement* row = nullptr;
+        for (GameRequirement& r : rows) if (r.label == label) row = &r;
+        if (!row) { rows.push_back(GameRequirement{ label, "", "" }); row = &rows.back(); }
+        std::string& cell = recommended ? row->recommended : row->minimum;
+        cell += (cell.empty() ? "" : " ") + value;
+    }
+}
+
+FetchResult SteamRequirements(const std::string& id, std::vector<GameRequirement>& rows)
+{
+    Json json;
+    int status = GetJson("https://store.steampowered.com/api/appdetails?appids=" + id + "&filters=basic&l=english", json);
+    if (status != 200) return FETCH_ERROR;
+    const Json& pc = At(At(At(json, id.c_str()), "data"), "pc_requirements");
+    ReadRequirements(Str(pc, "minimum"), false, rows);
+    ReadRequirements(Str(pc, "recommended"), true, rows);
+    return rows.empty() ? FETCH_NOT_FOUND : FETCH_OK;
+}
+
+// Text of a player without the BBCode marks ("[b]", "[url=...]"); hidden spoilers stay hidden.
+// "" = nothing worth showing (ASCII art, only emojis, another alphabet)
+static std::string ReviewText(const std::string& raw)
+{
+    static const char* const kMarks[] = { "b", "i", "u", "h1", "h2", "h3", "list", "olist", "*", "url", "strike", "quote",
+                                          "table", "tr", "td", "th", "hr", "code", "noparse", "img", "spoiler" };
+    std::string s;
+    for (size_t i = 0; i < raw.size(); i++)
+    {
+        size_t close = raw[i] == '[' ? raw.find(']', i) : std::string::npos;
+        if (close != std::string::npos)
+        {
+            size_t a = i + 1;
+            if (raw[a] == '/') a++;
+            std::string name = raw.substr(a, raw.find_first_of("]= ", a) - a);
+            bool mark = false;
+            for (const char* m : kMarks) if (name == m) mark = true;
+            if (mark)
+            {
+                size_t end = (name == "spoiler" && raw[i + 1] != '/') ? raw.find("[/spoiler]", close) : std::string::npos;
+                s += (end != std::string::npos) ? " (spoiler) " : " ";
+                i = (end != std::string::npos) ? end + 9 : close;
+                continue;
+            }
+        }
+        s += raw[i];
+    }
+    int dropped = 0;
+    std::string text = FontText(s, dropped);
+    size_t word = 0;
+    for (char c : text) { word = (c == ' ') ? 0 : word + 1; if (word > 40) return ""; }     // Links, drawings
+    return (text.size() < 15 || dropped * 5 > (int)text.size()) ? "" : text;
+}
+
+FetchResult SteamPlayerReviews(const std::string& id, std::vector<PlayerReview>& reviews)
+{
+    Json json;
+    int status = GetJson("https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1?appid=" + id +
+        "&language=english&filter=all&num_per_page=20", json);
+    if (status != 200) return FETCH_ERROR;
+    const Json& list = At(At(json, "response"), "reviews");
+    if (list.is_array())
+        for (const Json& r : list)
+        {
+            PlayerReview p;
+            p.text = ReviewText(Str(r, "review"));
+            if (p.text.empty()) continue;
+            const Json& up = At(r, "voted_up");
+            p.positive = up.is_boolean() && up.get<bool>();
+            p.minutes = (int)Num(At(r, "author"), "playtime_at_review");
+            p.helpful = (int)Num(r, "votes_up");
+            __time64_t date = (__time64_t)Num(r, "timestamp_created");
+            tm when = {};
+            char buf[32] = "";
+            if (date > 0 && _gmtime64_s(&when, &date) == 0) strftime(buf, sizeof(buf), "%d %b %Y", &when);
+            p.date = buf[0] == '0' ? buf + 1 : buf;
+            reviews.push_back(p);
+            if (reviews.size() == 10) break;
+        }
+    return reviews.empty() ? FETCH_NOT_FOUND : FETCH_OK;
 }

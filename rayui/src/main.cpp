@@ -66,7 +66,8 @@
 *       ESC / power icon  or  gamepad Guide     Power menu: switch profile, sleep, restart, shut down, close
 *     Details screen:
 *       LEFT / RIGHT  or  D-Pad / mouse hover   Choose a button (PLAY / Favorite / Back)
-*       UP / DOWN     or  D-Pad                 Screenshots / buttons (ENTER shows the screenshot full screen)
+*       UP / DOWN     or  D-Pad                 Page tabs / screenshots or text / buttons (ENTER: screenshot full screen)
+*       TAB           or  gamepad RB / LB       Page: Overview / Requirements / Reviews
 *       ENTER / SPACE or  gamepad A / click     Press the chosen button
 *       ESC / BACKSPACE or gamepad B            Back to the menu
 *

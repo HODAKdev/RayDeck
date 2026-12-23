@@ -75,6 +75,7 @@
 #define TOPBAR_SELECT_LABEL     1       // 1 = name of the focused top bar item under it ("Volume", "Wi-Fi", ...)
 #define TOPBAR_SLIDE            1       // 1 = the white circle fades out / in in place between the top bar icons (style 2), 0 = it jumps
 #define HERO_PLAY_ICON          0       // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
+#define DETAILS_SHADE           0.6f    // Game details: darkness behind the text over the art (0 = off .. 1 = black)
 #define TOPBAR_CLOCK_SELECT     0       // 1 = the clock can be focused / clicked too (opens the date and time panel)
 #define TOPBAR_DEBUG_HIGHLIGHT  0       // 1 = all top bar items highlighted at once (to check the spacing), 0 = normal
 #define TOPBAR_GAP_LIVE         0       // 1 = the gap before the clock is from its first visible digit (icons move with the time),

@@ -152,6 +152,7 @@
     <ClCompile Include="src\screens\power_menu.cpp" />
     <ClCompile Include="src\screens\quick_panel.cpp" />
     <ClCompile Include="src\screens\screen_details.cpp" />
+    <ClCompile Include="src\screens\details_pages.cpp" />
     <ClCompile Include="src\screens\screen_game.cpp" />
     <ClCompile Include="src\screens\screen_licenses.cpp" />
     <ClCompile Include="src\screens\screen_menu.cpp" />
@@ -188,6 +189,7 @@
     <ClInclude Include="src\core\types.h" />
     <ClInclude Include="src\platform\platform.h" />
     <ClInclude Include="src\screens\screens.h" />
+    <ClInclude Include="src\screens\details_pages.h" />
     <ClInclude Include="src\stores\library.h" />
     <ClInclude Include="src\stores\shots.h" />
     <ClInclude Include="src\stores\store.h" />

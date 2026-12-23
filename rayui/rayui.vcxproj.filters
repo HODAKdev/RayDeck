@@ -54,6 +54,9 @@
     <ClCompile Include="src\screens\screen_details.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\details_pages.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\screen_game.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
@@ -156,6 +159,9 @@
       <Filter>src\platform</Filter>
     </ClInclude>
     <ClInclude Include="src\screens\screens.h">
+      <Filter>src\screens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\screens\details_pages.h">
       <Filter>src\screens</Filter>
     </ClInclude>
     <ClInclude Include="src\stores\library.h">

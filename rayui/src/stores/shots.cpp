@@ -41,6 +41,9 @@ std::string             gId, gTitle;
 int                     gWantFull = -1;
 int                     gCount = 0;             // Links found for the current game
 SteamInfo             gInfo;                 // Empty = none, or not known yet
+bool                    gInfoKnown = false;    // Steam (or the cache) answered, also when it has nothing
+GameTexts               gTexts;                // Loaded when one of their pages opens
+bool                    gWantTexts = false;
 std::vector<Picture>    gDone;
 
 // --- Main thread only ---
@@ -101,11 +104,11 @@ Links LoadLinks(const std::string& base, int store, const std::string& id, const
 }
 
 // Reviews, year, makers and tags: the cache file (separated by TABs: label, percent, count, year, developer,
-// publisher, then the tags; empty = none) is asked for again after a week, because the numbers change. Offline: the old one stays
+// publisher, app id, then the tags; empty = none) is asked for again after a week, because the numbers change. Offline: the old one stays
 SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, const std::string& title)
 {
     SteamInfo info;
-    const std::string path = base + "about";
+    const std::string path = base + "about2";
     std::vector<unsigned char> data;
     bool cached = ReadAll(path, data);
     if (cached)
@@ -119,7 +122,7 @@ SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, co
             parts.push_back(text.substr(pos, end - pos));
             pos = end + 1;
         }
-        if (parts.size() >= 6)
+        if (parts.size() >= 7)
         {
             info.label = parts[0];
             info.percent = atoi(parts[1].c_str());
@@ -127,7 +130,8 @@ SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, co
             info.year = atoi(parts[3].c_str());
             info.developer = parts[4];
             info.publisher = parts[5];
-            info.tags.assign(parts.begin() + 6, parts.end());
+            info.appId = parts[6];
+            info.tags.assign(parts.begin() + 7, parts.end());
         }
         std::error_code ec;
         auto written = fs::last_write_time(fs::u8path(path), ec);
@@ -141,10 +145,95 @@ SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, co
     if (r == FETCH_NOT_FOUND) fresh = SteamInfo();
     std::string text;
     if (r == FETCH_OK) text = fresh.label + "\t" + std::to_string(fresh.percent) + "\t" + std::to_string(fresh.count) + "\t" +
-        std::to_string(fresh.year) + "\t" + fresh.developer + "\t" + fresh.publisher;
+        std::to_string(fresh.year) + "\t" + fresh.developer + "\t" + fresh.publisher + "\t" + fresh.appId;
     for (const std::string& tag : fresh.tags) text += "\t" + tag;
     WriteAll(path, std::vector<unsigned char>(text.begin(), text.end()));
     return fresh;
+}
+
+std::vector<std::string> Split(const std::string& s, char sep)
+{
+    std::vector<std::string> parts;
+    for (size_t pos = 0; pos <= s.size(); )
+    {
+        size_t end = s.find(sep, pos);
+        if (end == std::string::npos) end = s.size();
+        parts.push_back(s.substr(pos, end - pos));
+        pos = end + 1;
+    }
+    return parts;
+}
+
+// Cached text file, "fresh" = younger than a week
+bool ReadText(const std::string& path, std::string& text, bool& fresh)
+{
+    std::vector<unsigned char> data;
+    if (!ReadAll(path, data)) return false;
+    text.assign(data.begin(), data.end());
+    std::error_code ec;
+    auto written = fs::last_write_time(fs::u8path(path), ec);
+    fresh = !ec && fs::file_time_type::clock::now() - written < std::chrono::hours(24 * 7);
+    return true;
+}
+
+// Requirements and player reviews: one line each in the cache files, asked for again after a week
+GameTexts LoadTexts(const std::string& base, const std::string& appId)
+{
+    GameTexts t;
+    t.state = TEXTS_READY;
+    if (appId.empty()) return t;                    // Not on Steam
+    bool        fresh = false;
+    std::string text;
+
+    bool cached = ReadText(base + "hardware", text, fresh);
+    if (!cached || !fresh)
+    {
+        std::vector<GameRequirement> rows;
+        FetchResult r = SteamRequirements(appId, rows);
+        if (r != FETCH_ERROR)
+        {
+            text.clear();
+            for (const GameRequirement& q : rows) text += q.label + "\t" + q.minimum + "\t" + q.recommended + "\n";
+            WriteAll(base + "hardware", std::vector<unsigned char>(text.begin(), text.end()));
+        }
+        else if (!cached) t.requirementsFailed = true;
+    }
+    for (const std::string& line : Split(text, '\n'))
+    {
+        std::vector<std::string> p = Split(line, '\t');
+        if (p.size() == 3) t.requirements.push_back(GameRequirement{ p[0], p[1], p[2] });
+    }
+
+    text.clear();
+    fresh = false;
+    cached = ReadText(base + "players", text, fresh);
+    if (!cached || !fresh)
+    {
+        std::vector<PlayerReview> list;
+        FetchResult r = SteamPlayerReviews(appId, list);
+        if (r != FETCH_ERROR)
+        {
+            text.clear();
+            for (const PlayerReview& p : list)
+                text += std::string(p.positive ? "1" : "0") + "\t" + std::to_string(p.minutes) + "\t" + std::to_string(p.helpful) +
+                    "\t" + p.date + "\t" + p.text + "\n";
+            WriteAll(base + "players", std::vector<unsigned char>(text.begin(), text.end()));
+        }
+        else if (!cached) t.reviewsFailed = true;
+    }
+    for (const std::string& line : Split(text, '\n'))
+    {
+        std::vector<std::string> p = Split(line, '\t');
+        if (p.size() != 5) continue;
+        PlayerReview v;
+        v.positive = p[0] == "1";
+        v.minutes = atoi(p[1].c_str());
+        v.helpful = atoi(p[2].c_str());
+        v.date = p[3];
+        v.text = p[4];
+        t.reviews.push_back(v);
+    }
+    return t;
 }
 
 // One picture from the cache or the internet, decoded
@@ -170,12 +259,12 @@ bool LoadPicture(const std::string& base, const Links& links, Picture& pic)
 void Worker(std::string dir)
 {
     int         gen = 0, nextThumb = 0;
-    std::string base;
+    std::string base, appId;
     Links       links;
     std::unique_lock<std::mutex> lock(gMutex);
     for (;;)
     {
-        gWake.wait(lock, [&]() { return gQuit || gen != gGen || nextThumb < (int)links.size() || gWantFull >= 0; });
+        gWake.wait(lock, [&]() { return gQuit || gen != gGen || nextThumb < (int)links.size() || gWantFull >= 0 || gWantTexts; });
         if (gQuit) return;
 
         if (gen != gGen)                            // Another game: its links first
@@ -183,7 +272,7 @@ void Worker(std::string dir)
             gen = gGen;
             nextThumb = 0;
             links.clear();
-            if (gStore < 0) { gWantFull = -1; continue; }
+            if (gStore < 0) { gWantFull = -1; gWantTexts = false; continue; }
             int         store = gStore;
             std::string id = gId, title = gTitle;
             base = dir + "/" + GetStore(store)->Id() + "_" + id + ".shot_";
@@ -192,10 +281,22 @@ void Worker(std::string dir)
             lock.lock();
             if (gen != gGen) continue;
             gInfo = info;
+            gInfoKnown = true;
+            appId = strcmp(GetStore(store)->Id(), "steam") == 0 ? id : info.appId;
             lock.unlock();
             Links found = LoadLinks(base, store, id, title);
             lock.lock();
             if (gen == gGen) { links = found; gCount = (int)links.size(); }
+            continue;
+        }
+
+        if (gWantTexts)
+        {
+            gWantTexts = false;
+            lock.unlock();
+            GameTexts texts = LoadTexts(base, appId);
+            lock.lock();
+            if (gen == gGen) gTexts = texts;
             continue;
         }
 
@@ -232,6 +333,9 @@ void Request(int store, const std::string& id, const std::string& title)
         gWantFull = -1;
         gCount = 0;
         gInfo = SteamInfo();
+        gInfoKnown = store < 0;             // Demo games have nothing to wait for
+        gTexts = GameTexts();
+        gWantTexts = false;
         gDone.clear();
     }
     gWake.notify_one();
@@ -304,6 +408,26 @@ bool ShotsInfo(SteamInfo& info)
     std::lock_guard<std::mutex> lock(gMutex);
     info = gInfo;
     return !gInfo.Empty();
+}
+
+bool ShotsInfoKnown(void)
+{
+    std::lock_guard<std::mutex> lock(gMutex);
+    return gInfoKnown;
+}
+
+TextsState ShotsTexts(GameTexts& texts)
+{
+    TextsState state;
+    {
+        std::lock_guard<std::mutex> lock(gMutex);
+        if (gTexts.state == TEXTS_READY) { texts = gTexts; return TEXTS_READY; }
+        if (gTexts.state == TEXTS_LOADING) return TEXTS_LOADING;
+        state = gTexts.state = TEXTS_LOADING;
+        gWantTexts = true;
+    }
+    gWake.notify_one();
+    return state;
 }
 
 bool ShotThumb(int index, Texture2D& tex)
