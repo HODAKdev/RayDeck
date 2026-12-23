@@ -100,12 +100,12 @@ Links LoadLinks(const std::string& base, int store, const std::string& id, const
     return links;
 }
 
-// Reviews and tags: the cache file ("label TAB percent TAB count TAB tag TAB tag ...", empty = none) is asked for again after
-// a week, because the numbers change. Offline: the old one stays
+// Reviews, year, makers and tags: the cache file (separated by TABs: label, percent, count, year, developer,
+// publisher, then the tags; empty = none) is asked for again after a week, because the numbers change. Offline: the old one stays
 SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, const std::string& title)
 {
     SteamInfo info;
-    const std::string path = base + "info";
+    const std::string path = base + "about";
     std::vector<unsigned char> data;
     bool cached = ReadAll(path, data);
     if (cached)
@@ -119,12 +119,15 @@ SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, co
             parts.push_back(text.substr(pos, end - pos));
             pos = end + 1;
         }
-        if (parts.size() >= 3)
+        if (parts.size() >= 6)
         {
             info.label = parts[0];
             info.percent = atoi(parts[1].c_str());
             info.count = atoi(parts[2].c_str());
-            info.tags.assign(parts.begin() + 3, parts.end());
+            info.year = atoi(parts[3].c_str());
+            info.developer = parts[4];
+            info.publisher = parts[5];
+            info.tags.assign(parts.begin() + 6, parts.end());
         }
         std::error_code ec;
         auto written = fs::last_write_time(fs::u8path(path), ec);
@@ -137,7 +140,8 @@ SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, co
     if (r == FETCH_ERROR) return info;
     if (r == FETCH_NOT_FOUND) fresh = SteamInfo();
     std::string text;
-    if (r == FETCH_OK) text = fresh.label + "\t" + std::to_string(fresh.percent) + "\t" + std::to_string(fresh.count);
+    if (r == FETCH_OK) text = fresh.label + "\t" + std::to_string(fresh.percent) + "\t" + std::to_string(fresh.count) + "\t" +
+        std::to_string(fresh.year) + "\t" + fresh.developer + "\t" + fresh.publisher;
     for (const std::string& tag : fresh.tags) text += "\t" + tag;
     WriteAll(path, std::vector<unsigned char>(text.begin(), text.end()));
     return fresh;
@@ -299,7 +303,7 @@ bool ShotsInfo(SteamInfo& info)
 {
     std::lock_guard<std::mutex> lock(gMutex);
     info = gInfo;
-    return gInfo.count > 0 || !gInfo.tags.empty();
+    return !gInfo.Empty();
 }
 
 bool ShotThumb(int index, Texture2D& tex)

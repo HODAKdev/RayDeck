@@ -17,9 +17,9 @@ const float kTextW = SCREEN_W - 60.0f - kTextX;         // Up to the right margi
 
 // Screenshots: a row of 4 above the buttons, the row shifts when the selection goes past its end
 const int   kShotsShown = 4;
-const float kShotGap = 12.0f, kShotY = 384.0f;
+const float kShotGap = 12.0f, kShotY = 422.0f;     // The row ends level with the cover (515)
 const float kShotW = (kTextW - (kShotsShown - 1) * kShotGap) / kShotsShown;     // 166 px
-const float kShotH = kShotW * 9.0f / 16.0f;
+const float kShotH = 93.0f;                             // 16:9
 
 int   gRow = 0;                 // 0 = the buttons, 1 = the screenshots
 int   gShot = 0;                // Selected screenshot
@@ -236,7 +236,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     UiTextMiddle(g->title, textX, 150.0f, titleSize, WHITE);
 
     // One line: store / genre badge, install state (store games), play time, rating (demo games)
-    const float rowY = 205.0f;
+    const float rowY = 202.0f;
     int genreW = UiMeasure(g->genre, 20) + 30;
     DrawRectangleRounded(Rectangle{ (float)textX, rowY - 17.0f, (float)genreW, 34 }, 0.5f, 8, Fade(WHITE, 0.2f));
     UiTextMiddle(g->genre, textX + 15, rowY, 20, WHITE);
@@ -248,18 +248,33 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     UiTextMiddle(line, infoX, rowY, lineSize, Fade(WHITE, 0.8f));
     if (g->rating > 0) DrawRating(g->rating, infoX + UiMeasure(line, lineSize) + 24.0f, rowY);
 
-    // What the players on Steam think: the verdict in the Steam colors, share of positive ones, how many
     SteamInfo info;
     ShotsInfo(info);
-    float y = 240.0f, moveDown = 0.0f;                  // The description makes room for these lines
+    float y = 236.0f;                   // Row of the next line, the description comes under them
+
+    // Year, developer and publisher
+    std::string made = info.year > 0 ? std::to_string(info.year) : "";
+    auto add = [&made](const std::string& part) { made += (made.empty() ? "" : "  -  ") + part; };
+    if (!info.developer.empty() && info.developer == info.publisher) add("Developer and publisher: " + info.developer);
+    else
+    {
+        if (!info.developer.empty()) add("Developer: " + info.developer);
+        if (!info.publisher.empty()) add("Publisher: " + info.publisher);
+    }
+    if (!made.empty())
+    {
+        UiTextMiddle(made.c_str(), textX, y, UiFitSize(made.c_str(), 19, (int)kTextW, 13), Fade(WHITE, 0.8f * gInfoAnim));
+        y += 28.0f;
+    }
+
+    // What the players on Steam think: the verdict in the Steam colors, share of positive ones, how many
     if (info.count > 0)
     {
         Color verdict = info.percent >= 70 ? Color{ 102, 192, 244, 255 } : info.percent >= 40 ? Color{ 214, 184, 120, 255 } : Color{ 224, 110, 80, 255 };
         UiTextMiddle(info.label.c_str(), textX, y, 20, Fade(verdict, gInfoAnim));
         std::string rest = std::to_string(info.percent) + "% of " + Thousands(info.count) + " Steam reviews are positive";
         UiTextMiddle(rest.c_str(), textX + UiMeasure(info.label.c_str(), 20) + 14, y, 19, Fade(WHITE, 0.8f * gInfoAnim));
-        y += 34.0f;
-        moveDown += 28.0f;
+        y += 32.0f;
     }
 
     // Tags of the game on Steam, as many as fit in one row
@@ -274,16 +289,17 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             UiTextMiddle(tag.c_str(), (int)x + 12, y, 16, Fade(WHITE, 0.85f * gInfoAnim));
             x += w + 8.0f;
         }
-        moveDown += 32.0f;
+        y += 38.0f;
     }
 
     // Description: longer texts end after a whole sentence
     const char* summary = g->store >= 0 ? LibraryGameSummary(*g) : g->description;
     if (summary)
     {
+        float top = roundf(242.0f + (fmaxf(y, 242.0f) - 242.0f) * gInfoAnim);     // Makes room for the lines above
         char lines[3][256];
         int  count = UiWrapSentences(summary, 20, (int)kTextW, lines, 3);
-        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, roundf(248.0f + moveDown * gInfoAnim) + i * 26.0f, 20, Fade(WHITE, 0.9f));
+        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, top + i * 26.0f, 20, Fade(WHITE, 0.9f));
     }
 
     // ----- Screenshots ------------------------------------------------------
@@ -303,7 +319,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     {
         char counter[16];
         snprintf(counter, sizeof(counter), "%d / %d", gShot + 1, shots);
-        UiTextMiddle(counter, SCREEN_W - 60 - UiMeasure(counter, 15), kShotY + kShotH + 22.0f, 15, Fade(WHITE, gRow == 1 ? 0.8f : 0.5f));
+        UiTextMiddle(counter, SCREEN_W - 60 - UiMeasure(counter, 15), kShotY + kShotH + 18.0f, 15, Fade(WHITE, gRow == 1 ? 0.8f : 0.5f));
     }
 
     // ----- Buttons ----------------------------------------------------------
@@ -313,7 +329,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     for (int b = 0; b < DETAIL_BUTTONS; b++)
     {
         Rectangle br = GetDetailButtonRect(b);
-        bool      sel = (b == app.detailButton);
+        bool      sel = (gRow == 0 && b == app.detailButton);     // Not while a screenshot is selected
 
         // Pulsing glow behind the highlighted button
         if (sel)

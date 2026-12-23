@@ -438,6 +438,22 @@ static const std::unordered_map<int, std::string>& SteamTagNames(void)
     return names;
 }
 
+// Up to two company names, "A, B". Steam also lists who made the Mac / Linux version: left out
+static std::string CompanyNames(const Json& list)
+{
+    std::string out;
+    int         count = 0;
+    if (list.is_array())
+        for (const Json& c : list)
+        {
+            std::string name = StorePlainText(Str(c, "name"));
+            if (name.empty() || name.find("(Mac") != std::string::npos || name.find("(Linux") != std::string::npos) continue;
+            if (count++ == 2) break;
+            out += (out.empty() ? "" : ", ") + name;
+        }
+    return out;
+}
+
 FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& info)
 {
     if (id.empty())
@@ -446,7 +462,8 @@ FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& i
         if (r != FETCH_OK) return r;
     }
     const std::string input = "{\"ids\":[{\"appid\":" + id + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},"
-        "\"data_request\":{\"include_reviews\":true,\"include_tag_count\":10}}";
+        "\"data_request\":{\"include_reviews\":true,\"include_tag_count\":10,"
+        "\"include_basic_info\":true,\"include_release\":true}}";
     Json json;
     int status = GetJson("https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" + UrlEncode(input), json);
     if (status != 200) return FETCH_ERROR;
@@ -456,6 +473,15 @@ FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& i
     info.label = Str(sum, "review_score_label");
     info.percent = (int)Num(sum, "percent_positive");
     info.count = (int)Num(sum, "review_count");
+
+    const Json& basic = At(items[0], "basic_info");
+    info.developer = CompanyNames(At(basic, "developers"));
+    info.publisher = CompanyNames(At(basic, "publishers"));
+    const Json& release = At(items[0], "release");
+    __time64_t  date = (__time64_t)Num(release, "original_release_date");       // Older than on Steam
+    if (date <= 0) date = (__time64_t)Num(release, "steam_release_date");
+    tm when = {};
+    if (date > 0 && _gmtime64_s(&when, &date) == 0) info.year = when.tm_year + 1900;
 
     // Tags, the most typical ones for the game first
     const Json& ids = At(items[0], "tagids");
@@ -469,5 +495,5 @@ FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& i
             if (it != names.end() && !it->second.empty()) info.tags.push_back(it->second);
         }
     }
-    return info.count > 0 || !info.tags.empty() ? FETCH_OK : FETCH_NOT_FOUND;
+    return !info.Empty() ? FETCH_OK : FETCH_NOT_FOUND;
 }

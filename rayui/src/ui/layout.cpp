@@ -33,8 +33,8 @@ Rectangle GetTileRect(int slot, float scroll)
 
 Rectangle GetDetailButtonRect(int index)
 {
-    const float w = 200.0f, h = 56.0f, gap = 20.0f;
-    return Rectangle{ 520.0f + index * (w + gap), 520.0f, w, h };
+    const float w = 220.0f, h = 56.0f, gap = 20.0f;     // 3 buttons = 700 px, as wide as the screenshots
+    return Rectangle{ 520.0f + index * (w + gap), 556.0f, w, h };
 }
 
 Rectangle GetChoiceButtonRect(int index)

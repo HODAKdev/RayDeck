@@ -128,13 +128,17 @@ FetchResult SteamSummaryByTitle(const std::string& title, std::string& text);
 // Screenshots of a game on Steam: links of the small (600x338) and full (1920x1080) picture. id "" = found by the title
 FetchResult SteamScreenshots(std::string id, const std::string& title, std::vector<std::pair<std::string, std::string>>& shots);
 
-// What the players on Steam think of a game, and its tags. id "" = found by the title
+// What Steam knows about a game: reviews of the players, year, makers and tags. id "" = found by the title
 struct SteamInfo
 {
     std::string label;          // "Very Positive"
     int         percent = 0;    // Positive ones
     int         count = 0;      // All reviews, 0 = no reviews
+    int         year = 0;       // Released, 0 = not known
+    std::string developer, publisher;
     std::vector<std::string> tags;      // "Strategy", "Turn-Based" ...
+
+    bool Empty() const { return count == 0 && year == 0 && developer.empty() && publisher.empty() && tags.empty(); }
 };
 FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& info);
 
