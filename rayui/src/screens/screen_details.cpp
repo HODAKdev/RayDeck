@@ -27,7 +27,7 @@ int   gFirst = 0;               // First one shown in the row
 bool  gViewer = false;          // The selected one over the whole screen
 float gViewAnim = 0.0f;         // 0..1 opening of the viewer
 float gShotFade[SHOTS_MAX] = { 0 };     // Fade in of a loaded picture
-float gReviewAnim = 0.0f;       // 0..1 the review line fades in, the description moves down for it
+float gInfoAnim = 0.0f;         // 0..1 the review line and tags fade in, the description moves down for them
 
 // "80823" -> "80,823"
 std::string Thousands(int n)
@@ -56,7 +56,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         gRow = gShot = gFirst = 0;
         gViewer = false;
         gViewAnim = 0.0f;
-        gReviewAnim = 0.0f;
+        gInfoAnim = 0.0f;
         for (float& a : gShotFade) a = 0.0f;
     }
     const int shots = ShotsCount();
@@ -66,8 +66,8 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         if (ShotThumb(i, tex)) gShotFade[i] = fminf(gShotFade[i] + f.dt * 4.0f, 1.0f);
     }
     gViewAnim += ((gViewer ? 1.0f : 0.0f) - gViewAnim) * (1.0f - expf(-f.dt * 16.0f));
-    GameReviews reviews;
-    if (ShotsReviews(reviews)) gReviewAnim += (1.0f - gReviewAnim) * (1.0f - expf(-f.dt * 10.0f));
+    SteamInfo info;
+    if (ShotsInfo(info)) gInfoAnim += (1.0f - gInfoAnim) * (1.0f - expf(-f.dt * 10.0f));
 
     bool left = NavLeft();              // Held arrows repeat
     bool right = NavRight();
@@ -249,23 +249,41 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     if (g->rating > 0) DrawRating(g->rating, infoX + UiMeasure(line, lineSize) + 24.0f, rowY);
 
     // What the players on Steam think: the verdict in the Steam colors, share of positive ones, how many
-    GameReviews reviews;
-    if (ShotsReviews(reviews))
+    SteamInfo info;
+    ShotsInfo(info);
+    float y = 240.0f, moveDown = 0.0f;                  // The description makes room for these lines
+    if (info.count > 0)
     {
-        Color verdict = reviews.percent >= 70 ? Color{ 102, 192, 244, 255 } : reviews.percent >= 40 ? Color{ 214, 184, 120, 255 } : Color{ 224, 110, 80, 255 };
-        const float y = 240.0f;
-        UiTextMiddle(reviews.label.c_str(), textX, y, 20, Fade(verdict, gReviewAnim));
-        std::string rest = std::to_string(reviews.percent) + "% of " + Thousands(reviews.count) + " Steam reviews are positive";
-        UiTextMiddle(rest.c_str(), textX + UiMeasure(reviews.label.c_str(), 20) + 14, y, 19, Fade(WHITE, 0.8f * gReviewAnim));
+        Color verdict = info.percent >= 70 ? Color{ 102, 192, 244, 255 } : info.percent >= 40 ? Color{ 214, 184, 120, 255 } : Color{ 224, 110, 80, 255 };
+        UiTextMiddle(info.label.c_str(), textX, y, 20, Fade(verdict, gInfoAnim));
+        std::string rest = std::to_string(info.percent) + "% of " + Thousands(info.count) + " Steam reviews are positive";
+        UiTextMiddle(rest.c_str(), textX + UiMeasure(info.label.c_str(), 20) + 14, y, 19, Fade(WHITE, 0.8f * gInfoAnim));
+        y += 34.0f;
+        moveDown += 28.0f;
     }
 
-    // Description: up to 4 lines, longer texts end after a whole sentence
+    // Tags of the game on Steam, as many as fit in one row
+    if (!info.tags.empty())
+    {
+        float x = (float)textX;
+        for (const std::string& tag : info.tags)
+        {
+            float w = UiMeasure(tag.c_str(), 16) + 24.0f;
+            if (x + w > textX + kTextW) break;
+            DrawSoftRoundedRect(Rectangle{ x, y - 13.0f, w, 26.0f }, 8.0f, Fade(WHITE, 0.16f * gInfoAnim));
+            UiTextMiddle(tag.c_str(), (int)x + 12, y, 16, Fade(WHITE, 0.85f * gInfoAnim));
+            x += w + 8.0f;
+        }
+        moveDown += 32.0f;
+    }
+
+    // Description: longer texts end after a whole sentence
     const char* summary = g->store >= 0 ? LibraryGameSummary(*g) : g->description;
     if (summary)
     {
-        char lines[4][256];
-        int  count = UiWrapSentences(summary, 20, (int)kTextW, lines, 4);
-        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, roundf(248.0f + 28.0f * gReviewAnim) + i * 26.0f, 20, Fade(WHITE, 0.9f));
+        char lines[3][256];
+        int  count = UiWrapSentences(summary, 20, (int)kTextW, lines, 3);
+        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, roundf(248.0f + moveDown * gInfoAnim) + i * 26.0f, 20, Fade(WHITE, 0.9f));
     }
 
     // ----- Screenshots ------------------------------------------------------

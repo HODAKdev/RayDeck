@@ -40,7 +40,7 @@ int                     gStore = -1;            // Wanted game, -1 = none
 std::string             gId, gTitle;
 int                     gWantFull = -1;
 int                     gCount = 0;             // Links found for the current game
-GameReviews             gReviews;              // count 0 = none, or not known yet
+SteamInfo             gInfo;                 // Empty = none, or not known yet
 std::vector<Picture>    gDone;
 
 // --- Main thread only ---
@@ -100,36 +100,45 @@ Links LoadLinks(const std::string& base, int store, const std::string& id, const
     return links;
 }
 
-// Review summary: the cache file ("label TAB percent TAB count", empty = none) is asked for again after
+// Reviews and tags: the cache file ("label TAB percent TAB count TAB tag TAB tag ...", empty = none) is asked for again after
 // a week, because the numbers change. Offline: the old one stays
-GameReviews LoadReviews(const std::string& base, int store, const std::string& id, const std::string& title)
+SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, const std::string& title)
 {
-    GameReviews reviews;
-    const std::string path = base + "reviews";
+    SteamInfo info;
+    const std::string path = base + "info";
     std::vector<unsigned char> data;
     bool cached = ReadAll(path, data);
     if (cached)
     {
         std::string text(data.begin(), data.end());
-        size_t a = text.find('\t'), b = (a == std::string::npos) ? a : text.find('\t', a + 1);
-        if (b != std::string::npos)
+        std::vector<std::string> parts;
+        for (size_t pos = 0; pos <= text.size() && !text.empty(); )
         {
-            reviews.label = text.substr(0, a);
-            reviews.percent = atoi(text.c_str() + a + 1);
-            reviews.count = atoi(text.c_str() + b + 1);
+            size_t end = text.find('\t', pos);
+            if (end == std::string::npos) end = text.size();
+            parts.push_back(text.substr(pos, end - pos));
+            pos = end + 1;
+        }
+        if (parts.size() >= 3)
+        {
+            info.label = parts[0];
+            info.percent = atoi(parts[1].c_str());
+            info.count = atoi(parts[2].c_str());
+            info.tags.assign(parts.begin() + 3, parts.end());
         }
         std::error_code ec;
         auto written = fs::last_write_time(fs::u8path(path), ec);
-        if (!ec && fs::file_time_type::clock::now() - written < std::chrono::hours(24 * 7)) return reviews;
+        if (!ec && fs::file_time_type::clock::now() - written < std::chrono::hours(24 * 7)) return info;
     }
 
-    GameReviews fresh;
+    SteamInfo fresh;
     bool        steam = strcmp(GetStore(store)->Id(), "steam") == 0;
-    FetchResult r = SteamReviews(steam ? id : "", title, fresh);
-    if (r == FETCH_ERROR) return reviews;
-    if (r == FETCH_NOT_FOUND) fresh = GameReviews();
+    FetchResult r = SteamGameInfo(steam ? id : "", title, fresh);
+    if (r == FETCH_ERROR) return info;
+    if (r == FETCH_NOT_FOUND) fresh = SteamInfo();
     std::string text;
-    if (fresh.count > 0) text = fresh.label + "\t" + std::to_string(fresh.percent) + "\t" + std::to_string(fresh.count);
+    if (r == FETCH_OK) text = fresh.label + "\t" + std::to_string(fresh.percent) + "\t" + std::to_string(fresh.count);
+    for (const std::string& tag : fresh.tags) text += "\t" + tag;
     WriteAll(path, std::vector<unsigned char>(text.begin(), text.end()));
     return fresh;
 }
@@ -175,10 +184,10 @@ void Worker(std::string dir)
             std::string id = gId, title = gTitle;
             base = dir + "/" + GetStore(store)->Id() + "_" + id + ".shot_";
             lock.unlock();
-            GameReviews reviews = LoadReviews(base, store, id, title);      // Text first, then the pictures
+            SteamInfo info = LoadInfo(base, store, id, title);      // Text first, then the pictures
             lock.lock();
             if (gen != gGen) continue;
-            gReviews = reviews;
+            gInfo = info;
             lock.unlock();
             Links found = LoadLinks(base, store, id, title);
             lock.lock();
@@ -218,7 +227,7 @@ void Request(int store, const std::string& id, const std::string& title)
         gTitle = title;
         gWantFull = -1;
         gCount = 0;
-        gReviews = GameReviews();
+        gInfo = SteamInfo();
         gDone.clear();
     }
     gWake.notify_one();
@@ -286,11 +295,11 @@ int ShotsCount(void)
     return gCount;
 }
 
-bool ShotsReviews(GameReviews& reviews)
+bool ShotsInfo(SteamInfo& info)
 {
     std::lock_guard<std::mutex> lock(gMutex);
-    reviews = gReviews;
-    return gReviews.count > 0;
+    info = gInfo;
+    return gInfo.count > 0 || !gInfo.tags.empty();
 }
 
 bool ShotThumb(int index, Texture2D& tex)

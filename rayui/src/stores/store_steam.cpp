@@ -425,7 +425,20 @@ FetchResult SteamScreenshots(std::string id, const std::string& title, std::vect
     return shots.empty() ? FETCH_NOT_FOUND : FETCH_OK;
 }
 
-FetchResult SteamReviews(std::string id, const std::string& title, GameReviews& reviews)
+// Names of all Steam tags by their id, asked for once per start (only the loader thread of shots.cpp comes here)
+static const std::unordered_map<int, std::string>& SteamTagNames(void)
+{
+    static std::unordered_map<int, std::string> names;
+    Json json;
+    if (names.empty() && GetJson("https://api.steampowered.com/IStoreService/GetTagList/v1?language=english", json) == 200)
+    {
+        const Json& tags = At(At(json, "response"), "tags");
+        if (tags.is_array()) for (const Json& t : tags) names[(int)Num(t, "tagid")] = Str(t, "name");
+    }
+    return names;
+}
+
+FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& info)
 {
     if (id.empty())
     {
@@ -433,15 +446,28 @@ FetchResult SteamReviews(std::string id, const std::string& title, GameReviews& 
         if (r != FETCH_OK) return r;
     }
     const std::string input = "{\"ids\":[{\"appid\":" + id + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},"
-        "\"data_request\":{\"include_reviews\":true}}";
+        "\"data_request\":{\"include_reviews\":true,\"include_tag_count\":10}}";
     Json json;
     int status = GetJson("https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" + UrlEncode(input), json);
     if (status != 200) return FETCH_ERROR;
     const Json& items = At(At(json, "response"), "store_items");
     if (!items.is_array() || items.empty()) return FETCH_NOT_FOUND;
     const Json& sum = At(At(items[0], "reviews"), "summary_filtered");
-    reviews.label = Str(sum, "review_score_label");
-    reviews.percent = (int)Num(sum, "percent_positive");
-    reviews.count = (int)Num(sum, "review_count");
-    return reviews.count > 0 && !reviews.label.empty() ? FETCH_OK : FETCH_NOT_FOUND;
+    info.label = Str(sum, "review_score_label");
+    info.percent = (int)Num(sum, "percent_positive");
+    info.count = (int)Num(sum, "review_count");
+
+    // Tags, the most typical ones for the game first
+    const Json& ids = At(items[0], "tagids");
+    if (ids.is_array() && !ids.empty())
+    {
+        const auto& names = SteamTagNames();
+        if (names.empty()) return FETCH_ERROR;
+        for (const Json& t : ids)
+        {
+            auto it = t.is_number() ? names.find(t.get<int>()) : names.end();
+            if (it != names.end() && !it->second.empty()) info.tags.push_back(it->second);
+        }
+    }
+    return info.count > 0 || !info.tags.empty() ? FETCH_OK : FETCH_NOT_FOUND;
 }

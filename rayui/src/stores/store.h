@@ -128,14 +128,15 @@ FetchResult SteamSummaryByTitle(const std::string& title, std::string& text);
 // Screenshots of a game on Steam: links of the small (600x338) and full (1920x1080) picture. id "" = found by the title
 FetchResult SteamScreenshots(std::string id, const std::string& title, std::vector<std::pair<std::string, std::string>>& shots);
 
-// What the players on Steam think of a game. id "" = found by the title
-struct GameReviews
+// What the players on Steam think of a game, and its tags. id "" = found by the title
+struct SteamInfo
 {
     std::string label;          // "Very Positive"
     int         percent = 0;    // Positive ones
-    int         count = 0;      // All reviews
+    int         count = 0;      // All reviews, 0 = no reviews
+    std::vector<std::string> tags;      // "Strategy", "Turn-Based" ...
 };
-FetchResult SteamReviews(std::string id, const std::string& title, GameReviews& reviews);
+FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& info);
 
 int        StoreCount(void);
 GameStore* GetStore(int index);
