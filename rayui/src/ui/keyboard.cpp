@@ -226,6 +226,14 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
     if (in.message[0] != '\0')
         DrawTextCentered(in.message, SCREEN_W / 2, 182, 18, Color{ 255, 120, 120, 255 });
 
+    // The highlight fades out on the key that is left and fades in on the new one, in place, like the
+    // top bar icons (KB_FOCUS_FADE). A keyboard that was just opened starts without a fade.
+    static float  fadeIn[KB_ROWS][10] = { 0 };              // 0 = not highlighted .. 1 = fully, per key
+    static double lastDraw = -10.0;
+    const bool    snap = !KB_FOCUS_FADE || f.time - lastDraw > 0.5;
+    const float   step = snap ? 1.0f : 1.0f - expf(-f.dt * 18.0f);
+    lastDraw = f.time;
+
     // On-screen keyboard
     for (int r = 0; r < KB_ROWS; r++)
     {
@@ -234,6 +242,8 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
             Rectangle   kr = GetKbKeyRect(r, c);
             bool        sel = (in.padMode && r == in.row && c == in.col);      // No highlight while typing on the real keyboard
             const char* label = kbLabels[r][c];
+            fadeIn[r][c] += ((sel ? 1.0f : 0.0f) - fadeIn[r][c]) * step;
+            const float a = fadeIn[r][c] < 0.01f ? 0.0f : fadeIn[r][c];
 
             // Letters are shown as capitals only when the next letter will be a capital
             char letter[2] = { label[0], '\0' };
@@ -244,20 +254,20 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
             }
             int         keySize = (strlen(label) > 1) ? 20 : 28;
 
-            if (sel)
+            if (a > 0.0f)
                 DrawRectangleRounded(Rectangle{ kr.x - 4, kr.y - 4, kr.width + 8, kr.height + 8 },
-                    0.3f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
+                    0.3f, 8, Fade(WHITE, (0.15f + 0.15f * pulse) * a));
 
-            DrawRectangleRounded(kr, 0.3f, 8, sel ? WHITE : Fade(WHITE, 0.12f));
-            if (strcmp(label, "SHIFT") == 0 && in.shift == 2)       // CAPS is on: amber key labelled "CAPS"
+            // The key: see-through, lighter while SHIFT is on, amber with the label "CAPS"
+            Color keyColor = Fade(WHITE, 0.12f);
+            if (strcmp(label, "SHIFT") == 0)
             {
-                label = "CAPS";
-                DrawRectangleRounded(kr, 0.3f, 8, sel ? WHITE : Color{ 200, 140, 20, 255 });
+                if (in.shift == 1) keyColor = Fade(WHITE, 0.47f);
+                if (in.shift == 2) { keyColor = Color{ 200, 140, 20, 255 }; label = "CAPS"; }
             }
-            if (in.shift == 1 && strcmp(label, "SHIFT") == 0 && !sel)
-                DrawRectangleRounded(kr, 0.3f, 8, Fade(WHITE, 0.4f));      // SHIFT is active
+            DrawRectangleRounded(kr, 0.3f, 8, ColorLerp(keyColor, WHITE, a));
             DrawTextCentered(label, (int)(kr.x + kr.width / 2.0f), (int)(kr.y + (kr.height - keySize) / 2.0f),
-                keySize, sel ? Color{ 20, 20, 40, 255 } : WHITE);
+                keySize, ColorLerp(WHITE, Color{ 20, 20, 40, 255 }, a));
         }
     }
 

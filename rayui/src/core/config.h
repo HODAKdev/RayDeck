@@ -125,6 +125,7 @@
 #define NAME_MAX_LEN            12      // Maximum length of a profile name
 #define PIN_LENGTH              4       // Number of digits in a PIN
 #define KB_ROWS                 5       // Rows of the on-screen keyboard
+#define KB_FOCUS_FADE           1       // On-screen keyboard: 1 = the highlight fades between the keys (like the top bar icons), 0 = it jumps
 #define TEXT_INPUT_MAX          128     // Longest text the on-screen keyboard can edit
 
 // ------------------------------------------------------------------------------------
