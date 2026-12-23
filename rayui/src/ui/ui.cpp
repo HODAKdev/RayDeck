@@ -348,9 +348,14 @@ void DrawAvatar(Vector2 center, float radius, Color color, const char* name)
     DrawCircleGradient(center, radius, ColorBrightness(color, 0.25f), ColorBrightness(color, -0.15f));
 
     char letter[2] = { name[0] != '\0' ? (char)toupper((unsigned char)name[0]) : '?', '\0' };
-    int  size = (int)(radius * 1.0f);
-    int  width = UiMeasure(letter, size);
-    UiText(letter, (int)(center.x - width / 2.0f), (int)(center.y - size * 0.55f), size, WHITE);
+    // Centered by the visible letter, not by its text line. No rounding: it stays in the middle also while
+    // the circle grows and shrinks
+    int   glyph = GetGlyphIndex(gFont, letter[0]);
+    float scale = radius / (float)gFont.baseSize;           // Letter size = radius
+    float inkMidX = (gFont.glyphs[glyph].offsetX + gFont.recs[glyph].width / 2.0f) * scale;
+    int   capIdx = GetGlyphIndex(gFont, 'H');
+    float inkMidY = (gFont.glyphs[capIdx].offsetY + gFont.recs[capIdx].height / 2.0f) * scale;
+    DrawTextEx(gFont, letter, Vector2{ center.x - inkMidX, center.y - inkMidY }, radius, 0.0f, WHITE);
 }
 
 int UiFitSize(const char* text, int size, int maxWidth, int minSize)

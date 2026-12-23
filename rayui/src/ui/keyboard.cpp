@@ -222,7 +222,9 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
         DrawRectangle(textX + textW + 3, (int)box.y + 14, 2, 36, WHITE);
 
     // Letters counter and message
-    UiText(TextFormat("%d/%d", in.len, in.maxLen), (int)(box.x + box.width - 60), (int)(box.y + box.height + 6), 16, Fade(WHITE, 0.5f));
+    char counter[16];
+    snprintf(counter, sizeof(counter), "%d/%d", in.len, in.maxLen);        // Ends exactly at the right edge of the box
+    UiText(counter, (int)(box.x + box.width) - UiMeasure(counter, 16), (int)(box.y + box.height + 6), 16, Fade(WHITE, 0.5f));
     if (in.message[0] != '\0')
         DrawTextCentered(in.message, SCREEN_W / 2, 182, 18, Color{ 255, 120, 120, 255 });
 
