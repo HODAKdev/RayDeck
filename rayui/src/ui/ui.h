@@ -76,6 +76,12 @@ void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triang
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
 void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round corners, soft edges
 
+// Buttons of the main menu and the game details (BUTTON_FOCUS_RING). focus 0..1 comes from ButtonFocus(),
+// which fades it in "anim" (one per button, call it once per frame)
+float ButtonFocus(float& anim, bool focused, float dt);
+Color ButtonInk(float focus);                      // Text / icon: white, dark on the focused button
+void  DrawButtonShape(Rectangle r, float radius, float focus, float pulse);
+
 // Draws "rating" filled stars out of 5, starting at x (left aligned)
 void DrawRating(int rating, float x, float y);
 

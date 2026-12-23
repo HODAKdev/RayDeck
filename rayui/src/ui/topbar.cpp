@@ -310,7 +310,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         }
     }
     static Texture2D disc = SoftCircleTexture(0.0f);
-    static Texture2D ringTex = SoftCircleTexture((HL_SIZE / 2.0f + 4.0f) / (HL_SIZE / 2.0f + 6.0f));
+    static Texture2D ringTex = SoftCircleTexture((HL_SIZE / 2.0f + FOCUS_RING_GAP) / (HL_SIZE / 2.0f + FOCUS_RING_GAP + FOCUS_RING_THICK));
     if (slide)
     {
         float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
@@ -320,7 +320,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             Rectangle hr = HighlightRect(i);
             Vector2   c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
             DrawSoftCircle(disc, c, HL_SIZE / 2.0f, Fade(WHITE, fadeIn[i]));
-            DrawSoftCircle(ringTex, c, HL_SIZE / 2.0f + 6.0f, Fade(WHITE, (0.45f + 0.4f * pulse) * fadeIn[i]));
+            DrawSoftCircle(ringTex, c, HL_SIZE / 2.0f + FOCUS_RING_GAP + FOCUS_RING_THICK, Fade(WHITE, (0.45f + 0.4f * pulse) * fadeIn[i]));
         }
     }
     for (int i = 0; i < STATUS_COUNT; i++)
@@ -337,7 +337,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         if (TOPBAR_SELECT_STYLE == 2)
         {
             // Corner radius 9 inside, the ring follows it (radius 9 + gap), so they stay parallel
-            const float radius = 9.0f, gap = 4.0f, thick = 2.0f;
+            const float radius = 9.0f, gap = FOCUS_RING_GAP, thick = FOCUS_RING_THICK;
             Color ringColor = Fade(WHITE, TOPBAR_DEBUG_HIGHLIGHT ? 0.7f : 0.45f + 0.4f * pulse);
             if (i != STATUS_CLOCK)          // Icons: a white circle and a round ring (the clock keeps its rounded box)
             {
@@ -446,7 +446,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         if (i == STATUS_PROFILE && profile) name = profile->name;
         Rectangle hr = HighlightRect(i);
         int w = UiMeasure(name, 16);
-        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? 6 : 0) + 3), 16, Fade(WHITE, 0.85f * a));
+        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? FOCUS_RING_GAP + FOCUS_RING_THICK : 0) + 3), 16, Fade(WHITE, 0.85f * a));
     }
 #endif
     return (int)left;
@@ -484,7 +484,7 @@ NetState TopBarNetwork(double time)
 // rounded corners and a thin pulsing ring around it, a few px out
 void DrawTopBarFocusBox(Rectangle hr, double time)
 {
-    const float radius = 9.0f, gap = 4.0f, thick = 2.0f;
+    const float radius = 9.0f, gap = FOCUS_RING_GAP, thick = FOCUS_RING_THICK;
     float pulse = 0.5f + 0.5f * sinf((float)time * 4.0f);
     DrawRectangleRounded(hr, 2.0f * radius / fminf(hr.width, hr.height), 12, WHITE);
     Rectangle ring = { hr.x - gap - thick, hr.y - gap - thick, hr.width + 2.0f * (gap + thick), hr.height + 2.0f * (gap + thick) };

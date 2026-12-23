@@ -493,13 +493,13 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         Rectangle br = GetDetailButtonRect(b);
         bool      sel = (gRow == ROW_BUTTONS && b == app.detailButton);     // Not while a screenshot is selected
 
-        // Like in the main menu: soft corners (BUTTON_PILL, the others always round), the glow 5 px out all around
+        // The same look as in the main menu
         float   radius = (b == 0 && !BUTTON_PILL) ? 8.0f : br.height / 2.0f;
         Vector2 mid = { br.x + br.width / 2.0f, br.y + br.height / 2.0f };
-        Color   ink = sel ? Color{ 20, 20, 40, 255 } : WHITE;
-        if (sel)
-            DrawSoftRoundedRect(Rectangle{ br.x - 5, br.y - 5, br.width + 10, br.height + 10 }, radius + 5.0f, Fade(WHITE, 0.15f + 0.15f * pulse));
-        DrawSoftRoundedRect(br, radius, sel ? WHITE : Fade(WHITE, 0.16f));
+        static float focusAnim[DETAIL_BUTTONS] = { 0 };
+        float   focus = ButtonFocus(focusAnim[b], sel, f.dt);
+        Color   ink = ButtonInk(focus);
+        DrawButtonShape(br, radius, focus, pulse);
 
         if (b == 0)
         {
@@ -511,8 +511,8 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             for (int i = -1; i <= 1; i++) DrawSmoothDot(Vector2{ mid.x + i * 9.0f, mid.y }, 2.6f, ink);
         else             DrawBackArrow(Rectangle{ mid.x - 10.0f, mid.y - 10.0f, 20.0f, 20.0f }, ink);
 
-        if (sel && b > 0)                                   // Only an icon: its name under it
-            UiTextMiddle(labels[b], (int)roundf(mid.x - UiMeasure(labels[b], 15) / 2.0f), br.y + br.height + 20.0f, 15, Fade(WHITE, 0.8f));
+        if (focus > 0.0f && b > 0)                                  // Only an icon: its name under it
+            UiTextMiddle(labels[b], (int)roundf(mid.x - UiMeasure(labels[b], 15) / 2.0f), br.y + br.height + 20.0f, 15, Fade(WHITE, 0.8f * focus));
     }
 
     // ----- Menu of the "..." button -------------------------------------------

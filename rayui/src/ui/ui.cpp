@@ -854,6 +854,59 @@ static Color MixColor(Color a, Color b, float t)
                   (unsigned char)(a.b + (b.b - a.b) * t), (unsigned char)(a.a + (b.a - a.a) * t) };
 }
 
+// Outline of a rounded rectangle, "thick" px wide inside r: ring quarters in the corners + straight bars
+static void DrawSoftRoundedRing(Rectangle r, float radius, float thick, Color c)
+{
+    struct Ring { float rad, thick; Texture2D tex; };
+    static std::vector<Ring> rings;                         // One texture per size, made once
+    float rad = fminf(radius, fminf(r.width, r.height) / 2.0f);
+    Texture2D tex = { 0 };
+    for (const Ring& q : rings) if (q.rad == rad && q.thick == thick) tex = q.tex;
+    if (tex.id == 0)
+    {
+        tex = SoftCapsule(2.0f * rad, 2.0f * rad, thick);
+        rings.push_back(Ring{ rad, thick, tex });
+    }
+    float h = tex.width / 2.0f, x0 = r.x, y0 = r.y, x1 = r.x + r.width, y1 = r.y + r.height;
+    DrawTexturePro(tex, Rectangle{ 0, 0, h, h }, Rectangle{ x0, y0, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    DrawTexturePro(tex, Rectangle{ h, 0, h, h }, Rectangle{ x1 - rad, y0, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    DrawTexturePro(tex, Rectangle{ 0, h, h, h }, Rectangle{ x0, y1 - rad, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    DrawTexturePro(tex, Rectangle{ h, h, h, h }, Rectangle{ x1 - rad, y1 - rad, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
+    float w = r.width - 2.0f * rad, v = r.height - 2.0f * rad;
+    if (w > 0.0f) { DrawRectangleRec(Rectangle{ x0 + rad, y0, w, thick }, c); DrawRectangleRec(Rectangle{ x0 + rad, y1 - thick, w, thick }, c); }
+    if (v > 0.0f) { DrawRectangleRec(Rectangle{ x0, y0 + rad, thick, v }, c); DrawRectangleRec(Rectangle{ x1 - thick, y0 + rad, thick, v }, c); }
+}
+
+float ButtonFocus(float& anim, bool focused, float dt)
+{
+    float target = focused ? 1.0f : 0.0f;
+    if (!BUTTON_FOCUS_RING) anim = target;
+    else
+    {
+        anim += (target - anim) * (1.0f - expf(-dt * 18.0f));
+        if (fabsf(target - anim) < 0.005f) anim = target;
+    }
+    return anim;
+}
+
+Color ButtonInk(float focus) { return MixColor(WHITE, Color{ 20, 20, 40, 255 }, focus); }
+
+void DrawButtonShape(Rectangle r, float radius, float focus, float pulse)
+{
+    if (focus > 0.0f)
+    {
+        // The corners outside follow the button (radius + distance), so the gap is equal all around
+        if (BUTTON_FOCUS_RING)
+        {
+            const float d = FOCUS_RING_GAP + FOCUS_RING_THICK;
+            DrawSoftRoundedRing(Rectangle{ r.x - d, r.y - d, r.width + 2.0f * d, r.height + 2.0f * d }, radius + d, FOCUS_RING_THICK, Fade(WHITE, (0.45f + 0.4f * pulse) * focus));
+        }
+        else
+            DrawSoftRoundedRect(Rectangle{ r.x - 5, r.y - 5, r.width + 10, r.height + 10 }, radius + 5.0f, Fade(WHITE, 0.15f + 0.15f * pulse));
+    }
+    DrawSoftRoundedRect(r, radius, Fade(WHITE, 0.16f + 0.84f * focus));
+}
+
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
 {
     static Texture2D fill = SoftCapsule(TOGGLE_W, TOGGLE_H, 0.0f);
