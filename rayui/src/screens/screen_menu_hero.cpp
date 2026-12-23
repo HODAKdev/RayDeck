@@ -394,36 +394,6 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
 }
 
-// Word wrap: fills up to "maxLines" lines no wider than maxW; returns the number of lines,
-// "more" = text left over that did not fit
-static int WrapText(const char* text, int fontSize, int maxW, char lines[][256], int maxLines, bool& more)
-{
-    int count = 0;
-    const char* p = text;
-    while (*p == ' ') p++;
-    while (*p && count < maxLines)
-    {
-        int len = 0, fit = 0;
-        char* out = lines[count];
-        for (;;)
-        {
-            int end = len;
-            while (p[end] && p[end] != ' ' && end < 250) end++;
-            snprintf(out, 256, "%.*s", end, p);
-            if (fit > 0 && UiMeasure(out, fontSize) > maxW) break;
-            fit = end;
-            if (!p[end] || end >= 250) break;
-            len = end + 1;
-        }
-        snprintf(out, 256, "%.*s", fit, p);
-        p += fit;
-        while (*p == ' ') p++;
-        count++;
-    }
-    more = (*p != 0);
-    return count;
-}
-
 // One info card: small label on top, big value, dim line under it
 static void DrawInfoCard(Rectangle r, const char* label, const char* value, const char* sub)
 {
@@ -606,43 +576,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
         const int   maxW = (int)(4 * kCardW + 3 * kCardGap), kMaxLines = 3;
         const float lineH = 26.0f;
 
-        char text[1024];                                    // One space between words
-        int  n = 0;
-        for (const char* s = info; *s && n < (int)sizeof(text) - 1; s++)
-            if (*s != ' ' || (n > 0 && text[n - 1] != ' ')) text[n++] = *s;
-        text[n] = '\0';
-
         char lines[kMaxLines][256];
-        bool more = false;
-        int  count = WrapText(text, 19, maxW, lines, kMaxLines, more);
-        // The store text itself already cut with "..." / "\xE2\x80\xA6" (Steam does that): also whole sentences only
-        bool cutShort = (n >= 3 && strcmp(text + n - 3, "...") == 0) || (n >= 3 && strcmp(text + n - 3, "\xE2\x80\xA6") == 0);
-        if (more || cutShort)
-        {
-            // Shorter and shorter: cut after the last sentence end (". ", "! ", "? ") that still fits
-            char cut[1024];
-            bool done = false;
-            for (int end = n - 1; end > 0 && !done; end--)
-            {
-                if (!strchr(".!?", text[end - 1]) || text[end] != ' ') continue;
-                snprintf(cut, sizeof(cut), "%.*s", end, text);
-                count = WrapText(cut, 19, maxW, lines, kMaxLines, more);
-                done = !more;
-            }
-            if (!done)                                      // Not even one sentence fits: "..." at the end
-            {
-                count = WrapText(text, 19, maxW, lines, kMaxLines, more);
-                char* last = lines[count - 1];
-                int   len = (int)strlen(last);
-                for (; more;)                               // (the store "..." stays when it all fits)
-                {
-                    snprintf(last + len, 256 - len, "...");
-                    if (UiMeasure(last, 19) <= maxW || len == 0) break;
-                    while (len > 0 && last[len - 1] != ' ') len--;
-                    while (len > 0 && last[len - 1] == ' ') len--;
-                }
-            }
-        }
+        int  count = UiWrapSentences(info, 19, maxW, lines, kMaxLines);
         float lift = (count > 1 ? count - 1 : 0) * lineH;  // The last line stays where the one line was
         UiTextMiddle(g->title, (int)kRowX, kTitleY - lift, titleSize, WHITE);
         for (int i = 0; i < count; i++)

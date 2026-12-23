@@ -125,6 +125,8 @@ std::string StorePlainText(const std::string& html);
 
 // Short description of a game from another store, found on Steam by its title (Epic has none for many games)
 FetchResult SteamSummaryByTitle(const std::string& title, std::string& text);
+// Screenshots of a game on Steam: links of the small (600x338) and full (1920x1080) picture. id "" = found by the title
+FetchResult SteamScreenshots(std::string id, const std::string& title, std::vector<std::pair<std::string, std::string>>& shots);
 
 int        StoreCount(void);
 GameStore* GetStore(int index);

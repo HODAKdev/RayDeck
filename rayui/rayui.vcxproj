@@ -166,6 +166,7 @@
     <ClCompile Include="src\screens\screen_startup.cpp" />
     <ClCompile Include="src\screens\screen_store_login.cpp" />
     <ClCompile Include="src\stores\library.cpp" />
+    <ClCompile Include="src\stores\shots.cpp" />
     <ClCompile Include="src\stores\store.cpp" />
     <ClCompile Include="src\stores\store_steam.cpp" />
     <ClCompile Include="src\stores\store_epic.cpp" />
@@ -188,6 +189,7 @@
     <ClInclude Include="src\platform\platform.h" />
     <ClInclude Include="src\screens\screens.h" />
     <ClInclude Include="src\stores\library.h" />
+    <ClInclude Include="src\stores\shots.h" />
     <ClInclude Include="src\stores\store.h" />
     <ClInclude Include="src\ui\avatars.h" />
     <ClInclude Include="src\ui\display.h" />

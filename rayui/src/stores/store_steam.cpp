@@ -365,7 +365,8 @@ static std::string PlainTitle(const std::string& s)
     return out;
 }
 
-FetchResult SteamSummaryByTitle(const std::string& title, std::string& text)
+// App id of the game with this title on Steam
+static FetchResult SteamFindByTitle(const std::string& title, std::string& id)
 {
     std::string term;
     for (unsigned char c : title) if (c < 128) term += (char)c;       // Without (R) and (TM): the search does not find them
@@ -377,7 +378,7 @@ FetchResult SteamSummaryByTitle(const std::string& title, std::string& text)
     if (status != 200) return FETCH_ERROR;
 
     // The same title, or the same with only an edition or a year after it. Nothing looser: a wrong
-    // description (a sequel, a soundtrack) would be worse than none
+    // text or picture (a sequel, a soundtrack) would be worse than none
     static const char* const kEndings[] = { "", "definitiveedition", "completeedition", "ultimateedition", "enhanced", "directorscut" };
     std::string best;
     for (const Json& item : At(json, "items"))
@@ -393,5 +394,33 @@ FetchResult SteamSummaryByTitle(const std::string& title, std::string& text)
         if (best.empty() || rest.empty()) best = std::to_string((long long)Num(item, "id"));
         if (rest.empty()) break;            // Exactly the same title
     }
-    return best.empty() ? FETCH_NOT_FOUND : CreateSteamApiStore()->FetchSummary(best, text);
+    id = best;
+    return best.empty() ? FETCH_NOT_FOUND : FETCH_OK;
+}
+
+FetchResult SteamSummaryByTitle(const std::string& title, std::string& text)
+{
+    std::string id;
+    FetchResult r = SteamFindByTitle(title, id);
+    return r == FETCH_OK ? CreateSteamApiStore()->FetchSummary(id, text) : r;
+}
+
+FetchResult SteamScreenshots(std::string id, const std::string& title, std::vector<std::pair<std::string, std::string>>& shots)
+{
+    if (id.empty())
+    {
+        FetchResult r = SteamFindByTitle(title, id);
+        if (r != FETCH_OK) return r;
+    }
+    Json json;
+    int status = GetJson("https://store.steampowered.com/api/appdetails?appids=" + id + "&filters=screenshots&l=english", json);
+    if (status != 200) return FETCH_ERROR;
+    const Json& list = At(At(At(json, id.c_str()), "data"), "screenshots");
+    if (list.is_array())
+        for (const Json& s : list)
+        {
+            std::string small = Str(s, "path_thumbnail"), full = Str(s, "path_full");
+            if (!small.empty() && !full.empty()) shots.push_back({ small, full });
+        }
+    return shots.empty() ? FETCH_NOT_FOUND : FETCH_OK;
 }

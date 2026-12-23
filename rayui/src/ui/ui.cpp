@@ -2,6 +2,8 @@
 
 #include <ctype.h>
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 #include <vector>
 
 Font gFont;
@@ -362,6 +364,75 @@ int UiFitSize(const char* text, int size, int maxWidth, int minSize)
 {
     while (size > minSize && UiMeasure(text, size) > maxWidth) size -= 2;
     return size;
+}
+
+// Word wrap: fills up to "maxLines" lines no wider than maxW; returns the number of lines,
+// "more" = text left over that did not fit
+static int WrapText(const char* text, int fontSize, int maxW, char lines[][256], int maxLines, bool& more)
+{
+    int count = 0;
+    const char* p = text;
+    while (*p == ' ') p++;
+    while (*p && count < maxLines)
+    {
+        int len = 0, fit = 0;
+        char* out = lines[count];
+        for (;;)
+        {
+            int end = len;
+            while (p[end] && p[end] != ' ' && end < 250) end++;
+            snprintf(out, 256, "%.*s", end, p);
+            if (fit > 0 && UiMeasure(out, fontSize) > maxW) break;
+            fit = end;
+            if (!p[end] || end >= 250) break;
+            len = end + 1;
+        }
+        snprintf(out, 256, "%.*s", fit, p);
+        p += fit;
+        while (*p == ' ') p++;
+        count++;
+    }
+    more = (*p != 0);
+    return count;
+}
+
+int UiWrapSentences(const char* source, int fontSize, int maxW, char lines[][256], int maxLines)
+{
+    char text[1024];                                    // One space between words
+    int  n = 0;
+    for (const char* s = source; *s && n < (int)sizeof(text) - 1; s++)
+        if (*s != ' ' || (n > 0 && text[n - 1] != ' ')) text[n++] = *s;
+    text[n] = '\0';
+
+    bool more = false;
+    int  count = WrapText(text, fontSize, maxW, lines, maxLines, more);
+    // The store text itself already cut with "..." / "\xE2\x80\xA6" (Steam does that): also whole sentences only
+    bool cutShort = (n >= 3 && strcmp(text + n - 3, "...") == 0) || (n >= 3 && strcmp(text + n - 3, "\xE2\x80\xA6") == 0);
+    if (!more && !cutShort) return count;
+
+    // Shorter and shorter: cut after the last sentence end (". ", "! ", "? ") that still fits
+    char cut[1024];
+    for (int end = n - 1; end > 0; end--)
+    {
+        if (!strchr(".!?", text[end - 1]) || text[end] != ' ') continue;
+        snprintf(cut, sizeof(cut), "%.*s", end, text);
+        count = WrapText(cut, fontSize, maxW, lines, maxLines, more);
+        if (!more) return count;
+    }
+
+    // Not even one sentence fits: "..." at the end (the store "..." stays when it all fits)
+    count = WrapText(text, fontSize, maxW, lines, maxLines, more);
+    if (count == 0) return 0;
+    char* last = lines[count - 1];
+    int   len = (int)strlen(last);
+    while (more)
+    {
+        snprintf(last + len, 256 - len, "...");
+        if (UiMeasure(last, fontSize) <= maxW || len == 0) break;
+        while (len > 0 && last[len - 1] != ' ') len--;
+        while (len > 0 && last[len - 1] == ' ') len--;
+    }
+    return count;
 }
 
 void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha)

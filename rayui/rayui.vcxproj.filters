@@ -96,6 +96,9 @@
     <ClCompile Include="src\stores\library.cpp">
       <Filter>src\stores</Filter>
     </ClCompile>
+    <ClCompile Include="src\stores\shots.cpp">
+      <Filter>src\stores</Filter>
+    </ClCompile>
     <ClCompile Include="src\stores\store.cpp">
       <Filter>src\stores</Filter>
     </ClCompile>
@@ -156,6 +159,9 @@
       <Filter>src\screens</Filter>
     </ClInclude>
     <ClInclude Include="src\stores\library.h">
+      <Filter>src\stores</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stores\shots.h">
       <Filter>src\stores</Filter>
     </ClInclude>
     <ClInclude Include="src\stores\store.h">

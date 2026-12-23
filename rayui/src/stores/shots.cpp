@@ -1,0 +1,269 @@
+#include "stores/shots.h"
+#include "stores/store.h"
+#include "core/config.h"
+#include "platform/platform.h"
+
+#include "raylib.h"
+
+#include <condition_variable>
+#include <filesystem>
+#include <fstream>
+#include <mutex>
+#include <string.h>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+namespace {
+
+typedef std::vector<std::pair<std::string, std::string>> Links;    // Small, full picture
+
+struct Picture          // Decoded by the worker, turned into a texture on the main thread
+{
+    int  gen = 0, index = 0;
+    bool full = false;
+    int  w = 0, h = 0;
+    std::vector<unsigned char> rgba;
+};
+
+// --- Shared with the worker (gMutex) ---
+std::mutex              gMutex;
+std::condition_variable gWake;
+bool                    gQuit = false;
+int                     gGen = 0;               // +1 with every game: results of older ones are dropped
+int                     gStore = -1;            // Wanted game, -1 = none
+std::string             gId, gTitle;
+int                     gWantFull = -1;
+int                     gCount = 0;             // Links found for the current game
+std::vector<Picture>    gDone;
+
+// --- Main thread only ---
+std::thread gThread;
+std::string gDir, gKey;
+Texture2D   gThumbs[SHOTS_MAX] = { 0 };
+Texture2D   gFull = { 0 };
+int         gFullIndex = -1, gFullAsked = -1;
+
+bool ReadAll(const std::string& path, std::vector<unsigned char>& data)
+{
+    std::ifstream f(fs::u8path(path), std::ios::binary);
+    if (!f) return false;
+    data.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+    return true;
+}
+
+void WriteAll(const std::string& path, const std::vector<unsigned char>& data)
+{
+    std::string tmp = path + ".tmp";                // Only one worker writes here
+    {
+        std::ofstream f(fs::u8path(tmp), std::ios::binary);
+        if (!f) return;
+        if (!data.empty()) f.write((const char*)data.data(), (std::streamsize)data.size());
+    }
+    std::error_code ec;
+    fs::rename(fs::u8path(tmp), fs::u8path(path), ec);
+    if (ec) fs::remove(fs::u8path(tmp), ec);
+}
+
+// Links of the game: from the cache file ("small TAB full" per line, empty = has none) or from Steam
+Links LoadLinks(const std::string& base, int store, const std::string& id, const std::string& title)
+{
+    Links links;
+    std::vector<unsigned char> data;
+    if (ReadAll(base + "list", data))
+    {
+        std::string text(data.begin(), data.end());
+        for (size_t pos = 0; pos < text.size(); )
+        {
+            size_t end = text.find('\n', pos), tab = text.find('\t', pos);
+            if (end == std::string::npos) end = text.size();
+            if (tab != std::string::npos && tab < end) links.push_back({ text.substr(pos, tab - pos), text.substr(tab + 1, end - tab - 1) });
+            pos = end + 1;
+        }
+    }
+    else
+    {
+        bool        steam = strcmp(GetStore(store)->Id(), "steam") == 0;
+        FetchResult r = SteamScreenshots(steam ? id : "", title, links);
+        if (r == FETCH_ERROR) return Links();       // Offline: asked again when the details open the next time
+        std::string text;
+        for (const auto& l : links) text += l.first + "\t" + l.second + "\n";
+        WriteAll(base + "list", std::vector<unsigned char>(text.begin(), text.end()));
+    }
+    if (links.size() > SHOTS_MAX) links.resize(SHOTS_MAX);
+    return links;
+}
+
+// One picture from the cache or the internet, decoded
+bool LoadPicture(const std::string& base, const Links& links, Picture& pic)
+{
+    std::string path = base + std::to_string(pic.index) + (pic.full ? ".full.img" : ".img");
+    std::vector<unsigned char> file;
+    if (ReadAll(path, file) && DecodeImageRGBA(file, pic.rgba, pic.w, pic.h)) return true;
+
+    int status = 0;
+    const auto& l = links[pic.index];
+    if (!HttpGet(pic.full ? l.second : l.first, file, status)) return false;
+    if (status == 404 || status == 403)             // Old links: the list is loaded again the next time
+    {
+        std::error_code ec;
+        fs::remove(fs::u8path(base + "list"), ec);
+    }
+    if (status != 200 || !DecodeImageRGBA(file, pic.rgba, pic.w, pic.h)) return false;
+    WriteAll(path, file);
+    return true;
+}
+
+void Worker(std::string dir)
+{
+    int         gen = 0, nextThumb = 0;
+    std::string base;
+    Links       links;
+    std::unique_lock<std::mutex> lock(gMutex);
+    for (;;)
+    {
+        gWake.wait(lock, [&]() { return gQuit || gen != gGen || nextThumb < (int)links.size() || gWantFull >= 0; });
+        if (gQuit) return;
+
+        if (gen != gGen)                            // Another game: its links first
+        {
+            gen = gGen;
+            nextThumb = 0;
+            links.clear();
+            if (gStore < 0) { gWantFull = -1; continue; }
+            int         store = gStore;
+            std::string id = gId, title = gTitle;
+            base = dir + "/" + GetStore(store)->Id() + "_" + id + ".shot_";
+            lock.unlock();
+            Links found = LoadLinks(base, store, id, title);
+            lock.lock();
+            if (gen == gGen) { links = found; gCount = (int)links.size(); }
+            continue;
+        }
+
+        // The full picture the player waits for goes before the small ones
+        Picture pic;
+        pic.gen = gen;
+        pic.full = gWantFull >= 0;
+        pic.index = pic.full ? gWantFull : nextThumb++;
+        gWantFull = -1;
+        if (pic.index >= (int)links.size()) continue;
+        lock.unlock();
+        bool ok = LoadPicture(base, links, pic);
+        lock.lock();
+        if (ok && gen == gGen) gDone.push_back(std::move(pic));
+    }
+}
+
+void FreeTextures(void)
+{
+    for (Texture2D& t : gThumbs) { if (t.id != 0) UnloadTexture(t); t = Texture2D{ 0 }; }
+    if (gFull.id != 0) UnloadTexture(gFull);
+    gFull = Texture2D{ 0 };
+    gFullIndex = gFullAsked = -1;
+}
+
+void Request(int store, const std::string& id, const std::string& title)
+{
+    {
+        std::lock_guard<std::mutex> lock(gMutex);
+        gGen++;
+        gStore = store;
+        gId = id;
+        gTitle = title;
+        gWantFull = -1;
+        gCount = 0;
+        gDone.clear();
+    }
+    gWake.notify_one();
+    FreeTextures();
+}
+
+} // namespace
+
+bool ShotsSelect(const Game& g)
+{
+    std::string key = g.store < 0 ? "demo" : std::to_string(g.store) + ":" + g.storeId;
+    bool        changed = key != gKey;
+    if (changed)
+    {
+        gKey = key;
+        if (!gThread.joinable())
+        {
+            gDir = std::string(GetApplicationDirectory()) + COVERS_DIR;
+            gThread = std::thread(Worker, gDir);
+        }
+        Request(g.store, g.storeId, g.title);
+    }
+
+    // Finished pictures become textures
+    std::vector<Picture> done;
+    {
+        std::lock_guard<std::mutex> lock(gMutex);
+        done.swap(gDone);
+    }
+    for (Picture& p : done)
+    {
+        Texture2D& t = p.full ? gFull : gThumbs[p.index];
+        if (t.id != 0) UnloadTexture(t);
+        Image img = { p.rgba.data(), p.w, p.h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };
+        t = LoadTextureFromImage(img);
+        GenTextureMipmaps(&t);
+        SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+        SetTextureWrap(t, TEXTURE_WRAP_CLAMP);
+        if (p.full) gFullIndex = p.index;
+    }
+    return changed;
+}
+
+void ShotsClear(void)
+{
+    if (gKey.empty()) return;
+    gKey.clear();
+    Request(-1, "", "");
+}
+
+void ShotsShutdown(void)
+{
+    {
+        std::lock_guard<std::mutex> lock(gMutex);
+        gQuit = true;
+    }
+    gWake.notify_all();
+    if (gThread.joinable()) gThread.join();
+    FreeTextures();
+}
+
+int ShotsCount(void)
+{
+    std::lock_guard<std::mutex> lock(gMutex);
+    return gCount;
+}
+
+bool ShotThumb(int index, Texture2D& tex)
+{
+    if (index < 0 || index >= SHOTS_MAX || gThumbs[index].id == 0) return false;
+    tex = gThumbs[index];
+    return true;
+}
+
+void ShotWantFull(int index)
+{
+    if (index == gFullIndex || index == gFullAsked) return;
+    gFullAsked = index;
+    {
+        std::lock_guard<std::mutex> lock(gMutex);
+        gWantFull = index;
+    }
+    gWake.notify_one();
+}
+
+bool ShotFull(int index, Texture2D& tex)
+{
+    if (index != gFullIndex || gFull.id == 0) return false;
+    tex = gFull;
+    return true;
+}

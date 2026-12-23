@@ -1,6 +1,7 @@
 #include "screens/screens.h"
 #include "ui/layout.h"
 #include "stores/library.h"
+#include "stores/shots.h"
 #include "audio/sound.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
@@ -8,40 +9,124 @@
 #include <math.h>
 #include <stdio.h>
 
+namespace {
+
+const int   kTextX = 520;                               // Left edge of the right side
+const float kTextW = SCREEN_W - 60.0f - kTextX;         // Up to the right margin (700 px)
+
+// Screenshots: a row of 4 above the buttons, the row shifts when the selection goes past its end
+const int   kShotsShown = 4;
+const float kShotGap = 12.0f, kShotY = 372.0f;
+const float kShotW = (kTextW - (kShotsShown - 1) * kShotGap) / kShotsShown;     // 166 px
+const float kShotH = kShotW * 9.0f / 16.0f;
+
+int   gRow = 0;                 // 0 = the buttons, 1 = the screenshots
+int   gShot = 0;                // Selected screenshot
+int   gFirst = 0;               // First one shown in the row
+bool  gViewer = false;          // The selected one over the whole screen
+float gViewAnim = 0.0f;         // 0..1 opening of the viewer
+float gShotFade[SHOTS_MAX] = { 0 };     // Fade in of a loaded picture
+
+Rectangle ShotRect(int i) { return Rectangle{ kTextX + (i - gFirst) * (kShotW + kShotGap), kShotY, kShotW, kShotH }; }
+
+void KeepShotVisible(void)
+{
+    if (gShot < gFirst) gFirst = gShot;
+    if (gShot > gFirst + kShotsShown - 1) gFirst = gShot - kShotsShown + 1;
+}
+
+} // namespace
+
 void UpdateDetailsScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
 
-    // Move the highlight between the buttons
-    bool left = IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT));
-    bool right = IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT));
-    int  oldButton = app.detailButton;
-    if (left && app.detailButton > 0)                   app.detailButton--;
-    if (right && app.detailButton < DETAIL_BUTTONS - 1)  app.detailButton++;
+    if (ShotsSelect(app.games[app.currentGame]))            // Another game: from the start
+    {
+        gRow = gShot = gFirst = 0;
+        gViewer = false;
+        gViewAnim = 0.0f;
+        for (float& a : gShotFade) a = 0.0f;
+    }
+    const int shots = ShotsCount();
+    for (int i = 0; i < shots; i++)
+    {
+        Texture2D tex;
+        if (ShotThumb(i, tex)) gShotFade[i] = fminf(gShotFade[i] + f.dt * 4.0f, 1.0f);
+    }
+    gViewAnim += ((gViewer ? 1.0f : 0.0f) - gViewAnim) * (1.0f - expf(-f.dt * 16.0f));
 
-    // Press the highlighted button
+    bool left = NavLeft();              // Held arrows repeat
+    bool right = NavRight();
+    bool up = IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP));
+    bool down = IsKeyPressed(KEY_DOWN) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN));
     bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
+    bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
+        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
 
-    // Mouse: moving over a button highlights it, clicking presses it
+    // ----- Screenshot over the whole screen: LEFT / RIGHT = the next one, ENTER / ESC / click closes it -----
+    if (gViewer)
+    {
+        int oldShot = gShot;
+        if (left && gShot > 0)          gShot--;
+        if (right && gShot < shots - 1) gShot++;
+        if (gShot != oldShot) PlayUiSound(SND_MOVE);
+        KeepShotVisible();
+        ShotWantFull(gShot);
+        if (back || confirm || MouseClicked()) { gViewer = false; PlayUiSound(SND_BACK); }
+        return;
+    }
+
+    // ----- Move the highlight: UP to the screenshots (if there are any), DOWN to the buttons -----
+    int oldButton = app.detailButton, oldRow = gRow, oldShot = gShot;
+    if (up && shots > 0) gRow = 1;
+    if (down)            gRow = 0;
+    if (gRow == 1 && oldRow == 1)
+    {
+        if (left && gShot > 0)          gShot--;
+        if (right && gShot < shots - 1) gShot++;
+        KeepShotVisible();
+    }
+    else if (gRow == 0 && oldRow == 0)
+    {
+        if (left && app.detailButton > 0)                   app.detailButton--;
+        if (right && app.detailButton < DETAIL_BUTTONS - 1)  app.detailButton++;
+    }
+
+    // Mouse: moving over a button / screenshot highlights it, clicking presses it
+    bool moved = (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f);
     for (int b = 0; b < DETAIL_BUTTONS; b++)
     {
         if (CheckCollisionPointRec(f.mouse, GetDetailButtonRect(b)))
         {
-            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.detailButton = b;
-            if (MouseClicked()) { app.detailButton = b; confirm = true; }
+            if (moved) { app.detailButton = b; gRow = 0; }
+            if (MouseClicked()) { app.detailButton = b; gRow = 0; confirm = true; }
         }
     }
-    if (app.detailButton != oldButton) PlayUiSound(SND_MOVE);
+    for (int i = gFirst; i < shots && i < gFirst + kShotsShown; i++)
+    {
+        if (CheckCollisionPointRec(f.mouse, ShotRect(i)))
+        {
+            if (moved) { gShot = i; gRow = 1; }
+            if (MouseClicked()) { gShot = i; gRow = 1; confirm = true; }
+        }
+    }
+    if (app.detailButton != oldButton || gRow != oldRow || gShot != oldShot) PlayUiSound(SND_MOVE);
 
     // Go back to the menu
-    bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
-        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
     if (back)
     {
         PlayUiSound(SND_BACK);
+        ShotsClear();
         app.screen = SCREEN_MENU;
         app.fade = 1.0f;
+    }
+    else if (confirm && gRow == 1)
+    {
+        PlayUiSound(SND_SELECT);
+        gViewer = true;
+        ShotWantFull(gShot);
     }
     else if (confirm)
     {
@@ -86,6 +171,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
 
         case 2:     // Back to the menu
             PlayUiSound(SND_BACK);
+            ShotsClear();
             app.screen = SCREEN_MENU;
             app.fade = 1.0f;
             break;
@@ -132,26 +218,54 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         DrawStarShape(Vector2{ cover.x + cover.width - 28, cover.y + 28 }, 15.0f, Color{ 255, 200, 40, 255 });
 
     // ----- Info (right side) ------------------------------------------------
-    const int textX = 520;
-    int titleSize = UiFitSize(g->title, 56, SCREEN_W - 60 - textX, 28);     // Long titles get smaller
-    UiText(g->title, textX, 160 + (56 - titleSize) / 2, titleSize, WHITE);
+    const int textX = kTextX;
+    int titleSize = UiFitSize(g->title, 56, (int)kTextW, 28);     // Long titles get smaller
+    UiTextMiddle(g->title, textX, 150.0f, titleSize, WHITE);
 
-    // Genre badge
+    // One line: store / genre badge, install state (store games), play time, rating (demo games)
+    const float rowY = 205.0f;
     int genreW = UiMeasure(g->genre, 20) + 30;
-    DrawRectangleRounded(Rectangle{ (float)textX, 235, (float)genreW, 34 }, 0.5f, 8, Fade(WHITE, 0.2f));
-    UiText(g->genre, textX + 15, 242, 20, WHITE);
+    DrawRectangleRounded(Rectangle{ (float)textX, rowY - 17.0f, (float)genreW, 34 }, 0.5f, 8, Fade(WHITE, 0.2f));
+    UiTextMiddle(g->genre, textX + 15, rowY, 20, WHITE);
+    int infoX = textX + genreW + 20;
+    char line[256];
+    if (g->store >= 0) snprintf(line, sizeof(line), "%s  -  Play time: %s", g->description, FormatPlaytime(g->playSeconds));
+    else               snprintf(line, sizeof(line), "Play time: %s", FormatPlaytime(g->playSeconds));
+    int lineSize = UiFitSize(line, 19, SCREEN_W - 60 - infoX, 14);
+    UiTextMiddle(line, infoX, rowY, lineSize, Fade(WHITE, 0.8f));
+    if (g->rating > 0) DrawRating(g->rating, infoX + UiMeasure(line, lineSize) + 24.0f, rowY);
 
-    // Description, play time and rating
-    UiText(g->description, textX, 295, 24, Fade(WHITE, 0.9f));
-    UiText(TextFormat("Play time: %s", FormatPlaytime(g->playSeconds)), textX, 360, 22, Fade(WHITE, 0.8f));
-    if (g->rating > 0)
+    // Description: up to 4 lines, longer texts end after a whole sentence
+    const char* summary = g->store >= 0 ? LibraryGameSummary(*g) : g->description;
+    if (summary)
     {
-        UiText("Rating:", textX, 400, 22, Fade(WHITE, 0.8f));
-        DrawRating(g->rating, textX + UiMeasure("Rating:", 22) + 12.0f, 411.0f);
+        char lines[4][256];
+        int  count = UiWrapSentences(summary, 20, (int)kTextW, lines, 4);
+        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, 252.0f + i * 27.0f, 20, Fade(WHITE, 0.9f));
+    }
+
+    // ----- Screenshots ------------------------------------------------------
+    const int shots = ShotsCount();
+    for (int i = gFirst; i < shots && i < gFirst + kShotsShown; i++)
+    {
+        Rectangle r = ShotRect(i);
+        bool      sel = (gRow == 1 && i == gShot);
+        if (sel)
+            DrawRectangleRec(Rectangle{ r.x - 7, r.y - 7, r.width + 14, r.height + 14 }, Fade(WHITE, 0.15f + 0.15f * pulse));
+        DrawRectangleRec(r, Fade(BLACK, 0.45f));
+        Texture2D tex;
+        if (ShotThumb(i, tex)) DrawCoverImage(tex, r, BLACK, gShotFade[i]);
+        if (sel) DrawRectangleLinesEx(Rectangle{ r.x - 3, r.y - 3, r.width + 6, r.height + 6 }, 3, WHITE);
+    }
+    if (shots > kShotsShown)            // More than the row shows: which one is selected
+    {
+        char counter[16];
+        snprintf(counter, sizeof(counter), "%d / %d", gShot + 1, shots);
+        UiTextMiddle(counter, SCREEN_W - 60 - UiMeasure(counter, 15), kShotY + kShotH + 22.0f, 15, Fade(WHITE, gRow == 1 ? 0.8f : 0.5f));
     }
 
     // ----- Buttons ----------------------------------------------------------
-    const char* playLabel = (g->store >= 0 && !g->installed) ? "INSTALL" : "PLAY";
+    const char* playLabel = (g->store >= 0 && !g->installed) ? "Install" : "Play Game";
     const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? "Remove Favorite" : "Add Favorite", "Back" };
 
     for (int b = 0; b < DETAIL_BUTTONS; b++)
@@ -169,7 +283,29 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             22, sel ? Color{ 20, 20, 40, 255 } : WHITE);
     }
 
-    DrawBottomHints("[<][>] Move    [ENTER] Select    [ESC] Back");
+    if (gViewAnim < 0.99f || !gViewer)
+        DrawBottomHints(gRow == 1 ? "[<][>] Move    [ENTER] Show    [v] Buttons    [ESC] Back"
+            : shots > 0 ? "[<][>] Move    [^] Screenshots    [ENTER] Select    [ESC] Back"
+            : "[<][>] Move    [ENTER] Select    [ESC] Back", 1.0f - gViewAnim);
+
+    // ----- The selected screenshot over the whole screen ----------------------
+    if (gViewAnim > 0.01f)
+    {
+        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, gViewAnim));
+        Texture2D tex;
+        if (ShotFull(gShot, tex) || ShotThumb(gShot, tex))          // The small one until the full one is there
+        {
+            float     scale = fminf((float)SCREEN_W / tex.width, (float)SCREEN_H / tex.height) * (0.94f + 0.06f * gViewAnim);
+            Rectangle r = { (SCREEN_W - tex.width * scale) / 2.0f, (SCREEN_H - tex.height * scale) / 2.0f, tex.width * scale, tex.height * scale };
+            DrawTexturePro(tex, Rectangle{ 0, 0, (float)tex.width, (float)tex.height }, r, Vector2{ 0, 0 }, 0.0f, Fade(WHITE, gViewAnim));
+        }
+        char counter[16];
+        snprintf(counter, sizeof(counter), "%d / %d", gShot + 1, shots);
+        int cw = UiMeasure(counter, 20);
+        DrawRectangleRounded(Rectangle{ SCREEN_W - 60.0f - cw - 24.0f, 34.0f, cw + 24.0f, 34.0f }, 0.5f, 8, Fade(BLACK, 0.55f * gViewAnim));
+        UiTextMiddle(counter, SCREEN_W - 60 - cw - 12, 51.0f, 20, Fade(WHITE, gViewAnim));
+        DrawBottomHints("[<][>] Next picture    [ESC] Close", gViewAnim);
+    }
 
     DrawToast(app.toastText, app.toastTimer);
 }

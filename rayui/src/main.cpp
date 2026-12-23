@@ -66,6 +66,7 @@
 *       ESC / power icon  or  gamepad Guide     Power menu: switch profile, sleep, restart, shut down, close
 *     Details screen:
 *       LEFT / RIGHT  or  D-Pad / mouse hover   Choose a button (PLAY / Favorite / Back)
+*       UP / DOWN     or  D-Pad                 Screenshots / buttons (ENTER shows the screenshot full screen)
 *       ENTER / SPACE or  gamepad A / click     Press the chosen button
 *       ESC / BACKSPACE or gamepad B            Back to the menu
 *
@@ -86,6 +87,7 @@
 //   stores/    store.h/.cpp      game store interface (Steam, later Epic) + list of the stores
 //              store_steam.cpp   Steam library through the Steam Web API
 //              library.h/.cpp    store logins per profile, background sync, cover + art cache
+//              shots.h/.cpp      screenshots for the game details
 //   audio/     sound.h/.cpp      UI sounds (data/sounds/<pack>)
 //   platform/  platform.h        OS services: HTTP, image decoding, encryption, battery, URLs
 //              platform_win.cpp  Windows implementation of platform.h
@@ -95,6 +97,7 @@
 #include "core/app.h"
 #include "core/log.h"
 #include "stores/library.h"
+#include "stores/shots.h"
 #include "audio/sound.h"
 #include "platform/platform.h"
 #include "screens/screens.h"
@@ -333,6 +336,7 @@ int main(void)
     AppSaveActive(app);     // Make sure the data of the active profile is saved on exit
     LibraryShutdown(app);   // Stop the store threads and free the cover textures
     UnloadFont(gFont);      // Free the font texture before closing the window
+    ShotsShutdown();        // Game screenshots
     AvatarsShutdown();      // Wait for picture downloads, free their textures
     SoundShutdown();
     CloseWindow();
