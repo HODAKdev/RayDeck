@@ -424,3 +424,24 @@ FetchResult SteamScreenshots(std::string id, const std::string& title, std::vect
         }
     return shots.empty() ? FETCH_NOT_FOUND : FETCH_OK;
 }
+
+FetchResult SteamReviews(std::string id, const std::string& title, GameReviews& reviews)
+{
+    if (id.empty())
+    {
+        FetchResult r = SteamFindByTitle(title, id);
+        if (r != FETCH_OK) return r;
+    }
+    const std::string input = "{\"ids\":[{\"appid\":" + id + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},"
+        "\"data_request\":{\"include_reviews\":true}}";
+    Json json;
+    int status = GetJson("https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" + UrlEncode(input), json);
+    if (status != 200) return FETCH_ERROR;
+    const Json& items = At(At(json, "response"), "store_items");
+    if (!items.is_array() || items.empty()) return FETCH_NOT_FOUND;
+    const Json& sum = At(At(items[0], "reviews"), "summary_filtered");
+    reviews.label = Str(sum, "review_score_label");
+    reviews.percent = (int)Num(sum, "percent_positive");
+    reviews.count = (int)Num(sum, "review_count");
+    return reviews.count > 0 && !reviews.label.empty() ? FETCH_OK : FETCH_NOT_FOUND;
+}

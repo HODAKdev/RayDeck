@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string>
 
 namespace {
 
@@ -16,7 +17,7 @@ const float kTextW = SCREEN_W - 60.0f - kTextX;         // Up to the right margi
 
 // Screenshots: a row of 4 above the buttons, the row shifts when the selection goes past its end
 const int   kShotsShown = 4;
-const float kShotGap = 12.0f, kShotY = 372.0f;
+const float kShotGap = 12.0f, kShotY = 384.0f;
 const float kShotW = (kTextW - (kShotsShown - 1) * kShotGap) / kShotsShown;     // 166 px
 const float kShotH = kShotW * 9.0f / 16.0f;
 
@@ -26,6 +27,15 @@ int   gFirst = 0;               // First one shown in the row
 bool  gViewer = false;          // The selected one over the whole screen
 float gViewAnim = 0.0f;         // 0..1 opening of the viewer
 float gShotFade[SHOTS_MAX] = { 0 };     // Fade in of a loaded picture
+float gReviewAnim = 0.0f;       // 0..1 the review line fades in, the description moves down for it
+
+// "80823" -> "80,823"
+std::string Thousands(int n)
+{
+    std::string s = std::to_string(n);
+    for (int i = (int)s.size() - 3; i > 0; i -= 3) s.insert(i, ",");
+    return s;
+}
 
 Rectangle ShotRect(int i) { return Rectangle{ kTextX + (i - gFirst) * (kShotW + kShotGap), kShotY, kShotW, kShotH }; }
 
@@ -46,6 +56,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         gRow = gShot = gFirst = 0;
         gViewer = false;
         gViewAnim = 0.0f;
+        gReviewAnim = 0.0f;
         for (float& a : gShotFade) a = 0.0f;
     }
     const int shots = ShotsCount();
@@ -55,6 +66,8 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         if (ShotThumb(i, tex)) gShotFade[i] = fminf(gShotFade[i] + f.dt * 4.0f, 1.0f);
     }
     gViewAnim += ((gViewer ? 1.0f : 0.0f) - gViewAnim) * (1.0f - expf(-f.dt * 16.0f));
+    GameReviews reviews;
+    if (ShotsReviews(reviews)) gReviewAnim += (1.0f - gReviewAnim) * (1.0f - expf(-f.dt * 10.0f));
 
     bool left = NavLeft();              // Held arrows repeat
     bool right = NavRight();
@@ -235,13 +248,24 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     UiTextMiddle(line, infoX, rowY, lineSize, Fade(WHITE, 0.8f));
     if (g->rating > 0) DrawRating(g->rating, infoX + UiMeasure(line, lineSize) + 24.0f, rowY);
 
+    // What the players on Steam think: the verdict in the Steam colors, share of positive ones, how many
+    GameReviews reviews;
+    if (ShotsReviews(reviews))
+    {
+        Color verdict = reviews.percent >= 70 ? Color{ 102, 192, 244, 255 } : reviews.percent >= 40 ? Color{ 214, 184, 120, 255 } : Color{ 224, 110, 80, 255 };
+        const float y = 240.0f;
+        UiTextMiddle(reviews.label.c_str(), textX, y, 20, Fade(verdict, gReviewAnim));
+        std::string rest = std::to_string(reviews.percent) + "% of " + Thousands(reviews.count) + " Steam reviews are positive";
+        UiTextMiddle(rest.c_str(), textX + UiMeasure(reviews.label.c_str(), 20) + 14, y, 19, Fade(WHITE, 0.8f * gReviewAnim));
+    }
+
     // Description: up to 4 lines, longer texts end after a whole sentence
     const char* summary = g->store >= 0 ? LibraryGameSummary(*g) : g->description;
     if (summary)
     {
         char lines[4][256];
         int  count = UiWrapSentences(summary, 20, (int)kTextW, lines, 4);
-        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, 252.0f + i * 27.0f, 20, Fade(WHITE, 0.9f));
+        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, roundf(248.0f + 28.0f * gReviewAnim) + i * 26.0f, 20, Fade(WHITE, 0.9f));
     }
 
     // ----- Screenshots ------------------------------------------------------
