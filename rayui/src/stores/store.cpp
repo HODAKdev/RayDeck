@@ -62,6 +62,9 @@ std::string StorePlainText(const std::string& html)
         if (c == ' ' && (out.empty() || out.back() == ' ')) continue;
         out += c;
     }
+    // Special hyphens that the UI font does not have: a normal "-"
+    for (const char* h : { "\xE2\x80\x90", "\xE2\x80\x91" })
+        for (size_t p; (p = out.find(h)) != std::string::npos; ) out.replace(p, 3, "-");
     while (!out.empty() && out.back() == ' ') out.pop_back();
     return out;
 }

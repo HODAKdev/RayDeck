@@ -356,3 +356,42 @@ GameStore* CreateSteamApiStore(void)
     static SteamApiStore store;
     return &store;
 }
+
+// Only the letters and digits, small: "XCOM(R) 2" = "xcom2"
+static std::string PlainTitle(const std::string& s)
+{
+    std::string out;
+    for (unsigned char c : s) if (c < 128 && isalnum(c)) out += (char)tolower(c);
+    return out;
+}
+
+FetchResult SteamSummaryByTitle(const std::string& title, std::string& text)
+{
+    std::string term;
+    for (unsigned char c : title) if (c < 128) term += (char)c;       // Without (R) and (TM): the search does not find them
+    const std::string wanted = PlainTitle(term);
+    if (wanted.empty()) return FETCH_NOT_FOUND;
+
+    Json json;
+    int status = GetJson("https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=" + UrlEncode(term), json);
+    if (status != 200) return FETCH_ERROR;
+
+    // The same title, or the same with only an edition or a year after it. Nothing looser: a wrong
+    // description (a sequel, a soundtrack) would be worse than none
+    static const char* const kEndings[] = { "", "definitiveedition", "completeedition", "ultimateedition", "enhanced", "directorscut" };
+    std::string best;
+    for (const Json& item : At(json, "items"))
+    {
+        if (Str(item, "type") != "app") continue;
+        std::string name = PlainTitle(Str(item, "name"));
+        if (name.compare(0, wanted.size(), wanted) != 0) continue;
+        std::string rest = name.substr(wanted.size());
+        bool ok = rest.size() == 4 && (rest.compare(0, 2, "19") == 0 || rest.compare(0, 2, "20") == 0) &&
+            isdigit((unsigned char)rest[2]) && isdigit((unsigned char)rest[3]);
+        for (const char* e : kEndings) if (rest == e) ok = true;
+        if (!ok) continue;
+        if (best.empty() || rest.empty()) best = std::to_string((long long)Num(item, "id"));
+        if (rest.empty()) break;            // Exactly the same title
+    }
+    return best.empty() ? FETCH_NOT_FOUND : CreateSteamApiStore()->FetchSummary(best, text);
+}

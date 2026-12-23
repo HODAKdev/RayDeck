@@ -123,6 +123,9 @@ public:
 // HTML / Markdown text of a store to one line of plain text (tags and marks out, entities decoded)
 std::string StorePlainText(const std::string& html);
 
+// Short description of a game from another store, found on Steam by its title (Epic has none for many games)
+FetchResult SteamSummaryByTitle(const std::string& title, std::string& text);
+
 int        StoreCount(void);
 GameStore* GetStore(int index);
 

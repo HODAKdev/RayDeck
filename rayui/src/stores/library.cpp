@@ -1275,7 +1275,7 @@ double                             gSummaryRetryAt = 0.0;     // No new download
 
 std::string SummaryPath(int store, const std::string& id)
 {
-    return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".about.txt";
+    return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".about2.txt";      // "2": the first files have no texts found on Steam
 }
 
 static bool SameTextNoCase(const std::string& a, const std::string& b)
@@ -1334,6 +1334,8 @@ const char* LibraryGameSummary(const Game& g)
             std::string text;
             FetchResult r = GetStore(s)->FetchSummary(id, text);
             if (r == FETCH_OK && SameTextNoCase(text, title)) { text.clear(); r = FETCH_NOT_FOUND; }   // Says nothing new
+            if (r == FETCH_NOT_FOUND && strcmp(GetStore(s)->Id(), "steam") != 0)
+                r = SteamSummaryByTitle(title, text);           // Epic has no text: the same game on Steam
             if (r == FETCH_OK || r == FETCH_NOT_FOUND)          // FETCH_ERROR: asked again at the next start
                 WriteFileSafe(SummaryPath(s, id), std::vector<unsigned char>(text.begin(), text.end()));
             else gSummaryFailed = true;
