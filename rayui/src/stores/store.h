@@ -123,6 +123,9 @@ public:
 // HTML / Markdown text of a store to one line of plain text (tags and marks out, entities decoded)
 std::string StorePlainText(const std::string& html);
 
+// Text for a link: "XCOM 2" -> "XCOM%202"
+std::string UrlEncode(const std::string& s);
+
 // Short description of a game from another store, found on Steam by its title (Epic has none for many games)
 FetchResult SteamSummaryByTitle(const std::string& title, std::string& text);
 // Screenshots of a game on Steam: links of the small (600x338) and full (1920x1080) picture. id "" = found by the title

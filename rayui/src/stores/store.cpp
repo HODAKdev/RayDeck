@@ -1,4 +1,5 @@
 #include "stores/store.h"
+#include <ctype.h>
 #include <string.h>
 
 // List of the stores shown in the settings. To change how a store logs in, swap its
@@ -66,5 +67,17 @@ std::string StorePlainText(const std::string& html)
     for (const char* h : { "\xE2\x80\x90", "\xE2\x80\x91" })
         for (size_t p; (p = out.find(h)) != std::string::npos; ) out.replace(p, 3, "-");
     while (!out.empty() && out.back() == ' ') out.pop_back();
+    return out;
+}
+
+std::string UrlEncode(const std::string& s)
+{
+    static const char* hex = "0123456789ABCDEF";
+    std::string out;
+    for (unsigned char c : s)
+    {
+        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') out += (char)c;
+        else { out += '%'; out += hex[c >> 4]; out += hex[c & 15]; }
+    }
     return out;
 }

@@ -86,6 +86,15 @@ void DrawStarShape(Vector2 c, float outerR, Color col)
         Rectangle{ c.x - half, c.y - half, 2.0f * half, 2.0f * half }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
+// "Back" arrow pointing left, soft edges, filling the square "box"
+void DrawBackArrow(Rectangle box, Color col)
+{
+    static const Vector2 pts[7] = { { 6.0f, 128.0f }, { 122.0f, 18.0f }, { 122.0f, 98.0f }, { 250.0f, 98.0f },
+                                    { 250.0f, 158.0f }, { 122.0f, 158.0f }, { 122.0f, 238.0f } };
+    static Texture2D tex = SoftPolygon(pts, 7);
+    DrawTexturePro(tex, Rectangle{ 0, 0, (float)tex.width, (float)tex.height }, box, Vector2{ 0, 0 }, 0.0f, col);
+}
+
 // "Play" triangle pointing right, soft edges, filling "box" (4 px of the 256 px texture left free
 // around it, so the edge pixels are not cut)
 void DrawPlayTriangle(Rectangle box, Color col)

@@ -3,13 +3,17 @@
 #include "ui/layout.h"
 #include "stores/library.h"
 #include "stores/shots.h"
+#include "stores/store.h"
+#include "platform/platform.h"
 #include "audio/sound.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -64,6 +68,33 @@ void OpenPage(int page)
     PlayUiSound(SND_TAB);
 }
 
+// Small menu of the "..." button: pages of the game on the Steam web
+bool  gMoreOpen = false;
+float gMoreAnim = 0.0f;
+int   gMoreItem = 0;
+
+struct MoreItem { const char* label; std::string url; };
+
+std::vector<MoreItem> MoreItems(const Game& g)
+{
+    SteamInfo info;
+    ShotsInfo(info);
+    std::string id = (g.store >= 0 && strcmp(GetStore(g.store)->Id(), "steam") == 0) ? g.storeId : info.appId;
+    if (id.empty())                                             // Not found by its title
+        return { { "Search on Steam", "https://store.steampowered.com/search/?term=" + UrlEncode(g.title) } };
+    return { { "Steam page", "https://store.steampowered.com/app/" + id + "/" },
+             { "Guides from players", "https://steamcommunity.com/app/" + id + "/guides/" } };
+}
+
+// Above the "..." button; row -1 = the whole menu
+Rectangle MoreRect(int row, int count)
+{
+    const float w = 260.0f, rowH = 44.0f, pad = 8.0f;
+    Rectangle b = GetDetailButtonRect(2);
+    Rectangle all = { b.x, b.y - 16.0f - count * rowH - 2 * pad, w, count * rowH + 2 * pad };
+    return row < 0 ? all : Rectangle{ all.x + pad, all.y + pad + row * rowH, w - 2 * pad, rowH };
+}
+
 Rectangle ShotRect(int i) { return Rectangle{ kTextX + (i - gFirst) * (kShotW + kShotGap), kShotY, kShotW, kShotH }; }
 
 void KeepShotVisible(void)
@@ -87,6 +118,8 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         DetailsPagesReset();
         gViewer = false;
         gViewAnim = 0.0f;
+        gMoreOpen = false;
+        gMoreAnim = 0.0f;
         gInfoAnim = 0.0f;
         gTextAnim = gTextMove = gWaited = 0.0f;
         for (float& a : gShotFade) a = 0.0f;
@@ -125,6 +158,36 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         KeepShotVisible();
         ShotWantFull(gShot);
         if (back || confirm || MouseClicked()) { gViewer = false; PlayUiSound(SND_BACK); }
+        return;
+    }
+
+    // ----- Menu of the "..." button: gets all the input while it is open -----
+    gMoreAnim += ((gMoreOpen ? 1.0f : 0.0f) - gMoreAnim) * (1.0f - expf(-f.dt * 18.0f));
+    if (gMoreOpen)
+    {
+        std::vector<MoreItem> items = MoreItems(app.games[app.currentGame]);
+        int count = (int)items.size(), oldItem = gMoreItem;
+        if (gMoreItem >= count) gMoreItem = count - 1;
+        if (NavUp() && gMoreItem > 0)           gMoreItem--;
+        if (NavDown() && gMoreItem < count - 1) gMoreItem++;
+        bool hit = false;
+        for (int i = 0; i < count; i++)
+            if (CheckCollisionPointRec(f.mouse, MoreRect(i, count)))
+            {
+                hit = true;
+                if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked()) gMoreItem = i;
+            }
+        if (gMoreItem != oldItem) PlayUiSound(SND_MOVE);
+        if (confirm || (hit && MouseClicked()))
+        {
+            PlayUiSound(SND_SELECT);
+            OpenUrl(items[gMoreItem].url);
+            snprintf(app.toastText, sizeof(app.toastText), "Opening in the web browser");
+            app.toastTimer = 2.5f;
+            gMoreOpen = false;
+        }
+        else if (back || MouseClicked()) { gMoreOpen = false; PlayUiSound(SND_BACK); }
+        DetailsPageUpdate(gPage, f.dt);
         return;
     }
 
@@ -249,7 +312,13 @@ void UpdateDetailsScreen(App& app, const Frame& f)
             AppSaveActive(app);
             break;
 
-        case 2:     // Back to the menu
+        case 2:     // "...": the menu above the button
+            PlayUiSound(SND_SELECT);
+            gMoreOpen = true;
+            gMoreItem = 0;
+            break;
+
+        case 3:     // Back to the menu
             PlayUiSound(SND_BACK);
             ShotsClear();
             app.screen = SCREEN_MENU;
@@ -417,26 +486,59 @@ void DrawDetailsScreen(const App& app, const Frame& f)
 
     // ----- Buttons ----------------------------------------------------------
     const char* playLabel = (g->store >= 0 && !g->installed) ? "Install" : "Play Game";
-    const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? "Remove Favorite" : "Add Favorite", "Back" };
+    const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? "Remove favorite" : "Add favorite", "More", "Back" };
 
     for (int b = 0; b < DETAIL_BUTTONS; b++)
     {
         Rectangle br = GetDetailButtonRect(b);
         bool      sel = (gRow == ROW_BUTTONS && b == app.detailButton);     // Not while a screenshot is selected
 
-        // Pulsing glow behind the highlighted button
+        // Like in the main menu: soft corners (BUTTON_PILL, the others always round), the glow 5 px out all around
+        float   radius = (b == 0 && !BUTTON_PILL) ? 8.0f : br.height / 2.0f;
+        Vector2 mid = { br.x + br.width / 2.0f, br.y + br.height / 2.0f };
+        Color   ink = sel ? Color{ 20, 20, 40, 255 } : WHITE;
         if (sel)
-            DrawRectangleRounded(Rectangle{ br.x - 6, br.y - 6, br.width + 12, br.height + 12 },
-                0.3f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
+            DrawSoftRoundedRect(Rectangle{ br.x - 5, br.y - 5, br.width + 10, br.height + 10 }, radius + 5.0f, Fade(WHITE, 0.15f + 0.15f * pulse));
+        DrawSoftRoundedRect(br, radius, sel ? WHITE : Fade(WHITE, 0.16f));
 
-        DrawRectangleRounded(br, 0.3f, 8, sel ? WHITE : Fade(WHITE, 0.12f));
-        DrawTextCentered(labels[b], (int)(br.x + br.width / 2.0f), (int)(br.y + (br.height - 22) / 2.0f),
-            22, sel ? Color{ 20, 20, 40, 255 } : WHITE);
+        if (b == 0)
+        {
+            float inkL = UiInkLeft(labels[b], 22);          // The visible letters centered
+            UiTextMiddle(labels[b], (int)roundf(mid.x - (UiMeasure(labels[b], 22) + inkL) / 2.0f), mid.y, 22, ink);
+        }
+        else if (b == 1) DrawStarShape(mid, 12.0f, !g->favorite ? ink : sel ? Color{ 235, 165, 0, 255 } : Color{ 255, 200, 40, 255 });
+        else if (b == 2)
+            for (int i = -1; i <= 1; i++) DrawSmoothDot(Vector2{ mid.x + i * 9.0f, mid.y }, 2.6f, ink);
+        else             DrawBackArrow(Rectangle{ mid.x - 10.0f, mid.y - 10.0f, 20.0f, 20.0f }, ink);
+
+        if (sel && b > 0)                                   // Only an icon: its name under it
+            UiTextMiddle(labels[b], (int)roundf(mid.x - UiMeasure(labels[b], 15) / 2.0f), br.y + br.height + 20.0f, 15, Fade(WHITE, 0.8f));
+    }
+
+    // ----- Menu of the "..." button -------------------------------------------
+    if (gMoreAnim > 0.01f)
+    {
+        std::vector<MoreItem> items = MoreItems(*g);
+        int   count = (int)items.size();
+        float rise = roundf((1.0f - gMoreAnim) * 10.0f);                // Slides up a little while it fades in
+        Rectangle all = MoreRect(-1, count);
+        all.y += rise;
+        DrawSoftRoundedRect(Rectangle{ all.x - 1, all.y - 1, all.width + 2, all.height + 2 }, 15.0f, Fade(WHITE, 0.2f * gMoreAnim));
+        DrawSoftRoundedRect(all, 14.0f, Fade(Color{ 26, 26, 32, 255 }, gMoreAnim));
+        for (int i = 0; i < count; i++)
+        {
+            Rectangle r = MoreRect(i, count);
+            r.y += rise;
+            bool sel = (i == gMoreItem);
+            if (sel) DrawSoftRoundedRect(r, 8.0f, Fade(WHITE, gMoreAnim));
+            UiTextMiddle(items[i].label, (int)r.x + 16, r.y + r.height / 2.0f, 20, Fade(sel ? Color{ 20, 20, 40, 255 } : WHITE, gMoreAnim));
+        }
     }
 
     if (gViewAnim < 0.99f || !gViewer)
     {
-        const char* hints = gRow == ROW_TABS ? "[<][>] Page    [v] Down    [ESC] Back"
+        const char* hints = gMoreOpen ? "[^][v] Move    [ENTER] Open    [ESC] Close"
+            : gRow == ROW_TABS ? "[<][>] Page    [v] Down    [ESC] Back"
             : gRow == ROW_CONTENT && gPage == PAGE_OVERVIEW ? "[<][>] Move    [ENTER] Show    [v] Buttons    [ESC] Back"
             : gRow == ROW_CONTENT ? "[^][v] Scroll    [TAB] Page    [ESC] Back"
             : g->store >= 0 ? "[<][>] Move    [TAB] Page    [ENTER] Select    [ESC] Back"

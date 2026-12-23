@@ -67,18 +67,6 @@ std::string Trim(const std::string& s)
     return s.substr(a, b - a);
 }
 
-std::string UrlEncode(const std::string& s)
-{
-    static const char* hex = "0123456789ABCDEF";
-    std::string out;
-    for (unsigned char c : s)
-    {
-        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') out += (char)c;
-        else { out += '%'; out += hex[c >> 4]; out += hex[c & 15]; }
-    }
-    return out;
-}
-
 // The one-time code is 32 hex characters. Accepts the bare code, or the whole JSON /
 // link copied from the page (the code is found in it).
 bool FindAuthCode(const std::string& text, std::string& code)

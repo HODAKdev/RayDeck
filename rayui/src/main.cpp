@@ -65,7 +65,7 @@
 *       F11                                     Toggle fullscreen (works on every screen)
 *       ESC / power icon  or  gamepad Guide     Power menu: switch profile, sleep, restart, shut down, close
 *     Details screen:
-*       LEFT / RIGHT  or  D-Pad / mouse hover   Choose a button (PLAY / Favorite / Back)
+*       LEFT / RIGHT  or  D-Pad / mouse hover   Choose a button (PLAY / Favorite / ... / Back)
 *       UP / DOWN     or  D-Pad                 Page tabs / screenshots or text / buttons (ENTER: screenshot full screen)
 *       TAB           or  gamepad RB / LB       Page: Overview / Requirements / Reviews
 *       ENTER / SPACE or  gamepad A / click     Press the chosen button

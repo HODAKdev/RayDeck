@@ -71,6 +71,7 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
 
 // Draws a filled 5-point star (used for favorites and ratings)
 void DrawStarShape(Vector2 c, float outerR, Color col);
+void DrawBackArrow(Rectangle box, Color col);     // Soft-edged arrow to the left
 void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triangle pointing right, filling box
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
 void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round corners, soft edges
