@@ -37,6 +37,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     bool up = NavUp();
     bool down = NavDown();
     int  oldSel = app.profileSel, oldFocus = app.statusFocus;
+    static int lastStatus = -1;         // Top bar item focused last: UP comes back to it
     if (app.statusFocus >= 0 && !StatusItemShown(app.statusFocus))       // Battery gone: the item left of it
     {
         int i = app.statusFocus - 1;
@@ -55,8 +56,12 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     {
         if (left && app.profileSel > 0)              app.profileSel--;
         if (right && app.profileSel < tileCount - 1)  app.profileSel++;
-        if (up)
-            for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+        if (up)     // The item focused last time (first the leftmost one, also when that item is gone)
+        {
+            if (lastStatus >= 0 && StatusItemShown(lastStatus)) app.statusFocus = lastStatus;
+            else
+                for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; break; }
+        }
     }
 
     bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
@@ -79,6 +84,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
         if (moved) app.statusFocus = hover;
         if (MouseClicked()) { app.statusFocus = hover; confirm = true; }
     }
+    if (app.statusFocus >= 0) lastStatus = app.statusFocus;
     if (app.profileSel != oldSel || app.statusFocus != oldFocus) PlayUiSound(SND_MOVE);
     // The highlighted profile is remembered for the next start, also without logging in
     if (app.profileSel != oldSel && app.profileSel < app.profileCount && app.settings.lastProfile != app.profileSel)

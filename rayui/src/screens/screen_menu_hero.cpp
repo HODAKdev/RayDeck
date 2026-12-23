@@ -169,6 +169,17 @@ void UpdateMenuScreen(App& app, const Frame& f)
     if (wheel > 0.0f) left = true;
     if (wheel < 0.0f) right = true;
 
+    // UP from the covers goes back to where the top row was left: this top bar item (-1 = the tabs), or this
+    // tab, also when it was only focused. Another profile, or a list changed meanwhile (TAB): the shown tab
+    static int lastStatus = -1, lastTab = 0, lastTabFilter = -1, lastProfile = -1;
+    if (lastProfile != app.activeProfile) { lastProfile = app.activeProfile; lastStatus = -1; lastTabFilter = -1; }
+    if (app.tabFocus < 0 && app.statusFocus < 0 && app.menuRow == 0 && up && lastStatus >= 0 && StatusItemShown(lastStatus))
+    {
+        app.statusFocus = lastStatus;
+        PlayUiSound(SND_MOVE);
+        return;
+    }
+
     // ----- Category tabs: UP from the covers focuses the shown one; LEFT / RIGHT move along the
     // top row (past the last tab to the profile), ENTER / click shows that list, DOWN / ESC back -----
     {
@@ -181,7 +192,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
         if (hoverTab >= 0 && (moved || MouseClicked())) { app.tabFocus = hoverTab; app.statusFocus = -1; }
         else if (app.tabFocus >= 0 && StatusItemAt(f.mouse) >= 0 && moved) app.tabFocus = -1;   // The mouse on a top bar item
         else if (app.tabFocus >= 0 && MouseClicked()) app.tabFocus = -1;            // A click somewhere else
-        else if (app.tabFocus < 0 && app.statusFocus < 0 && app.menuRow == 0 && up) app.tabFocus = app.filter;
+        else if (app.tabFocus < 0 && app.statusFocus < 0 && app.menuRow == 0 && up)
+            app.tabFocus = (lastTabFilter == app.filter) ? lastTab : app.filter;
         else if (app.tabFocus >= 0)
         {
             if (left && app.tabFocus > 0) app.tabFocus--;
@@ -194,12 +206,15 @@ void UpdateMenuScreen(App& app, const Frame& f)
 
         if (app.tabFocus >= 0)
         {
+            lastStatus = -1;
+            lastTab = app.tabFocus;
             bool open = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) || (hoverTab >= 0 && MouseClicked());
             bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
             if (open) SwitchFilter(app, app.tabFocus);
             else if (back) { app.tabFocus = -1; PlayUiSound(SND_BACK); }
+            lastTabFilter = app.filter;
             return;
         }
         if (toStatus) { PlayUiSound(SND_MOVE); return; }    // On the profile now: the same RIGHT must not move it again
@@ -235,6 +250,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
 
         if (app.statusFocus >= 0)
         {
+            lastStatus = app.statusFocus;
             bool open = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) || (hover >= 0 && MouseClicked());
             bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
@@ -242,6 +258,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
             if (open && app.statusFocus == STATUS_PROFILE)          // The avatar: switch profile (like P)
             {
                 app.statusFocus = -1;
+                lastProfile = -1;                   // The next login starts at the shown tab
                 PlayUiSound(SND_BACK);
                 AppLogout(app);
             }
@@ -252,9 +269,18 @@ void UpdateMenuScreen(App& app, const Frame& f)
         if (oldFocus >= 0) return;          // Just came down from the top bar: this DOWN / click is used up
     }
 
+    static int buttonGame = -1;         // Game whose button was focused last
     if (app.menuRow == 0)
     {
-        if (down && f.visibleCount > 0)                      { app.menuRow = 1; app.menuButton = 0; PlayUiSound(SND_MOVE); }
+        if (down && f.visibleCount > 0)
+        {
+            // Back to the button focused last ("..." too), another game starts at Play / Install
+            int game = f.visible[app.selected];
+            if (game != buttonGame) app.menuButton = 0;
+            buttonGame = game;
+            app.menuRow = 1;
+            PlayUiSound(SND_MOVE);
+        }
         else if (left && app.selected > 0)                   { app.selected--; PlayUiSound(SND_MOVE); }
         else if (right && app.selected < f.visibleCount - 1) { app.selected++; PlayUiSound(SND_MOVE); }
     }
