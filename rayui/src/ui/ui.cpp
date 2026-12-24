@@ -446,7 +446,7 @@ int UiWrapSentences(const char* source, int fontSize, int maxW, char lines[][256
     return count;
 }
 
-void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha)
+void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha, float radius)
 {
     float texAspect = (float)tex.width / (float)tex.height;
     float boxAspect = r.width / r.height;
@@ -457,13 +457,15 @@ void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha)
         Rectangle src = { 0, 0, (float)tex.width, (float)tex.height };
         if (texAspect > boxAspect) { src.width = tex.height * boxAspect; src.x = (tex.width - src.width) / 2.0f; }
         else                       { src.height = tex.width / boxAspect; src.y = (tex.height - src.height) / 2.0f; }
-        DrawTexturePro(tex, src, r, Vector2{ 0, 0 }, 0.0f, Fade(WHITE, alpha));
+        if (radius > 0.0f) DrawSoftRoundedImage(tex, src, r, radius, Fade(WHITE, alpha), Fade(WHITE, alpha));
+        else DrawTexturePro(tex, src, r, Vector2{ 0, 0 }, 0.0f, Fade(WHITE, alpha));
     }
     else
     {
         // Fit: colored background with the whole image in the middle
-        DrawRectangleGradientV((int)r.x, (int)r.y, (int)r.width, (int)r.height,
-            Fade(ColorBrightness(background, -0.2f), alpha), Fade(ColorBrightness(background, -0.6f), alpha));
+        Color top = Fade(ColorBrightness(background, -0.2f), alpha), bottom = Fade(ColorBrightness(background, -0.6f), alpha);
+        if (radius > 0.0f) DrawSoftRoundedGradient(r, radius, top, bottom);
+        else DrawRectangleGradientV((int)r.x, (int)r.y, (int)r.width, (int)r.height, top, bottom);
         float w = r.width, h = r.width / texAspect;
         if (h > r.height) { h = r.height; w = h * texAspect; }
         Rectangle dst = { r.x + (r.width - w) / 2.0f, r.y + (r.height - h) / 2.0f, w, h };
@@ -854,6 +856,51 @@ static Color MixColor(Color a, Color b, float t)
 {
     return Color{ (unsigned char)(a.r + (b.r - a.r) * t), (unsigned char)(a.g + (b.g - a.g) * t),
                   (unsigned char)(a.b + (b.b - a.b) * t), (unsigned char)(a.a + (b.a - a.a) * t) };
+}
+
+// Image (its part "src") in a rectangle with round corners and soft edges, tinted "top" to "bottom".
+// A fan from the middle + a thin fading rim, so the picture itself is cut round
+void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radius, Color top, Color bottom)
+{
+    const float soft = 0.4f;                    // Half of the soft edge, like the focus ring
+    const float rad = fminf(radius, fminf(r.width, r.height) / 2.0f);
+    const float x0 = r.x, y0 = r.y, x1 = r.x + r.width, y1 = r.y + r.height;
+    const Vector2 center[4] = { { x1 - rad, y0 + rad }, { x1 - rad, y1 - rad }, { x0 + rad, y1 - rad }, { x0 + rad, y0 + rad } };
+    const int kSteps = 10, kCount = 4 * (kSteps + 1);
+
+    auto put = [&](Vector2 p, float cover)
+        {
+            float u = (p.x - x0) / r.width, v = (p.y - y0) / r.height;
+            Color c = MixColor(top, bottom, fminf(fmaxf(v, 0.0f), 1.0f));
+            rlColor4ub(c.r, c.g, c.b, (unsigned char)(c.a * cover + 0.5f));
+            rlTexCoord2f((src.x + src.width * u) / tex.width, (src.y + src.height * v) / tex.height);
+            rlVertex2f(p.x, p.y);
+        };
+    auto point = [&](int i, float out)          // Outline clockwise, moved "out" px outwards
+        {
+            int   k = (i % kCount) / (kSteps + 1), s = (i % kCount) % (kSteps + 1);
+            float a = (-90.0f + 90.0f * (k + (float)s / kSteps)) * DEG2RAD;
+            return Vector2{ center[k].x + cosf(a) * (rad + out), center[k].y + sinf(a) * (rad + out) };
+        };
+
+    const Vector2 mid = { (x0 + x1) / 2.0f, (y0 + y1) / 2.0f };
+    rlCheckRenderBatchLimit(kCount * 8);
+    rlSetTexture(tex.id);
+    rlBegin(RL_QUADS);
+    for (int i = 0; i < kCount; i++)
+    {
+        Vector2 a = point(i, -soft), b = point(i + 1, -soft);
+        put(a, 1.0f); put(mid, 1.0f); put(b, 1.0f); put(b, 1.0f);
+        put(point(i, soft), 0.0f); put(a, 1.0f); put(b, 1.0f); put(point(i + 1, soft), 0.0f);
+    }
+    rlEnd();
+    rlSetTexture(0);
+}
+
+void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom)
+{
+    Texture2D white = { rlGetTextureIdDefault(), 1, 1, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };
+    DrawSoftRoundedImage(white, Rectangle{ 0, 0, 1, 1 }, r, radius, top, bottom);
 }
 
 // The ring around a focused thing: "r" = the thing itself, "radius" of its corners (half its height = round).

@@ -75,6 +75,8 @@ void DrawBackArrow(Rectangle box, Color col);     // Soft-edged arrow to the lef
 void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triangle pointing right, filling box
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
 void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round corners, soft edges
+void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radius, Color top, Color bottom);   // The same with an image
+void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom);
 void DrawFocusRing(Rectangle r, float radius, float alpha);      // The ring around a focused thing (FOCUS_RING_*), r = the thing itself
 
 // Buttons of the main menu and the game details (BUTTON_FOCUS_RING). focus 0..1 comes from ButtonFocus(),
@@ -121,7 +123,7 @@ int UiWrapSentences(const char* source, int fontSize, int maxW, char lines[][256
 
 // Draws a cover image into a rectangle. Images with the same shape fill it (cropped a bit
 // if needed), very different shapes (wide header images) are fitted inside.
-void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha);
+void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha, float radius = 0.0f);     // radius = round corners
 
 // Draws the toast notification box near the top of the screen
 void DrawToast(const char* text, float timer);

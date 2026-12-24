@@ -77,6 +77,8 @@
 #define HERO_PLAY_ICON          0       // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
 #define BUTTON_PILL             1       // Play / Install button (main menu, game details): 1 = fully round ends, 0 = small round corners
 #define BUTTON_FOCUS_RING       1       // Focused button there: 1 = thin pulsing ring a few px out, fades in / out (like the top bar), 0 = wide soft glow
+#define TILE_FOCUS_RING         1       // Selected game tile of the main menu: 1 = only the same ring as the buttons, 0 = white frame + wide glow
+#define TILE_RADIUS             6.0f    // Round corners of the game tiles in the main menu (px), 0 = sharp
 #define FOCUS_RING_GAP          2.0f    // The thin ring around the focused thing (top bar, these buttons): distance from it in px ...
 #define FOCUS_RING_THICK        2.0f    // ... and its thickness
 #define FOCUS_RING_SHINE        1       // 1 = a tilted band of light passes over the ring and leaves it, the rest is in shade (like on PS5), 0 = the whole ring pulses

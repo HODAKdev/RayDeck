@@ -502,6 +502,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // ----- Cover row ------------------------------------------------------
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
     bool  rowFocused = (app.menuRow == 0 && app.statusFocus < 0 && app.tabFocus < 0);
+    static float ringAnim = 0.0f;                       // The ring fades when the row gets / loses the focus
+    ringAnim += ((rowFocused ? 1.0f : 0.0f) - ringAnim) * (1.0f - expf(-f.dt * 18.0f));
     for (int slot = 0; slot < f.visibleCount; slot++)
     {
         float d = slot - app.scroll;
@@ -513,11 +515,11 @@ void DrawMenuScreen(const App& app, const Frame& f)
         float focus = fmaxf(0.0f, 1.0f - fabsf(d));
         float alpha = (d < -0.5f) ? 0.5f : 0.8f + 0.2f * focus;       // Games left of the selection are dimmed
 
-        DrawRectangleRec(Rectangle{ r.x + 6, r.y + 6, r.width, r.height }, Fade(BLACK, 0.35f * alpha));     // Same offset right and down
-        if (g->coverState == COVER_READY) DrawCoverImage(g->cover, r, g->color, alpha);
+        DrawSoftRoundedRect(Rectangle{ r.x + 6, r.y + 6, r.width, r.height }, TILE_RADIUS, Fade(BLACK, 0.35f * alpha));     // Same offset right and down
+        if (g->coverState == COVER_READY) DrawCoverImage(g->cover, r, g->color, alpha, TILE_RADIUS);
         else
         {
-            DrawRectangleGradientV((int)r.x, (int)r.y, (int)r.width, (int)r.height,
+            DrawSoftRoundedGradient(r, TILE_RADIUS,
                 Fade(ColorBrightness(g->color, 0.25f), alpha), Fade(ColorBrightness(g->color, -0.25f), alpha));
             char letter[2] = { g->title[0], '\0' };
             int  letterSize = (int)(r.width * 0.5f);
@@ -526,7 +528,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         }
 
         // Store games that are not installed are a bit darker
-        if (g->store >= 0 && !g->installed) DrawRectangleRec(r, Fade(BLACK, 0.3f * alpha));
+        if (g->store >= 0 && !g->installed) DrawSoftRoundedGradient(r, TILE_RADIUS, Fade(BLACK, 0.3f * alpha), Fade(BLACK, 0.3f * alpha));
 
         // Favorite star in the top-right corner: its top point and its right point the same
         // distance from the tile edges (the right points reach 0.951 of the radius)
@@ -536,10 +538,14 @@ void DrawMenuScreen(const App& app, const Frame& f)
             DrawStarShape(Vector2{ r.x + r.width - margin - starR * 0.951f, r.y + margin + starR }, starR, Color{ 255, 200, 40, 255 });
         }
 
-        // Selected tile: white frame (+ pulsing glow while the row has the focus)
+        // Selected tile: the focus ring of the buttons, only while the row has the focus (the tile is bigger anyway)
         if (fabsf(d) < 0.5f)
         {
-            if (rowFocused)
+            if (TILE_FOCUS_RING)
+            {
+                DrawFocusRing(r, TILE_RADIUS, ringAnim * (1.0f - 2.0f * fabsf(d)));     // Fades while the row slides
+            }
+            else if (rowFocused)
             {
                 for (int ring = 1; ring <= 3; ring++)
                 {
