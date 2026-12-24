@@ -443,7 +443,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         Color     col = active ? WHITE : Fade(WHITE, 0.45f);
         if (focused && TAB_FOCUS_STYLE == 0)
         {
-            DrawTopBarFocusBox(TabFocusRect(t), f.time);
+            DrawTopBarFocusBox(TabFocusRect(t));
             col = Color{ 20, 20, 40, 255 };
         }
         else if (focused) col = WHITE;                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)

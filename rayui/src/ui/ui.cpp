@@ -1,5 +1,7 @@
 #include "ui/ui.h"
 
+#include "rlgl.h"
+
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -854,27 +856,74 @@ static Color MixColor(Color a, Color b, float t)
                   (unsigned char)(a.b + (b.b - a.b) * t), (unsigned char)(a.a + (b.a - a.a) * t) };
 }
 
-// Outline of a rounded rectangle, "thick" px wide inside r: ring quarters in the corners + straight bars
-static void DrawSoftRoundedRing(Rectangle r, float radius, float thick, Color c)
+// The ring around a focused thing: "r" = the thing itself, "radius" of its corners (half its height = round).
+// Built from small colored quads, so its brightness can change along the way; the edges are soft
+void DrawFocusRing(Rectangle r, float radius, float alpha)
 {
-    struct Ring { float rad, thick; Texture2D tex; };
-    static std::vector<Ring> rings;                         // One texture per size, made once
-    float rad = fminf(radius, fminf(r.width, r.height) / 2.0f);
-    Texture2D tex = { 0 };
-    for (const Ring& q : rings) if (q.rad == rad && q.thick == thick) tex = q.tex;
-    if (tex.id == 0)
+    if (alpha <= 0.0f) return;
+    const float d = FOCUS_RING_GAP + FOCUS_RING_THICK;
+    const float x0 = r.x - d, y0 = r.y - d, x1 = r.x + r.width + d, y1 = r.y + r.height + d;
+    const float rad = fminf(radius + d, fminf(x1 - x0, y1 - y0) / 2.0f);
+
+    // Outline clockwise from the top left: position, direction outwards
+    struct Point { Vector2 p, n; };
+    static std::vector<Point> pts;
+    pts.clear();
+    auto add = [](Vector2 p, Vector2 n) { pts.push_back(Point{ p, n }); };
+    const Vector2 center[4] = { { x1 - rad, y0 + rad }, { x1 - rad, y1 - rad }, { x0 + rad, y1 - rad }, { x0 + rad, y0 + rad } };
+    const Vector2 normal[4] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };         // Side before each corner
+    for (int k = 0; k < 4; k++)
     {
-        tex = SoftCapsule(2.0f * rad, 2.0f * rad, thick);
-        rings.push_back(Ring{ rad, thick, tex });
+        Vector2 n = normal[k], from = center[(k + 3) % 4], to = center[k];
+        int steps = (int)(hypotf(to.x - from.x, to.y - from.y) / 6.0f) + 1;         // Side
+        for (int i = 0; i < steps; i++)
+        {
+            float t = (float)i / steps;
+            add(Vector2{ from.x + (to.x - from.x) * t + n.x * rad, from.y + (to.y - from.y) * t + n.y * rad }, n);
+        }
+        for (int i = 0; i < 20; i++)                                                // Corner
+        {
+            float a = (-90.0f + 90.0f * (k + i / 20.0f)) * DEG2RAD;
+            Vector2 m = { cosf(a), sinf(a) };
+            add(Vector2{ to.x + m.x * rad, to.y + m.y * rad }, m);
+        }
     }
-    float h = tex.width / 2.0f, x0 = r.x, y0 = r.y, x1 = r.x + r.width, y1 = r.y + r.height;
-    DrawTexturePro(tex, Rectangle{ 0, 0, h, h }, Rectangle{ x0, y0, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
-    DrawTexturePro(tex, Rectangle{ h, 0, h, h }, Rectangle{ x1 - rad, y0, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
-    DrawTexturePro(tex, Rectangle{ 0, h, h, h }, Rectangle{ x0, y1 - rad, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
-    DrawTexturePro(tex, Rectangle{ h, h, h, h }, Rectangle{ x1 - rad, y1 - rad, rad, rad }, Vector2{ 0, 0 }, 0.0f, c);
-    float w = r.width - 2.0f * rad, v = r.height - 2.0f * rad;
-    if (w > 0.0f) { DrawRectangleRec(Rectangle{ x0 + rad, y0, w, thick }, c); DrawRectangleRec(Rectangle{ x0 + rad, y1 - thick, w, thick }, c); }
-    if (v > 0.0f) { DrawRectangleRec(Rectangle{ x0, y0 + rad, thick, v }, c); DrawRectangleRec(Rectangle{ x1 - thick, y0 + rad, thick, v }, c); }
+    add(pts[0].p, pts[0].n);                                                        // Closed
+
+    // Tilted light: how far each point is along a slanted axis (-1 = top left .. 1 = bottom right end)
+    const Vector2 axis = { 0.857f, 0.515f }, mid = { (x0 + x1) / 2.0f, (y0 + y1) / 2.0f };
+    const float   reach = (x1 - x0) / 2.0f * axis.x + (y1 - y0) / 2.0f * axis.y;
+    // One way only: comes from outside (-2.2), leaves on the other end (2.2), then a pause
+    const float   light = -2.2f + 4.4f * fminf((float)fmod(GetTime(), FOCUS_RING_TIME) / FOCUS_RING_PASS, 1.0f);
+    const float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 4.0f);
+    auto bright = [&](const Point& q)
+        {
+            if (!FOCUS_RING_SHINE) return (0.45f + 0.4f * pulse) * alpha;
+            float away = ((q.p.x - mid.x) * axis.x + (q.p.y - mid.y) * axis.y) / reach - light;
+            return (0.4f + 0.6f * expf(-away * away / 0.3f)) * alpha;
+        };
+
+    // Across the line: soft edge, full, full, soft edge (distances from the outer edge inwards)
+    const float off[4] = { -0.4f, 0.4f, FOCUS_RING_THICK - 0.4f, FOCUS_RING_THICK + 0.4f };
+    const float cover[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
+    rlCheckRenderBatchLimit((int)pts.size() * 18);
+    rlBegin(RL_TRIANGLES);
+    for (size_t i = 0; i + 1 < pts.size(); i++)
+    {
+        const Point& a = pts[i], & b = pts[i + 1];
+        float fa = bright(a), fb = bright(b);
+        auto put = [&](const Point& q, float f, int e)
+            {
+                rlColor4ub(255, 255, 255, (unsigned char)(255.0f * f * cover[e] + 0.5f));
+                rlVertex2f(q.p.x - q.n.x * off[e], q.p.y - q.n.y * off[e]);
+            };
+        for (int e = 0; e < 3; e++)
+        {
+            put(a, fa, e); put(a, fa, e + 1); put(b, fb, e + 1);
+            put(a, fa, e); put(b, fb, e + 1); put(b, fb, e);
+        }
+    }
+    rlEnd();
 }
 
 float ButtonFocus(float& anim, bool focused, float dt)
@@ -896,11 +945,7 @@ void DrawButtonShape(Rectangle r, float radius, float focus, float pulse)
     if (focus > 0.0f)
     {
         // The corners outside follow the button (radius + distance), so the gap is equal all around
-        if (BUTTON_FOCUS_RING)
-        {
-            const float d = FOCUS_RING_GAP + FOCUS_RING_THICK;
-            DrawSoftRoundedRing(Rectangle{ r.x - d, r.y - d, r.width + 2.0f * d, r.height + 2.0f * d }, radius + d, FOCUS_RING_THICK, Fade(WHITE, (0.45f + 0.4f * pulse) * focus));
-        }
+        if (BUTTON_FOCUS_RING) DrawFocusRing(r, radius, focus);
         else
             DrawSoftRoundedRect(Rectangle{ r.x - 5, r.y - 5, r.width + 10, r.height + 10 }, radius + 5.0f, Fade(WHITE, 0.15f + 0.15f * pulse));
     }

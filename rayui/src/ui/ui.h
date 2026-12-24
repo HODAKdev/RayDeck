@@ -75,6 +75,7 @@ void DrawBackArrow(Rectangle box, Color col);     // Soft-edged arrow to the lef
 void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triangle pointing right, filling box
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
 void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round corners, soft edges
+void DrawFocusRing(Rectangle r, float radius, float alpha);      // The ring around a focused thing (FOCUS_RING_*), r = the thing itself
 
 // Buttons of the main menu and the game details (BUTTON_FOCUS_RING). focus 0..1 comes from ButtonFocus(),
 // which fades it in "anim" (one per button, call it once per frame)

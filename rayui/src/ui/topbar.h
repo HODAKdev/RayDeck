@@ -23,4 +23,4 @@ bool     TopBarBattery(double time, int& percent, bool& charging);
 NetState TopBarNetwork(double time);
 
 // White rounded box + pulsing ring, the focus look of the top bar items (the main menu tabs use it too)
-void DrawTopBarFocusBox(Rectangle hr, double time);
+void DrawTopBarFocusBox(Rectangle hr);
