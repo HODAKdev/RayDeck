@@ -834,6 +834,13 @@ static void DrawSoft(Texture2D t, Rectangle dst, Color c)
     DrawTexturePro(t, Rectangle{ 0, 0, (float)t.width, (float)t.height }, dst, Vector2{ 0, 0 }, 0.0f, c);
 }
 
+// Empty circle with soft edges, the line is 0.15 of the radius thick (1.5 px at 10)
+void DrawSoftCircleOutline(Vector2 c, float r, Color col)
+{
+    static Texture2D ring = SoftCapsule(20.0f, 20.0f, 1.5f);
+    DrawSoft(ring, Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, col);
+}
+
 // Rectangle with round corners of "radius" (UI px) and soft edges: the four quarters of a smooth
 // disc in the corners + plain rectangles between them (nothing drawn twice, so see-through colors
 // stay even). The corners are exact circles at any size, unlike DrawRectangleRounded.
@@ -906,6 +913,9 @@ void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom)
     DrawSoftRoundedImage(white, Rectangle{ 0, 0, 1, 1 }, r, radius, top, bottom);
 }
 
+static bool gRingPulse = false;         // true = the whole ring pulses, false = the passing light
+void SetFocusRingPulse(bool on) { gRingPulse = on; }
+
 // The ring around a focused thing: "r" = the thing itself, "radius" of its corners (half its height = round).
 // Built from small colored quads, so its brightness can change along the way; the edges are soft
 void DrawFocusRing(Rectangle r, float radius, float alpha)
@@ -948,7 +958,7 @@ void DrawFocusRing(Rectangle r, float radius, float alpha)
     const float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 4.0f);
     auto bright = [&](const Point& q)
         {
-            if (!FOCUS_RING_SHINE) return (0.45f + 0.4f * pulse) * alpha;
+            if (gRingPulse) return (0.45f + 0.4f * pulse) * alpha;
             float away = ((q.p.x - mid.x) * axis.x + (q.p.y - mid.y) * axis.y) / reach - light;
             return (0.4f + 0.6f * expf(-away * away / 0.3f)) * alpha;
         };
@@ -974,6 +984,14 @@ void DrawFocusRing(Rectangle r, float radius, float alpha)
         }
     }
     rlEnd();
+}
+
+// The same ring right on the edge of "r", without the gap: for see-through things, where the gap would
+// look like a second frame. It covers the outer 1 px, so no seam shows between them
+void DrawFocusEdge(Rectangle r, float radius, float alpha)
+{
+    const float in = FOCUS_RING_GAP + 1.0f;
+    DrawFocusRing(Rectangle{ r.x + in, r.y + in, r.width - 2.0f * in, r.height - 2.0f * in }, fmaxf(radius - in, 0.0f), alpha);
 }
 
 float ButtonFocus(float& anim, bool focused, float dt)
@@ -1064,7 +1082,7 @@ static Texture2D SoftChevron()
     return t;
 }
 
-void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id)
+void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id, bool darkInk)
 {
     static float anim[256];                                      // 0 = plain .. 1 = highlighted, per selector
     int   slot = ((id % 256) + 256) % 256;
@@ -1073,7 +1091,7 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     static Texture2D chevron = SoftChevron();
     static Texture2D dot = SoftCapsule(64.0f, 64.0f, 0.0f);
     const Color ink = { 20, 20, 40, 255 };
-    Color main = selected ? ink : WHITE;
+    Color main = selected && darkInk ? ink : WHITE;
     main.a = (unsigned char)(255 * alpha);
 
     const float fs = 24.0f, arrowW = 10.0f, arrowH = 15.0f, gap = 7.0f;   // 9 px between the arrow and the text

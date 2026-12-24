@@ -25,8 +25,8 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, added later, sit under the background)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 6, 7, 8, 9, 10, 11, 12, 15 };
+    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, added later, sit under the background)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 16, 6, 7, 8, 9, 10, 11, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -247,6 +247,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         case 15:     // Button hints and the dark strip at the bottom of the screens: on / off
             app.settings.hideHints = !app.settings.hideHints;
             break;
+
+        case 16:     // Ring around the focused thing: moving light <-> pulsing
+            app.settings.focusPulse = !app.settings.focusPulse;
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -282,8 +286,9 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (vis <= 0.0f) continue;
 
         bool      sel = (i == app.settingsSel);
-        Color     mainColor = Fade(sel ? Color{ 20, 20, 40, 255 } : WHITE, vis);
-        Color     dimColor = sel ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
+        const bool dark = sel && SETTINGS_ROW_WHITE;            // Dark text on a white row
+        Color     mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : WHITE, vis);
+        Color     dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
 
         char label[64], sub[160], value[128];
         int  toggle = -1;                   // 0 / 1: an on / off switch is drawn instead of the value text
@@ -383,6 +388,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Keys and buttons with a dark strip at the bottom of the screens");
             value[0] = 0; toggle = app.settings.hideHints ? 0 : 1;
             break;
+        case 16:
+            snprintf(label, sizeof(label), "Focus style");
+            snprintf(sub, sizeof(sub), "The line around the selected thing");
+            snprintf(value, sizeof(value), "%s", app.settings.focusPulse ? "Pulsing" : "Moving light");
+            choice = app.settings.focusPulse ? 1 : 0; choices = 2;
+            break;
         default:
         if (i == SysInfoRow())
         {
@@ -434,12 +445,17 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         } break;
         }
 
-        // Pulsing glow behind the highlighted row
-        if (sel)
+        // Focus ring (or the old pulsing glow) around the highlighted row
+        const float radius = 0.1f * rr.height;          // Round corners, the ring follows them
+        static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text
+        float focus = ButtonFocus(focusAnim[i % 256], sel, f.dt);
+        if (SETTINGS_ROW_WHITE) focus = sel ? 1.0f : 0.0f;
+        if (BUTTON_FOCUS_RING) DrawFocusRing(rr, radius, vis * focus);       // The same ring as the buttons and the game tiles
+        else if (sel)
             DrawRectangleRounded(Rectangle{ rr.x - 6, rr.y - 6, rr.width + 12, rr.height + 12 },
                 0.2f, 8, Fade(WHITE, (0.15f + 0.15f * pulse) * vis));
 
-        DrawRectangleRounded(rr, 0.2f, 8, Fade(WHITE, (sel ? 1.0f : 0.12f) * vis));
+        DrawSoftRoundedRect(rr, radius, Fade(WHITE, (0.12f + (SETTINGS_ROW_WHITE ? 0.88f : 0.1f) * focus) * vis));
 
         UiText(label, (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
         UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
@@ -449,10 +465,10 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         bool   link = valueLen >= 3 && strcmp(value + valueLen - 3, "  >") == 0;
         if (link) value[valueLen - 3] = 0;
         int valueW = UiMeasure(value, 24);
-        if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i);
+        if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i, SETTINGS_ROW_WHITE);
         else
             UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
-        if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i);
+        if (toggle >= 0) DrawToggle(rr, toggle == 1, sel && SETTINGS_ROW_WHITE, vis, i);
     }
 
     // Section titles (Top bar, Appearance, Sound, Display, Controls, Accounts, Profile, About) with a thin line after the text

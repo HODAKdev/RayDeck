@@ -85,8 +85,7 @@
 #define DETAILS_COVER_FRAME     0       // 1 = white frame around the cover in the game details, 0 = no frame (a frame means "selected")
 #define FOCUS_RING_GAP          2.0f    // The thin ring around the focused thing (top bar, these buttons): distance from it in px ...
 #define FOCUS_RING_THICK        2.0f    // ... and its thickness
-#define FOCUS_RING_SHINE        1       // 1 = a tilted band of light passes over the ring and leaves it, the rest is in shade (like on PS5), 0 = the whole ring pulses
-#define FOCUS_RING_TIME         5.0f    // Seconds from one light to the next ...
+#define FOCUS_RING_TIME         5.0f    // Passing light (Settings > Focus style): seconds from one light to the next ...
 #define FOCUS_RING_PASS         3.5f    // ... and how long it takes to pass (the rest is a pause)
 #define DETAILS_SHADE           0.6f    // Game details: darkness behind the text over the art (0 = off .. 1 = black)
 #define TOPBAR_CLOCK_SELECT     0       // 1 = the clock can be focused / clicked too (opens the date and time panel)
@@ -140,12 +139,14 @@
 #define PIN_LENGTH              4       // Number of digits in a PIN
 #define KB_ROWS                 5       // Rows of the on-screen keyboard
 #define KB_FOCUS_FADE           1       // On-screen keyboard: 1 = the highlight fades between the keys (like the top bar icons), 0 = it jumps
+#define KEY_WHITE               0       // Highlighted key (keyboard, PIN pad): 1 = white with dark text, 0 = see-through, a bit lighter than the others (+ the focus ring)
 #define TEXT_INPUT_MAX          128     // Longest text the on-screen keyboard can edit
 
 // ------------------------------------------------------------------------------------
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
-#define SETTINGS_BASE_COUNT     (14 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, background, game tiles, info cards, particles,
+#define SETTINGS_ROW_WHITE      0       // Selected row: 1 = white with dark text, 0 = see-through, a bit lighter than the others (+ the focus ring)
+#define SETTINGS_BASE_COUNT     (15 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, background, game tiles, info cards, focus style, particles,
                                                                      // parallax, screen saver, sounds, volume, resolution, hold to repeat, button hints
                                                                      // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS       8       // Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts,

@@ -67,7 +67,7 @@ const float TOGGLE_W = 52.0f, TOGGLE_H = 28.0f;
 // the other values; highlighted, it slides left and the arrows fade in. "id": as in DrawToggle.
 // count < 0: a row that opens something (screen, keyboard, Windows settings): only the right arrow, always
 // shown (no slide), no dots.
-void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id);
+void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id, bool darkInk = true);   // darkInk: dark text while selected (white row)
 
 // Draws a filled 5-point star (used for favorites and ratings)
 void DrawStarShape(Vector2 c, float outerR, Color col);
@@ -75,9 +75,12 @@ void DrawBackArrow(Rectangle box, Color col);     // Soft-edged arrow to the lef
 void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triangle pointing right, filling box
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
 void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round corners, soft edges
+void DrawSoftCircleOutline(Vector2 c, float r, Color col);      // Empty circle, soft edges
 void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radius, Color top, Color bottom);   // The same with an image
 void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom);
+void SetFocusRingPulse(bool on);                                  // Every frame: Settings > Appearance > Focus style
 void DrawFocusRing(Rectangle r, float radius, float alpha);      // The ring around a focused thing (FOCUS_RING_*), r = the thing itself
+void DrawFocusEdge(Rectangle r, float radius, float alpha);      // The same ring right on its edge, for see-through things
 
 // Buttons of the main menu and the game details (BUTTON_FOCUS_RING). focus 0..1 comes from ButtonFocus(),
 // which fades it in "anim" (one per button, call it once per frame)

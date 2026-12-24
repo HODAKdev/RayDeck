@@ -160,20 +160,21 @@ void DrawPinScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 95.0f }, 40.0f, pinColor, pinName, pinStyle, pinSeed);
-    DrawTextCentered(pinName, SCREEN_W / 2, 145, 28, WHITE);
-    DrawTextCentered(pinTitle, SCREEN_W / 2, 182, 20, Fade(WHITE, 0.7f));
+    // The whole group (avatar top 81 .. keypad bottom 639) is in the middle of the screen
+    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 121.0f }, 40.0f, pinColor, pinName, pinStyle, pinSeed);
+    DrawTextCentered(pinName, SCREEN_W / 2, 171, 28, WHITE);
+    DrawTextCentered(pinTitle, SCREEN_W / 2, 208, 20, Fade(WHITE, 0.7f));
 
     // PIN dots (they shake after a wrong PIN)
     float shakeX = sinf((float)f.time * 50.0f) * 12.0f * app.pinShake;
     for (int i = 0; i < PIN_LENGTH; i++)
     {
-        int dx = (int)(SCREEN_W / 2.0f + (i - (PIN_LENGTH - 1) / 2.0f) * 40.0f + shakeX);
-        if (i < app.pinLen) DrawCircle(dx, 232, 10.0f, WHITE);
-        else                DrawCircleLines(dx, 232, 10.0f, Fade(WHITE, 0.6f));
+        Vector2 dot = { SCREEN_W / 2.0f + (i - (PIN_LENGTH - 1) / 2.0f) * 40.0f + shakeX, 258.0f };
+        if (i < app.pinLen) DrawSmoothDot(dot, 10.0f, WHITE);
+        else                DrawSoftCircleOutline(dot, 10.0f, Fade(WHITE, 0.6f));
     }
     if (app.pinMessage[0] != '\0')
-        DrawTextCentered(app.pinMessage, SCREEN_W / 2, 252, 18, Color{ 255, 120, 120, 255 });
+        DrawTextCentered(app.pinMessage, SCREEN_W / 2, 278, 18, Color{ 255, 120, 120, 255 });
 
     // Keypad
     const char* keyLabels[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "DEL", "0", "BACK" };
@@ -183,13 +184,18 @@ void DrawPinScreen(const App& app, const Frame& f)
         bool      sel = (k == app.pinKey);
         int       size = (k == 9 || k == 11) ? 20 : 30;
 
-        if (sel)
+        // Like the keys of the on-screen keyboard: the lighter key (KEY_WHITE) and its ring fade out / in in place
+        static float focusAnim[12] = { 0 };
+        const float  focus = ButtonFocus(focusAnim[k], sel, f.dt), radius = 0.15f * kr.height;
+        if (BUTTON_FOCUS_RING && KEY_WHITE) DrawFocusRing(kr, radius, focus);
+        else if (sel && !BUTTON_FOCUS_RING)
             DrawRectangleRounded(Rectangle{ kr.x - 5, kr.y - 5, kr.width + 10, kr.height + 10 },
                 0.3f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
 
-        DrawRectangleRounded(kr, 0.3f, 8, sel ? WHITE : Fade(WHITE, 0.12f));
+        DrawSoftRoundedRect(kr, radius, Fade(WHITE, 0.12f + (KEY_WHITE ? 0.88f : 0.1f) * focus));
+        if (BUTTON_FOCUS_RING && !KEY_WHITE) DrawFocusEdge(kr, radius, focus);
         DrawTextCentered(keyLabels[k], (int)(kr.x + kr.width / 2.0f), (int)(kr.y + (kr.height - size) / 2.0f),
-            size, sel ? Color{ 20, 20, 40, 255 } : WHITE);
+            size, ButtonInk(KEY_WHITE ? focus : 0.0f));
     }
 
     DrawBottomHints("[0-9] Type    [ARROWS] Move    [ENTER] Press key    [ESC] Back");

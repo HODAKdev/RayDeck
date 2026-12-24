@@ -211,12 +211,12 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    // Preview of the new profile
-    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 160.0f }, 60.0f, PaletteColor(app.newColor), app.input.text, app.newStyle, app.newSeed);
-    DrawTextCentered(app.input.text, SCREEN_W / 2, 240, 34, WHITE);
+    // Preview of the new profile. The whole group (avatar top 174 .. buttons bottom 546) is in the middle of the screen
+    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 234.0f }, 60.0f, PaletteColor(app.newColor), app.input.text, app.newStyle, app.newSeed);
+    DrawTextCentered(app.input.text, SCREEN_W / 2, 314, 34, WHITE);
 
-    DrawTextCentered("Protect this profile with a PIN?", SCREEN_W / 2, 310, 26, WHITE);
-    DrawTextCentered("Others will need the PIN to open it.", SCREEN_W / 2, 350, 18, Fade(WHITE, 0.6f));
+    DrawTextCentered("Protect this profile with a PIN?", SCREEN_W / 2, 384, 26, WHITE);
+    DrawTextCentered("Others will need the PIN to open it.", SCREEN_W / 2, 424, 18, Fade(WHITE, 0.6f));
 
     const char* choiceLabels[2] = { "Set a PIN", "No PIN" };
     for (int i = 0; i < 2; i++)

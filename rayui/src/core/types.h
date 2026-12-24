@@ -117,6 +117,7 @@ typedef struct {
     bool         hideInfoCards; // Main menu: no cards (your time, status, favorite, count) under the buttons
     unsigned char lastProfile;  // Profile used last: highlighted on "Who's playing?" at the next start
     bool         hideHints;     // true = no button hints and no dark strip behind them at the bottom of the screens
+    bool         focusPulse;    // Ring around the focused thing: true = the whole ring pulses, false = a light passes over it
 } Settings;
 
 // Which screen is currently shown

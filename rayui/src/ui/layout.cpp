@@ -43,7 +43,7 @@ Rectangle GetChoiceButtonRect(int index)
 {
     const float w = 220.0f, h = 52.0f, gap = 16.0f;     // Like "Play Game" and "..." in the main menu
     float x0 = SCREEN_W / 2.0f - (2 * w + gap) / 2.0f;
-    return Rectangle{ x0 + index * (w + gap), 420.0f, w, h };
+    return Rectangle{ x0 + index * (w + gap), 494.0f, w, h };
 }
 
 int ProfileTileCount(int profileCount)
@@ -62,7 +62,7 @@ Rectangle GetPinKeyRect(int index)
 {
     const float w = 110.0f, h = 70.0f, gap = 16.0f;
     float x0 = SCREEN_W / 2.0f - (3 * w + 2 * gap) / 2.0f;
-    return Rectangle{ x0 + (index % 3) * (w + gap), 285.0f + (index / 3) * (h + gap), w, h };
+    return Rectangle{ x0 + (index % 3) * (w + gap), 311.0f + (index / 3) * (h + gap), w, h };
 }
 
 Rectangle GetKbKeyRect(int row, int col)
@@ -102,7 +102,7 @@ Vector2 GetGearCenter(void)
 static int SectionFirst(int section)
 {
     const int d = TOPBAR_DATE + TOPBAR_PERCENT;     // Rows switched off in config.h (date, battery percent): the rest moves up
-    const int first[SETTINGS_SECTIONS] = { 0, 1 + d, 9 + d, 11 + d, 12 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount(), SETTINGS_BASE_COUNT + StoreCount() + 3 };
+    const int first[SETTINGS_SECTIONS] = { 0, 1 + d, 10 + d, 12 + d, 13 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount(), SETTINGS_BASE_COUNT + StoreCount() + 3 };
     return first[section];
 }
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
