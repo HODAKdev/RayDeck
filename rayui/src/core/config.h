@@ -82,6 +82,7 @@
 #define TILE_RADIUS             6.0f    // Round corners of the game tiles in the main menu (px), 0 = sharp
 #define TILE_SHADOW             0       // 1 = the game tiles in the main menu have a shadow (it fades on the focused one), 0 = no shadow
 #define TILE_OPAQUE             1       // 1 = the background does not shine through the game tiles, 0 = they are a bit see-through
+#define DETAILS_COVER_FRAME     0       // 1 = white frame around the cover in the game details, 0 = no frame (a frame means "selected")
 #define FOCUS_RING_GAP          2.0f    // The thin ring around the focused thing (top bar, these buttons): distance from it in px ...
 #define FOCUS_RING_THICK        2.0f    // ... and its thickness
 #define FOCUS_RING_SHINE        1       // 1 = a tilted band of light passes over the ring and leaves it, the rest is in shade (like on PS5), 0 = the whole ring pulses

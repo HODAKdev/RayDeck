@@ -407,12 +407,15 @@ static void DrawOverview(const Game& game, float pulse)
     {
         Rectangle r = ShotRect(i);
         bool      sel = (gRow == ROW_CONTENT && i == gShot);
-        if (sel)
+        if (sel && !TILE_FOCUS_RING)
             DrawRectangleRec(Rectangle{ r.x - 7, r.y - 7, r.width + 14, r.height + 14 }, Fade(WHITE, 0.15f + 0.15f * pulse));
-        DrawRectangleRec(r, Fade(BLACK, 0.45f));
+        DrawSoftRoundedGradient(r, TILE_RADIUS, Fade(BLACK, 0.45f), Fade(BLACK, 0.45f));
         Texture2D tex;
-        if (ShotThumb(i, tex)) DrawCoverImage(tex, r, BLACK, gShotFade[i]);
-        if (sel) DrawRectangleLinesEx(Rectangle{ r.x - 3, r.y - 3, r.width + 6, r.height + 6 }, 3, WHITE);
+        if (ShotThumb(i, tex)) DrawCoverImage(tex, r, BLACK, gShotFade[i], TILE_RADIUS);
+        static float ring[SHOTS_MAX] = { 0 };           // The focus ring of the game tiles, fades in and out in place
+        ButtonFocus(ring[i], sel, GetFrameTime());
+        if (TILE_FOCUS_RING) DrawFocusRing(r, TILE_RADIUS, ring[i]);
+        else if (sel) DrawRectangleLinesEx(Rectangle{ r.x - 3, r.y - 3, r.width + 6, r.height + 6 }, 3, WHITE);
     }
     if (shots > kShotsShown)            // More than the row shows: which one is selected
     {
@@ -455,14 +458,15 @@ void DrawDetailsScreen(const App& app, const Frame& f)
 
     // ----- Cover (left side) ------------------------------------------------
     Rectangle cover = { 150, 125, 260, 390 };       // Portrait 2:3, like the store covers
-    DrawRectangleRec(Rectangle{ cover.x + 6, cover.y + 6, cover.width, cover.height }, Fade(BLACK, 0.35f));     // Like the tiles in the main menu
+    if (TILE_SHADOW)                                // Like the tiles in the main menu
+        DrawSoftRoundedRect(Rectangle{ cover.x + 6, cover.y + 6, cover.width, cover.height }, TILE_RADIUS, Fade(BLACK, 0.35f));
 
     Texture2D portrait;
-    if (LibraryPortraitCover(*g, portrait))  DrawCoverImage(portrait, cover, g->color, 1.0f);
-    else if (g->coverState == COVER_READY)  DrawCoverImage(g->cover, cover, g->color, 1.0f);    // Wide art while the portrait loads
+    if (LibraryPortraitCover(*g, portrait))  DrawCoverImage(portrait, cover, g->color, 1.0f, TILE_RADIUS);
+    else if (g->coverState == COVER_READY)  DrawCoverImage(g->cover, cover, g->color, 1.0f, TILE_RADIUS);    // Wide art while the portrait loads
     else
     {
-        DrawRectangleGradientV((int)cover.x, (int)cover.y, (int)cover.width, (int)cover.height,
+        DrawSoftRoundedGradient(cover, TILE_RADIUS,
             ColorBrightness(g->color, 0.25f), ColorBrightness(g->color, -0.25f));
 
         char letter[2] = { g->title[0], '\0' };
@@ -472,7 +476,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             (int)(cover.y + 100), letterSize, WHITE);
     }
 
-    DrawRectangleLinesEx(cover, 3, Fade(WHITE, 0.8f));
+    if (DETAILS_COVER_FRAME) DrawRectangleLinesEx(cover, 3, Fade(WHITE, 0.8f));
     if (g->favorite)
         DrawStarShape(Vector2{ cover.x + cover.width - 28, cover.y + 28 }, 15.0f, Color{ 255, 200, 40, 255 });
 
