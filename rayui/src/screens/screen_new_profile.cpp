@@ -224,13 +224,12 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
         Rectangle br = GetChoiceButtonRect(i);
         bool      sel = (i == app.choiceSel);
 
-        if (sel)
-            DrawRectangleRounded(Rectangle{ br.x - 6, br.y - 6, br.width + 12, br.height + 12 },
-                0.3f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
-
-        DrawRectangleRounded(br, 0.3f, 8, sel ? WHITE : Fade(WHITE, 0.12f));
-        DrawTextCentered(choiceLabels[i], (int)(br.x + br.width / 2.0f), (int)(br.y + (br.height - 24) / 2.0f),
-            24, sel ? Color{ 20, 20, 40, 255 } : WHITE);
+        // The same buttons as "Play Game" in the main menu: round ends (BUTTON_PILL), the thin ring on the focused one
+        static float focusAnim[2] = { 0 };
+        float focus = ButtonFocus(focusAnim[i], sel, f.dt);
+        DrawButtonShape(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, focus, pulse);
+        float inkL = UiInkLeft(choiceLabels[i], 22), inkW = UiMeasure(choiceLabels[i], 22) - inkL;     // The visible letters are centered
+        UiTextMiddle(choiceLabels[i], (int)(roundf(br.x + (br.width - inkW) / 2.0f) - inkL), br.y + br.height / 2.0f, 22, ButtonInk(focus));
     }
 
     DrawBottomHints("[<][>] Move    [ENTER] Select    [ESC] Back");

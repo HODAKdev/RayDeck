@@ -41,7 +41,7 @@ Rectangle GetDetailButtonRect(int index)
 
 Rectangle GetChoiceButtonRect(int index)
 {
-    const float w = 260.0f, h = 64.0f, gap = 30.0f;
+    const float w = 220.0f, h = 52.0f, gap = 16.0f;     // Like "Play Game" and "..." in the main menu
     float x0 = SCREEN_W / 2.0f - (2 * w + gap) / 2.0f;
     return Rectangle{ x0 + index * (w + gap), 420.0f, w, h };
 }

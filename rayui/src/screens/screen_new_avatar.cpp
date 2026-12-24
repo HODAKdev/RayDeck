@@ -199,7 +199,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
             float   r = ItemRadius(row);
             bool    sel = (row == app.avatarRow && c == app.avatarCol);
 
-            DrawCircle((int)ce.x + 3, (int)ce.y + 5, r, Fade(BLACK, 0.3f));
+            if (TILE_SHADOW) DrawSmoothDot(Vector2{ ce.x + 4.0f, ce.y + 4.0f }, r, Fade(BLACK, 0.3f));
             if (row == 0) DrawAvatar(ce, r, PaletteColor(c), app.input.text);
             else
             {
@@ -208,7 +208,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
                     DrawAvatarEx(ce, r, WHITE, app.input.text, style, app.avatarSeed);
                 else
                 {
-                    DrawCircle((int)ce.x, (int)ce.y, r, Fade(WHITE, 0.1f));
+                    DrawSmoothDot(ce, r, Fade(WHITE, 0.1f));
                     if (AvatarFailed(style, app.avatarSeed))
                     {
                         failed++;
@@ -220,7 +220,11 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
                     Fade(WHITE, sel ? 0.9f : 0.5f));
             }
 
-            if (sel)
+            // The thin ring of the game tiles and profiles, fades in and out in place (or the old rings)
+            static float ring[2][16] = { 0 };
+            ButtonFocus(ring[row][c], sel, f.dt);
+            if (TILE_FOCUS_RING) DrawFocusRing(Rectangle{ ce.x - r, ce.y - r, 2.0f * r, 2.0f * r }, r, ring[row][c]);
+            else if (sel)
             {
                 DrawRing(ce, r + 4.0f, r + 7.0f, 0.0f, 360.0f, 64, WHITE);
                 DrawRing(ce, r + 10.0f, r + 12.0f, 0.0f, 360.0f, 64, Fade(WHITE, 0.15f + 0.2f * pulse));

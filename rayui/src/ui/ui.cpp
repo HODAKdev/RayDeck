@@ -357,8 +357,11 @@ void DrawParticles(const Particle* particles, double time, int style, float alph
 
 void DrawAvatar(Vector2 center, float radius, Color color, const char* name)
 {
+    // The gradient has a hard edge: a soft disc in its outer color sticks out 1 px from under it
+    const Color edge = ColorBrightness(color, -0.15f);
+    DrawSmoothDot(center, radius, edge);
     // Newer raylib versions take the center as a Vector2 (older ones take two ints)
-    DrawCircleGradient(center, radius, ColorBrightness(color, 0.25f), ColorBrightness(color, -0.15f));
+    DrawCircleGradient(center, radius - 1.0f, ColorBrightness(color, 0.25f), edge);
 
     char letter[2] = { name[0] != '\0' ? (char)toupper((unsigned char)name[0]) : '?', '\0' };
     // Centered by the visible letter, not by its text line. No rounding: it stays in the middle also while
