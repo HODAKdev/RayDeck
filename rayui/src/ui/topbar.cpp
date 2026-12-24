@@ -281,9 +281,9 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     place(STATUS_WIFI, CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h), h);
     place(STATUS_SOUND, CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h), h);
 #endif
-    // The profile avatar: a circle as big as the highlight disc minus a thin edge (it shows as a
-    // white ring when focused)
-    const float avatarR = HL_SIZE / 2.0f - 2.0f;
+    // The profile avatar: as big as the highlight disc of the icons (TOPBAR_AVATAR_SIZE), so the focus rings match.
+    // Its focus is only the ring around it, no white disc
+    const float avatarR = TOPBAR_AVATAR_SIZE / 2.0f;
     if (profile) place(STATUS_PROFILE, 2.0f * avatarR, 2.0f * avatarR);
     for (int i = 0; i < STATUS_COUNT; i++)
         if (gShown[i] && gItem[i].x < left) left = gItem[i].x;
@@ -317,8 +317,9 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             if (fadeIn[i] < 0.01f || i == STATUS_CLOCK) continue;
             Rectangle hr = HighlightRect(i);
             Vector2   c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
-            DrawSoftCircle(disc, c, HL_SIZE / 2.0f, Fade(WHITE, fadeIn[i]));
-            DrawFocusRing(Rectangle{ c.x - HL_SIZE / 2.0f, c.y - HL_SIZE / 2.0f, HL_SIZE, HL_SIZE }, HL_SIZE / 2.0f, fadeIn[i]);
+            if (i != STATUS_PROFILE) DrawSoftCircle(disc, c, HL_SIZE / 2.0f, Fade(WHITE, fadeIn[i]));
+            float r = i == STATUS_PROFILE ? avatarR : HL_SIZE / 2.0f;
+            DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, fadeIn[i]);
         }
     }
     for (int i = 0; i < STATUS_COUNT; i++)
@@ -411,12 +412,12 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
 
     if (gShown[STATUS_PROFILE])
     {
-        Rectangle r = gItem[STATUS_PROFILE];
-        Vector2   c = { r.x + r.width / 2.0f, iconMid };
+        Rectangle r = HighlightRect(STATUS_PROFILE);        // The same middle as the focus ring, so the gap is even
+        Vector2   c = { r.x + r.width / 2.0f, r.y + r.height / 2.0f };
         if (AvatarTexture(profile->avatarStyle, profile->avatarSeed) != NULL) DrawProfileAvatar(c, avatarR, *profile);
         else
         {
-            DrawCircleV(c, avatarR, profile->color);
+            DrawSoftCircle(disc, c, avatarR, profile->color);
             char letter[2] = { (char)toupper((unsigned char)profile->name[0]), '\0' };
             UiTextMiddle(letter, (int)roundf(c.x - UiMeasure(letter, 20) / 2.0f), c.y, 20, WHITE);
         }

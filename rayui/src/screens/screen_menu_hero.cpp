@@ -515,7 +515,12 @@ void DrawMenuScreen(const App& app, const Frame& f)
         float focus = fmaxf(0.0f, 1.0f - fabsf(d));
         float alpha = (d < -0.5f) ? 0.5f : 0.8f + 0.2f * focus;       // Games left of the selection are dimmed
 
-        DrawSoftRoundedRect(Rectangle{ r.x + 6, r.y + 6, r.width, r.height }, TILE_RADIUS, Fade(BLACK, 0.35f * alpha));     // Same offset right and down
+        // Shadow: the same offset right and down. It fades where the focus ring is, only a thin strip would stick out of it
+        float ring = TILE_FOCUS_RING ? ringAnim * fmaxf(0.0f, 1.0f - 2.0f * fabsf(d)) : 0.0f;
+        if (TILE_SHADOW)
+            DrawSoftRoundedRect(Rectangle{ r.x + 6, r.y + 6, r.width, r.height }, TILE_RADIUS, Fade(BLACK, 0.35f * alpha * (1.0f - ring)));
+        // Black under the art: "alpha" only makes the tile darker, the background does not shine through
+        if (TILE_OPAQUE) DrawSoftRoundedGradient(r, TILE_RADIUS, BLACK, BLACK);
         if (g->coverState == COVER_READY) DrawCoverImage(g->cover, r, g->color, alpha, TILE_RADIUS);
         else
         {
@@ -543,7 +548,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         {
             if (TILE_FOCUS_RING)
             {
-                DrawFocusRing(r, TILE_RADIUS, ringAnim * (1.0f - 2.0f * fabsf(d)));     // Fades while the row slides
+                DrawFocusRing(r, TILE_RADIUS, ring);     // Fades while the row slides
             }
             else if (rowFocused)
             {

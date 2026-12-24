@@ -70,6 +70,7 @@
 #define PNG_BATTERY_SIZE        0.97f   // Battery icon height, the same way (lower than the others, it is wide)
 #define TOPBAR_SLOT_GAP         10.0f   // Space between the highlights of the sound, Wi-Fi, battery and clock (UI px); every
                                         // icon is centered in a 36 px slot (the size of its highlight square)
+#define TOPBAR_AVATAR_SIZE      36.0f   // Profile picture in the top bar (UI px, even number); 36 = as big as the white circle of the icons, so all focus rings are the same
 #define TOPBAR_SELECT_STYLE     2       // Top bar highlight: 0 = white pill with dark ink + glow, 1 = see-through light square,
                                         // 2 = white circle with dark ink + a thin ring around it
 #define TOPBAR_SELECT_LABEL     1       // 1 = name of the focused top bar item under it ("Volume", "Wi-Fi", ...)
@@ -79,6 +80,8 @@
 #define BUTTON_FOCUS_RING       1       // Focused button there: 1 = thin pulsing ring a few px out, fades in / out (like the top bar), 0 = wide soft glow
 #define TILE_FOCUS_RING         1       // Selected game tile of the main menu: 1 = only the same ring as the buttons, 0 = white frame + wide glow
 #define TILE_RADIUS             6.0f    // Round corners of the game tiles in the main menu (px), 0 = sharp
+#define TILE_SHADOW             0       // 1 = the game tiles in the main menu have a shadow (it fades on the focused one), 0 = no shadow
+#define TILE_OPAQUE             1       // 1 = the background does not shine through the game tiles, 0 = they are a bit see-through
 #define FOCUS_RING_GAP          2.0f    // The thin ring around the focused thing (top bar, these buttons): distance from it in px ...
 #define FOCUS_RING_THICK        2.0f    // ... and its thickness
 #define FOCUS_RING_SHINE        1       // 1 = a tilted band of light passes over the ring and leaves it, the rest is in shade (like on PS5), 0 = the whole ring pulses
