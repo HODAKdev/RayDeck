@@ -254,6 +254,15 @@ int NewRadeon(const std::string& text, int& gen)
     return 0;
 }
 
+// The same model of a newer generation is faster: GTX 1650 > GTX 1050 Ti. The Ti and Super cards from 60 up
+// are too fast for that (RTX 4060 ~ RTX 3060 Ti), those are left to the levels
+bool NewerSameModel(const GeForce& pc, const GeForce& need)
+{
+    const int a = atoi(pc.model.c_str()), b = atoi(need.model.c_str());
+    const bool plain = AllDigits(need.model);
+    return a / 100 > b / 100 && a % 100 == b % 100 && (plain || b % 100 <= 50);
+}
+
 HwMatch CheckGpu(const std::string& text, const PcSpecs& pc)
 {
     const std::string low = Lower(text);
@@ -276,7 +285,7 @@ HwMatch CheckGpu(const std::string& text, const PcSpecs& pc)
             bool lower = true;                      // Several models: one of them is enough
             for (const GeForce& n : needed)
             {
-                if (level >= n.level + 10 || (n.model == mine[0].model && !laptop)) return HW_OK;
+                if (level >= n.level + 10 || (!laptop && (n.model == mine[0].model || NewerSameModel(mine[0], n)))) return HW_OK;
                 if (level > n.level - 10) lower = false;
             }
             if (lower) result = HW_LOW;
