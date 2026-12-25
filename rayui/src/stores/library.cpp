@@ -185,6 +185,7 @@ struct DecodeJob
     bool        background = false;     // Background art (key = store:id) instead of a cover
     int         store = 0;
     std::string gameId;
+    int         distance = 0;           // Covers: tiles from the selection, the closest one is decoded first
 };
 
 // ------------------------------------------------------------------------------------
@@ -263,10 +264,12 @@ std::atomic<bool>        gWideTiles{ false };        // Covers are the 16:9 tile
 std::atomic<int>         gStoreGen[MAX_STORES];     // Changes when a store result becomes outdated
 std::vector<std::thread> gJobs;                     // Sync threads (main thread only)
 
-std::thread             gDecodeThread;
+std::thread             gDecodeThread;              // Background art (big, slow)
+std::thread             gCoverThreads[2];           // Covers, so they never wait for the background art
 std::mutex              gDecodeMutex;
 std::condition_variable gDecodeCv;
-std::deque<DecodeJob>   gDecodeJobs;
+std::deque<DecodeJob>   gDecodeJobs;                // Background art
+std::deque<DecodeJob>   gCoverJobs;                 // Covers, the closest to the selection first
 int                     gGamesGen = 0;              // Changes when app.games is rebuilt
 
 void PushEvent(Event&& e)
@@ -435,18 +438,18 @@ void SyncJob(int s, int gen, StoreAccount account, bool login)
     for (std::thread& t : helpers) t.join();
 }
 
-// Decodes cover files to RGBA pixels (the GPU upload happens on the main thread)
-void DecodeWorker()
+// Decodes the picture files of one queue to RGBA pixels (the GPU upload happens on the main thread)
+void DecodeWorker(std::deque<DecodeJob>* jobs)
 {
     for (;;)
     {
         DecodeJob job;
         {
             std::unique_lock<std::mutex> lock(gDecodeMutex);
-            gDecodeCv.wait(lock, []() { return gQuit || !gDecodeJobs.empty(); });
+            gDecodeCv.wait(lock, [jobs]() { return gQuit || !jobs->empty(); });
             if (gQuit) return;
-            job = gDecodeJobs.front();
-            gDecodeJobs.pop_front();
+            job = jobs->front();
+            jobs->pop_front();
         }
 
         Event e;
@@ -608,8 +611,7 @@ void RebuildGames(App& app)
     gGamesGen++;        // Pending decodes refer to the old indexes
     {
         std::lock_guard<std::mutex> lock(gDecodeMutex);
-        for (auto it = gDecodeJobs.begin(); it != gDecodeJobs.end();)
-            it = it->background ? it + 1 : gDecodeJobs.erase(it);     // Keep background art jobs
+        gCoverJobs.clear();
     }
 
     std::vector<Game> list;
@@ -629,6 +631,7 @@ void RebuildGames(App& app)
             {
                 g.cover = it->second->cover;            // Same texture, no reload
                 g.coverState = COVER_READY;
+                g.coverFade = it->second->coverFade;
                 g.hasAccent = it->second->hasAccent;
                 g.accentTop = it->second->accentTop;
                 g.accentBottom = it->second->accentBottom;
@@ -777,7 +780,8 @@ void LibraryInit(void)
     }
 
     gQuit = false;
-    gDecodeThread = std::thread(DecodeWorker);
+    gDecodeThread = std::thread(DecodeWorker, &gDecodeJobs);
+    for (std::thread& t : gCoverThreads) t = std::thread(DecodeWorker, &gCoverJobs);
     gBgThread = std::thread(BackgroundWorker);
 }
 
@@ -790,6 +794,7 @@ void LibraryShutdown(App& app)
     gDecodeCv.notify_all();
     gBgCv.notify_all();
     if (gDecodeThread.joinable()) gDecodeThread.join();
+    for (std::thread& t : gCoverThreads) if (t.joinable()) t.join();
     if (gBgThread.joinable()) gBgThread.join();
     JoinLateThreads();              // Portrait cover + description downloads (defined at the end)
     for (std::thread& t : gJobs) if (t.joinable()) t.join();
@@ -864,7 +869,7 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
                 if (now) gDecodeJobs.push_front(job);
                 else     gDecodeJobs.push_back(job);
             }
-            gDecodeCv.notify_one();
+            gDecodeCv.notify_all();             // The cover threads wait on it too
         }
         return b;
     };
@@ -1191,6 +1196,7 @@ void LibraryPoll(App& app)
                 GenTextureMipmaps(&g.cover);                                // Sharp when drawn smaller
                 SetTextureFilter(g.cover, TEXTURE_FILTER_TRILINEAR);
                 g.coverState = COVER_READY;
+                g.coverFade = 0.0f;
                 g.hasAccent = true;
                 g.accentTop = e.accentTop;
                 g.accentBottom = e.accentBottom;
@@ -1218,14 +1224,18 @@ void LibraryUpdateCovers(App& app, const Frame& f)
     bool details = (app.screen == SCREEN_DETAILS) && app.currentGame >= 0 && app.currentGame < (int)app.games.size();
 
     std::vector<std::pair<int, int>> wanted;     // (distance, game index)
+    std::vector<int> distance(app.games.size());
     for (int i = 0; i < (int)app.games.size(); i++)
     {
         Game& g = app.games[i];
         int   dist = (slotOf[i] >= 0) ? abs(slotOf[i] - center) : 1000000;
         if (details && i == app.currentGame) dist = 0;
+        distance[i] = dist;
+        if (g.coverState == COVER_READY) g.coverFade = fminf(g.coverFade + f.dt * 6.0f, 1.0f);
 
         if (g.coverState == COVER_ON_DISK && dist <= COVER_LOAD_RANGE) wanted.push_back(std::make_pair(dist, i));
-        else if (g.coverState == COVER_READY && dist > COVER_KEEP_RANGE)
+        // Games of the other tabs keep their covers, so they are there at once when the tab is opened again
+        else if (g.coverState == COVER_READY && slotOf[i] >= 0 && dist > COVER_KEEP_RANGE)
         {
             UnloadTexture(g.cover);
             g.cover = Texture2D{ 0 };
@@ -1233,19 +1243,29 @@ void LibraryUpdateCovers(App& app, const Frame& f)
         }
     }
 
-    if (wanted.empty()) return;
-    std::sort(wanted.begin(), wanted.end());    // Closest to the selection first
-
     {
         std::lock_guard<std::mutex> lock(gDecodeMutex);
+        if (wanted.empty() && gCoverJobs.empty()) return;
+
+        // The selection moved on: covers that are far away now are not decoded, they would only hold up the others
+        for (auto it = gCoverJobs.begin(); it != gCoverJobs.end();)
+        {
+            it->distance = distance[it->index];
+            if (it->distance <= COVER_KEEP_RANGE) { ++it; continue; }
+            app.games[it->index].coverState = COVER_ON_DISK;
+            it = gCoverJobs.erase(it);
+        }
         for (const std::pair<int, int>& w : wanted)
         {
             Game& g = app.games[w.second];
             g.coverState = COVER_DECODING;
-            gDecodeJobs.push_back(DecodeJob{ gGamesGen, w.second, CoverPath(g.store, g.storeId) });
+            DecodeJob job{ gGamesGen, w.second, CoverPath(g.store, g.storeId) };
+            job.distance = w.first;
+            gCoverJobs.push_back(job);
         }
+        std::stable_sort(gCoverJobs.begin(), gCoverJobs.end(), [](const DecodeJob& a, const DecodeJob& b) { return a.distance < b.distance; });
     }
-    gDecodeCv.notify_one();
+    gDecodeCv.notify_all();
 }
 
 // ------------------------------------------------------------------------------------

@@ -486,14 +486,8 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     else if (g->coverState == COVER_READY)  DrawCoverImage(g->cover, cover, g->color, 1.0f, TILE_RADIUS);    // Wide art while the portrait loads
     else
     {
-        DrawSoftRoundedGradient(cover, TILE_RADIUS,
-            ColorBrightness(g->color, 0.25f), ColorBrightness(g->color, -0.25f));
-
-        char letter[2] = { g->title[0], '\0' };
-        int  letterSize = 180;
-        int  letterWidth = UiMeasure(letter, letterSize);
-        UiText(letter, (int)(cover.x + (cover.width - letterWidth) / 2.0f),
-            (int)(cover.y + 100), letterSize, WHITE);
+        const bool loading = g->coverState == COVER_ON_DISK || g->coverState == COVER_DECODING;
+        DrawCoverPlaceholder(cover, TILE_RADIUS, loading ? NULL : g->title, 22, 1.0f);
     }
 
     if (DETAILS_COVER_FRAME) DrawRectangleLinesEx(cover, 3, Fade(WHITE, 0.8f));

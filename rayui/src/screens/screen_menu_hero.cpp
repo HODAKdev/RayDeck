@@ -521,16 +521,15 @@ void DrawMenuScreen(const App& app, const Frame& f)
             DrawSoftRoundedRect(Rectangle{ r.x + 6, r.y + 6, r.width, r.height }, TILE_RADIUS, Fade(BLACK, 0.35f * alpha * (1.0f - ring)));
         // Black under the art: "alpha" only makes the tile darker, the background does not shine through
         if (TILE_OPAQUE) DrawSoftRoundedGradient(r, TILE_RADIUS, BLACK, BLACK);
-        if (g->coverState == COVER_READY) DrawCoverImage(g->cover, r, g->color, alpha, TILE_RADIUS);
-        else
+        // No cover (yet): a quiet dark tile, with the title when it has to be downloaded or does not exist;
+        // the loaded cover fades in over it
+        const bool ready = g->coverState == COVER_READY;
+        if (!ready || g->coverFade < 1.0f)
         {
-            DrawSoftRoundedGradient(r, TILE_RADIUS,
-                Fade(ColorBrightness(g->color, 0.25f), alpha), Fade(ColorBrightness(g->color, -0.25f), alpha));
-            char letter[2] = { g->title[0], '\0' };
-            int  letterSize = (int)(r.width * 0.5f);
-            UiText(letter, (int)(r.x + (r.width - UiMeasure(letter, letterSize)) / 2.0f),
-                (int)(r.y + r.height * 0.3f), letterSize, Fade(WHITE, alpha));
+            const bool loading = ready || g->coverState == COVER_ON_DISK || g->coverState == COVER_DECODING;
+            DrawCoverPlaceholder(r, TILE_RADIUS, loading ? NULL : g->title, 15, alpha);
         }
+        if (ready) DrawCoverImage(g->cover, r, g->color, alpha * g->coverFade, TILE_RADIUS);
 
         // Store games that are not installed are a bit darker
         if (g->store >= 0 && !g->installed) DrawSoftRoundedGradient(r, TILE_RADIUS, Fade(BLACK, 0.3f * alpha), Fade(BLACK, 0.3f * alpha));
@@ -548,7 +547,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         {
             if (TILE_FOCUS_RING)
             {
-                DrawFocusRing(r, TILE_RADIUS, ring, TILE_FOCUS_COLOR && g->hasAccent ? g->accentFocus : WHITE);     // Fades while the row slides
+                DrawFocusRing(r, TILE_RADIUS, ring, !TILE_FOCUS_COLOR ? WHITE : g->hasAccent ? g->accentFocus : BLANK);     // Fades while the row slides
             }
             else if (rowFocused)
             {

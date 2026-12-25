@@ -33,6 +33,7 @@ typedef struct {
     bool        installed;
     CoverState  coverState;
     Texture2D   cover;          // Valid when coverState == COVER_READY
+    float       coverFade;      // 0 = just loaded .. 1 = fully shown over the placeholder
     bool        hasAccent;      // Colors taken from the cover (kept when the texture is unloaded)
     Color       accentTop;      // Main color of the upper half of the cover
     Color       accentBottom;   // Main color of the lower half of the cover

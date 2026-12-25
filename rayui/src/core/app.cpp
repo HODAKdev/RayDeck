@@ -146,7 +146,13 @@ void AppUpdateBackground(App& app, const Frame& f)
     {
         static Vector3 tint = { 255.0f, 255.0f, 255.0f };
         Color to = WHITE;
-        if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size() && app.games[gi].hasAccent) to = app.games[gi].accentFocus;
+        if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size())
+        {
+            const Game& g = app.games[gi];
+            bool loading = g.coverState == COVER_ON_DISK || g.coverState == COVER_DECODING;
+            if (g.hasAccent)  to = g.accentFocus;
+            else if (loading) to = FocusRingTint();         // Known in a moment: no white flash in between
+        }
         float k = 1.0f - expf(-10.0f * f.dt);
         tint.x += (to.r - tint.x) * k;
         tint.y += (to.g - tint.y) * k;

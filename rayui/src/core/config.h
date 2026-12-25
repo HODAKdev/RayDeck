@@ -122,8 +122,8 @@
 #define TILE_CENTER_Y           320.0f  // Vertical center of the tile row
 
 #if MENU_STYLE == 1
-#define COVER_LOAD_RANGE        12      // Covers within this many tiles of the selection are loaded (small tiles: more on screen)
-#define COVER_KEEP_RANGE        16      // Covers further away than this are unloaded from the GPU
+#define COVER_LOAD_RANGE        20      // Covers within this many tiles of the selection are loaded (small tiles: more on screen)
+#define COVER_KEEP_RANGE        28      // Covers further away than this are unloaded from the GPU
 #else
 #define COVER_LOAD_RANGE        6       // Covers within this many tiles of the selection are loaded
 #define COVER_KEEP_RANGE        10      // Covers further away than this are unloaded from the GPU

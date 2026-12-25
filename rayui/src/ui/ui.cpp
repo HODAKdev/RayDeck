@@ -1114,6 +1114,20 @@ void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alph
     else if (BUTTON_FOCUS_RING)           DrawFocusEdge(r, radius, focus * alpha);
 }
 
+void DrawCoverPlaceholder(Rectangle r, float radius, const char* title, int fontSize, float alpha)
+{
+    float light = title ? 0.12f : 0.10f + 0.03f * sinf((float)GetTime() * 4.0f);
+    DrawSoftRoundedRect(r, radius, BLACK);
+    DrawSoftRoundedRect(r, radius, UiFill(light * alpha));
+    if (title == NULL) return;
+
+    char lines[3][256];
+    int   count = UiWrapSentences(title, fontSize, (int)r.width - 24, lines, 3);
+    float lineH = fontSize * 1.3f, y = r.y + r.height / 2.0f - (count - 1) * lineH / 2.0f;
+    for (int i = 0; i < count; i++)
+        UiTextMiddle(lines[i], (int)roundf(r.x + (r.width - UiMeasure(lines[i], fontSize)) / 2.0f), y + i * lineH, fontSize, Fade(UiInkSmall(), 0.8f * alpha));
+}
+
 float ButtonFocus(float& anim, bool focused, float dt)
 {
     float target = focused ? 1.0f : 0.0f;
