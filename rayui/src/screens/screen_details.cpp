@@ -580,8 +580,10 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         char counter[16];
         snprintf(counter, sizeof(counter), "%d / %d", gShot + 1, shots);
         int cw = UiMeasure(counter, 20);
-        DrawRectangleRounded(Rectangle{ SCREEN_W - 60.0f - cw - 24.0f, 34.0f, cw + 24.0f, 34.0f }, 0.5f, 8, Fade(BLACK, 0.55f * gViewAnim));
-        UiTextMiddle(counter, SCREEN_W - 60 - cw - 12, 51.0f, 20, Fade(WHITE, gViewAnim));
+        const float gap = 40.0f;                                    // The same from the top and from the right
+        const Rectangle box = { SCREEN_W - gap - cw - 24.0f, gap, cw + 24.0f, 34.0f };
+        DrawSoftRoundedRect(box, 8.0f, Fade(BLACK, 0.55f * gViewAnim));
+        UiTextMiddle(counter, (int)box.x + 12, box.y + box.height / 2.0f, 20, Fade(WHITE, gViewAnim));
         DrawBottomHints("[<][>] Next picture    [ESC] Close", gViewAnim);
     }
 
