@@ -257,8 +257,7 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
             int         keySize = (strlen(label) > 1) ? 20 : 28;
 
             const float radius = 0.15f * kr.height;         // Round corners, the ring follows them
-            if (BUTTON_FOCUS_RING && KEY_WHITE) DrawFocusRing(kr, radius, a);        // The same ring as the buttons and the game tiles
-            else if (a > 0.0f && !BUTTON_FOCUS_RING)
+            if (a > 0.0f && !BUTTON_FOCUS_RING)
                 DrawRectangleRounded(Rectangle{ kr.x - 4, kr.y - 4, kr.width + 8, kr.height + 8 },
                     0.3f, 8, Fade(WHITE, (0.15f + 0.15f * pulse) * a));
 
@@ -269,10 +268,11 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
                 if (in.shift == 1) keyColor = Fade(WHITE, 0.47f);
                 if (in.shift == 2) { keyColor = Color{ 200, 140, 20, 255 }; label = "CAPS"; }
             }
-            DrawSoftRoundedRect(kr, radius, ColorLerp(keyColor, WHITE, KEY_WHITE ? a : 0.115f * a));       // 0.12 -> 0.22 visible
-            if (BUTTON_FOCUS_RING && !KEY_WHITE) DrawFocusEdge(kr, radius, a);
+            DrawSoftRoundedRect(kr, radius, ColorLerp(keyColor, WHITE, FOCUS_WHITE ? a : 0.115f * a));       // 0.12 -> 0.22 visible
+            if (BUTTON_FOCUS_RING && FOCUS_WHITE) DrawFocusRing(kr, radius, a);
+            else if (BUTTON_FOCUS_RING)           DrawFocusEdge(kr, radius, a);
             DrawTextCentered(label, (int)(kr.x + kr.width / 2.0f), (int)(kr.y + (kr.height - keySize) / 2.0f),
-                keySize, ButtonInk(KEY_WHITE ? a : 0.0f));
+                keySize, ButtonInk(a));
         }
     }
 

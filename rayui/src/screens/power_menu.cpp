@@ -187,9 +187,12 @@ void DrawPowerMenu(const App& app, const Frame& f)
             if (asking)
                 DrawRectangleRounded(Rectangle{ r.x - 6, r.y - 6, r.width + 12, r.height + 12 },
                     0.25f, 8, Fade(Color{ 235, 80, 70, 255 }, (0.2f + 0.2f * pulse) * a));
-            DrawSelectionCard(r, 0.2f, f.time, a);
+            if (POWER_GLASS) DrawSelectionCard(r, 0.2f, f.time, a);
         }
-        else DrawRectangleRounded(r, 0.2f, 8, Fade(WHITE, 0.07f * a));
+        // The focus look of the settings rows (POWER_GLASS 1: the glass card with a sweeping light instead)
+        static float focusAnim[POWER_ITEM_COUNT] = { 0 };
+        float focus = ButtonFocus(focusAnim[i], sel, f.dt);
+        if (!POWER_GLASS || !sel) DrawFocusBox(r, 0.1f * r.height, 0.07f, POWER_GLASS ? 0.0f : focus, a);
 
         UiText(kPowerLabels[i], (int)r.x + 28, (int)r.y + 9, 24, mainColor);
 

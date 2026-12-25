@@ -293,7 +293,10 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     // TOPBAR_SELECT_STYLE 1: see-through light square, the ink stays white (like Windows 11 / macOS)
     // TOPBAR_SELECT_STYLE 2: white circle with dark ink and the focus ring around it, a few px out
     //                        (the clock: a rounded box and ring)
-    const Color ink = TOPBAR_SELECT_STYLE == 1 ? WHITE : Color{ 20, 20, 40, 255 };
+    // TOPBAR_FOCUS_WHITE 0: the circle is only a faint light and the ink stays white
+    const bool  seeThrough = TOPBAR_SELECT_STYLE == 1 || (TOPBAR_SELECT_STYLE == 2 && !TOPBAR_FOCUS_WHITE);
+    const float discA = seeThrough ? 0.2f : 1.0f;
+    const Color ink = seeThrough ? WHITE : Color{ 20, 20, 40, 255 };
     // TOPBAR_DEBUG_HIGHLIGHT: all of them highlighted at once (no glow), to check the spacing
     auto isFocus = [&](int item) { return TOPBAR_DEBUG_HIGHLIGHT ? true : item == focus; };
     // TOPBAR_SLIDE (style 2): no jump and no movement: the white circle, its ring and the name under it
@@ -317,8 +320,9 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             if (fadeIn[i] < 0.01f || i == STATUS_CLOCK) continue;
             Rectangle hr = HighlightRect(i);
             Vector2   c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
-            if (i != STATUS_PROFILE) DrawSoftCircle(disc, c, HL_SIZE / 2.0f, Fade(WHITE, fadeIn[i]));
-            float r = i == STATUS_PROFILE ? avatarR : HL_SIZE / 2.0f;
+            if (i == STATUS_PROFILE) continue;          // Only a ring, drawn over the avatar below
+            float r = HL_SIZE / 2.0f;
+            DrawSoftCircle(disc, c, r, Fade(WHITE, discA * fadeIn[i]));
             DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, fadeIn[i]);
         }
     }
@@ -342,11 +346,11 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
                 Vector2 c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
                 float   r = hr.height / 2.0f;
                 static Texture2D disc = SoftCircleTexture(0.0f);
-                DrawSoftCircle(disc, c, r, WHITE);
+                DrawSoftCircle(disc, c, r, Fade(WHITE, discA));
                 DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, 1.0f);
                 continue;
             }
-            DrawRectangleRounded(hr, 2.0f * radius / fminf(hr.width, hr.height), 12, WHITE);
+            DrawSoftRoundedRect(hr, radius, Fade(WHITE, discA));
             DrawFocusRing(hr, radius, 1.0f);
             continue;
         }
@@ -364,6 +368,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         {
             k = fadeIn[item];
         }
+        if (seeThrough) k = 0.0f;                   // The icons keep their colors (red = low battery)
         Color c = { (unsigned char)(normal.r + (ink.r - normal.r) * k), (unsigned char)(normal.g + (ink.g - normal.g) * k),
                     (unsigned char)(normal.b + (ink.b - normal.b) * k), (unsigned char)(normal.a + (ink.a - normal.a) * k) };
         return on ? c : Fade(c, 0.3f);
@@ -421,6 +426,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             char letter[2] = { (char)toupper((unsigned char)profile->name[0]), '\0' };
             UiTextMiddle(letter, (int)roundf(c.x - UiMeasure(letter, 20) / 2.0f), c.y, 20, WHITE);
         }
+        if (slide) DrawFocusRing(Rectangle{ c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR }, avatarR, fadeIn[STATUS_PROFILE]);
     }
 
     UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : WHITE);
@@ -481,6 +487,5 @@ NetState TopBarNetwork(double time)
 void DrawTopBarFocusBox(Rectangle hr)
 {
     const float radius = 9.0f;
-    DrawRectangleRounded(hr, 2.0f * radius / fminf(hr.width, hr.height), 12, WHITE);
-    DrawFocusRing(hr, radius, 1.0f);
+    DrawFocusBox(hr, radius, 0.0f, 1.0f, 1.0f);
 }

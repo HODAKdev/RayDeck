@@ -145,8 +145,6 @@ void UpdatePinScreen(App& app, const Frame& f)
 
 void DrawPinScreen(const App& app, const Frame& f)
 {
-    float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-
     // Who is the PIN for: an existing profile, or the profile being created
     bool        existing = (app.pinMode == PIN_UNLOCK || app.pinMode == PIN_RENAME);
     const char* pinName = existing ? app.profiles[app.pinTarget].name : app.input.text;
@@ -184,18 +182,12 @@ void DrawPinScreen(const App& app, const Frame& f)
         bool      sel = (k == app.pinKey);
         int       size = (k == 9 || k == 11) ? 20 : 30;
 
-        // Like the keys of the on-screen keyboard: the lighter key (KEY_WHITE) and its ring fade out / in in place
+        // Like the keys of the on-screen keyboard: the highlight fades out / in in place
         static float focusAnim[12] = { 0 };
         const float  focus = ButtonFocus(focusAnim[k], sel, f.dt), radius = 0.15f * kr.height;
-        if (BUTTON_FOCUS_RING && KEY_WHITE) DrawFocusRing(kr, radius, focus);
-        else if (sel && !BUTTON_FOCUS_RING)
-            DrawRectangleRounded(Rectangle{ kr.x - 5, kr.y - 5, kr.width + 10, kr.height + 10 },
-                0.3f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
-
-        DrawSoftRoundedRect(kr, radius, Fade(WHITE, 0.12f + (KEY_WHITE ? 0.88f : 0.1f) * focus));
-        if (BUTTON_FOCUS_RING && !KEY_WHITE) DrawFocusEdge(kr, radius, focus);
+        DrawFocusBox(kr, radius, 0.12f, focus, 1.0f);
         DrawTextCentered(keyLabels[k], (int)(kr.x + kr.width / 2.0f), (int)(kr.y + (kr.height - size) / 2.0f),
-            size, ButtonInk(KEY_WHITE ? focus : 0.0f));
+            size, ButtonInk(focus));
     }
 
     DrawBottomHints("[0-9] Type    [ARROWS] Move    [ENTER] Press key    [ESC] Back");

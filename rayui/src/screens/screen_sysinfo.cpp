@@ -163,8 +163,6 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
 
 void DrawSysInfoScreen(const App& app, const Frame& f)
 {
-    float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
     UiText("SYSTEM INFO", 60, 40, 28, Fade(WHITE, 0.8f));
@@ -186,19 +184,15 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         if (vis <= 0.0f) continue;
 
         bool  sel = (i == gSel);
-        const bool dark = sel && SETTINGS_ROW_WHITE;            // Dark text on a white row
+        const bool dark = sel && FOCUS_WHITE;            // Dark text on a white row
         Color mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : WHITE, vis);
         Color dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
 
         const float radius = 0.1f * rr.height;          // Round corners, the ring follows them
         static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text
         float focus = ButtonFocus(focusAnim[i % 256], sel, f.dt);
-        if (SETTINGS_ROW_WHITE) focus = sel ? 1.0f : 0.0f;
-        if (BUTTON_FOCUS_RING) DrawFocusRing(rr, radius, vis * focus);       // The same ring as the buttons and the game tiles
-        else if (sel)
-            DrawRectangleRounded(Rectangle{ rr.x - 6, rr.y - 6, rr.width + 12, rr.height + 12 },
-                0.2f, 8, Fade(WHITE, (0.15f + 0.15f * pulse) * vis));
-        DrawSoftRoundedRect(rr, radius, Fade(WHITE, (0.12f + (SETTINGS_ROW_WHITE ? 0.88f : 0.1f) * focus) * vis));
+        if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
+        DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
         UiText(row.label.c_str(), (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
         UiText(row.sub.c_str(), (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);

@@ -77,13 +77,17 @@
 #define TOPBAR_SLIDE            1       // 1 = the white circle fades out / in in place between the top bar icons (style 2), 0 = it jumps
 #define HERO_PLAY_ICON          0       // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
 #define BUTTON_PILL             1       // Play / Install button (main menu, game details): 1 = fully round ends, 0 = small round corners
-#define BUTTON_FOCUS_RING       1       // Focused button there: 1 = thin pulsing ring a few px out, fades in / out (like the top bar), 0 = wide soft glow
+#define BUTTON_FOCUS_RING       1       // Focused buttons, rows and keys: 1 = the thin ring (fades in / out), 0 = wide soft glow
+#define POWER_GLASS             0       // Power menu, selected item: 1 = glass card with a sweeping light, 0 = the same focus look as everywhere
 #define TILE_FOCUS_RING         1       // Selected game tile (main menu), profile (profile select) and screenshot (game details): 1 = only the same ring as the buttons, 0 = white frame + wide glow
 #define TILE_RADIUS             6.0f    // Round corners of the game tiles in the main menu (px), 0 = sharp
 #define TILE_SHADOW             0       // 1 = the game tiles, the profiles and the cover in the game details have a shadow (it fades on the focused one), 0 = no shadow
 #define TILE_OPAQUE             1       // 1 = the background does not shine through the game tiles, 0 = they are a bit see-through
 #define DETAILS_COVER_FRAME     0       // 1 = white frame around the cover in the game details, 0 = no frame (a frame means "selected")
-#define FOCUS_RING_GAP          2.0f    // The thin ring around the focused thing (top bar, these buttons): distance from it in px ...
+#define FOCUS_WHITE             0       // Focused buttons, rows and keys: 0 = see-through, a bit lighter, the ring right on the edge;
+                                        // 1 = white with dark text, the ring 2 px out
+#define TOPBAR_FOCUS_WHITE      1       // Focused top bar icon: 1 = white circle with a dark icon, 0 = faint see-through circle with a white icon
+#define FOCUS_RING_GAP          2.0f    // The thin ring around focused pictures (games, avatars, screenshots) and top bar icons: distance from it in px ...
 #define FOCUS_RING_THICK        2.0f    // ... and its thickness
 #define FOCUS_RING_TIME         5.0f    // Passing light (Settings > Focus style): seconds from one light to the next ...
 #define FOCUS_RING_PASS         3.5f    // ... and how long it takes to pass (the rest is a pause)
@@ -139,13 +143,11 @@
 #define PIN_LENGTH              4       // Number of digits in a PIN
 #define KB_ROWS                 5       // Rows of the on-screen keyboard
 #define KB_FOCUS_FADE           1       // On-screen keyboard: 1 = the highlight fades between the keys (like the top bar icons), 0 = it jumps
-#define KEY_WHITE               0       // Highlighted key (keyboard, PIN pad): 1 = white with dark text, 0 = see-through, a bit lighter than the others (+ the focus ring)
 #define TEXT_INPUT_MAX          128     // Longest text the on-screen keyboard can edit
 
 // ------------------------------------------------------------------------------------
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
-#define SETTINGS_ROW_WHITE      0       // Selected row: 1 = white with dark text, 0 = see-through, a bit lighter than the others (+ the focus ring)
 #define SETTINGS_BASE_COUNT     (15 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, background, game tiles, info cards, focus style, particles,
                                                                      // parallax, screen saver, sounds, volume, resolution, hold to repeat, button hints
                                                                      // (followed by one row per game store, then the profile and about rows)

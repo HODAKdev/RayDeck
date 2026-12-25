@@ -444,7 +444,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         if (focused && TAB_FOCUS_STYLE == 0)
         {
             DrawTopBarFocusBox(TabFocusRect(t));
-            col = Color{ 20, 20, 40, 255 };
+            col = ButtonInk(1.0f);
         }
         else if (focused) col = WHITE;                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)
         if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
@@ -604,7 +604,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
             float     radius = (b == 0 && !BUTTON_PILL) ? 8.0f : br.height / 2.0f;
             static float focusAnim[kButtons] = { 0 };
             float     focus = ButtonFocus(focusAnim[b], sel, f.dt);
-            DrawButtonShape(br, radius, focus, pulse);
+            DrawButtonShape(br, radius, focus);
             Color     ink = ButtonInk(focus);
 
             if (b == 0)

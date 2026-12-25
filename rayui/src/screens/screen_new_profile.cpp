@@ -227,7 +227,7 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
         // The same buttons as "Play Game" in the main menu: round ends (BUTTON_PILL), the thin ring on the focused one
         static float focusAnim[2] = { 0 };
         float focus = ButtonFocus(focusAnim[i], sel, f.dt);
-        DrawButtonShape(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, focus, pulse);
+        DrawButtonShape(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, focus);
         float inkL = UiInkLeft(choiceLabels[i], 22), inkW = UiMeasure(choiceLabels[i], 22) - inkL;     // The visible letters are centered
         UiTextMiddle(choiceLabels[i], (int)(roundf(br.x + (br.width - inkW) / 2.0f) - inkL), br.y + br.height / 2.0f, 22, ButtonInk(focus));
     }

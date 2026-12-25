@@ -205,8 +205,8 @@ void DrawQuickPanel(const App& app, const Frame& f)
     {
         Rectangle rr = RowRect(app.quickItem, i, px);
         bool  sel = (i == app.quickSel);
-        Color mainColor = sel ? Color{ 20, 20, 40, 255 } : WHITE;
-        Color dimColor = sel ? Color{ 70, 70, 100, 255 } : Fade(WHITE, 0.6f);
+        Color mainColor = sel && FOCUS_WHITE ? Color{ 20, 20, 40, 255 } : WHITE;
+        Color dimColor = sel && FOCUS_WHITE ? Color{ 70, 70, 100, 255 } : Fade(WHITE, 0.6f);
 
         char label[32], sub[64], value[32];
         int  toggle = -1;                   // 0 / 1: an on / off switch instead of the value text
@@ -257,11 +257,11 @@ void DrawQuickPanel(const App& app, const Frame& f)
             break;
         }
 
-        // Same look as the settings rows: pulsing glow + white row when highlighted
-        if (sel)
-            DrawRectangleRounded(Rectangle{ rr.x - 6, rr.y - 6, rr.width + 12, rr.height + 12 },
-                0.2f, 8, Fade(WHITE, 0.15f + 0.15f * pulse));
-        DrawRectangleRounded(rr, 0.2f, 8, Fade(WHITE, sel ? 1.0f : 0.12f));
+        // Same look as the settings rows
+        static float focusAnim[16] = { 0 };
+        float focus = ButtonFocus(focusAnim[rows[i] % 16], sel, f.dt);
+        if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;             // The white row jumps with its text
+        DrawFocusBox(rr, 0.1f * rr.height, 0.12f, focus, 1.0f);
 
         UiText(label, (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
         UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);

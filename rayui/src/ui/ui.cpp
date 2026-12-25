@@ -108,6 +108,22 @@ void DrawPlayTriangle(Rectangle box, Color col)
         Rectangle{ box.x - 4.0f * sx, box.y - 4.0f * sy, 256.0f * sx, 256.0f * sy }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
+// Check mark and cross, strokes of the same thickness, soft edges
+void DrawCheckMark(Vector2 c, float size, Color col)
+{
+    static const Vector2 pts[6] = { { 10.0f, 136.0f }, { 34.0f, 112.0f }, { 92.0f, 170.0f }, { 222.0f, 40.0f }, { 246.0f, 64.0f }, { 92.0f, 218.0f } };
+    static Texture2D tex = SoftPolygon(pts, 6);
+    DrawTexturePro(tex, Rectangle{ 0, 0, 256.0f, 256.0f }, Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
+}
+
+void DrawCrossMark(Vector2 c, float size, Color col)
+{
+    static const Vector2 pts[12] = { { 128.0f, 104.0f }, { 204.0f, 28.0f }, { 228.0f, 52.0f }, { 152.0f, 128.0f }, { 228.0f, 204.0f }, { 204.0f, 228.0f },
+                                     { 128.0f, 152.0f }, { 52.0f, 228.0f }, { 28.0f, 204.0f }, { 104.0f, 128.0f }, { 28.0f, 52.0f }, { 52.0f, 28.0f } };
+    static Texture2D tex = SoftPolygon(pts, 12);
+    DrawTexturePro(tex, Rectangle{ 0, 0, 256.0f, 256.0f }, Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
+}
+
 // Round dot, soft edges (raylib draws circles without antialiasing)
 void DrawSmoothDot(Vector2 c, float r, Color col)
 {
@@ -960,7 +976,7 @@ void DrawFocusRing(Rectangle r, float radius, float alpha)
         {
             if (gRingPulse) return (0.45f + 0.4f * pulse) * alpha;
             float away = ((q.p.x - mid.x) * axis.x + (q.p.y - mid.y) * axis.y) / reach - light;
-            return (0.4f + 0.6f * expf(-away * away / 0.3f)) * alpha;
+            return (0.5f + 0.5f * expf(-away * away / 0.3f)) * alpha;
         };
 
     // Across the line: soft edge, full, full, soft edge (distances from the outer edge inwards)
@@ -994,6 +1010,20 @@ void DrawFocusEdge(Rectangle r, float radius, float alpha)
     DrawFocusRing(Rectangle{ r.x + in, r.y + in, r.width - 2.0f * in, r.height - 2.0f * in }, fmaxf(radius - in, 0.0f), alpha);
 }
 
+// Row, key or button with the focus look: "base" = how white it is without the focus (0..1), "focus" 0..1 makes
+// it a bit lighter (or white: FOCUS_WHITE) and draws the ring on it
+void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alpha)
+{
+    if (focus > 0.0f && !BUTTON_FOCUS_RING)
+    {
+        float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 4.0f);
+        DrawSoftRoundedRect(Rectangle{ r.x - 5, r.y - 5, r.width + 10, r.height + 10 }, radius + 5.0f, Fade(WHITE, (0.15f + 0.15f * pulse) * focus * alpha));
+    }
+    DrawSoftRoundedRect(r, radius, Fade(WHITE, (base + (FOCUS_WHITE ? 1.0f - base : 0.1f) * focus) * alpha));
+    if (BUTTON_FOCUS_RING && FOCUS_WHITE) DrawFocusRing(r, radius, focus * alpha);
+    else if (BUTTON_FOCUS_RING)           DrawFocusEdge(r, radius, focus * alpha);
+}
+
 float ButtonFocus(float& anim, bool focused, float dt)
 {
     float target = focused ? 1.0f : 0.0f;
@@ -1006,22 +1036,13 @@ float ButtonFocus(float& anim, bool focused, float dt)
     return anim;
 }
 
-Color ButtonInk(float focus) { return MixColor(WHITE, Color{ 20, 20, 40, 255 }, focus); }
+Color ButtonInk(float focus) { return MixColor(WHITE, Color{ 20, 20, 40, 255 }, FOCUS_WHITE ? focus : 0.0f); }
 
-void DrawButtonShape(Rectangle r, float radius, float focus, float pulse)
-{
-    if (focus > 0.0f)
-    {
-        // The corners outside follow the button (radius + distance), so the gap is equal all around
-        if (BUTTON_FOCUS_RING) DrawFocusRing(r, radius, focus);
-        else
-            DrawSoftRoundedRect(Rectangle{ r.x - 5, r.y - 5, r.width + 10, r.height + 10 }, radius + 5.0f, Fade(WHITE, 0.15f + 0.15f * pulse));
-    }
-    DrawSoftRoundedRect(r, radius, Fade(WHITE, 0.16f + 0.84f * focus));
-}
+void DrawButtonShape(Rectangle r, float radius, float focus) { DrawFocusBox(r, radius, 0.16f, focus, 1.0f); }
 
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
 {
+    selected = selected && FOCUS_WHITE;                                 // Dark only on a white row
     static Texture2D fill = SoftCapsule(TOGGLE_W, TOGGLE_H, 0.0f);
     static Texture2D outline = SoftCapsule(TOGGLE_W, TOGGLE_H, 2.0f);
     static Texture2D knob = SoftCapsule(64.0f, 64.0f, 0.0f);          // A circle
@@ -1082,7 +1103,7 @@ static Texture2D SoftChevron()
     return t;
 }
 
-void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id, bool darkInk)
+void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id)
 {
     static float anim[256];                                      // 0 = plain .. 1 = highlighted, per selector
     int   slot = ((id % 256) + 256) % 256;
@@ -1091,7 +1112,7 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     static Texture2D chevron = SoftChevron();
     static Texture2D dot = SoftCapsule(64.0f, 64.0f, 0.0f);
     const Color ink = { 20, 20, 40, 255 };
-    Color main = selected && darkInk ? ink : WHITE;
+    Color main = selected && FOCUS_WHITE ? ink : WHITE;
     main.a = (unsigned char)(255 * alpha);
 
     const float fs = 24.0f, arrowW = 10.0f, arrowH = 15.0f, gap = 7.0f;   // 9 px between the arrow and the text
