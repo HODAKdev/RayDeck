@@ -445,9 +445,13 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    // Darker behind the text (like the left side of the main menu): fades in behind the cover, full where the text starts
-    DrawRectangleGradientH(240, 0, kTextX - 240, SCREEN_H, Fade(BLACK, 0.0f), Fade(BLACK, DETAILS_SHADE));
-    DrawRectangle(kTextX, 0, SCREEN_W - kTextX, SCREEN_H, Fade(BLACK, DETAILS_SHADE));
+    // Darker, so the text stays readable: everywhere, or only behind the text (fades in behind the cover, full where the text starts)
+    if (DETAILS_SHADE_FULL) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, DETAILS_SHADE));
+    else
+    {
+        DrawRectangleGradientH(240, 0, kTextX - 240, SCREEN_H, Fade(BLACK, 0.0f), Fade(BLACK, DETAILS_SHADE));
+        DrawRectangle(kTextX, 0, SCREEN_W - kTextX, SCREEN_H, Fade(BLACK, DETAILS_SHADE));
+    }
 
     // Header
     UiText("GAME DETAILS", 60, 40, 28, Fade(UiInk(), 0.8f));

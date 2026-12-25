@@ -98,6 +98,7 @@
 #define FOCUS_RING_THICK        2.0f    // ... and its thickness
 #define FOCUS_RING_TIME         5.0f    // Passing light (Settings > Focus style): seconds from one light to the next ...
 #define FOCUS_RING_PASS         3.5f    // ... and how long it takes to pass (the rest is a pause)
+#define DETAILS_SHADE_FULL      1       // Game details: 1 = the whole art is equally dark, 0 = only behind the text (fades in behind the cover)
 #define DETAILS_SHADE           0.6f    // Game details: darkness behind the text over the art (0 = off .. 1 = black)
 #define TOPBAR_CLOCK_SELECT     0       // 1 = the clock can be focused / clicked too (opens the date and time panel)
 #define TOPBAR_DEBUG_HIGHLIGHT  0       // 1 = all top bar items highlighted at once (to check the spacing), 0 = normal
