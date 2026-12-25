@@ -399,10 +399,10 @@ static void DrawInfoCard(Rectangle r, const char* label, const char* value, cons
 {
     DrawRectangleRounded(r, 0.16f, 8, Fade(BLACK, 0.45f));
     DrawRectangleRoundedLinesEx(r, 0.16f, 8, 1.0f, Fade(WHITE, 0.14f));
-    UiText(label, (int)r.x + 16, (int)r.y + 12, 15, Fade(WHITE, 0.65f));
+    UiText(label, (int)r.x + 16, (int)r.y + 12, 15, Fade(UiInk(), 0.65f));
     int valueSize = UiFitSize(value, 26, (int)r.width - 32, 16);
-    UiText(value, (int)r.x + 16, (int)r.y + 32, valueSize, WHITE);
-    UiText(sub, (int)r.x + 16, (int)r.y + 62, 14, Fade(WHITE, 0.55f));
+    UiText(value, (int)r.x + 16, (int)r.y + 32, valueSize, UiInk());
+    UiText(sub, (int)r.x + 16, (int)r.y + 62, 14, Fade(UiInk(), 0.55f));
 }
 
 void DrawMenuScreen(const App& app, const Frame& f)
@@ -569,7 +569,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         const Game* g = &app.games[f.visible[app.selected]];
         float x = kRowX + kTileW * (1.0f + kTileZoom) + kTileGap;
         int   size = UiFitSize(g->title, 24, (int)(SCREEN_W - 60 - x), 16);
-        UiTextMiddle(g->title, (int)x, kRowY + kTileH + 22.0f, size, Fade(WHITE, rowFocused ? 1.0f : 0.7f));
+        UiTextMiddle(g->title, (int)x, kRowY + kTileH + 22.0f, size, Fade(UiInk(), rowFocused ? 1.0f : 0.7f));
     }
 
     // ----- Selected game: title, info, buttons, cards -------------------------
@@ -590,9 +590,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
         char lines[kMaxLines][256];
         int  count = UiWrapSentences(info, 19, maxW, lines, kMaxLines);
         float lift = (count > 1 ? count - 1 : 0) * lineH;  // The last line stays where the one line was
-        UiTextMiddle(g->title, (int)kRowX, kTitleY - lift, titleSize, WHITE);
+        UiTextMiddle(g->title, (int)kRowX, kTitleY - lift, titleSize, UiInk());
         for (int i = 0; i < count; i++)
-            UiTextMiddle(lines[i], (int)kRowX, kInfoY - lift + i * lineH, 19, Fade(WHITE, 0.8f));
+            UiTextMiddle(lines[i], (int)kRowX, kInfoY - lift + i * lineH, 19, Fade(UiInkSmall(), 0.8f));
 
         // Buttons: Play and "..." (details)
         bool playable = !(g->store >= 0 && !g->installed);

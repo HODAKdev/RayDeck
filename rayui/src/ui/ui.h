@@ -84,7 +84,8 @@ void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom)
 void SetFocusRingTint(Color c);                                  // Every frame: color of the focus (white, or the color of the game)
 Color FocusRingTint(void);
 Color UiInk(void);                                               // Icons, tabs, clock: white with a bit of the game's color (UI_GAME_COLOR)
-Color UiFill(float alpha);                                       // See-through background of buttons and labels, the same way
+Color UiInkSmall(void);                                          // The same for small text (UI_GAME_COLOR_SMALL)
+Color UiFill(float alpha);                                       // See-through background of buttons and labels (BUTTON_GAME_COLOR)
 void SetFocusRingPulse(bool on);                                  // Every frame: Settings > Appearance > Focus style
 void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint = BLANK);     // The ring around a focused thing (FOCUS_RING_*), r = the thing itself; BLANK = SetFocusRingTint()
 void DrawFocusEdge(Rectangle r, float radius, float alpha);      // The same ring right on its edge, for see-through things

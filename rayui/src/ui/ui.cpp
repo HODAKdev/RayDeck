@@ -989,9 +989,10 @@ static Color gRingTint = WHITE;
 void  SetFocusRingTint(Color c) { gRingTint = c; }
 Color FocusRingTint(void) { return gRingTint; }
 Color UiInk(void) { return MixColor(WHITE, gRingTint, UI_GAME_COLOR); }
+Color UiInkSmall(void) { return MixColor(WHITE, gRingTint, UI_GAME_COLOR_SMALL); }
 Color UiFill(float alpha)
 {
-    if (UI_GAME_COLOR <= 0.0f) return Fade(WHITE, alpha);
+    if (!BUTTON_GAME_COLOR) return Fade(WHITE, alpha);
     // The full color, or it would not be seen; a bit stronger, because a color is darker than white
     float colored = fminf((255 - std::min(gRingTint.r, std::min(gRingTint.g, gRingTint.b))) / 60.0f, 1.0f);
     return Fade(gRingTint, fminf(alpha * (1.0f + 0.5f * colored), 1.0f));
@@ -1110,7 +1111,7 @@ float ButtonFocus(float& anim, bool focused, float dt)
     return anim;
 }
 
-Color ButtonInk(float focus) { return MixColor(WHITE, Color{ 20, 20, 40, 255 }, FOCUS_WHITE ? focus : 0.0f); }
+Color ButtonInk(float focus) { return MixColor(UiInk(), Color{ 20, 20, 40, 255 }, FOCUS_WHITE ? focus : 0.0f); }
 
 void DrawButtonShape(Rectangle r, float radius, float focus) { DrawFocusBox(r, radius, 0.16f, focus, 1.0f); }
 

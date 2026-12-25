@@ -135,7 +135,7 @@ void DrawDetailsPage(int page, bool focused)
     const char* note = !gReady ? "Loading..." : gNote[page];
     if (note)
     {
-        UiTextMiddle(note, (int)(kBox.x + (kBox.width - UiMeasure(note, 18)) / 2.0f), kBox.y + kBox.height / 2.0f, 18, Fade(WHITE, 0.6f * gFade));
+        UiTextMiddle(note, (int)(kBox.x + (kBox.width - UiMeasure(note, 18)) / 2.0f), kBox.y + kBox.height / 2.0f, 18, Fade(UiInk(), 0.6f * gFade));
         return;
     }
 
@@ -148,7 +148,7 @@ void DrawDetailsPage(int page, bool focused)
         float y = kBox.y + l.y - gShown, half = l.size * 0.5f;
         float vis = fminf(fmaxf(fminf(y - half - edgeTop, edgeBottom - y - half) / fade, 0.0f), 1.0f) * gFade;
         if (vis <= 0.0f) continue;
-        const Color color = Fade(l.color, l.color.a / 255.0f * vis);
+        const Color color = Fade(l.color.r == 255 && l.color.g == 255 && l.color.b == 255 ? (l.size <= 16 ? UiInkSmall() : UiInk()) : l.color, l.color.a / 255.0f * vis);
         if (l.mark == HW_OK)       DrawCheckMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
         else if (l.mark == HW_CLOSE) DrawAboutMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
         else if (l.mark == HW_LOW) DrawCrossMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
@@ -159,8 +159,8 @@ void DrawDetailsPage(int page, bool focused)
     if (maxScroll > 0.0f)
     {
         const float x = kBox.x + kBox.width - 4.0f, barH = fmaxf(kBox.height * kBox.height / gHeight[page], 24.0f);
-        DrawRectangleRounded(Rectangle{ x, kBox.y, 4.0f, kBox.height }, 1.0f, 4, Fade(WHITE, (focused ? 0.2f : 0.1f) * gFade));
+        DrawRectangleRounded(Rectangle{ x, kBox.y, 4.0f, kBox.height }, 1.0f, 4, UiFill((focused ? 0.2f : 0.1f) * gFade));
         DrawRectangleRounded(Rectangle{ x, kBox.y + (kBox.height - barH) * gShown / maxScroll, 4.0f, barH }, 1.0f, 4,
-            Fade(WHITE, (focused ? 1.0f : 0.5f) * gFade));
+            Fade(UiInk(), (focused ? 1.0f : 0.5f) * gFade));
     }
 }
