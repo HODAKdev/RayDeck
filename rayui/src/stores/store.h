@@ -106,6 +106,13 @@ public:
         return FETCH_NOT_FOUND;
     }
 
+    // Who made the game ("" = the store does not say). false = not known yet, asked again later
+    virtual bool Developer(const std::string& gameId, std::string& name)
+    {
+        (void)gameId; (void)name;
+        return true;
+    }
+
     // Wide art for the screen background (any size, it is cropped to 16:9).
     // Stores without such images can keep this default: the plain colors are used.
     virtual FetchResult FetchBackground(const std::string& gameId, std::vector<unsigned char>& imageFile)
@@ -126,12 +133,14 @@ std::string StorePlainText(const std::string& html);
 // Text for a link: "XCOM 2" -> "XCOM%202"
 std::string UrlEncode(const std::string& s);
 
-// Short description of a game from another store, found on Steam by its title (Epic has none for many games)
-FetchResult SteamSummaryByTitle(const std::string& title, std::string& text);
-// Screenshots of a game on Steam: links of the small (600x338) and full (1920x1080) picture. id "" = found by the title
-FetchResult SteamScreenshots(std::string id, const std::string& title, std::vector<std::pair<std::string, std::string>>& shots);
+// App id on Steam of a game from any store (Epic has no texts for many games). FETCH_NOT_FOUND = not there, or not sure
+FetchResult SteamFindGame(GameStore* store, const std::string& gameId, const std::string& title, std::string& id);
+// Short description of a game on Steam
+FetchResult SteamSummary(const std::string& id, std::string& text);
+// Screenshots of a game on Steam: links of the small (600x338) and full (1920x1080) picture
+FetchResult SteamScreenshots(const std::string& id, std::vector<std::pair<std::string, std::string>>& shots);
 
-// What Steam knows about a game: reviews of the players, year, makers and tags. id "" = found by the title
+// What Steam knows about a game: reviews of the players, year, makers and tags
 struct SteamInfo
 {
     std::string label;          // "Very Positive"
@@ -144,10 +153,15 @@ struct SteamInfo
 
     bool Empty() const { return count == 0 && year == 0 && developer.empty() && publisher.empty() && tags.empty(); }
 };
-FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& info);
+FetchResult SteamGameInfo(const std::string& id, SteamInfo& info);
 
 // One line of the hardware requirements: "Memory", "4 GB RAM", "8 GB RAM" (a column can be empty)
-struct GameRequirement { std::string label, minimum, recommended; };
+enum HwMatch { HW_UNKNOWN, HW_OK, HW_LOW };         // Does this computer have it? Unknown = no mark
+struct GameRequirement
+{
+    std::string label, minimum, recommended;
+    HwMatch     minimumMatch = HW_UNKNOWN, recommendedMatch = HW_UNKNOWN;       // Filled in by pc_check.cpp
+};
 
 // What one player wrote (English, the most helpful ones first)
 struct PlayerReview

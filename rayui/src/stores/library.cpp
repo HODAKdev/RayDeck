@@ -1300,13 +1300,13 @@ const char* LibraryGameSummary(const Game& g)
         std::ifstream f(fs::u8path(path), std::ios::binary);
         std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
         f.close();
-        if (!SameTextNoCase(text, g.title))
+        if (text.size() > 1 && !SameTextNoCase(text, g.title))
         {
             auto& slot = gSummaries[key];
-            slot = text;
+            slot = text == "none" ? "" : text;    // "none" = the stores have none
             return slot.empty() ? nullptr : slot.c_str();
         }
-        std::error_code ec;                     // Only the title again (older Epic lookups): asked again
+        std::error_code ec;                     // Empty (an older, worse search) or only the title again (older Epic lookups): asked again
         fs::remove(fs::u8path(path), ec);
     }
 
@@ -1335,7 +1335,12 @@ const char* LibraryGameSummary(const Game& g)
             FetchResult r = GetStore(s)->FetchSummary(id, text);
             if (r == FETCH_OK && SameTextNoCase(text, title)) { text.clear(); r = FETCH_NOT_FOUND; }   // Says nothing new
             if (r == FETCH_NOT_FOUND && strcmp(GetStore(s)->Id(), "steam") != 0)
-                r = SteamSummaryByTitle(title, text);           // Epic has no text: the same game on Steam
+            {
+                std::string app;                                // Epic has no text: the same game on Steam
+                r = SteamFindGame(GetStore(s), id, title, app);
+                if (r == FETCH_OK) r = SteamSummary(app, text);
+            }
+            if (r == FETCH_NOT_FOUND || text.empty()) text = "none";
             if (r == FETCH_OK || r == FETCH_NOT_FOUND)          // FETCH_ERROR: asked again at the next start
                 WriteFileSafe(SummaryPath(s, id), std::vector<unsigned char>(text.begin(), text.end()));
             else gSummaryFailed = true;

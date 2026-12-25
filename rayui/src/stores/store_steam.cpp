@@ -6,9 +6,11 @@
 
 #include "json/json.hpp"
 
+#include <algorithm>
 #include <ctype.h>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <set>
 #include <sstream>
@@ -353,53 +355,141 @@ static std::string PlainTitle(const std::string& s)
     return out;
 }
 
-// App id of the game with this title on Steam
-static FetchResult SteamFindByTitle(const std::string& title, std::string& id)
+// Start of the ending at the end of the title that only names the edition ("Nioh: The Complete Edition" -> 4),
+// the length of the title when it has none. Remasters, remakes and years are other releases: never cut off
+static size_t EditionStart(const std::string& title)
 {
+    static const char* const kEditions[] = { "definitive edition", "complete edition", "ultimate edition", "enhanced edition", "directors cut",
+        "game of the year edition", "goty edition", "game of the year", "goty", "gold edition", "deluxe edition", "premium edition",
+        "standard edition", "special edition", "celebration edition", "20 year celebration", "test branch" };
+    struct Word { std::string text; size_t start; };
+    std::vector<Word> words;
+    bool inWord = false;
+    for (size_t i = 0; i < title.size(); i++)
+    {
+        unsigned char c = (unsigned char)title[i];
+        if (c >= 128 || c == '\'') continue;                    // (R), (TM), "Director's"
+        if (!isalnum(c)) { inWord = false; continue; }
+        if (!inWord) words.push_back({ "", i });
+        words.back().text += (char)tolower(c);
+        inWord = true;
+    }
+    for (const char* e : kEditions)
+    {
+        size_t      count = 1 + (size_t)std::count(e, e + strlen(e), ' ');
+        std::string end;
+        if (words.size() <= count) continue;                    // Something has to be left
+        size_t first = words.size() - count;
+        for (size_t i = first; i < words.size(); i++) end += (i > first ? " " : "") + words[i].text;
+        if (end != e) continue;
+        if (first > 1 && words[first - 1].text == "the") first--;
+        return words[first].start;
+    }
+    return title.size();
+}
+
+// Name of a company without the words that every store writes in its own way: "KOEI TECMO GAMES CO., LTD." = " koei tecmo "
+static std::string PlainCompany(const std::string& s)
+{
+    static const std::set<std::string> kSkip = { "inc", "ltd", "llc", "co", "corp", "gmbh", "sa", "ab", "srl", "the",
+        "studio", "studios", "game", "games", "entertainment", "interactive", "software" };
+    std::string out = " ", word;
+    for (size_t i = 0; i <= s.size(); i++)
+    {
+        unsigned char c = i < s.size() ? (unsigned char)s[i] : ' ';
+        if (c >= 128 || c == '\'' || c == '.') continue;
+        if (isalnum(c)) { word += (char)tolower(c); continue; }
+        if (!word.empty() && !kSkip.count(word)) out += word + " ";
+        word.clear();
+    }
+    return out;
+}
+
+// One of the developers on Steam is the one the other store names ("Arkane Studios" / "Arkane Studios, Bethesda")
+static bool SameDeveloper(const Json& steamList, const std::string& developer)
+{
+    const std::string other = PlainCompany(developer);
+    if (steamList.is_array())
+        for (const Json& d : steamList)
+        {
+            const std::string name = PlainCompany(Str(d, "name"));
+            if (name.size() > 3 && other.size() > 3 &&
+                (other.find(name) != std::string::npos || name.find(other) != std::string::npos)) return true;
+        }
+    return false;
+}
+
+// Search of the Steam client: up to 50 games, with their developers
+static bool SteamSuggestions(const std::string& term, Json& answer)
+{
+    const Json query = { { "query_name", "RayDeck" }, { "search_term", term }, { "max_results", 50 },
+        { "context", { { "language", "english" }, { "country_code", "US" } } },
+        { "filters", { { "type_filters", { { "include_games", true } } } } },
+        { "data_request", { { "include_basic_info", true } } } };
+    return GetJson("https://api.steampowered.com/IStoreQueryService/SearchSuggestions/v1?input_json=" + UrlEncode(query.dump()), answer) == 200;
+}
+
+// The game of another store on Steam. Rather none than a wrong one (a sequel, a remake, a soundtrack):
+//   1. exactly the same title, or
+//   2. the same title without the edition ("Dishonored - Definitive Edition" = "Dishonored"), but only when
+//      the developer is the same too and just one game is left
+FetchResult SteamFindGame(GameStore* store, const std::string& gameId, const std::string& title, std::string& id)
+{
+    if (strcmp(store->Id(), "steam") == 0) { id = gameId; return FETCH_OK; }
+
     std::string term;
     for (unsigned char c : title) if (c < 128) term += (char)c;       // Without (R) and (TM): the search does not find them
     const std::string wanted = PlainTitle(term);
     if (wanted.empty()) return FETCH_NOT_FOUND;
+    std::string base = term.substr(0, EditionStart(term));
+    while (!base.empty() && !isalnum((unsigned char)base.back())) base.pop_back();     // "Dishonored - ": the search finds nothing with it
+    const std::string wantedBase = PlainTitle(base);
 
     Json json;
-    int status = GetJson("https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=" + UrlEncode(term), json);
-    if (status != 200) return FETCH_ERROR;
+    if (GetJson("https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=" + UrlEncode(term), json) != 200) return FETCH_ERROR;
+    const Json& found = At(json, "items");
+    if (found.is_array())
+        for (const Json& item : found)
+            if (Str(item, "type") == "app" && PlainTitle(Str(item, "name")) == wanted)
+            {
+                id = std::to_string((long long)Num(item, "id"));
+                return FETCH_OK;
+            }
 
-    // The same title, or the same with only an edition or a year after it. Nothing looser: a wrong
-    // text or picture (a sequel, a soundtrack) would be worse than none
-    static const char* const kEndings[] = { "", "definitiveedition", "completeedition", "ultimateedition", "enhanced", "directorscut" };
-    std::string best;
-    for (const Json& item : At(json, "items"))
+    // That search gives only 10 results and misses short titles ("Pine" among "Silver Pines", "Pine Hearts"...):
+    // the bigger one is asked too, then once more without the edition
+    std::map<std::string, bool> others;     // Same title without the edition: app id -> same developer
+    std::string                 developer;
+    const bool                  developerKnown = store->Developer(gameId, developer);
+    for (int pass = 0; pass < (wantedBase != wanted ? 2 : 1); pass++)
     {
-        if (Str(item, "type") != "app") continue;
-        std::string name = PlainTitle(Str(item, "name"));
-        if (name.compare(0, wanted.size(), wanted) != 0) continue;
-        std::string rest = name.substr(wanted.size());
-        bool ok = rest.size() == 4 && (rest.compare(0, 2, "19") == 0 || rest.compare(0, 2, "20") == 0) &&
-            isdigit((unsigned char)rest[2]) && isdigit((unsigned char)rest[3]);
-        for (const char* e : kEndings) if (rest == e) ok = true;
-        if (!ok) continue;
-        if (best.empty() || rest.empty()) best = std::to_string((long long)Num(item, "id"));
-        if (rest.empty()) break;            // Exactly the same title
+        Json more;
+        if (!SteamSuggestions(pass == 0 ? term : base, more)) return FETCH_ERROR;
+        const Json& items = At(At(more, "response"), "store_items");
+        if (!items.is_array()) continue;
+        for (const Json& item : items)
+        {
+            const std::string name = Str(item, "name"), app = std::to_string((long long)Num(item, "id"));
+            if (PlainTitle(name) == wanted) { id = app; return FETCH_OK; }
+            if (PlainTitle(name.substr(0, EditionStart(name))) == wantedBase)
+                others[app] = SameDeveloper(At(At(item, "basic_info"), "developers"), developer);
+        }
     }
-    id = best;
-    return best.empty() ? FETCH_NOT_FOUND : FETCH_OK;
+    if (others.empty()) return FETCH_NOT_FOUND;
+    if (!developerKnown) return FETCH_ERROR;            // Asked again when the store was read
+    int same = 0;
+    for (const auto& o : others) if (o.second) { id = o.first; same++; }
+    if (same != 1) id.clear();
+    return same == 1 ? FETCH_OK : FETCH_NOT_FOUND;
 }
 
-FetchResult SteamSummaryByTitle(const std::string& title, std::string& text)
+FetchResult SteamSummary(const std::string& id, std::string& text)
 {
-    std::string id;
-    FetchResult r = SteamFindByTitle(title, id);
-    return r == FETCH_OK ? CreateSteamApiStore()->FetchSummary(id, text) : r;
+    return CreateSteamApiStore()->FetchSummary(id, text);
 }
 
-FetchResult SteamScreenshots(std::string id, const std::string& title, std::vector<std::pair<std::string, std::string>>& shots)
+FetchResult SteamScreenshots(const std::string& id, std::vector<std::pair<std::string, std::string>>& shots)
 {
-    if (id.empty())
-    {
-        FetchResult r = SteamFindByTitle(title, id);
-        if (r != FETCH_OK) return r;
-    }
     Json json;
     int status = GetJson("https://store.steampowered.com/api/appdetails?appids=" + id + "&filters=screenshots&l=english", json);
     if (status != 200) return FETCH_ERROR;
@@ -442,13 +532,8 @@ static std::string CompanyNames(const Json& list)
     return out;
 }
 
-FetchResult SteamGameInfo(std::string id, const std::string& title, SteamInfo& info)
+FetchResult SteamGameInfo(const std::string& id, SteamInfo& info)
 {
-    if (id.empty())
-    {
-        FetchResult r = SteamFindByTitle(title, id);
-        if (r != FETCH_OK) return r;
-    }
     const std::string input = "{\"ids\":[{\"appid\":" + id + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},"
         "\"data_request\":{\"include_reviews\":true,\"include_tag_count\":10,"
         "\"include_basic_info\":true,\"include_release\":true}}";

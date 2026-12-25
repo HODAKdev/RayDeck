@@ -1,4 +1,5 @@
 #include "stores/shots.h"
+#include "stores/pc_check.h"
 #include "stores/store.h"
 #include "core/config.h"
 #include "platform/platform.h"
@@ -38,6 +39,7 @@ bool                    gQuit = false;
 int                     gGen = 0;               // +1 with every game: results of older ones are dropped
 int                     gStore = -1;            // Wanted game, -1 = none
 std::string             gId, gTitle;
+bool                    gInstalled = false;
 int                     gWantFull = -1;
 int                     gCount = 0;             // Links found for the current game
 SteamInfo             gInfo;                 // Empty = none, or not known yet
@@ -74,12 +76,12 @@ void WriteAll(const std::string& path, const std::vector<unsigned char>& data)
     if (ec) fs::remove(fs::u8path(tmp), ec);
 }
 
-// Links of the game: from the cache file ("small TAB full" per line, empty = has none) or from Steam
+// Links of the game: from the cache file ("small TAB full" per line, "none" = has none, empty = an older, worse search: asked again) or from Steam
 Links LoadLinks(const std::string& base, int store, const std::string& id, const std::string& title)
 {
     Links links;
     std::vector<unsigned char> data;
-    if (ReadAll(base + "list", data))
+    if (ReadAll(base + "list", data) && data.size() > 1)
     {
         std::string text(data.begin(), data.end());
         for (size_t pos = 0; pos < text.size(); )
@@ -92,11 +94,13 @@ Links LoadLinks(const std::string& base, int store, const std::string& id, const
     }
     else
     {
-        bool        steam = strcmp(GetStore(store)->Id(), "steam") == 0;
-        FetchResult r = SteamScreenshots(steam ? id : "", title, links);
+        std::string app;
+        FetchResult r = SteamFindGame(GetStore(store), id, title, app);
+        if (r == FETCH_OK) r = SteamScreenshots(app, links);
         if (r == FETCH_ERROR) return Links();       // Offline: asked again when the details open the next time
         std::string text;
         for (const auto& l : links) text += l.first + "\t" + l.second + "\n";
+        if (text.empty()) text = "none";
         WriteAll(base + "list", std::vector<unsigned char>(text.begin(), text.end()));
     }
     if (links.size() > SHOTS_MAX) links.resize(SHOTS_MAX);
@@ -104,13 +108,13 @@ Links LoadLinks(const std::string& base, int store, const std::string& id, const
 }
 
 // Reviews, year, makers and tags: the cache file (separated by TABs: label, percent, count, year, developer,
-// publisher, app id, then the tags; empty = none) is asked for again after a week, because the numbers change. Offline: the old one stays
+// publisher, app id, then the tags; "none" = none, empty = an older search) is asked for again after a week, because the numbers change. Offline: the old one stays
 SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, const std::string& title)
 {
     SteamInfo info;
     const std::string path = base + "about2";
     std::vector<unsigned char> data;
-    bool cached = ReadAll(path, data);
+    bool cached = ReadAll(path, data) && data.size() > 1;
     if (cached)
     {
         std::string text(data.begin(), data.end());
@@ -139,14 +143,16 @@ SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, co
     }
 
     SteamInfo fresh;
-    bool        steam = strcmp(GetStore(store)->Id(), "steam") == 0;
-    FetchResult r = SteamGameInfo(steam ? id : "", title, fresh);
+    std::string app;
+    FetchResult r = SteamFindGame(GetStore(store), id, title, app);
+    if (r == FETCH_OK) r = SteamGameInfo(app, fresh);
     if (r == FETCH_ERROR) return info;
     if (r == FETCH_NOT_FOUND) fresh = SteamInfo();
     std::string text;
     if (r == FETCH_OK) text = fresh.label + "\t" + std::to_string(fresh.percent) + "\t" + std::to_string(fresh.count) + "\t" +
         std::to_string(fresh.year) + "\t" + fresh.developer + "\t" + fresh.publisher + "\t" + fresh.appId;
     for (const std::string& tag : fresh.tags) text += "\t" + tag;
+    if (text.empty()) text = "none";
     WriteAll(path, std::vector<unsigned char>(text.begin(), text.end()));
     return fresh;
 }
@@ -177,7 +183,7 @@ bool ReadText(const std::string& path, std::string& text, bool& fresh)
 }
 
 // Requirements and player reviews: one line each in the cache files, asked for again after a week
-GameTexts LoadTexts(const std::string& base, const std::string& appId)
+GameTexts LoadTexts(const std::string& base, const std::string& appId, bool installed)
 {
     GameTexts t;
     t.state = TEXTS_READY;
@@ -203,6 +209,7 @@ GameTexts LoadTexts(const std::string& base, const std::string& appId)
         std::vector<std::string> p = Split(line, '\t');
         if (p.size() == 3) t.requirements.push_back(GameRequirement{ p[0], p[1], p[2] });
     }
+    if (!t.requirements.empty()) CheckRequirements(t.requirements, GetPcSpecs(), installed);
 
     text.clear();
     fresh = false;
@@ -293,8 +300,9 @@ void Worker(std::string dir)
         if (gWantTexts)
         {
             gWantTexts = false;
+            bool installed = gInstalled;
             lock.unlock();
-            GameTexts texts = LoadTexts(base, appId);
+            GameTexts texts = LoadTexts(base, appId, installed);
             lock.lock();
             if (gen == gGen) gTexts = texts;
             continue;
@@ -322,7 +330,7 @@ void FreeTextures(void)
     gFullIndex = gFullAsked = -1;
 }
 
-void Request(int store, const std::string& id, const std::string& title)
+void Request(int store, const std::string& id, const std::string& title, bool installed)
 {
     {
         std::lock_guard<std::mutex> lock(gMutex);
@@ -330,6 +338,7 @@ void Request(int store, const std::string& id, const std::string& title)
         gStore = store;
         gId = id;
         gTitle = title;
+        gInstalled = installed;
         gWantFull = -1;
         gCount = 0;
         gInfo = SteamInfo();
@@ -356,7 +365,7 @@ bool ShotsSelect(const Game& g)
             gDir = std::string(GetApplicationDirectory()) + COVERS_DIR;
             gThread = std::thread(Worker, gDir);
         }
-        Request(g.store, g.storeId, g.title);
+        Request(g.store, g.storeId, g.title, g.installed);
     }
 
     // Finished pictures become textures
@@ -383,7 +392,7 @@ void ShotsClear(void)
 {
     if (gKey.empty()) return;
     gKey.clear();
-    Request(-1, "", "");
+    Request(-1, "", "", false);
 }
 
 void ShotsShutdown(void)

@@ -20,6 +20,7 @@ struct Line         // One laid out line, y = its middle from the top of the tex
     int         size;
     Color       color;
     std::string text;
+    HwMatch     mark = HW_UNKNOWN;      // Check mark / cross instead of the text, x = its middle
 };
 
 std::vector<Line> gLines[PAGE_COUNT];
@@ -48,17 +49,26 @@ void LayoutRequirements(const std::vector<GameRequirement>& rows)
     bool two = false;
     for (const GameRequirement& r : rows) if (!r.recommended.empty()) two = true;
 
-    const float labelW = 128.0f, gap = 18.0f, lineH = 21.0f;
-    const float colW = two ? floorf((kTextW - labelW - gap) / 2.0f) : kTextW - labelW;
-    const float col2 = labelW + colW + gap;
-    out.push_back(Line{ labelW, 11.0f, 18, WHITE, "Minimum" });
+    // The marks have their own narrow column left of the texts, so these stay in line
+    const float labelW = 118.0f, markW = 22.0f, gap = 10.0f, lineH = 21.0f;
+    const float col1 = labelW + markW;
+    const float colW = two ? floorf((kTextW - col1 - gap - markW) / 2.0f) : kTextW - col1;
+    const float col2 = col1 + colW + gap + markW;
+    auto addMark = [&](HwMatch m, float x, float y)
+    {
+        if (m == HW_UNKNOWN) return;
+        out.push_back(Line{ x - markW + 7.0f, y + lineH / 2.0f, 14, m == HW_OK ? Color{ 125, 210, 140, 255 } : Color{ 235, 125, 95, 255 }, "", m });
+    };
+    out.push_back(Line{ col1, 11.0f, 18, WHITE, "Minimum" });
     if (two) out.push_back(Line{ col2, 11.0f, 18, WHITE, "Recommended" });
     float y = 32.0f;
     for (const GameRequirement& r : rows)
     {
-        float a = AddText(out, r.label, 0.0f, y, labelW - 10.0f, 16, lineH, 3, Fade(WHITE, 0.55f));
-        float b = AddText(out, r.minimum, labelW, y, colW, 16, lineH, 16, Fade(WHITE, 0.9f));
+        float a = AddText(out, r.label, 0.0f, y, labelW - 6.0f, 16, lineH, 3, Fade(WHITE, 0.55f));
+        float b = AddText(out, r.minimum, col1, y, colW, 16, lineH, 16, Fade(WHITE, 0.9f));
         float c = two ? AddText(out, r.recommended, col2, y, colW, 16, lineH, 16, Fade(WHITE, 0.9f)) : y;
+        addMark(r.minimumMatch, col1, y);
+        if (two) addMark(r.recommendedMatch, col2, y);
         y = fmaxf(a, fmaxf(b, c)) + 8.0f;
     }
     gHeight[PAGE_REQUIREMENTS] = y - 8.0f;
@@ -136,7 +146,11 @@ void DrawDetailsPage(int page, bool focused)
     {
         float y = kBox.y + l.y - gShown, half = l.size * 0.5f;
         float vis = fminf(fmaxf(fminf(y - half - edgeTop, edgeBottom - y - half) / fade, 0.0f), 1.0f) * gFade;
-        if (vis > 0.0f) UiTextMiddle(l.text.c_str(), (int)(kBox.x + l.x), roundf(y), l.size, Fade(l.color, l.color.a / 255.0f * vis));
+        if (vis <= 0.0f) continue;
+        const Color color = Fade(l.color, l.color.a / 255.0f * vis);
+        if (l.mark == HW_OK)       DrawCheckMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
+        else if (l.mark == HW_LOW) DrawCrossMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
+        else UiTextMiddle(l.text.c_str(), (int)(kBox.x + l.x), roundf(y), l.size, color);
     }
 
     // Brighter while UP / DOWN scroll the text

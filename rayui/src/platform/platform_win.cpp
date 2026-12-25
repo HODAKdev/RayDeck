@@ -13,7 +13,12 @@
 #include <iphlpapi.h>
 #include <wlanapi.h>
 #include <GL/gl.h>
+#include <dxgi.h>
+#include <d3d11.h>
+#include <d3d12.h>
 
+#include <algorithm>
+#include <math.h>
 #include <mutex>
 
 #include "platform/platform.h"
@@ -30,6 +35,8 @@
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "iphlpapi.lib")
 #pragma comment(lib, "wlanapi.lib")
+#pragma comment(lib, "dxgi.lib")
+#pragma comment(lib, "d3d11.lib")
 
 static std::wstring Widen(const std::string& s)
 {
@@ -462,6 +469,85 @@ std::string GetGlVersion()
     std::string text = version ? version : "Unknown";
     if (vendor) text += std::string("  -  ") + vendor;
     return text;
+}
+
+// ------------------------------------------------------------------------------------
+// The computer compared with the requirements of a game
+// ------------------------------------------------------------------------------------
+
+// All graphics cards and the newest DirectX one of them can do (12 only with the full feature level)
+static void ReadGpus(PcSpecs& pc)
+{
+    IDXGIFactory1* factory = NULL;
+    if (FAILED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void**)&factory))) return;
+
+    // Loaded by hand: Windows 7 and 8 have no d3d12.dll
+    HMODULE d3d12 = LoadLibraryExW(L"d3d12.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    PFN_D3D12_CREATE_DEVICE create12 = d3d12 ? (PFN_D3D12_CREATE_DEVICE)GetProcAddress(d3d12, "D3D12CreateDevice") : NULL;
+
+    IDXGIAdapter1* adapter = NULL;
+    for (UINT i = 0; factory->EnumAdapters1(i, &adapter) == S_OK; i++)
+    {
+        DXGI_ADAPTER_DESC1 desc = {};
+        if (SUCCEEDED(adapter->GetDesc1(&desc)) && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE))
+        {
+            pc.gpus.push_back(Narrow(desc.Description));
+            D3D_FEATURE_LEVEL level = D3D_FEATURE_LEVEL_9_1;
+            int directX = 9;
+            if (create12 && SUCCEEDED(create12(adapter, D3D_FEATURE_LEVEL_12_0, __uuidof(ID3D12Device), NULL))) directX = 12;
+            else if (SUCCEEDED(D3D11CreateDevice(adapter, D3D_DRIVER_TYPE_UNKNOWN, NULL, 0, NULL, 0, D3D11_SDK_VERSION, NULL, &level, NULL)))
+                directX = level >= D3D_FEATURE_LEVEL_11_0 ? 11 : level >= D3D_FEATURE_LEVEL_10_0 ? 10 : 9;
+            if (directX > pc.directX) pc.directX = directX;
+        }
+        SafeRelease(adapter);
+    }
+    SafeRelease(factory);
+    if (d3d12) FreeLibrary(d3d12);
+}
+
+static int PhysicalCores()
+{
+    DWORD size = 0;
+    GetLogicalProcessorInformationEx(RelationProcessorCore, NULL, &size);
+    std::vector<unsigned char> data(size);
+    if (size == 0 || !GetLogicalProcessorInformationEx(RelationProcessorCore, (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)data.data(), &size)) return 0;
+    int cores = 0;
+    for (DWORD pos = 0; pos < size; pos += ((PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX)(data.data() + pos))->Size) cores++;
+    return cores;
+}
+
+PcSpecs GetPcSpecs()
+{
+    static std::mutex mutex;
+    static PcSpecs    pc;
+    static bool       known = false;
+    std::lock_guard<std::mutex> lock(mutex);
+    if (!known)
+    {
+        known = true;
+        const int build = atoi(RegText(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", L"CurrentBuild").c_str());
+        pc.windows = build >= 22000 ? 110 : build >= 10240 ? 100 : build >= 9600 ? 63 : build >= 9200 ? 62 : build >= 7600 ? 61 : 0;
+        pc.cpu = GetCpuName();
+        pc.cores = PhysicalCores();
+        ULONGLONG kb = 0;                           // Built in memory: Windows itself sees a bit less
+        double    total = 0.0, unused = 0.0;
+        if (GetPhysicallyInstalledSystemMemory(&kb)) pc.memoryGB = kb / (1024.0 * 1024.0);
+        else if (GetMemoryInfo(total, unused)) pc.memoryGB = ceil(total);
+        ReadGpus(pc);
+    }
+
+    // Free space changes: read every time. The best fixed drive, a game can be installed on any
+    pc.freeDiskGB = 0.0;
+    const DWORD drives = GetLogicalDrives();
+    for (int i = 0; i < 26; i++)
+    {
+        if (!(drives & (1u << i))) continue;
+        const wchar_t  root[] = { (wchar_t)(L'A' + i), L':', L'\\', 0 };
+        ULARGE_INTEGER freeBytes;
+        if (GetDriveTypeW(root) == DRIVE_FIXED && GetDiskFreeSpaceExW(root, &freeBytes, NULL, NULL))
+            pc.freeDiskGB = (std::max)(pc.freeDiskGB, freeBytes.QuadPart / (1024.0 * 1024.0 * 1024.0));
+    }
+    return pc;
 }
 
 // ------------------------------------------------------------------------------------

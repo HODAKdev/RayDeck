@@ -74,5 +74,17 @@ std::string GetCpuName();           // "AMD Ryzen 7 5800X 8-Core Processor"
 int         GetCpuThreads();        // Logical processors
 bool        GetMemoryInfo(double& totalGB, double& freeGB);
 bool        GetDiskInfo(double& totalGB, double& freeGB);     // Drive the launcher runs from
+// What the requirements of a game are compared with (slow the first time: call it on a worker thread)
+struct PcSpecs
+{
+    int         windows = 0;        // Version * 10: 7 = 61, 8.1 = 63, 10 = 100, 11 = 110. 0 = not known
+    double      memoryGB = 0.0;     // Built in
+    double      freeDiskGB = 0.0;   // On the fixed drive with the most free space
+    int         directX = 0;        // 9 - 12
+    std::string cpu;
+    int         cores = 0;          // Physical ones
+    std::vector<std::string> gpus;  // All of them: a laptop has two
+};
+PcSpecs     GetPcSpecs();
 double      GetUptimeSeconds();     // Time since Windows started
 std::string GetGlVersion();         // OpenGL version + driver vendor (after the window is created)
