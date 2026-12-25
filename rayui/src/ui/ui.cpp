@@ -1005,6 +1005,13 @@ void  SetFocusRingTint(Color c) { gRingTint = c; }
 Color FocusRingTint(void) { return gRingTint; }
 Color UiInk(void) { return MixColor(WHITE, gRingTint, UI_GAME_COLOR); }
 Color UiInkSmall(void) { return MixColor(WHITE, gRingTint, UI_GAME_COLOR_SMALL); }
+Color UiPanel(Color dark)
+{
+    if (!BUTTON_GAME_COLOR) return dark;
+    float colored = fminf((255 - std::min(gRingTint.r, std::min(gRingTint.g, gRingTint.b))) / 60.0f, 1.0f);
+    float k = std::max(dark.r, std::max(dark.g, dark.b)) / 255.0f;
+    return MixColor(dark, Color{ (unsigned char)(gRingTint.r * k), (unsigned char)(gRingTint.g * k), (unsigned char)(gRingTint.b * k), dark.a }, colored);
+}
 Color UiFill(float alpha)
 {
     if (!BUTTON_GAME_COLOR) return Fade(WHITE, alpha);

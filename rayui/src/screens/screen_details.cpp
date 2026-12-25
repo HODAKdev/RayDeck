@@ -542,7 +542,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         Rectangle all = MoreRect(-1, count);
         all.y += rise;
         DrawSoftRoundedRect(Rectangle{ all.x - 1, all.y - 1, all.width + 2, all.height + 2 }, 15.0f, Fade(WHITE, 0.2f * gMoreAnim));
-        DrawSoftRoundedRect(all, 14.0f, Fade(Color{ 26, 26, 32, 255 }, gMoreAnim));
+        DrawSoftRoundedRect(all, 14.0f, Fade(UiPanel(Color{ 26, 26, 32, 255 }), gMoreAnim));
         for (int i = 0; i < count; i++)
         {
             Rectangle r = MoreRect(i, count);

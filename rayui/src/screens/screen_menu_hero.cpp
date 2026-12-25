@@ -455,11 +455,11 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // Small "syncing" note while a store library is being downloaded (next to the tabs)
-    if (LibraryAnySyncing(app))
+    if (SYNC_NOTE_FORCE || LibraryAnySyncing(app))
     {
         Rectangle last = GetMenuTabRect(FILTER_COUNT - 1);
         UiTextMiddle("Syncing library...", (int)(last.x + last.width + 36), TOPBAR_CY, 14,
-            Fade(WHITE, 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
+            Fade(UiInk(), 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
     }
 
     // Profile avatar, sound, Wi-Fi, battery, clock and date on the right (ui/topbar.cpp, the same as on the

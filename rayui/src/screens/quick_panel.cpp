@@ -183,10 +183,9 @@ void DrawQuickPanel(const App& app, const Frame& f)
     int   rows[4];
     int   count = PanelRows(app.quickItem, rows);
 
-    // The screen behind is dimmed, the panel is dark glass with a thin light edge
+    // The screen behind is dimmed, the panel is a dark shade of the color of the game
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.45f * a));
-    DrawRectangleRec(Rectangle{ px, 0, kPanelW, (float)SCREEN_H }, Fade(Color{ 14, 12, 22, 255 }, 0.94f));
-    DrawRectangleRec(Rectangle{ px, 0, 1, (float)SCREEN_H }, Fade(WHITE, 0.12f));
+    DrawRectangleRec(Rectangle{ px, 0, kPanelW, (float)SCREEN_H }, Fade(UiPanel(Color{ 14, 12, 22, 255 }), 0.98f));
 
     // Title like the settings header; the clock panel also shows the big time and date
     UiText(kTitles[app.quickItem], (int)(px + kRowX + 6), 40, 28, Fade(WHITE, 0.8f));

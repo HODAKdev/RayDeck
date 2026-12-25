@@ -88,6 +88,7 @@ Color FocusRingTint(void);
 Color UiInk(void);                                               // Icons, tabs, clock: white with a bit of the game's color (UI_GAME_COLOR)
 // Tile of a game without its cover: dark, with a bit of the current color. title = NULL while the cover loads (it breathes)
 void DrawCoverPlaceholder(Rectangle r, float radius, const char* title, int fontSize, float alpha);
+Color UiPanel(Color dark);                                       // Dark panels: "dark" as it is, or the same darkness in the color of the game (BUTTON_GAME_COLOR)
 Color UiInkSmall(void);                                          // The same for small text (UI_GAME_COLOR_SMALL)
 Color UiFill(float alpha);                                       // See-through background of buttons and labels (BUTTON_GAME_COLOR)
 void SetFocusRingPulse(bool on);                                  // Every frame: Settings > Appearance > Focus style

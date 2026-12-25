@@ -180,6 +180,7 @@
 #define HINT_XBOX_ICONS_DIR     "data/icons/inputs/Xbox Series/Double"
 #define HINT_ICONS_OUTLINE      0       // 0 = filled white icons, 1 = outlined icons
 #define HINT_ICONS_FORCE        0       // Debug: 0 = by the device used last, 1 = always keyboard, 2 = always Xbox
+#define SYNC_NOTE_FORCE         0       // Debug: 1 = "Syncing library..." in the main menu is always shown, 0 = only while syncing
 
 // ------------------------------------------------------------------------------------
 // Font
