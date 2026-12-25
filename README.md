@@ -12,6 +12,9 @@ Written in C++17 with [raylib](https://www.raylib.com/).
 Everything is drawn straight with OpenGL. No Electron, no Chromium / CEF, no Qt, no web view: just one
 small native exe that starts fast and stays smooth.
 
+Not just pixel perfect: **pixel perfect and color perfect**. Every edge sits on its pixel, and the texts, buttons,
+icons and windows take their color from the game you have selected.
+
 > **Platforms:** Windows only for now. Linux and RayDeckOS are planned.<br>
 > **Stores:** Steam and Epic Games.
 
@@ -42,6 +45,7 @@ small native exe that starts fast and stays smooth.
 - Game details, and launching the game through its store (Steam, Epic Games Launcher)
 
 **Look and feel**
+- Pixel perfect and color perfect: the whole menu takes the color of the selected game
 - The background follows the selected game: its colors or its art, with smooth cross-fades
 - Themes and animated colors
 - Background particles (bubbles, snow, rain) with a 3D parallax effect while scrolling
