@@ -25,8 +25,8 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, added later, sit under the background)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 16, 6, 7, 8, 9, 10, 11, 12, 15 };
+    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, added later, sit under the background)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 16, 17, 6, 7, 8, 9, 10, 11, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -251,6 +251,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         case 16:     // Ring around the focused thing: moving light <-> pulsing
             app.settings.focusPulse = !app.settings.focusPulse;
             break;
+
+        case 17:     // Darker screen behind the windows of the top bar icons: on / off
+            app.settings.noPopupDim = !app.settings.noPopupDim;
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -392,6 +396,11 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "The line around the selected thing");
             snprintf(value, sizeof(value), "%s", app.settings.focusPulse ? "Pulsing" : "Moving light");
             choice = app.settings.focusPulse ? 1 : 0; choices = 2;
+            break;
+        case 17:
+            snprintf(label, sizeof(label), "Dim background");
+            snprintf(sub, sizeof(sub), "Darker screen behind the sound, Wi-Fi, battery and time windows");
+            value[0] = 0; toggle = app.settings.noPopupDim ? 0 : 1;
             break;
         default:
         if (i == SysInfoRow())

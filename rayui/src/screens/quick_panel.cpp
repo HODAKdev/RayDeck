@@ -218,6 +218,7 @@ static float PanelAlpha(const App& app) { return app.quickAnim * app.quickAnim *
 
 void DrawQuickPanelDim(const App& app)
 {
+    if (app.settings.noPopupDim) return;
     float a = POPUP_DIM * PanelAlpha(app);
     if (a > 0.002f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, a));
 }

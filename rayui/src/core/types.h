@@ -120,6 +120,7 @@ typedef struct {
     unsigned char lastProfile;  // Profile used last: highlighted on "Who's playing?" at the next start
     bool         hideHints;     // true = no button hints and no dark strip behind them at the bottom of the screens
     bool         focusPulse;    // Ring around the focused thing: true = the whole ring pulses, false = a light passes over it
+    bool         noPopupDim;    // true = the screen does not get darker behind the windows of the top bar icons
 } Settings;
 
 // Which screen is currently shown
