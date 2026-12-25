@@ -1152,7 +1152,8 @@ void DrawPopupWindow(Rectangle r, float alpha)
     // The border is a solid color: a see-through one lets the pictures below shine through as a jagged line
     const Color panel = UiPanel(Color{ 26, 26, 32, 255 }), line = UiFill(0.2f);
     const Color border = MixColor(panel, Color{ line.r, line.g, line.b, 255 }, line.a / 255.0f);
-    DrawSoftRoundedRect(Rectangle{ r.x - 1, r.y - 1, r.width + 2, r.height + 2 }, 15.0f, Fade(border, alpha));
+    const float b = POPUP_BORDER;
+    DrawSoftRoundedRect(Rectangle{ r.x - b, r.y - b, r.width + 2.0f * b, r.height + 2.0f * b }, 14.0f + b, Fade(border, alpha));
     DrawSoftRoundedRect(r, 14.0f, Fade(panel, alpha));
 }
 

@@ -60,8 +60,8 @@ static Rectangle PopupRect(int item, int index)
     for (int i = 0; i < count; i++) h += RowH(rows[i]);
 
     Rectangle icon = StatusItemRect(item);
-    float x = roundf(fminf(icon.x + icon.width / 2.0f - w / 2.0f, SCREEN_W - kMarginRight - w));
-    float y = HERO_TILES_TOP + 1.0f;            // Its 1 px border starts level with the game tiles, below the name of the icon
+    float x = roundf(fminf(icon.x + icon.width / 2.0f - w / 2.0f, SCREEN_W - kMarginRight - POPUP_BORDER - w));
+    float y = HERO_TILES_TOP + POPUP_BORDER;    // Its border starts level with the game tiles, below the name of the icon
     if (index < 0) return Rectangle{ x, y, w, h };
 
     float ry = y + kPad + HeaderH(item);
@@ -214,9 +214,17 @@ static void DrawVolumeSlider(const App& app, float dt, float left, float right, 
     DrawSmoothDot(Vector2{ knobX, y }, knobR, bar);
 }
 
+static float PanelAlpha(const App& app) { return app.quickAnim * app.quickAnim * (3.0f - 2.0f * app.quickAnim); }     // Soft start and stop
+
+void DrawQuickPanelDim(const App& app)
+{
+    float a = POPUP_DIM * PanelAlpha(app);
+    if (a > 0.002f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, a));
+}
+
 void DrawQuickPanel(const App& app, const Frame& f)
 {
-    const float a = app.quickAnim * app.quickAnim * (3.0f - 2.0f * app.quickAnim);      // Soft start and stop
+    const float a = PanelAlpha(app);
     if (a <= 0.002f) return;
     const int item = app.quickItem;
     int   rows[4];

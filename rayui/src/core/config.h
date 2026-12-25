@@ -78,6 +78,8 @@
 #define TOPBAR_SLIDE            1       // 1 = the white circle fades out / in in place between the top bar icons (style 2), 0 = it jumps
 #define HERO_TILES_TOP          108.0f  // Main menu: top of the small game tiles; the windows of the top bar icons start on the same line.
                                         // A multiple of 4, so it is a whole pixel in 1600x900 (x 1.25) and 1920x1080 (x 1.5) too
+#define POPUP_DIM               0.5f    // Darkness over the screen while a window of a top bar icon is open (0 = none .. 1 = black); the icons stay bright
+#define POPUP_BORDER            2.0f    // Thickness of the line around the small windows (top bar icons, "..." menu)
 #define HERO_PLAY_ICON          0       // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
 #define BUTTON_PILL             1       // Play / Install button (main menu, game details): 1 = fully round ends, 0 = small round corners
 #define BUTTON_FOCUS_RING       1       // Focused buttons, rows and keys: 1 = the thin ring (fades in / out), 0 = wide soft glow

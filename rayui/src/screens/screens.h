@@ -45,6 +45,7 @@ void DrawPowerMenu(const App& app, const Frame& f);
 void OpenQuickPanel(App& app, int statusItem);
 void UpdateQuickPanel(App& app, const Frame& f);
 void DrawQuickPanel(const App& app, const Frame& f);
+void DrawQuickPanelDim(const App& app);         // Darkens the screen behind it: call before the top bar icons, they stay bright
 
 // Game details                                      (screen_details.cpp)
 void UpdateDetailsScreen(App& app, const Frame& f);

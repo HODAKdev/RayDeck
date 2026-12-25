@@ -160,7 +160,6 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.25f));
 
-    DrawTopBarStatus(app, f, app.statusFocus);     // Same place as in the main menu; UP focuses its items
     DrawTextCentered("Who's playing?", SCREEN_W / 2, 110, 48, WHITE);
 
     for (int i = 0; i < tileCount; i++)
@@ -215,7 +214,9 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     else
         DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Back"
             : "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Power", 1.0f - app.quickAnim);
-    DrawQuickPanel(app, f);                         // Slides in from the right
+    DrawQuickPanelDim(app);
+    DrawTopBarStatus(app, f, app.statusFocus);     // Same place as in the main menu; UP focuses its items
+    DrawQuickPanel(app, f);                         // Small window under the focused item
     DrawPowerMenu(app, f);                          // Over everything when open
     DrawToast(app.toastText, app.toastTimer);      // "Profile ... deleted"
 }

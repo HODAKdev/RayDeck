@@ -462,10 +462,6 @@ void DrawMenuScreen(const App& app, const Frame& f)
             Fade(UiInk(), 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
     }
 
-    // Profile avatar, sound, Wi-Fi, battery, clock and date on the right (ui/topbar.cpp, the same as on the
-    // profile select); UP from the covers focuses them
-    DrawTopBarStatus(app, f, app.statusFocus, &app.profiles[app.activeProfile]);
-
     // ----- Empty state ----------------------------------------------------
     if (f.visibleCount == 0)
     {
@@ -655,6 +651,10 @@ void DrawMenuScreen(const App& app, const Frame& f)
             : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Power", 1.0f - app.quickAnim);
 
     // ----- Quick panel (under the top bar icon), power menu (dims everything above), toast -----
+    // Before it the avatar, sound, Wi-Fi, battery and clock on the right (ui/topbar.cpp, the same as on the profile
+    // select; UP from the covers focuses them): over the dimmed menu, so they stay bright
+    DrawQuickPanelDim(app);
+    DrawTopBarStatus(app, f, app.statusFocus, &app.profiles[app.activeProfile]);
     DrawQuickPanel(app, f);
     DrawPowerMenu(app, f);
     DrawToast(app.toastText, app.toastTimer);
