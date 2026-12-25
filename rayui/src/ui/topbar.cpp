@@ -419,7 +419,15 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     {
         Rectangle r = HighlightRect(STATUS_PROFILE);        // The same middle as the focus ring, so the gap is even
         Vector2   c = { r.x + r.width / 2.0f, r.y + r.height / 2.0f };
-        if (AvatarTexture(profile->avatarStyle, profile->avatarSeed) != NULL) DrawProfileAvatar(c, avatarR, *profile);
+        // Without its background over a circle in the color of the game; the normal picture until that one is downloaded
+        const Texture2D* clear = TOPBAR_AVATAR_BG != 1 ? AvatarTexture(profile->avatarStyle, profile->avatarSeed, true) : NULL;
+        if (clear != NULL)
+        {
+            if (TOPBAR_AVATAR_BG == 2) DrawSoftCircle(disc, c, avatarR, UiInk());
+            DrawTexturePro(*clear, Rectangle{ 0, 0, (float)clear->width, (float)clear->height },
+                Rectangle{ c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR }, Vector2{ 0, 0 }, 0.0f, WHITE);
+        }
+        else if (AvatarTexture(profile->avatarStyle, profile->avatarSeed) != NULL) DrawProfileAvatar(c, avatarR, *profile);
         else
         {
             DrawSoftCircle(disc, c, avatarR, profile->color);

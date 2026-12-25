@@ -70,6 +70,7 @@
 #define PNG_BATTERY_SIZE        0.97f   // Battery icon height, the same way (lower than the others, it is wide)
 #define TOPBAR_SLOT_GAP         10.0f   // Space between the highlights of the sound, Wi-Fi, battery and clock (UI px); every
                                         // icon is centered in a 36 px slot (the size of its highlight square)
+#define TOPBAR_AVATAR_BG        2       // Its background: 2 = the color of the game (like the icons), 1 = the pastel one of the picture, 0 = none (black hair is lost on a dark menu)
 #define TOPBAR_AVATAR_SIZE      36.0f   // Profile picture in the top bar (UI px, even number); 36 = as big as the white circle of the icons, so all focus rings are the same
 #define TOPBAR_SELECT_STYLE     2       // Top bar highlight: 0 = white pill with dark ink + glow, 1 = see-through light square,
                                         // 2 = white circle with dark ink + a thin ring around it

@@ -34,14 +34,14 @@ std::vector<std::thread>           gDownloads;
 std::mutex                                 gDoneMutex;
 std::vector<std::pair<std::string, bool>> gDone;   // Finished downloads: key, success
 
-std::string Key(const char* style, const char* seed) { return std::string(style) + "_" + seed; }
+std::string Key(const char* style, const char* seed, bool clear = false) { return std::string(style) + "_" + seed + (clear ? "_clear" : ""); }
 std::string FilePath(const std::string& key) { return std::string(AVATARS_DIR) + "/" + key + ".png"; }
 
-void DownloadWorker(std::string style, std::string seed, std::string key)
+void DownloadWorker(std::string style, std::string seed, std::string key, bool clear)
 {
     // Soft pastel backgrounds, picked by the seed
     std::string url = "https://api.dicebear.com/9.x/" + style + "/png?size=256&seed=" + seed +
-                      "&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf";
+                      (clear ? "&backgroundColor=transparent" : "&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf");
     std::vector<unsigned char> body;
     int  status = 0;
     bool ok = HttpGet(url, body, status) && status == 200 && body.size() > 8;
@@ -108,11 +108,11 @@ void AvatarsShutdown(void)
     gAvatars.clear();
 }
 
-const Texture2D* AvatarTexture(const char* style, const char* seed)
+const Texture2D* AvatarTexture(const char* style, const char* seed, bool clear)
 {
     if (style == NULL || style[0] == '\0' || seed == NULL || seed[0] == '\0') return NULL;
 
-    std::string  key = Key(style, seed);
+    std::string  key = Key(style, seed, clear);
     AvatarEntry& e = gAvatars[key];
     if (e.state == AV_READY) return &e.tex;
     if (e.state != AV_NONE) return NULL;                 // Downloading or failed
@@ -127,7 +127,7 @@ const Texture2D* AvatarTexture(const char* style, const char* seed)
     std::error_code ec;
     std::filesystem::create_directories(AVATARS_DIR, ec);
     e.state = AV_DOWNLOADING;
-    gDownloads.emplace_back(DownloadWorker, std::string(style), std::string(seed), key);
+    gDownloads.emplace_back(DownloadWorker, std::string(style), std::string(seed), key, clear);
     return NULL;
 }
 

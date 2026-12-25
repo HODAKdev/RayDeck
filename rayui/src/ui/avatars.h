@@ -17,7 +17,8 @@ void AvatarsShutdown(void);     // Waits for downloads and frees the textures
 
 // Texture of a picture, or NULL while it is downloading / when it failed.
 // The first call for a picture starts loading it (from disk, or the internet).
-const Texture2D* AvatarTexture(const char* style, const char* seed);
+// "clear" = the same picture without its background (a file of its own).
+const Texture2D* AvatarTexture(const char* style, const char* seed, bool clear = false);
 bool             AvatarFailed(const char* style, const char* seed);    // Download failed
 
 // New random seed, e.g. "k3x9qa7m" (random letters, nothing about the user)
