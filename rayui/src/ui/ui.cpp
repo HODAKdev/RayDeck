@@ -1147,7 +1147,17 @@ float ButtonFocus(float& anim, bool focused, float dt)
     return anim;
 }
 
-Color ButtonInk(float focus) { return MixColor(UiInk(), Color{ 20, 20, 40, 255 }, FOCUS_WHITE ? focus : 0.0f); }
+void DrawPopupWindow(Rectangle r, float alpha)
+{
+    // The border is a solid color: a see-through one lets the pictures below shine through as a jagged line
+    const Color panel = UiPanel(Color{ 26, 26, 32, 255 }), line = UiFill(0.2f);
+    const Color border = MixColor(panel, Color{ line.r, line.g, line.b, 255 }, line.a / 255.0f);
+    DrawSoftRoundedRect(Rectangle{ r.x - 1, r.y - 1, r.width + 2, r.height + 2 }, 15.0f, Fade(border, alpha));
+    DrawSoftRoundedRect(r, 14.0f, Fade(panel, alpha));
+}
+
+Color UiInkDark() { return UiPanel(Color{ 20, 20, 40, 255 }); }
+Color ButtonInk(float focus) { return MixColor(UiInk(), UiInkDark(), FOCUS_WHITE ? focus : 0.0f); }
 
 void DrawButtonShape(Rectangle r, float radius, float focus) { DrawFocusBox(r, radius, 0.16f, focus, 1.0f); }
 
@@ -1169,8 +1179,8 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
 
     // Right end of the row, like the value text (30 px in), centered on the row
     Rectangle tr = { roundf(row.x + row.width - 30.0f - TOGGLE_W), roundf(row.y + (row.height - TOGGLE_H) / 2.0f), TOGGLE_W, TOGGLE_H };
-    const Color ink = { 20, 20, 40, 255 };
-    Color main = selected ? ink : WHITE;                    // Filled track when on, outline when off
+    const Color ink = UiInkDark();
+    Color main = selected ? ink : UiInk();                    // Filled track when on, outline when off
     Color knobOff = Fade(main, selected ? 0.45f : 0.6f);
     Color knobOn = selected ? WHITE : ink;
 
@@ -1214,7 +1224,7 @@ static Texture2D SoftChevron()
     return t;
 }
 
-void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id)
+void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id, float fs)
 {
     static float anim[256];                                      // 0 = plain .. 1 = highlighted, per selector
     int   slot = ((id % 256) + 256) % 256;
@@ -1222,11 +1232,11 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     float s = anim[slot];
     static Texture2D chevron = SoftChevron();
     static Texture2D dot = SoftCapsule(64.0f, 64.0f, 0.0f);
-    const Color ink = { 20, 20, 40, 255 };
-    Color main = selected && FOCUS_WHITE ? ink : WHITE;
+    const Color ink = UiInkDark();
+    Color main = selected && FOCUS_WHITE ? ink : UiInk();
     main.a = (unsigned char)(255 * alpha);
 
-    const float fs = 24.0f, arrowW = 10.0f, arrowH = 15.0f, gap = 7.0f;   // 9 px between the arrow and the text
+    const float arrowW = 10.0f, arrowH = 15.0f, gap = 7.0f;   // 9 px between the arrow and the text
     const float arrowPad = 1.75f;                                 // Empty side of the arrow box next to its point
     bool  link = count < 0;                                       // Opens something: only the right arrow
     if (link) s = 1.0f;                                           // Its arrow is always there, nothing moves

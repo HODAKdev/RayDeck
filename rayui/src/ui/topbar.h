@@ -17,6 +17,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus = -1, const Profi
 // the mouse (-1 = none)
 bool StatusItemShown(int item);
 int  StatusItemAt(Vector2 p);
+Rectangle StatusItemRect(int item);             // Its highlight (circle / box) on the screen
 
 // The same state the top bar shows (read every few seconds): false = no battery
 bool     TopBarBattery(double time, int& percent, bool& charging);

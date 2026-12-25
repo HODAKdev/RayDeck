@@ -243,6 +243,13 @@ void SealAlpha()
     EndBlendMode();
 }
 
+// How much the art hides the color gradient (0..1)
+float ArtCover()
+{
+    if (!gRTReady) return 0.0f;
+    return 1.0f - (1.0f - gSnapAlpha) * (1.0f - (gLayerDrawn ? gLayerAlpha : 0.0f));
+}
+
 // The art part of the background (drawn over the color gradient)
 void DrawArtLayers(float alpha = 1.0f)
 {
@@ -993,7 +1000,9 @@ void DrawGameBackground(const App& app, const Frame& f)
 void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
 {
     if (alpha <= 0.0f) return;
-    DrawBackgroundGradient(&app.background, alpha);
+    // The colors lie under the art: only as much of them as shows through it, or they would flash during the fade
+    float cover = ArtCover();
+    DrawBackgroundGradient(&app.background, alpha >= 1.0f ? 1.0f : alpha * (1.0f - cover) / (1.0f - alpha * cover));
     DrawArtLayers(alpha);
     DrawParticles(app.particles, f.time, app.settings.particleStyle, alpha);
 }

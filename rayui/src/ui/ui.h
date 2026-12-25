@@ -69,7 +69,7 @@ const float TOGGLE_W = 52.0f, TOGGLE_H = 28.0f;
 // the other values; highlighted, it slides left and the arrows fade in. "id": as in DrawToggle.
 // count < 0: a row that opens something (screen, keyboard, Windows settings): only the right arrow, always
 // shown (no slide), no dots.
-void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id);
+void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id, float fs = 24.0f);
 
 // Draws a filled 5-point star (used for favorites and ratings)
 void DrawStarShape(Vector2 c, float outerR, Color col);
@@ -100,6 +100,8 @@ void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alph
 // which fades it in "anim" (one per button, call it once per frame)
 float ButtonFocus(float& anim, bool focused, float dt);
 Color ButtonInk(float focus);                      // Text / icon: white, dark on the focused button with FOCUS_WHITE
+void  DrawPopupWindow(Rectangle r, float alpha);   // Small dark window with a thin border around r ("..." menu, top bar icons)
+Color UiInkDark();                                 // Dark ink on a light part (switch, white circle): a dark shade of the color of the game
 void  DrawButtonShape(Rectangle r, float radius, float focus);
 
 // Draws "rating" filled stars out of 5, starting at x (left aligned)

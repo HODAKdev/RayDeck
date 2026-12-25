@@ -25,7 +25,7 @@ static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Instal
 // Cover row: small portrait tiles (2:3 like the store covers), the selected one is bigger and
 // always sits on the left margin; the row slides left as the selection moves right
 const float kRowX     = 60.0f;      // Left edge of the selected tile
-const float kRowY     = 106.0f;     // Top of the small tiles (below the name of a focused top bar icon)
+const float kRowY     = HERO_TILES_TOP;     // Top of the small tiles (below the name of a focused top bar icon)
 // Moved down to the place of the info cards when they are hidden (settings: Info cards), see SetTileShape
 static float kTitleY  = 408.0f;     // Middle of the game title
 static float kInfoY   = 456.0f;     // Middle of the info line
@@ -654,7 +654,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
             ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power"
             : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Power", 1.0f - app.quickAnim);
 
-    // ----- Quick panel (from the right), power menu (dims everything above), toast -----
+    // ----- Quick panel (under the top bar icon), power menu (dims everything above), toast -----
     DrawQuickPanel(app, f);
     DrawPowerMenu(app, f);
     DrawToast(app.toastText, app.toastTimer);

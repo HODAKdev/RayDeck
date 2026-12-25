@@ -296,7 +296,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     // TOPBAR_FOCUS_WHITE 0: the circle is only a faint light and the ink stays white
     const bool  seeThrough = TOPBAR_SELECT_STYLE == 1 || (TOPBAR_SELECT_STYLE == 2 && !TOPBAR_FOCUS_WHITE);
     const float discA = seeThrough ? 0.2f : 1.0f;
-    const Color ink = seeThrough ? WHITE : Color{ 20, 20, 40, 255 };
+    const Color ink = seeThrough ? WHITE : UiInkDark();
     // TOPBAR_DEBUG_HIGHLIGHT: all of them highlighted at once (no glow), to check the spacing
     auto isFocus = [&](int item) { return TOPBAR_DEBUG_HIGHLIGHT ? true : item == focus; };
     // TOPBAR_SLIDE (style 2): no jump and no movement: the white circle, its ring and the name under it
@@ -492,6 +492,8 @@ NetState TopBarNetwork(double time)
 
 // The focus look of the top bar (TOPBAR_SELECT_STYLE 2, like the clock): a white box with
 // rounded corners and the focus ring around it, a few px out
+Rectangle StatusItemRect(int item) { return HighlightRect(item); }
+
 void DrawTopBarFocusBox(Rectangle hr)
 {
     const float radius = 9.0f;

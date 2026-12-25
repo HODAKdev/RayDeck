@@ -91,7 +91,7 @@ struct App
     int         powerConfirm = -1;       // Item waiting for a second press (restart / shut down)
     float       powerConfirmTimer = 0.0f;
 
-    // Quick panel (sound, network, battery, time) sliding in from the right (quick_panel.cpp)
+    // Quick panel (sound, network, battery, time): small window under its icon (quick_panel.cpp)
     int         statusFocus = -1;        // Focused top bar item on "Who's playing?" (StatusItem), -1 = the tiles
     int         tabFocus = -1;           // Main menu: focused category tab (FILTER_*), -1 = none
     bool        quickOpen = false;

@@ -39,7 +39,7 @@ void OpenPowerMenu(App& app);
 void UpdatePowerMenu(App& app, const Frame& f);
 void DrawPowerMenu(const App& app, const Frame& f);
 
-// Quick panel from the right with the rows of one top bar item: sound (volume, on / off),
+// Quick panel: small window under its icon with the rows of one top bar item: sound (volume, on / off),
 // network, battery or date and time (quick_panel.cpp).
 // "statusItem": StatusItem that was pressed.
 void OpenQuickPanel(App& app, int statusItem);

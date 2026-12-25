@@ -169,8 +169,8 @@ void DrawPowerMenu(const App& app, const Frame& f)
 
     Rectangle first = ItemRect(app, FirstItem(app));
     Vector2   iconPos = { SCREEN_W / 2.0f - 50.0f, first.y - 44.0f + slide };
-    DrawPowerIcon(iconPos, 13.0f, Fade(WHITE, 0.9f * a));
-    UiText("POWER", (int)iconPos.x + 26, (int)(iconPos.y - 14), 28, Fade(WHITE, 0.9f * a));
+    DrawPowerIcon(iconPos, 13.0f, Fade(UiInk(), 0.9f * a));
+    UiText("POWER", (int)iconPos.x + 26, (int)(iconPos.y - 14), 28, Fade(UiInk(), 0.9f * a));
 
     for (int i = FirstItem(app); i < POWER_ITEM_COUNT; i++)
     {
@@ -178,8 +178,8 @@ void DrawPowerMenu(const App& app, const Frame& f)
         r.y += slide;
         bool  sel = (i == app.powerSel);
         bool  asking = (i == app.powerConfirm);
-        Color mainColor = Fade(WHITE, (sel ? 1.0f : 0.85f) * a);
-        Color dimColor = Fade(WHITE, (sel ? 0.65f : 0.5f) * a);
+        Color mainColor = Fade(UiInk(), (sel ? 1.0f : 0.85f) * a);
+        Color dimColor = Fade(UiInkSmall(), (sel ? 0.65f : 0.5f) * a);
 
         if (sel)
         {
