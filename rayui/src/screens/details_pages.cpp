@@ -120,7 +120,7 @@ void DetailsPageUpdate(int page, float dt)
         if (!texts.requirements.empty()) LayoutRequirements(texts.requirements);
         else gNote[PAGE_REQUIREMENTS] = texts.requirementsFailed ? "Steam does not answer, try it later" : "No requirements found on Steam";
         if (!texts.reviews.empty()) LayoutReviews(texts.reviews);
-        else gNote[PAGE_REVIEWS] = texts.reviewsFailed ? "Steam does not answer, try it later" : "No reviews in English found on Steam";
+        else gNote[PAGE_REVIEWS] = texts.reviewsFailed ? "Steam does not answer, try it later" : "No reviews found on Steam";
     }
     gShown += (gScroll - gShown) * (1.0f - expf(-dt * 14.0f));
 }
