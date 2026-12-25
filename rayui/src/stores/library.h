@@ -44,6 +44,7 @@ bool LibraryPortraitCover(const Game& g, Texture2D& tex);
 // Short description of a game from its store (nullptr = none, or not downloaded yet: it is
 // fetched in the background once the selection stays on the game, then cached as a text file)
 const char* LibraryGameSummary(const Game& g);
+bool        LibrarySummaryKnown(const Game& g);     // true = the answer is here, also when there is none
 
 // Downloads the library of a connected store again
 void LibraryRefresh(App& app, int store);

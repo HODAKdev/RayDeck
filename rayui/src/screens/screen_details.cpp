@@ -39,6 +39,7 @@ int   gFirst = 0;               // First one shown in the row
 bool  gViewer = false;          // The selected one over the whole screen
 float gViewAnim = 0.0f;         // 0..1 opening of the viewer
 float gShotFade[SHOTS_MAX] = { 0 };     // Fade in of a loaded picture
+float gNoteAnim = 0.0f;         // 0..1 "nothing found" fades in
 float gInfoAnim = 0.0f;         // 0..1 the lines from Steam (makers, reviews, tags) fade in
 float gTextAnim = 0.0f;         // 0..1 the description fades in, once it is known which lines are above it
 float gTextMove = 0.0f;         // 0..1 it is under those lines (slides only when they came very late)
@@ -120,7 +121,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         gViewAnim = 0.0f;
         gMoreOpen = false;
         gMoreAnim = 0.0f;
-        gInfoAnim = 0.0f;
+        gInfoAnim = gNoteAnim = 0.0f;
         gTextAnim = gTextMove = gWaited = 0.0f;
         for (float& a : gShotFade) a = 0.0f;
     }
@@ -403,6 +404,15 @@ static void DrawOverview(const Game& game, float pulse)
 
     // ----- Screenshots ------------------------------------------------------
     const int shots = ShotsCount();
+
+    // Nothing at all: said like on the other pages, in the same place. Not while something can still come
+    const bool nothing = !summary && shots == 0 && info.Empty() && ShotsInfoKnown() && LibrarySummaryKnown(*g);
+    gNoteAnim = nothing ? gNoteAnim + (1.0f - gNoteAnim) * (1.0f - expf(-GetFrameTime() * 10.0f)) : 0.0f;
+    if (nothing)
+    {
+        const char* note = "No information found on Steam";
+        UiTextMiddle(note, (int)(textX + (kTextW - UiMeasure(note, 18)) / 2.0f), 353.5f, 18, Fade(WHITE, 0.6f * gNoteAnim));
+    }
     for (int i = gFirst; i < shots && i < gFirst + kShotsShown; i++)
     {
         Rectangle r = ShotRect(i);

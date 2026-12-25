@@ -1349,6 +1349,11 @@ const char* LibraryGameSummary(const Game& g)
     return nullptr;
 }
 
+bool LibrarySummaryKnown(const Game& g)
+{
+    return g.store < 0 || gSummaries.count(BgKey(g.store, g.storeId)) > 0;
+}
+
 // A std::thread that is still joinable when the program ends stops it with an error
 void JoinLateThreads()
 {
