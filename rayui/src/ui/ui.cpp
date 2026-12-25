@@ -415,6 +415,21 @@ int UiFitSize(const char* text, int size, int maxWidth, int minSize)
     return size;
 }
 
+std::string UiCutText(const char* text, int size, int maxWidth)
+{
+    std::string s = text;
+    if (UiMeasure(text, size) <= maxWidth) return s;
+    while (!s.empty())
+    {
+        while (!s.empty() && ((unsigned char)s.back() & 0xC0) == 0x80) s.pop_back();       // Whole UTF-8 letter
+        if (!s.empty()) s.pop_back();
+        while (!s.empty() && s.back() == ' ') s.pop_back();
+        std::string cut = s + "\xE2\x80\xA6";
+        if (UiMeasure(cut.c_str(), size) <= maxWidth) return cut;
+    }
+    return s;
+}
+
 // Word wrap: fills up to "maxLines" lines no wider than maxW; returns the number of lines,
 // "more" = text left over that did not fit
 static int WrapText(const char* text, int fontSize, int maxW, char lines[][256], int maxLines, bool& more)

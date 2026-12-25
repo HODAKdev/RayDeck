@@ -502,8 +502,8 @@ void DrawDetailsScreen(const App& app, const Frame& f)
 
     // ----- Info (right side) ------------------------------------------------
     const int textX = kTextX;
-    int titleSize = UiFitSize(g->title, 56, (int)kTextW, 28);     // Long titles get smaller
-    UiTextMiddle(g->title, textX, 150.0f, titleSize, UiInk());
+    int titleSize = UiFitSize(g->title, 56, (int)kTextW, 20);     // Long titles get smaller
+    UiTextMiddle(UiCutText(g->title, titleSize, (int)kTextW).c_str(), textX, 150.0f, titleSize, UiInk());
 
     if (gPage == PAGE_OVERVIEW) DrawOverview(*g, pulse);
     else DrawDetailsPage(gPage, gRow == ROW_CONTENT);

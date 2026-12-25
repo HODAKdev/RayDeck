@@ -2,6 +2,8 @@
 
 #include "core/types.h"
 
+#include <string>
+
 // The UI font used for all text (loaded in main() after the window is created)
 extern Font gFont;
 
@@ -131,6 +133,7 @@ void DrawAvatar(Vector2 center, float radius, Color color, const char* name);
 // Largest font size (from "size" down to "minSize") at which the text fits into maxWidth
 int UiFitSize(const char* text, int size, int maxWidth, int minSize);
 // Wraps a description into at most maxLines lines; too long: whole sentences only, as many as fit. Returns the lines used
+std::string UiCutText(const char* text, int size, int maxWidth);     // Too long even at this size: cut, with "..." at the end
 int UiWrapSentences(const char* source, int fontSize, int maxW, char lines[][256], int maxLines);
 
 // Draws a cover image into a rectangle. Images with the same shape fill it (cropped a bit

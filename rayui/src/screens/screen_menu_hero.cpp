@@ -569,7 +569,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         const Game* g = &app.games[f.visible[app.selected]];
         float x = kRowX + kTileW * (1.0f + kTileZoom) + kTileGap;
         int   size = UiFitSize(g->title, 24, (int)(SCREEN_W - 60 - x), 16);
-        UiTextMiddle(g->title, (int)x, kRowY + kTileH + 22.0f, size, Fade(UiInk(), rowFocused ? 1.0f : 0.7f));
+        UiTextMiddle(UiCutText(g->title, size, (int)(SCREEN_W - 60 - x)).c_str(), (int)x, kRowY + kTileH + 22.0f, size, Fade(UiInk(), rowFocused ? 1.0f : 0.7f));
     }
 
     // ----- Selected game: title, info, buttons, cards -------------------------
@@ -590,7 +590,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         char lines[kMaxLines][256];
         int  count = UiWrapSentences(info, 19, maxW, lines, kMaxLines);
         float lift = (count > 1 ? count - 1 : 0) * lineH;  // The last line stays where the one line was
-        UiTextMiddle(g->title, (int)kRowX, kTitleY - lift, titleSize, UiInk());
+        UiTextMiddle(UiCutText(g->title, titleSize, SCREEN_W - 60 - (int)kRowX).c_str(), (int)kRowX, kTitleY - lift, titleSize, UiInk());
         for (int i = 0; i < count; i++)
             UiTextMiddle(lines[i], (int)kRowX, kInfoY - lift + i * lineH, 19, Fade(UiInkSmall(), 0.8f));
 
