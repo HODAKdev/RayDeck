@@ -484,6 +484,30 @@ int UiWrapSentences(const char* source, int fontSize, int maxW, char lines[][256
     return count;
 }
 
+// Strong blur in one pass: 9 x 9 samples of a small mipmap (about 48 px wide), so the picture has to have mipmaps
+static const char* const kBlurShader = R"(#version 330
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform sampler2D texture0;
+out vec4 finalColor;
+void main()
+{
+    vec2  size = vec2(textureSize(texture0, 0));
+    float lod = max(log2(size.x / 48.0), 0.0);
+    vec2  px = exp2(lod) / size;
+    vec3  sum = vec3(0.0);
+    float weights = 0.0;
+    for (int y = -4; y <= 4; y++)
+        for (int x = -4; x <= 4; x++)
+        {
+            float w = exp(-float(x * x + y * y) / 8.0);
+            sum += textureLod(texture0, clamp(fragTexCoord + vec2(x, y) * px, vec2(0.0), vec2(1.0)), lod).rgb * w;
+            weights += w;
+        }
+    finalColor = vec4(sum / weights, 1.0) * fragColor;
+}
+)";
+
 void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha, float radius)
 {
     float texAspect = (float)tex.width / (float)tex.height;
@@ -500,9 +524,20 @@ void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha, f
     }
     else
     {
-        // Fit: colored background with the whole image in the middle
+        // Fit: the whole image in the middle, behind it a blurred, darker copy that fills the place (or a color)
         Color top = Fade(ColorBrightness(background, -0.2f), alpha), bottom = Fade(ColorBrightness(background, -0.6f), alpha);
-        if (radius > 0.0f) DrawSoftRoundedGradient(r, radius, top, bottom);
+        if (COVER_BLUR_FILL)
+        {
+            static Shader blur = LoadShaderFromMemory(NULL, kBlurShader);
+            Rectangle src = { 0, 0, (float)tex.width, (float)tex.height };
+            if (texAspect > boxAspect) { src.width = tex.height * boxAspect; src.x = (tex.width - src.width) / 2.0f; }
+            else                       { src.height = tex.width / boxAspect; src.y = (tex.height - src.height) / 2.0f; }
+            const Color dark = Fade(Color{ 150, 150, 150, 255 }, alpha);
+            BeginShaderMode(blur);
+            DrawSoftRoundedImage(tex, src, r, radius, dark, dark);
+            EndShaderMode();
+        }
+        else if (radius > 0.0f) DrawSoftRoundedGradient(r, radius, top, bottom);
         else DrawRectangleGradientV((int)r.x, (int)r.y, (int)r.width, (int)r.height, top, bottom);
         float w = r.width, h = r.width / texAspect;
         if (h > r.height) { h = r.height; w = h * texAspect; }

@@ -468,11 +468,17 @@ void DrawDetailsScreen(const App& app, const Frame& f)
 
     // ----- Cover (left side) ------------------------------------------------
     Rectangle cover = { 150, 125, 260, 390 };       // Portrait 2:3, like the store covers
+    Texture2D portrait;
+    const bool havePortrait = LibraryPortraitCover(*g, portrait);
+    if (DETAILS_COVER_OWN_SHAPE && havePortrait)    // A squarer one: the same width, less high
+    {
+        const float aspect = (float)portrait.width / portrait.height;
+        if (aspect - cover.width / cover.height >= 0.2f) cover.height = roundf(cover.width / aspect);
+    }
     if (TILE_SHADOW)                                // Like the tiles in the main menu
         DrawSoftRoundedRect(Rectangle{ cover.x + 6, cover.y + 6, cover.width, cover.height }, TILE_RADIUS, Fade(BLACK, 0.35f));
 
-    Texture2D portrait;
-    if (LibraryPortraitCover(*g, portrait))  DrawCoverImage(portrait, cover, g->color, 1.0f, TILE_RADIUS);
+    if (havePortrait)                       DrawCoverImage(portrait, cover, g->color, 1.0f, TILE_RADIUS);
     else if (g->coverState == COVER_READY)  DrawCoverImage(g->cover, cover, g->color, 1.0f, TILE_RADIUS);    // Wide art while the portrait loads
     else
     {

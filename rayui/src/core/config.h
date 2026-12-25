@@ -83,6 +83,8 @@
 #define TILE_RADIUS             6.0f    // Round corners of the game tiles in the main menu (px), 0 = sharp
 #define TILE_SHADOW             0       // 1 = the game tiles, the profiles and the cover in the game details have a shadow (it fades on the focused one), 0 = no shadow
 #define TILE_OPAQUE             1       // 1 = the background does not shine through the game tiles, 0 = they are a bit see-through
+#define COVER_BLUR_FILL         1       // Cover of another shape than its place: 1 = blurred copy of it behind, 0 = the color of the game
+#define DETAILS_COVER_OWN_SHAPE 1       // Game details, cover that is not 2:3: 1 = shown in its own shape, level with the title, 0 = in the 2:3 place (see above)
 #define DETAILS_COVER_FRAME     0       // 1 = white frame around the cover in the game details, 0 = no frame (a frame means "selected")
 #define FOCUS_WHITE             0       // Focused buttons, rows and keys: 0 = see-through, a bit lighter, the ring right on the edge;
                                         // 1 = white with dark text, the ring 2 px out
