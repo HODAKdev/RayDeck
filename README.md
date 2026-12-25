@@ -1,4 +1,4 @@
-<img align="left" style="width:260px" src="logo/new/raydeck_stack.png" width="260px" alt="RayDeck logo">
+<p align="center"><img src="logo/new/raydeck_stack.png" width="260" alt="RayDeck logo"></p>
 
 **RayDeck is a console-style game launcher for PC, made to be used from the couch with a gamepad.**
 
@@ -8,8 +8,6 @@ profile, scroll through your games with a controller or the keyboard and press *
 It connects to your Steam and Epic Games libraries, so the covers and the list of games are filled in for you.
 
 Written in C++17 with [raylib](https://www.raylib.com/).
-
-<br clear="left">
 
 Everything is drawn straight with OpenGL. No Electron, no Chromium / CEF, no Qt, no web view: just one
 small native exe that starts fast and stays smooth.
