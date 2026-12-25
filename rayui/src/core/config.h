@@ -80,6 +80,9 @@
 #define BUTTON_FOCUS_RING       1       // Focused buttons, rows and keys: 1 = the thin ring (fades in / out), 0 = wide soft glow
 #define POWER_GLASS             0       // Power menu, selected item: 1 = glass card with a sweeping light, 0 = the same focus look as everywhere
 #define TILE_FOCUS_RING         1       // Selected game tile (main menu), profile (profile select) and screenshot (game details): 1 = only the same ring as the buttons, 0 = white frame + wide glow
+#define TILE_FOCUS_COLOR        1       // Ring of the selected game tile (main menu): 1 = the most striking color of its picture, 0 = white
+#define FOCUS_GAME_COLOR        1       // Main menu and game details: 1 = the focus ring of the buttons and the top bar has the color of the game too, 0 = white
+#define UI_GAME_COLOR           0.6f    // Main menu and game details, also without the focus: how much the buttons, icons, tabs and clock take the color of the game (0 = white .. 1 = fully)
 #define TILE_RADIUS             6.0f    // Round corners of the game tiles in the main menu (px), 0 = sharp
 #define TILE_SHADOW             0       // 1 = the game tiles, the profiles and the cover in the game details have a shadow (it fades on the focused one), 0 = no shadow
 #define TILE_OPAQUE             1       // 1 = the background does not shine through the game tiles, 0 = they are a bit see-through

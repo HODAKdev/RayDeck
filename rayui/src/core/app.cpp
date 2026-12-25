@@ -142,6 +142,18 @@ void AppUpdateBackground(App& app, const Frame& f)
         // Store game whose cover is not loaded yet: keep the theme until it is
     }
 
+    // Focus ring in the color of the same game, white on the other screens (smooth change)
+    {
+        static Vector3 tint = { 255.0f, 255.0f, 255.0f };
+        Color to = WHITE;
+        if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size() && app.games[gi].hasAccent) to = app.games[gi].accentFocus;
+        float k = 1.0f - expf(-10.0f * f.dt);
+        tint.x += (to.r - tint.x) * k;
+        tint.y += (to.g - tint.y) * k;
+        tint.z += (to.b - tint.z) * k;
+        SetFocusRingTint(Color{ (unsigned char)(tint.x + 0.5f), (unsigned char)(tint.y + 0.5f), (unsigned char)(tint.z + 0.5f), 255 });
+    }
+
     // "Animated colors": the hue slowly travels around the color wheel (one round per
     // COLOR_CYCLE_SECONDS). Only the gradient changes, the game art stays as it is.
     // Turned off, the phase goes back to 0 and the fade below returns to the normal colors.

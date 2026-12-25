@@ -50,7 +50,7 @@ struct Event
     int                        index = -1;
     std::vector<unsigned char> rgba;
     int                        width = 0, height = 0;
-    Color                      accentTop = { 0 }, accentBottom = { 0 };
+    Color                      accentTop = { 0 }, accentBottom = { 0 }, accentFocus = { 0 };
 };
 
 // Main color of rows y0..y1 of an RGBA image. Vivid pixels count much more than grey
@@ -77,6 +77,62 @@ Color ComputeAccent(const std::vector<unsigned char>& rgba, int w, int y0, int y
     }
     if (total <= 0.0) return Color{ 40, 40, 40, 255 };
     return Color{ (unsigned char)(r / total), (unsigned char)(g / total), (unsigned char)(b / total), 255 };
+}
+
+// Color of the focus ring: the hue that stands out most in the picture (not an average of all of them, that
+// would be muddy), made bright enough to be seen on a dark background. White when the picture is almost grey.
+Color ComputeFocusColor(const std::vector<unsigned char>& rgba, int w, int h)
+{
+    const int BINS = 24;                            // 15 degrees each
+    double weight[BINS] = { 0 }, r[BINS] = { 0 }, g[BINS] = { 0 }, b[BINS] = { 0 };
+    double total = 0, samples = 0;
+    for (int y = 0; y < h; y += 3)
+    {
+        const unsigned char* row = rgba.data() + (size_t)y * w * 4;
+        for (int x = 0; x < w; x += 3)
+        {
+            const unsigned char* p = row + x * 4;
+            samples += 1.0;
+            int mx = std::max(p[0], std::max(p[1], p[2])), mn = std::min(p[0], std::min(p[1], p[2]));
+            if (mx - mn < 40) continue;             // Grey, or too dark to have a color
+            double c = (mx - mn) / 255.0, k = c * c;
+            int    bin = (int)(ColorToHSV(Color{ p[0], p[1], p[2], 255 }).x / 360.0f * BINS) % BINS;
+            weight[bin] += k;
+            r[bin] += p[0] * k;
+            g[bin] += p[1] * k;
+            b[bin] += p[2] * k;
+            total += k;
+        }
+    }
+    if (samples <= 0.0 || total / samples < 0.004) return WHITE;
+
+    // The strongest hue together with its neighbors
+    int    best = 0;
+    double bestSum = -1.0;
+    for (int i = 0; i < BINS; i++)
+    {
+        double sum = weight[(i + BINS - 1) % BINS] + weight[i] + weight[(i + 1) % BINS];
+        if (sum > bestSum) { bestSum = sum; best = i; }
+    }
+    double cr = 0, cg = 0, cb = 0;
+    for (int k = -1; k <= 1; k++)
+    {
+        int i = (best + k + BINS) % BINS;
+        cr += r[i]; cg += g[i]; cb += b[i];
+    }
+    Vector3 hsv = ColorToHSV(Color{ (unsigned char)(cr / bestSum), (unsigned char)(cg / bestSum), (unsigned char)(cb / bestSum), 255 });
+    Color   out = ColorFromHSV(hsv.x, fminf(fmaxf(hsv.y, 0.45f), 0.8f), 1.0f);
+
+    // Blue and red look dark even at full brightness: a bit of white until they are light enough
+    float light = (0.299f * out.r + 0.587f * out.g + 0.114f * out.b) / 255.0f;
+    if (light < 0.55f)
+    {
+        float t = (0.55f - light) / (1.0f - light);
+        out.r = (unsigned char)(out.r + (255 - out.r) * t);
+        out.g = (unsigned char)(out.g + (255 - out.g) * t);
+        out.b = (unsigned char)(out.b + (255 - out.b) * t);
+    }
+    return out;
 }
 
 // Cuts the middle 16:9 part out of an image and scales it down to at most 1920x1080
@@ -421,6 +477,7 @@ void DecodeWorker()
             {
                 e.accentTop = ComputeAccent(e.rgba, e.width, 0, e.height / 2);
                 e.accentBottom = ComputeAccent(e.rgba, e.width, e.height / 2, e.height);
+                e.accentFocus = ComputeFocusColor(e.rgba, e.width, e.height);
             }
         }
         else e.width = e.height = 0;
@@ -575,6 +632,7 @@ void RebuildGames(App& app)
                 g.hasAccent = it->second->hasAccent;
                 g.accentTop = it->second->accentTop;
                 g.accentBottom = it->second->accentBottom;
+                g.accentFocus = it->second->accentFocus;
                 loaded.erase(it);
             }
             else if (PathExists(CoverPath(s, g.storeId)))  g.coverState = COVER_ON_DISK;
@@ -1136,6 +1194,7 @@ void LibraryPoll(App& app)
                 g.hasAccent = true;
                 g.accentTop = e.accentTop;
                 g.accentBottom = e.accentBottom;
+                g.accentFocus = e.accentFocus;
             }
             else g.coverState = COVER_MISSING;
         }

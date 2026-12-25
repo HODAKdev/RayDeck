@@ -81,8 +81,12 @@ void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round c
 void DrawSoftCircleOutline(Vector2 c, float r, Color col);      // Empty circle, soft edges
 void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radius, Color top, Color bottom);   // The same with an image
 void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom);
+void SetFocusRingTint(Color c);                                  // Every frame: color of the focus (white, or the color of the game)
+Color FocusRingTint(void);
+Color UiInk(void);                                               // Icons, tabs, clock: white with a bit of the game's color (UI_GAME_COLOR)
+Color UiFill(float alpha);                                       // See-through background of buttons and labels, the same way
 void SetFocusRingPulse(bool on);                                  // Every frame: Settings > Appearance > Focus style
-void DrawFocusRing(Rectangle r, float radius, float alpha);      // The ring around a focused thing (FOCUS_RING_*), r = the thing itself
+void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint = BLANK);     // The ring around a focused thing (FOCUS_RING_*), r = the thing itself; BLANK = SetFocusRingTint()
 void DrawFocusEdge(Rectangle r, float radius, float alpha);      // The same ring right on its edge, for see-through things
 void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alpha);   // Row / key / button + its focus look; base = whiteness without the focus
 

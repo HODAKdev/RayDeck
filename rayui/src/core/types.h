@@ -36,6 +36,7 @@ typedef struct {
     bool        hasAccent;      // Colors taken from the cover (kept when the texture is unloaded)
     Color       accentTop;      // Main color of the upper half of the cover
     Color       accentBottom;   // Main color of the lower half of the cover
+    Color       accentFocus;    // Most striking color, bright enough for the focus ring (white = grey cover)
 } Game;
 
 // Text being edited with the on-screen keyboard (profile name, store login...)

@@ -985,12 +985,24 @@ void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom)
 
 static bool gRingPulse = false;         // true = the whole ring pulses, false = the passing light
 void SetFocusRingPulse(bool on) { gRingPulse = on; }
+static Color gRingTint = WHITE;
+void  SetFocusRingTint(Color c) { gRingTint = c; }
+Color FocusRingTint(void) { return gRingTint; }
+Color UiInk(void) { return MixColor(WHITE, gRingTint, UI_GAME_COLOR); }
+Color UiFill(float alpha)
+{
+    if (UI_GAME_COLOR <= 0.0f) return Fade(WHITE, alpha);
+    // The full color, or it would not be seen; a bit stronger, because a color is darker than white
+    float colored = fminf((255 - std::min(gRingTint.r, std::min(gRingTint.g, gRingTint.b))) / 60.0f, 1.0f);
+    return Fade(gRingTint, fminf(alpha * (1.0f + 0.5f * colored), 1.0f));
+}
 
 // The ring around a focused thing: "r" = the thing itself, "radius" of its corners (half its height = round).
 // Built from small colored quads, so its brightness can change along the way; the edges are soft
-void DrawFocusRing(Rectangle r, float radius, float alpha)
+void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint)
 {
     if (alpha <= 0.0f) return;
+    if (tint.a == 0) tint = gRingTint;
     const float d = FOCUS_RING_GAP + FOCUS_RING_THICK;
     const float x0 = r.x - d, y0 = r.y - d, x1 = r.x + r.width + d, y1 = r.y + r.height + d;
     const float rad = fminf(radius + d, fminf(x1 - x0, y1 - y0) / 2.0f);
@@ -1026,11 +1038,18 @@ void DrawFocusRing(Rectangle r, float radius, float alpha)
     // One way only: comes from outside (-2.2), leaves on the other end (2.2), then a pause
     const float   light = -2.2f + 4.4f * fminf((float)fmod(GetTime(), FOCUS_RING_TIME) / FOCUS_RING_PASS, 1.0f);
     const float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 4.0f);
-    auto bright = [&](const Point& q)
+    // How lit a point is (0..1). A colored ring is less see-through, or the background would eat its color
+    const float colored = fminf((255 - std::min(tint.r, std::min(tint.g, tint.b))) / 60.0f, 1.0f);      // 0 = white .. 1
+    auto lit = [&](const Point& q)
         {
-            if (gRingPulse) return (0.45f + 0.4f * pulse) * alpha;
+            if (gRingPulse) return pulse;
             float away = ((q.p.x - mid.x) * axis.x + (q.p.y - mid.y) * axis.y) / reach - light;
-            return (0.5f + 0.5f * expf(-away * away / 0.3f)) * alpha;
+            return expf(-away * away / 0.3f);
+        };
+    auto bright = [&](float l)
+        {
+            float white = gRingPulse ? 0.45f + 0.4f * l : 0.5f + 0.5f * l;
+            return (white + (0.7f + 0.3f * l - white) * colored) * alpha;
         };
 
     // Across the line: soft edge, full, full, soft edge (distances from the outer edge inwards)
@@ -1041,16 +1060,17 @@ void DrawFocusRing(Rectangle r, float radius, float alpha)
     for (size_t i = 0; i + 1 < pts.size(); i++)
     {
         const Point& a = pts[i], & b = pts[i + 1];
-        float fa = bright(a), fb = bright(b);
-        auto put = [&](const Point& q, float f, int e)
+        float la = lit(a), lb = lit(b);
+        auto put = [&](const Point& q, float l, int e)
             {
-                rlColor4ub(255, 255, 255, (unsigned char)(255.0f * f * cover[e] + 0.5f));
+                Color c = MixColor(tint, WHITE, 0.5f * l);            // The light itself is whiter
+                rlColor4ub(c.r, c.g, c.b, (unsigned char)(255.0f * bright(l) * cover[e] + 0.5f));
                 rlVertex2f(q.p.x - q.n.x * off[e], q.p.y - q.n.y * off[e]);
             };
         for (int e = 0; e < 3; e++)
         {
-            put(a, fa, e); put(a, fa, e + 1); put(b, fb, e + 1);
-            put(a, fa, e); put(b, fb, e + 1); put(b, fb, e);
+            put(a, la, e); put(a, la, e + 1); put(b, lb, e + 1);
+            put(a, la, e); put(b, lb, e + 1); put(b, lb, e);
         }
     }
     rlEnd();
@@ -1073,7 +1093,7 @@ void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alph
         float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 4.0f);
         DrawSoftRoundedRect(Rectangle{ r.x - 5, r.y - 5, r.width + 10, r.height + 10 }, radius + 5.0f, Fade(WHITE, (0.15f + 0.15f * pulse) * focus * alpha));
     }
-    DrawSoftRoundedRect(r, radius, Fade(WHITE, (base + (FOCUS_WHITE ? 1.0f - base : 0.1f) * focus) * alpha));
+    DrawSoftRoundedRect(r, radius, UiFill((base + (FOCUS_WHITE ? 1.0f - base : 0.1f) * focus) * alpha));
     if (BUTTON_FOCUS_RING && FOCUS_WHITE) DrawFocusRing(r, radius, focus * alpha);
     else if (BUTTON_FOCUS_RING)           DrawFocusEdge(r, radius, focus * alpha);
 }

@@ -430,7 +430,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
             if (lineA[t] < 0.01f) continue;
             Rectangle tr = GetMenuTabRect(t);
             float l = roundf(tr.x + UiInkLeft(kMenuTabs[t], 22)), r = roundf(tr.x + UiMeasure(kMenuTabs[t], 22));
-            DrawSoftRoundedRect(Rectangle{ l, y, r - l, 3.0f }, 1.5f, Fade(WHITE, (0.6f + 0.4f * pulse) * lineA[t]));
+            DrawSoftRoundedRect(Rectangle{ l, y, r - l, 3.0f }, 1.5f, Fade(FocusRingTint(), (0.6f + 0.4f * pulse) * lineA[t]));
         }
     }
 
@@ -440,13 +440,13 @@ void DrawMenuScreen(const App& app, const Frame& f)
         Rectangle tr = GetMenuTabRect(t);
         bool      active = (t == app.filter);
         bool      focused = (t == app.tabFocus);              // UP from the covers: the top bar focus look
-        Color     col = active ? WHITE : Fade(WHITE, 0.45f);
+        Color     col = active ? UiInk() : Fade(UiInk(), 0.45f);
         if (focused && TAB_FOCUS_STYLE == 0)
         {
             DrawTopBarFocusBox(TabFocusRect(t));
             col = ButtonInk(1.0f);
         }
-        else if (focused) col = WHITE;                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)
+        else if (focused) col = UiInk();                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)
         if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
         else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
 #if TAB_UNDERLINE
@@ -548,7 +548,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         {
             if (TILE_FOCUS_RING)
             {
-                DrawFocusRing(r, TILE_RADIUS, ring);     // Fades while the row slides
+                DrawFocusRing(r, TILE_RADIUS, ring, TILE_FOCUS_COLOR && g->hasAccent ? g->accentFocus : WHITE);     // Fades while the row slides
             }
             else if (rowFocused)
             {

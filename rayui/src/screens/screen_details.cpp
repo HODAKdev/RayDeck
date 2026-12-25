@@ -338,7 +338,7 @@ static void DrawOverview(const Game& game, float pulse)
     // One line: store / genre badge, install state (store games), play time, rating (demo games)
     const float rowY = 202.0f;
     int genreW = UiMeasure(g->genre, 20) + 30;
-    DrawRectangleRounded(Rectangle{ (float)textX, rowY - 17.0f, (float)genreW, 34 }, 0.5f, 8, Fade(WHITE, 0.2f));
+    DrawRectangleRounded(Rectangle{ (float)textX, rowY - 17.0f, (float)genreW, 34 }, 0.5f, 8, UiFill(0.2f));
     UiTextMiddle(g->genre, textX + 15, rowY, 20, WHITE);
     int infoX = textX + genreW + 20;
     char line[256];
@@ -385,7 +385,7 @@ static void DrawOverview(const Game& game, float pulse)
         {
             float w = UiMeasure(tag.c_str(), 16) + 24.0f;
             if (x + w > textX + kTextW) break;
-            DrawSoftRoundedRect(Rectangle{ x, y - 13.0f, w, 26.0f }, 8.0f, Fade(WHITE, 0.16f * gInfoAnim));
+            DrawSoftRoundedRect(Rectangle{ x, y - 13.0f, w, 26.0f }, 8.0f, UiFill(0.16f * gInfoAnim));
             UiTextMiddle(tag.c_str(), (int)x + 12, y, 16, Fade(WHITE, 0.85f * gInfoAnim));
             x += w + 8.0f;
         }
@@ -450,20 +450,20 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     DrawRectangle(kTextX, 0, SCREEN_W - kTextX, SCREEN_H, Fade(BLACK, DETAILS_SHADE));
 
     // Header
-    UiText("GAME DETAILS", 60, 40, 28, Fade(WHITE, 0.8f));
+    UiText("GAME DETAILS", 60, 40, 28, Fade(UiInk(), 0.8f));
     if (g->store >= 0)
         for (int t = 0; t < PAGE_COUNT; t++)
         {
             Rectangle r = TabRect(t);
-            UiTextMiddle(kPages[t], (int)r.x, kTabsY, 22, t == gPage ? WHITE : Fade(WHITE, 0.45f));
+            UiTextMiddle(kPages[t], (int)r.x, kTabsY, 22, t == gPage ? UiInk() : Fade(UiInk(), 0.45f));
             gTabLine[t] += ((gRow == ROW_TABS && t == gPage ? 1.0f : 0.0f) - gTabLine[t]) * (1.0f - expf(-f.dt * 18.0f));
             if (gTabLine[t] < 0.01f) continue;
             float x = roundf(r.x + UiInkLeft(kPages[t], 22));
             DrawSoftRoundedRect(Rectangle{ x, roundf(kTabsY + UiCapHeight(22) / 2.0f + 12.0f), roundf(r.x + r.width) - x, 3.0f }, 1.5f,
-                Fade(WHITE, (0.6f + 0.4f * pulse) * gTabLine[t]));
+                Fade(UiInk(), (0.6f + 0.4f * pulse) * gTabLine[t]));
         }
 #if TOPBAR_LINE
-    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));   // Line under the top bar
+    DrawLine(60, 100, SCREEN_W - 60, 100, Fade(UiInk(), 0.3f));   // Line under the top bar
 #endif
 
     // ----- Cover (left side) ------------------------------------------------
