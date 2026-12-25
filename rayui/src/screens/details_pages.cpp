@@ -135,7 +135,7 @@ void DrawDetailsPage(int page, bool focused)
     const char* note = !gReady ? "Loading..." : gNote[page];
     if (note)
     {
-        UiTextMiddle(note, (int)(kBox.x + (kBox.width - UiMeasure(note, 18)) / 2.0f), kBox.y + kBox.height / 2.0f, 18, Fade(UiInk(), 0.6f * gFade));
+        UiTextMiddle(note, (int)(kBox.x + (kBox.width - UiMeasure(note, 18)) / 2.0f), kBox.y + kBox.height / 2.0f, 18, Fade(UiInkSmall(), 0.6f * gFade));
         return;
     }
 
