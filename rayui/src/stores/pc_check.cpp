@@ -132,7 +132,7 @@ std::vector<Cpu> ParseCpus(const std::string& text)
 
 HwMatch CompareCpu(const Cpu& pc, int cores, const Cpu& need)
 {
-    if (need.gen == 0) return pc.tier >= need.tier && cores >= 4 ? HW_OK : HW_UNKNOWN;
+    if (need.gen == 0) return pc.tier >= need.tier && cores >= 4 ? HW_OK : HW_CLOSE;
     if (pc.gen == need.gen && pc.model == need.model && pc.laptop == need.laptop) return HW_OK;
 
     // A new generation is not always faster than the fast models of the one before: some distance is needed
@@ -142,9 +142,13 @@ HwMatch CompareCpu(const Cpu& pc, int cores, const Cpu& need)
     const int  needCores = need.laptop || need.tier < 5 ? 4 : need.intel ? (need.gen < 8 ? 4 : need.gen > 8 && need.tier >= 7 ? 8 : 6) : need.tier >= 7 ? 8 : 6;
     if (pc.tier >= need.tier && cores >= needCores && lead >= needLead) return HW_OK;
     if (!pc.laptop && lead == 0 && pc.tier >= need.tier && pc.model > need.model) return HW_OK;
+    // Much newer: faster than a higher model too (i5-9300H > i7-3770)
+    if (need.intel && cores >= needCores && lead >= (!pc.laptop ? 5 : pc.lowPower ? 8 : 6)) return HW_OK;
+    if (!pc.laptop && !need.laptop && pc.tier < need.tier && lead <= 0) return HW_LOW;
     if (pc.tier <= need.tier && !need.laptop && lead <= (pc.laptop ? -1 : -2)) return HW_LOW;
+    if (pc.tier <= need.tier && lead <= -3) return HW_LOW;
     if (pc.tier <= need.tier && lead == 0 && pc.laptop && !need.laptop) return HW_LOW;
-    return HW_UNKNOWN;
+    return HW_CLOSE;
 }
 
 HwMatch CheckCpu(const std::string& text, const PcSpecs& pc)
@@ -164,7 +168,7 @@ HwMatch CheckCpu(const std::string& text, const PcSpecs& pc)
         count++;
         if (m == HW_LOW) lower++;
     }
-    if (count > 0) return lower == count ? HW_LOW : HW_UNKNOWN;
+    if (count > 0) return lower == count ? HW_LOW : HW_CLOSE;
     if (others > 0) return HW_UNKNOWN;
 
     // Only old names or a number of cores: any four cores of the last ten years are enough
@@ -288,7 +292,7 @@ HwMatch CheckGpu(const std::string& text, const PcSpecs& pc)
                 if (level >= n.level + 10 || (!laptop && (n.model == mine[0].model || NewerSameModel(mine[0], n)))) return HW_OK;
                 if (level > n.level - 10) lower = false;
             }
-            if (lower) result = HW_LOW;
+            result = lower ? HW_LOW : HW_CLOSE;
         }
         int gen = 0, needGen = 0;
         const int radeon = NewRadeon(gpu, gen);
@@ -296,7 +300,7 @@ HwMatch CheckGpu(const std::string& text, const PcSpecs& pc)
         {
             const int need = NewRadeon(text, needGen);
             if (need > 0 && radeon >= need && gen >= needGen) return HW_OK;
-            if (need > 0 && radeon <= need && gen <= needGen) result = HW_LOW;
+            if (need > 0) result = radeon <= need && gen <= needGen ? HW_LOW : HW_CLOSE;
             if (need == 0 && radeon >= 600 && (Has(low, "radeon hd") || Has(low, "r9 ") || Has(low, "r7 ") || Has(low, "rx 4") || Has(low, "rx 5"))) return HW_OK;
         }
     }

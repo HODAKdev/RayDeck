@@ -20,7 +20,7 @@ struct Line         // One laid out line, y = its middle from the top of the tex
     int         size;
     Color       color;
     std::string text;
-    HwMatch     mark = HW_UNKNOWN;      // Check mark / cross instead of the text, x = its middle
+    HwMatch     mark = HW_UNKNOWN;      // Check mark / wave / cross instead of the text, x = its middle
 };
 
 std::vector<Line> gLines[PAGE_COUNT];
@@ -57,7 +57,8 @@ void LayoutRequirements(const std::vector<GameRequirement>& rows)
     auto addMark = [&](HwMatch m, float x, float y)
     {
         if (m == HW_UNKNOWN) return;
-        out.push_back(Line{ x - markW + 7.0f, y + lineH / 2.0f, 14, m == HW_OK ? Color{ 125, 210, 140, 255 } : Color{ 235, 125, 95, 255 }, "", m });
+        const Color color = m == HW_OK ? Color{ 125, 210, 140, 255 } : m == HW_CLOSE ? Color{ 240, 205, 95, 255 } : Color{ 235, 125, 95, 255 };
+        out.push_back(Line{ x - markW + 7.0f, y + lineH / 2.0f, 14, color, "", m });
     };
     out.push_back(Line{ col1, 11.0f, 18, WHITE, "Minimum" });
     if (two) out.push_back(Line{ col2, 11.0f, 18, WHITE, "Recommended" });
@@ -149,6 +150,7 @@ void DrawDetailsPage(int page, bool focused)
         if (vis <= 0.0f) continue;
         const Color color = Fade(l.color, l.color.a / 255.0f * vis);
         if (l.mark == HW_OK)       DrawCheckMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
+        else if (l.mark == HW_CLOSE) DrawAboutMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
         else if (l.mark == HW_LOW) DrawCrossMark(Vector2{ kBox.x + l.x, roundf(y) }, (float)l.size, color);
         else UiTextMiddle(l.text.c_str(), (int)(kBox.x + l.x), roundf(y), l.size, color);
     }

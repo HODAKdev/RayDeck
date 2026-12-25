@@ -76,6 +76,7 @@ void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triang
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
 void DrawCheckMark(Vector2 c, float size, Color col);           // Soft edges, c = middle
 void DrawCrossMark(Vector2 c, float size, Color col);
+void DrawAboutMark(Vector2 c, float size, Color col);           // A wave: "about the same"
 void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round corners, soft edges
 void DrawSoftCircleOutline(Vector2 c, float r, Color col);      // Empty circle, soft edges
 void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radius, Color top, Color bottom);   // The same with an image

@@ -124,6 +124,25 @@ void DrawCrossMark(Vector2 c, float size, Color col)
     DrawTexturePro(tex, Rectangle{ 0, 0, 256.0f, 256.0f }, Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
+void DrawAboutMark(Vector2 c, float size, Color col)
+{
+    static Texture2D tex = [] {
+        // One wave as thick as the strokes of the other marks: its upper edge from left to right, then the lower one back
+        const int N = 32;
+        Vector2   pts[2 * N];
+        for (int i = 0; i < N; i++)
+        {
+            float t = i / (float)(N - 1), a = t * 2.0f * PI, slope = -40.0f * cosf(a) * 2.0f * PI / 212.0f;
+            float x = 22.0f + 212.0f * t, y = 128.0f - 40.0f * sinf(a), len = sqrtf(1.0f + slope * slope);
+            float nx = slope / len * 17.0f, ny = -17.0f / len;
+            pts[i] = Vector2{ x + nx, y + ny };
+            pts[2 * N - 1 - i] = Vector2{ x - nx, y - ny };
+        }
+        return SoftPolygon(pts, 2 * N);
+    }();
+    DrawTexturePro(tex, Rectangle{ 0, 0, 256.0f, 256.0f }, Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
+}
+
 // Round dot, soft edges (raylib draws circles without antialiasing)
 void DrawSmoothDot(Vector2 c, float r, Color col)
 {

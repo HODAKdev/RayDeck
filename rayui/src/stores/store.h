@@ -156,7 +156,7 @@ struct SteamInfo
 FetchResult SteamGameInfo(const std::string& id, SteamInfo& info);
 
 // One line of the hardware requirements: "Memory", "4 GB RAM", "8 GB RAM" (a column can be empty)
-enum HwMatch { HW_UNKNOWN, HW_OK, HW_LOW };         // Does this computer have it? Unknown = no mark
+enum HwMatch { HW_UNKNOWN, HW_OK, HW_CLOSE, HW_LOW };       // Does this computer have it? Unknown = cannot be compared, no mark
 struct GameRequirement
 {
     std::string label, minimum, recommended;
