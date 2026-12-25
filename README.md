@@ -21,35 +21,8 @@ small native exe that starts fast and stays smooth.
 
 ## Screenshots
 
-![Main menu](screenshot/main_menu_2.png)
-<p align="center"><b>Main menu</b></p>
-
-![Profile select](screenshot/profile_select.png)
-<p align="center"><b>Profile select</b></p>
-
-![No games yet](screenshot/no_games.png)
-<p align="center"><b>Empty library and top bar icons</b></p>
-
-![Battery panel](screenshot/right_panel.png)
-<p align="center"><b>Quick panel of a top bar icon (battery)</b></p>
-
-![Power menu](screenshot/power.png)
-<p align="center"><b>Power menu</b></p>
-
-![Settings](screenshot/settings.png)
-<p align="center"><b>Settings</b></p>
-
-![Profile picture](screenshot/change_picture.png)
-<p align="center"><b>Profile picture</b></p>
-
-![On-screen keyboard](screenshot/virtual_keyboard.png)
-<p align="center"><b>On-screen keyboard</b></p>
-
-![System info](screenshot/system_info.png)
-<p align="center"><b>System info</b></p>
-
-![Licenses](screenshot/text.png)
-<p align="center"><b>Licenses</b></p>
+![Main menu](screenshot/2/right_panel.png)
+<p align="center"><b>Main menu with the battery window</b></p>
 
 ## Features
 
