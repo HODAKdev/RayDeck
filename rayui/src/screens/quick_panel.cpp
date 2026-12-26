@@ -273,6 +273,16 @@ void DrawQuickPanel(const App& app, const Frame& f)
             Fade(UiInk(), (net == NET_WIRED || net == NET_WIFI ? 1.0f : 0.4f) * a));
         textX += 34;
     }
+    else if (item == STATUS_BATTERY)    // Battery filled by its charge, red when low
+    {
+        int percent = 0; bool charging = false;
+        TopBarBattery(f.time, percent, charging);
+        const Color   c = Fade(percent <= 20 && !charging ? Color{ 235, 70, 70, 255 } : UiInk(), a);
+        const Vector2 m = { textX + 10.0f, all.y + kPad + 32.0f };
+        DrawMenuIcon(MI_BATTERY, m, 24.0f, c);
+        DrawSoftRoundedRect(Rectangle{ m.x - 7.5f, m.y - 3.0f, fmaxf(12.0f * percent / 100.0f, 2.0f), 6.0f }, 1.0f, c);
+        textX += 34;
+    }
     if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiTextInk(), a));
     if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 44.0f, 16, Fade(UiTextInkSmall(), 0.7f * a));
 
@@ -293,7 +303,18 @@ void DrawQuickPanel(const App& app, const Frame& f)
         const Rectangle control = { r.x, r.y, r.width + 30.0f - kTextX, r.height };
 
         // Icon in front of the name, in the color of the top bar icons
-        const int icon = row >= QR_POWER ? MI_PROFILE + row - QR_POWER : row == QR_VOLUME ? MI_VOLUME : row == QR_SOUNDS ? MI_NOTE : row == QR_NETWORK ? MI_GEAR : -1;
+        int icon = -1;
+        switch (row)
+        {
+        case QR_VOLUME:        icon = MI_VOLUME; break;
+        case QR_SOUNDS:        icon = MI_NOTE; break;
+        case QR_POWER_MODE:    icon = MI_GAUGE; break;
+        case QR_BATTERY_SAVER: icon = MI_LEAF; break;
+        case QR_CHARGE_LIMIT:  icon = MI_BOLT; break;
+        case QR_NETWORK:
+        case QR_BATTERY:       icon = MI_GEAR; break;
+        default:               if (row >= QR_POWER) icon = MI_PROFILE + row - QR_POWER;
+        }
         float textLeft = left;
         if (icon >= 0)
         {

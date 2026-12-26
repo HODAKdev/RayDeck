@@ -4,7 +4,8 @@
 #include <math.h>
 
 // The first ones in the order of the items of the power menu
-enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIRED, MI_GEAR, MI_COUNT };
+enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIRED, MI_GEAR,
+    MI_BATTERY, MI_GAUGE, MI_LEAF, MI_BOLT, MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
 {
@@ -76,6 +77,25 @@ inline float MenuIconDistance(int icon, float x, float y)
         float d = fminf(IconSegment(gx, gy, tx, 0.0f, tx, ty), IconSegment(gx, gy, tx, ty, bx, by));
         d = fminf(d, IconSegment(gx, gy, bx, by, 6.8f * cosf(30.0f * deg), 6.8f * sinf(30.0f * deg)));
         return fminf(d, fabsf(r - 2.8f));
+    }
+    case MI_BATTERY:    // Empty battery, the charge is drawn into it: 12 x 6 from -7.5, -3
+    {
+        float bx = fabsf(x + 1.5f) - 6.5f, by = fabsf(y) - 3.5f;        // Rounded box, 17 x 11
+        float box = fabsf(hypotf(fmaxf(bx, 0.0f), fmaxf(by, 0.0f)) + fminf(fmaxf(bx, by), 0.0f) - 2.0f);
+        return fminf(box, IconSegment(x, y, 10.0f, -1.5f, 10.0f, 1.5f));
+    }
+    case MI_GAUGE:      // Speed gauge with a needle
+        return fminf(IconArc(x, y, 0.0f, 2.0f, 9.0f, 270.0f, 125.0f),
+            fminf(IconSegment(x, y, 0.0f, 2.0f, 2.8f, -1.2f), hypotf(x, y - 2.0f) - 0.7f));
+    case MI_LEAF:       // Leaf with a stem
+        return fminf(IconSegment(x, y, -9.0f, 9.0f, 2.0f, -2.0f),
+            fminf(IconArc(x, y, -3.68f, -5.68f, 12.5f, 45.0f, 58.0f), IconArc(x, y, 5.68f, 3.68f, 12.5f, 225.0f, 58.0f)));
+    case MI_BOLT:
+    {
+        static const float p[6][2] = { { 1.0f, -9.5f }, { -8.0f, 2.0f }, { 0.0f, 2.0f }, { -1.0f, 9.5f }, { 8.0f, -2.0f }, { 0.0f, -2.0f } };
+        float d = 100.0f;
+        for (int i = 0; i < 6; i++) d = fminf(d, IconSegment(x, y, p[i][0], p[i][1], p[(i + 1) % 6][0], p[(i + 1) % 6][1]));
+        return d;
     }
     default:            // Cross
         return fminf(IconSegment(x, y, -6.5f, -6.5f, 6.5f, 6.5f), IconSegment(x, y, -6.5f, 6.5f, 6.5f, -6.5f));
