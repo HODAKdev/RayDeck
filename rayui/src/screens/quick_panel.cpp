@@ -60,7 +60,8 @@ static Rectangle PopupRect(int item, int index)
     for (int i = 0; i < count; i++) h += RowH(rows[i]);
 
     Rectangle icon = StatusItemRect(item);
-    float x = roundf(fminf(icon.x + icon.width / 2.0f - w / 2.0f, SCREEN_W - kMarginRight - POPUP_BORDER - w));
+    float x = SCREEN_W - kMarginRight - POPUP_BORDER - w;
+    if (!POPUP_ALIGN_RIGHT) x = roundf(fminf(icon.x + icon.width / 2.0f - w / 2.0f, x));
     float y = HERO_TILES_TOP + POPUP_BORDER;    // Its border starts level with the game tiles, below the name of the icon
     if (index < 0) return Rectangle{ x, y, w, h };
 
