@@ -4,6 +4,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/ui.h"
+#include "ui/menu_icons.h"
 #include "ui/avatars.h"
 #include "ui/topbar.h"
 
@@ -201,7 +202,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
         {
             Vector2 lockPos = { c.x + r * 0.72f, c.y + r * 0.72f };
             DrawSmoothDot(lockPos, 18.0f, Fade(BLACK, 0.7f));      // Same center as the lock (no rounding to whole px)
-            DrawLockIcon(lockPos, 18.0f, WHITE);
+            DrawMenuIcon(MI_LOCK, lockPos, 22.0f, WHITE);
         }
 
         // Name below the tile

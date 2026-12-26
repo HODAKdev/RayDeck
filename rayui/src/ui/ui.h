@@ -117,9 +117,6 @@ void  DrawButtonShape(Rectangle r, float radius, float focus);
 // Draws "rating" filled stars out of 5, starting at x (left aligned)
 void DrawRating(int rating, float x, float y);
 
-// Draws a small padlock icon centered around c (s = width of the lock body)
-void DrawLockIcon(Vector2 c, float s, Color col);
-
 // Draws a gear icon: 8 teeth around a ring
 void DrawGear(Vector2 c, float r, Color col);
 
