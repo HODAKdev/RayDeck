@@ -105,7 +105,7 @@ static int SectionFirst(int section)
     const int first[SETTINGS_SECTIONS] = { 0, 1 + d, 11 + d, 13 + d, 14 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount(), SETTINGS_BASE_COUNT + StoreCount() + 3 };
     return first[section];
 }
-static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;
+static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;
 
 int SettingsSectionOf(int index)
 {

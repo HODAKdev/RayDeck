@@ -40,7 +40,7 @@ static int OptionOf(int i)
 static float MaxScroll(int count) { return fmaxf(SettingsContentHeight(count) + 8.0f - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f); }
 
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
-static float Visibility(Rectangle r, float scroll, int count) { return ScrollFade(r.y, r.y + r.height, scroll, MaxScroll(count)); }
+static float Visibility(Rectangle r, float scroll, int count) { return ListRowFade(r.y, r.y + r.height, scroll, MaxScroll(count)); }
 
 // Slider of the volume row: x = left end, width = length (the value has its place right of it, as wide as "100%")
 static Rectangle VolumeSlider(Rectangle row)
@@ -109,14 +109,12 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     }
     if (app.settingsSel != oldSel) PlayUiSound(SND_MOVE);
 
-    // Scroll so the highlighted row is visible (smoothly); the first row of a section
-    // brings its title along
+    // Scroll so the highlighted row is visible (smoothly), below the section title that stays on top
     float     viewH = SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP;
     float     maxScroll = fmaxf(SettingsContentHeight(count) + 8.0f - viewH, 0.0f);
     Rectangle sr = GetSettingsRowRect(app.settingsSel, 0.0f);
-    int       section = SettingsSectionOf(app.settingsSel);
     // The selected row (with its 6 px glow) stays clear of the fade at both ends
-    float     selTop = (SettingsSectionFirst(section) == app.settingsSel ? GetSettingsHeaderRect(section, 0.0f).y : sr.y - 6.0f - SECTION_TITLE_Y) - SETTINGS_LIST_TOP - SCROLL_FADE;
+    float     selTop = sr.y - SECTION_HEADER_H - SETTINGS_LIST_TOP;
     float     selBottom = sr.y + sr.height + 6.0f + SCROLL_FADE - SETTINGS_LIST_TOP;
     float     target = app.settingsScroll;
     if (selTop < target)             target = selTop;
@@ -505,7 +503,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     {
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)
         Rectangle hr = GetSettingsHeaderRect(s, app.settingsScroll);
-        float     vis = ScrollFade(hr.y + SECTION_TITLE_Y, hr.y + SECTION_TITLE_Y + 17.0f, app.settingsScroll, MaxScroll(count));
+        int       last = (s + 1 < SETTINGS_SECTIONS ? (int)fminf((float)SettingsSectionFirst(s + 1), (float)count) : count) - 1;
+        float     vis = ListTitleFade(hr.y, GetSettingsRowRect(last, app.settingsScroll).y, app.settingsScroll, MaxScroll(count));
         if (vis <= 0.0f) continue;
 
         int textW = UiMeasure(kSectionNames[s], 17);

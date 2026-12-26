@@ -874,14 +874,32 @@ void DrawScrollBar(float x, float top, float bottom, float view, float content, 
     DrawRectangleRounded(Rectangle{ x, top + (trackH - barH) * t, 4.0f, barH }, 1.0f, 4, Fade(UiInk(), 0.5f));
 }
 
+static float FadeAtBottom(float bottom, float scroll, float maxScroll)
+{
+    return (SETTINGS_LIST_BOTTOM + fmaxf(SCROLL_FADE - 2.0f * (maxScroll - scroll), 0.0f) - bottom) / SCROLL_FADE;
+}
+
+float ListRowFade(float top, float bottom, float scroll, float maxScroll)
+{
+    // Fully visible down from the place of the first row under its title
+    float vis = (top - (SETTINGS_LIST_TOP + SECTION_HEADER_H - ROW_FADE)) / ROW_FADE;
+    return fminf(fmaxf(fminf(vis, FadeAtBottom(bottom, scroll, maxScroll)), 0.0f), 1.0f);
+}
+
+float ListTitleFade(float& y, float lastRowTop, float scroll, float maxScroll)
+{
+    y = fmaxf(y, SETTINGS_LIST_TOP);
+    float vis = (lastRowTop - (SETTINGS_LIST_TOP + SECTION_HEADER_H - ROW_FADE)) / ROW_FADE;
+    return fminf(fmaxf(fminf(vis, FadeAtBottom(y + SECTION_TITLE_Y + 17.0f, scroll, maxScroll)), 0.0f), 1.0f);
+}
+
 float ScrollFade(float top, float bottom, float scroll, float maxScroll)
 {
     // The fade edges sit at the top / bottom of the scroll bar. At the very start (end) of
     // the list there is nothing more to scroll to, so the edge moves out of the way and
     // the first (last) item is fully visible right at the edge.
     float edgeTop = SCROLLBAR_TOP - fmaxf(SCROLL_FADE - 2.0f * scroll, 0.0f);
-    float edgeBottom = SETTINGS_LIST_BOTTOM + fmaxf(SCROLL_FADE - 2.0f * (maxScroll - scroll), 0.0f);
-    float vis = fminf(top - edgeTop, edgeBottom - bottom) / SCROLL_FADE;
+    float vis = fminf((top - edgeTop) / SCROLL_FADE, FadeAtBottom(bottom, scroll, maxScroll));
     return fminf(fmaxf(vis, 0.0f), 1.0f);
 }
 

@@ -173,6 +173,8 @@
                                         // below the line under the title ...
 #define SETTINGS_LIST_BOTTOM    628.0f  // ... and above the dark strip with the hints at the bottom
 #define SECTION_TITLE_Y         14.0f   // Section titles (settings) and license titles are drawn this far below their line top
+#define SECTION_HEADER_H        44.0f   // Height of a section title line (settings, system info); the title of the section on top stays there while its rows scroll
+#define ROW_FADE                20.0f   // The rows fade out over this many px when they get under that title
 #define SCROLLBAR_X             (SCREEN_W / 2.0f + 380.0f + 20.0f)     // Scroll bar: 20 px right of the settings / licenses column
 #define SCROLLBAR_TOP           (SETTINGS_LIST_TOP + SECTION_TITLE_Y)  // Starts level with the first title
 #define SCROLL_FADE             40.0f   // Scrolling lists fade out over this many px before the ends of the scroll bar

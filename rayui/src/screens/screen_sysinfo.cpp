@@ -16,7 +16,7 @@
 
 namespace {
 
-const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = 44.0f;   // Same as the settings list
+const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;   // Same as the settings list
 
 struct InfoRow
 {
@@ -141,7 +141,7 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
     // Scroll so the highlighted row is clear of the fade (same rules as the settings)
     float viewH = SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP;
     float rowY = SETTINGS_LIST_TOP + RowY(gSel);
-    float selTop = (FirstOfSection(gSel) ? rowY - kHeaderH : rowY - 6.0f - SECTION_TITLE_Y) - SETTINGS_LIST_TOP - SCROLL_FADE;
+    float selTop = rowY - kHeaderH - SETTINGS_LIST_TOP;
     float selBottom = rowY + kRowH + 6.0f + SCROLL_FADE - SETTINGS_LIST_TOP;
     float target = gScroll;
     if (selTop < target)            target = selTop;
@@ -172,15 +172,17 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         const InfoRow& row = gRows[i];
         Rectangle      rr = RowRect(i);
 
-        // Section title above the first row of a section
+        // Section title above the first row of a section; the one on top stays there while its rows scroll
         if (FirstOfSection(i))
         {
-            float ty = rr.y - kHeaderH + SECTION_TITLE_Y;
-            float tvis = ScrollFade(ty, ty + 17.0f, gScroll, MaxScroll());
-            if (tvis > 0.0f) UiText(kSections[row.section], (int)rr.x + 6, (int)ty, 17, Fade(UiInk(), 0.65f * tvis));
+            int last = i;
+            while (last + 1 < (int)gRows.size() && gRows[last + 1].section == row.section) last++;
+            float ty = rr.y - kHeaderH;
+            float tvis = ListTitleFade(ty, RowRect(last).y, gScroll, MaxScroll());
+            if (tvis > 0.0f) UiText(kSections[row.section], (int)rr.x + 6, (int)(ty + SECTION_TITLE_Y), 17, Fade(UiInk(), 0.65f * tvis));
         }
 
-        float vis = ScrollFade(rr.y, rr.y + rr.height, gScroll, MaxScroll());
+        float vis = ListRowFade(rr.y, rr.y + rr.height, gScroll, MaxScroll());
         if (vis <= 0.0f) continue;
 
         bool  sel = (i == gSel);

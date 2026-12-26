@@ -161,3 +161,10 @@ void DrawScrollBar(float x, float top, float bottom, float view, float content, 
 // fades out over SCROLL_FADE px before it reaches the top / bottom of the scroll bar, so
 // nothing is drawn past them. scroll / maxScroll: current and largest scroll position.
 float ScrollFade(float top, float bottom, float scroll, float maxScroll);
+
+// Lists with section titles (settings, system info): the title of the section on top stays at the top of the list.
+// ListRowFade: visibility of a row (it is gone before it touches that title).
+// ListTitleFade: visibility of a title; moves "y" (top of its line) to where it is drawn. It goes away with
+// the last row of its section ("lastRowTop" = top of that row)
+float ListRowFade(float top, float bottom, float scroll, float maxScroll);
+float ListTitleFade(float& y, float lastRowTop, float scroll, float maxScroll);
