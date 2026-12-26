@@ -28,6 +28,7 @@ static const char* kPowerProfileNames[POWER_PROFILE_COUNT] = { "Power saver", "B
 static const float kPad = 8.0f;             // Window edge to the rows
 static const float kTextX = 16.0f;          // Row edge to its text
 static const float kRowGap = 4.0f;
+static const float kLineGap = POPUP_LINE ? 8.0f : 0.0f;     // Line below the texts to the first row
 static const float kMarginRight = 60.0f;    // The window never goes closer to the right edge of the screen
 
 // Rows of the window of a top bar item
@@ -49,13 +50,13 @@ static int PanelRows(int item, int* rows)
 
 static bool IsLink(int row) { return row == QR_NETWORK || row == QR_BATTERY || row == QR_DATETIME; }
 
-// The texts above the rows (state of the connection, charge, date); the name of the profile is already under the avatar
+// The texts above the rows (volume, state of the connection, charge, date); the name of the profile is already under the avatar
 static float HeaderH(int item)
 {
-    return item == STATUS_SOUND || item == STATUS_PROFILE ? 0.0f : item == STATUS_CLOCK ? 44.0f : 62.0f;
+    return item == STATUS_PROFILE ? 0.0f : (item == STATUS_CLOCK ? 46.0f : 62.0f) + kLineGap;
 }
 
-static float RowH(int row) { return row == QR_VOLUME ? 68.0f : 48.0f; }
+static const float kRowH = 48.0f;
 
 // index: a row, -1 = the whole window
 static Rectangle PopupRect(int item, int index)
@@ -64,7 +65,7 @@ static Rectangle PopupRect(int item, int index)
     int   count = PanelRows(item, rows);
     float w = item == STATUS_BATTERY ? 340.0f : 300.0f;
     float h = 2.0f * kPad + HeaderH(item) + (count - 1) * kRowGap;
-    for (int i = 0; i < count; i++) h += RowH(rows[i]);
+    h += count * kRowH;
 
     Rectangle icon = StatusItemRect(item);
     float x = SCREEN_W - kMarginRight - POPUP_BORDER - w;
@@ -73,8 +74,8 @@ static Rectangle PopupRect(int item, int index)
     if (index < 0) return Rectangle{ x, y, w, h };
 
     float ry = y + kPad + HeaderH(item);
-    for (int i = 0; i < index; i++) ry += RowH(rows[i]) + kRowGap;
-    return Rectangle{ x + kPad, ry, w - 2.0f * kPad, RowH(rows[index]) };
+    ry += index * (kRowH + kRowGap);
+    return Rectangle{ x + kPad, ry, w - 2.0f * kPad, kRowH };
 }
 
 void OpenQuickPanel(App& app, int statusItem)
@@ -242,7 +243,12 @@ void DrawQuickPanel(const App& app, const Frame& f)
     char title[48] = "";
     char state[64] = "";
     const char* sub = "";
-    if (item == STATUS_WIFI)
+    if (item == STATUS_SOUND)
+    {
+        snprintf(title, sizeof(title), "%d%%", app.settings.volume * 10);
+        sub = app.settings.muted ? "Sounds are off" : "Volume of the launcher";
+    }
+    else if (item == STATUS_WIFI)
     {
         NetState net = TopBarNetwork(f.time);
         snprintf(title, sizeof(title), "%s", net == NET_WIRED ? "Ethernet" : "Wi-Fi");
@@ -266,7 +272,12 @@ void DrawQuickPanel(const App& app, const Frame& f)
         snprintf(title, sizeof(title), "%s", FormatDate(&tmInfo));
     }
     int textX = (int)(all.x + kPad + kTextX);
-    if (item == STATUS_WIFI)            // Icon of the connection next to the title, dim without one; the texts line up with the row below
+    if (item == STATUS_SOUND)           // Speaker, dim when the sounds are off
+    {
+        DrawMenuIcon(MI_VOLUME, Vector2{ textX + 10.0f, all.y + kPad + 28.0f }, 24.0f, Fade(UiInk(), (app.settings.muted ? 0.4f : 1.0f) * a));
+        textX += 34;
+    }
+    else if (item == STATUS_WIFI)       // Icon of the connection next to the title, dim without one; the texts line up with the row below
     {
         NetState net = TopBarNetwork(f.time);
         DrawMenuIcon(net == NET_WIRED ? MI_WIRED : MI_WIFI, Vector2{ textX + 10.0f, all.y + kPad + 28.0f }, 24.0f,
@@ -283,6 +294,9 @@ void DrawQuickPanel(const App& app, const Frame& f)
     }
     if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiTextInk(), a));
     if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 44.0f, 16, Fade(UiTextInkSmall(), 0.7f * a));
+
+    if (POPUP_LINE && HeaderH(item) > 0.0f)     // As wide as the content of the rows; 1.6 = 2 whole pixels at 1600x900
+        DrawRectangleRec(Rectangle{ all.x + kPad + kTextX, all.y + kPad + HeaderH(item) - kLineGap, all.width - 2.0f * (kPad + kTextX), 1.6f }, UiFill(0.2f * a));
 
     // ----- Rows -----
     static float focusAnim[QR_COUNT] = { 0 };
@@ -304,7 +318,6 @@ void DrawQuickPanel(const App& app, const Frame& f)
         int icon = -1;
         switch (row)
         {
-        case QR_VOLUME:        icon = MI_VOLUME; break;
         case QR_SOUNDS:        icon = MI_NOTE; break;
         case QR_POWER_MODE:    icon = MI_GAUGE; break;
         case QR_BATTERY_SAVER: icon = MI_LEAF; break;
@@ -316,22 +329,16 @@ void DrawQuickPanel(const App& app, const Frame& f)
         float textLeft = left;
         if (icon >= 0)
         {
-            DrawMenuIcon(icon, Vector2{ left + 10.0f, row == QR_VOLUME ? r.y + 22.0f : mid }, 24.0f, asking || FOCUS_WHITE ? ink : Fade(UiInk(), a));
+            DrawMenuIcon(icon, Vector2{ left + 10.0f, mid }, 24.0f, asking || FOCUS_WHITE ? ink : Fade(UiInk(), a));
             textLeft += 34.0f;
         }
 
         const char* label = "";
         switch (row)
         {
-        case QR_VOLUME:
-        {
-            char value[16];
-            snprintf(value, sizeof(value), "%d%%", app.settings.volume * 10);
-            UiTextMiddle("Volume", (int)textLeft, r.y + 22.0f, 20, ink);
-            UiTextMiddle(value, (int)(right - UiMeasure(value, 20)), r.y + 22.0f, 20, Fade(ButtonInk(focus), (app.settings.muted ? 0.4f : 1.0f) * a));
-            DrawSlider(left, right, r.y + 48.0f, app.settings.volume / 10.0f, app.settings.muted, a, row);
+        case QR_VOLUME:         // Only the slider: the texts above it say what it is
+            DrawSlider(left, right, mid, app.settings.volume / 10.0f, app.settings.muted, a, row);
             break;
-        }
         case QR_SOUNDS:
             label = "Sounds";
             DrawToggle(control, !app.settings.muted, sel, a, 200 + row);
