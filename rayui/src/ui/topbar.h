@@ -21,6 +21,7 @@ Rectangle StatusItemRect(int item);             // Its highlight (circle / box) 
 
 // The same state the top bar shows (read every few seconds): false = no battery
 bool     TopBarBattery(double time, int& percent, bool& charging);
+int      BatteryLevel(int percent);             // Bar of the battery icons: 0-10 / -35 / -60 / -85 / more % = 0 .. 4
 // Minutes until the battery is empty, or full with the charger ("filling"). -1 = not known (yet)
 int      TopBarBatteryMinutes(double time, bool& filling);
 NetState TopBarNetwork(double time);

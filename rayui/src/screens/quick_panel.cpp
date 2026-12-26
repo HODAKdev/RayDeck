@@ -266,10 +266,10 @@ void DrawQuickPanel(const App& app, const Frame& f)
         snprintf(title, sizeof(title), "%s", FormatDate(&tmInfo));
     }
     int textX = (int)(all.x + kPad + kTextX);
-    if (item == STATUS_WIFI)            // Big icon of the connection, dim without one; the texts line up with the row below
+    if (item == STATUS_WIFI)            // Icon of the connection next to the title, dim without one; the texts line up with the row below
     {
         NetState net = TopBarNetwork(f.time);
-        DrawMenuIcon(net == NET_WIRED ? MI_WIRED : MI_WIFI, Vector2{ textX + 10.0f, all.y + kPad + 32.0f }, 24.0f,
+        DrawMenuIcon(net == NET_WIRED ? MI_WIRED : MI_WIFI, Vector2{ textX + 10.0f, all.y + kPad + 28.0f }, 24.0f,
             Fade(UiInk(), (net == NET_WIRED || net == NET_WIFI ? 1.0f : 0.4f) * a));
         textX += 34;
     }
@@ -278,9 +278,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         int percent = 0; bool charging = false;
         TopBarBattery(f.time, percent, charging);
         const Color   c = Fade(percent <= 20 && !charging ? Color{ 235, 70, 70, 255 } : UiInk(), a);
-        const Vector2 m = { textX + 10.0f, all.y + kPad + 32.0f };
-        DrawMenuIcon(MI_BATTERY, m, 24.0f, c);
-        DrawSoftRoundedRect(Rectangle{ m.x - 7.5f, m.y - 3.0f, fmaxf(12.0f * percent / 100.0f, 2.0f), 6.0f }, 1.0f, c);
+        DrawMenuIcon(MI_BATTERY_0 + BatteryLevel(percent), Vector2{ textX + 10.0f, all.y + kPad + 28.0f }, 24.0f, c);
         textX += 34;
     }
     if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiTextInk(), a));

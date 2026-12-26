@@ -5,7 +5,8 @@
 
 // The first ones in the order of the items of the power menu
 enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIRED, MI_GEAR,
-    MI_BATTERY, MI_GAUGE, MI_LEAF, MI_BOLT,
+    MI_BATTERY, MI_BATTERY_0, MI_BATTERY_4 = MI_BATTERY_0 + 4,     // Empty; with the bar of the charge, 0 .. 4 (BatteryLevel)
+    MI_GAUGE, MI_LEAF, MI_BOLT,
     // Settings
     MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BUBBLES, MI_LAYERS,
     MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT, MI_COUNT };
@@ -71,10 +72,10 @@ inline float MenuIconDistance(int icon, float x, float y)
         return fminf(fminf(IconArc(x, y, -6.0f, 6.5f, 3.0f, 0.0f, 180.0f), IconArc(x, y, 6.0f, 4.5f, 3.0f, 0.0f, 180.0f)),
             fminf(IconSegment(x, y, -3.0f, -7.0f, 9.0f, -9.0f),
                 fminf(IconSegment(x, y, -3.0f, 6.5f, -3.0f, -7.0f), IconSegment(x, y, 9.0f, 4.5f, 9.0f, -9.0f))));
-    case MI_WIFI:       // Dot and waves from the bottom left, like the top bar icon
+    case MI_WIFI:       // Dot and three waves above it
     {
-        float d = hypotf(x + 7.5f, y - 7.5f) - 0.5f;
-        for (int i = 1; i <= 3; i++) d = fminf(d, IconArc(x, y, -7.5f, 7.5f, i * 5.0f, 315.0f, 45.0f));
+        float d = IconDot(x, y, 0.0f, 7.0f, 1.5f);
+        for (int i = 1; i <= 3; i++) d = fminf(d, IconArc(x, y, 0.0f, 7.0f, i * 4.8f, 270.0f, 45.0f));
         return d;
     }
     case MI_WIRED:      // Cable network: one box connected to two
@@ -99,7 +100,16 @@ inline float MenuIconDistance(int icon, float x, float y)
         d = fminf(d, IconSegment(gx, gy, bx, by, 6.8f * cosf(30.0f * deg), 6.8f * sinf(30.0f * deg)));
         return fminf(d, fabsf(r - 2.8f));
     }
-    case MI_BATTERY:    // Empty battery, the charge is drawn into it: 12 x 6 from -7.5, -3
+    case MI_BATTERY_0: case MI_BATTERY_0 + 1: case MI_BATTERY_0 + 2: case MI_BATTERY_0 + 3: case MI_BATTERY_4:
+    {
+        // Full bar: 11 x 5, the same gap of 2 to the line on every side
+        static const float width[5] = { 2.0f, 4.0f, 6.5f, 9.0f, 11.0f };
+        float w = width[icon - MI_BATTERY_0];
+        float bx = fabsf(x + 7.0f - w / 2.0f) - w / 2.0f + 1.0f, by = fabsf(y) - 1.5f;
+        float bar = hypotf(fmaxf(bx, 0.0f), fmaxf(by, 0.0f)) + fminf(fmaxf(bx, by), 0.0f);
+        return fminf(bar, MenuIconDistance(MI_BATTERY, x, y));
+    }
+    case MI_BATTERY:    // Empty battery
         return fminf(IconBox(x, y, -1.5f, 0.0f, 8.5f, 5.5f, 2.0f), IconSegment(x, y, 10.0f, -1.5f, 10.0f, 1.5f));
     case MI_GAUGE:      // Speed gauge with a needle
         return fminf(IconArc(x, y, 0.0f, 2.0f, 9.0f, 270.0f, 125.0f),

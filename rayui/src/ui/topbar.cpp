@@ -246,6 +246,8 @@ float WidestClock(bool use24h)
 
 } // namespace
 
+int BatteryLevel(int percent) { return percent <= 10 ? 0 : percent <= 35 ? 1 : percent <= 60 ? 2 : percent <= 85 ? 3 : 4; }
+
 int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
     // Clock block width: the wider of the clock and the date, and at least a full time
@@ -417,8 +419,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     {
         Rectangle r = gItem[STATUS_BATTERY];
         Color c = tint(STATUS_BATTERY, true, low ? Color{ 235, 70, 70, 255 } : UiInk());
-        // The bar shows the charge: 0-10 / -35 / -60 / -85 / more %
-        int level = battery.percent <= 10 ? 0 : battery.percent <= 35 ? 1 : battery.percent <= 60 ? 2 : battery.percent <= 85 ? 3 : 4;
+        int level = BatteryLevel(battery.percent);              // The bar shows the charge
         float iconLeft = DrawIconVariant(gBatteryIcon, BATTERY_ICON_PATH, gBatteryLevelIcon[level], kBatteryLevelPaths[level],
             r.x + r.width, iconMid, batH, c);
         if (percentText[0]) UiTextMiddle(percentText, (int)iconLeft - 6 - UiMeasure(percentText, 17), iconMid, 17, c);
