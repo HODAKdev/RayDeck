@@ -4,7 +4,7 @@
 #include "platform/platform.h"
 
 // Items on the right of the top bar, left to right
-// STATUS_PROFILE: the avatar of the logged-in profile (main menu only), ENTER logs out
+// STATUS_PROFILE: the avatar of the logged-in profile (main menu only), ENTER opens its window (switch profile, power)
 enum StatusItem { STATUS_PROFILE, STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STATUS_CLOCK, STATUS_COUNT };
 
 // Draws the sound, Wi-Fi and battery icons, the clock and the date on the right of the top bar.

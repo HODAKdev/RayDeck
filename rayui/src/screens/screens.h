@@ -38,6 +38,10 @@ void DrawMenuScreen(const App& app, const Frame& f);
 void OpenPowerMenu(App& app);
 void UpdatePowerMenu(App& app, const Frame& f);
 void DrawPowerMenu(const App& app, const Frame& f);
+// The same items in the window of the avatar (quick_panel.cpp), item = 0 .. POWER_ITEM_COUNT - 1
+const char* PowerItemLabel(const App& app, int item);     // Its name, or the question while it waits for the second press
+void PressPowerItem(App& app, int item);
+void UpdatePowerConfirm(App& app, float dt);              // Every frame: forgets the first press after a while
 
 // Quick panel: small window under its icon with the rows of one top bar item: sound (volume, on / off),
 // network, battery or date and time (quick_panel.cpp).

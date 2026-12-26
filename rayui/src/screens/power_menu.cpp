@@ -1,4 +1,5 @@
-// Power menu: opened from the power icon in the top bar of the main menu (or ESC), and with
+// Power menu: opened from the power icon in the top bar of the main menu (or ESC; with POWER_IN_PROFILE
+// the main menu shows the same items in the window of the avatar instead, quick_panel.cpp), and with
 // ESC on "Who's playing?" when nobody is logged in (then without "Switch profile").
 // The menu behind it is dimmed; the user picks switch profile, sleep, restart,
 // shut down or close launcher. Restart and shut down need a second press.
@@ -47,10 +48,24 @@ void OpenPowerMenu(App& app)
 static void ClosePowerMenu(App& app)
 {
     app.powerOpen = false;
+    app.quickOpen = false;      // Or the window of the avatar
     app.powerConfirm = -1;
 }
 
-static void RunPowerItem(App& app, int item)
+const char* PowerItemLabel(const App& app, int item)
+{
+    if (item != app.powerConfirm) return kPowerLabels[item];
+    return item == PW_RESTART ? "Press again to restart" : "Press again to shut down";
+}
+
+void UpdatePowerConfirm(App& app, float dt)
+{
+    if (app.powerConfirmTimer <= 0.0f) return;
+    app.powerConfirmTimer -= dt;
+    if (app.powerConfirmTimer <= 0.0f) app.powerConfirm = -1;     // Not confirmed in time
+}
+
+void PressPowerItem(App& app, int item)
 {
     // Restart / shut down: the first press only asks
     if (NeedsConfirm(item) && app.powerConfirm != item)
@@ -68,7 +83,8 @@ static void RunPowerItem(App& app, int item)
     {
     case PW_SWITCH_PROFILE:
         ClosePowerMenu(app);
-        app.powerAnim = 0.0f;
+        app.powerAnim = app.quickAnim = 0.0f;
+        app.statusFocus = -1;
         AppLogout(app);         // A locked profile needs its PIN again
         break;
 
@@ -105,11 +121,7 @@ void UpdatePowerMenu(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
 
-    if (app.powerConfirmTimer > 0.0f)
-    {
-        app.powerConfirmTimer -= f.dt;
-        if (app.powerConfirmTimer <= 0.0f) app.powerConfirm = -1;     // Not confirmed in time
-    }
+    UpdatePowerConfirm(app, f.dt);
 
     // Move between the items (moving away cancels a pending confirmation)
     bool up = NavUp();                  // Held arrows repeat
@@ -150,7 +162,7 @@ void UpdatePowerMenu(App& app, const Frame& f)
         PlayUiSound(SND_BACK);
         ClosePowerMenu(app);
     }
-    else if (confirm) RunPowerItem(app, app.powerSel);
+    else if (confirm) PressPowerItem(app, app.powerSel);
 }
 
 void DrawPowerMenu(const App& app, const Frame& f)
@@ -199,9 +211,7 @@ void DrawPowerMenu(const App& app, const Frame& f)
         // Second line: what it does, or the confirmation question in red
         if (asking)
         {
-            char text[64];
-            snprintf(text, sizeof(text), "Press again to %s", i == PW_RESTART ? "restart" : "shut down");
-            UiText(text, (int)r.x + 28, (int)r.y + 36, 15, Fade(Color{ 220, 50, 50, 255 }, a));
+            UiText(PowerItemLabel(app, i), (int)r.x + 28, (int)r.y + 36, 15, Fade(Color{ 220, 50, 50, 255 }, a));
         }
         else UiText(kPowerHints[i], (int)r.x + 28, (int)r.y + 36, 15, dimColor);
     }

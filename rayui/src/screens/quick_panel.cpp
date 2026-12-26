@@ -1,5 +1,6 @@
 // Quick panel: a small window under an item of the top bar (main menu and "Who's playing?"),
 // the look of the "..." menu in the game details. Each item has its own:
+//   profile - switch profile, sleep, restart, shut down, close launcher (main menu, power_menu.cpp)
 //   sound   - volume slider, sounds on / off
 //   Wi-Fi   - connection state, opens the Windows network settings
 //   battery - charge and state, power mode, battery saver, charge limit (these three only work
@@ -17,7 +18,9 @@
 #include <string.h>
 #include <stdio.h>
 
-enum QuickRow { QR_VOLUME, QR_SOUNDS, QR_NETWORK, QR_BATTERY, QR_POWER_MODE, QR_BATTERY_SAVER, QR_CHARGE_LIMIT, QR_DATETIME, QR_COUNT };
+enum QuickRow { QR_VOLUME, QR_SOUNDS, QR_NETWORK, QR_BATTERY, QR_POWER_MODE, QR_BATTERY_SAVER, QR_CHARGE_LIMIT, QR_DATETIME,
+    QR_POWER, QR_COUNT = QR_POWER + POWER_ITEM_COUNT };     // QR_POWER + item of the power menu
+static const int kMaxRows = POWER_ITEM_COUNT;
 
 static const char* kPowerProfileNames[POWER_PROFILE_COUNT] = { "Power saver", "Balanced", "Performance" };
 
@@ -31,6 +34,9 @@ static int PanelRows(int item, int* rows)
 {
     switch (item)
     {
+    case STATUS_PROFILE:
+        for (int i = 0; i < POWER_ITEM_COUNT; i++) rows[i] = QR_POWER + i;
+        return POWER_ITEM_COUNT;
     case STATUS_SOUND:   rows[0] = QR_VOLUME; rows[1] = QR_SOUNDS; return 2;
     case STATUS_WIFI:    rows[0] = QR_NETWORK;  return 1;
     case STATUS_BATTERY:
@@ -42,10 +48,10 @@ static int PanelRows(int item, int* rows)
 
 static bool IsLink(int row) { return row == QR_NETWORK || row == QR_BATTERY || row == QR_DATETIME; }
 
-// The texts above the rows (state of the connection, charge, date)
+// The texts above the rows (state of the connection, charge, date); the name of the profile is already under the avatar
 static float HeaderH(int item)
 {
-    return item == STATUS_SOUND ? 0.0f : item == STATUS_CLOCK ? 44.0f : 62.0f;
+    return item == STATUS_SOUND || item == STATUS_PROFILE ? 0.0f : item == STATUS_CLOCK ? 44.0f : 62.0f;
 }
 
 static float RowH(int row) { return row == QR_VOLUME ? 68.0f : 48.0f; }
@@ -53,7 +59,7 @@ static float RowH(int row) { return row == QR_VOLUME ? 68.0f : 48.0f; }
 // index: a row, -1 = the whole window
 static Rectangle PopupRect(int item, int index)
 {
-    int   rows[4];
+    int   rows[kMaxRows];
     int   count = PanelRows(item, rows);
     float w = item == STATUS_BATTERY ? 340.0f : 300.0f;
     float h = 2.0f * kPad + HeaderH(item) + (count - 1) * kRowGap;
@@ -75,6 +81,7 @@ void OpenQuickPanel(App& app, int statusItem)
     app.quickOpen = true;
     app.quickItem = (statusItem >= 0 && statusItem < STATUS_COUNT) ? statusItem : STATUS_SOUND;
     app.quickSel = 0;
+    app.powerConfirm = -1;
     PlayUiSound(SND_SELECT);
 }
 
@@ -88,6 +95,11 @@ static void SettingChanged(App& app)
 // ENTER / click (dir = +1) or LEFT / RIGHT (dir = -1 / +1, "arrow" = true) on a row
 static void ChangeRow(App& app, int row, int dir, bool arrow)
 {
+    if (row >= QR_POWER)
+    {
+        if (!arrow) PressPowerItem(app, row - QR_POWER);
+        return;
+    }
     switch (row)
     {
     case QR_VOLUME:     // 0..10; ENTER wraps around from 10 to 0
@@ -145,8 +157,9 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
 void UpdateQuickPanel(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
-    int  rows[4];
+    int  rows[kMaxRows];
     int  count = PanelRows(app.quickItem, rows);
+    UpdatePowerConfirm(app, f.dt);
     if (app.quickSel >= count) app.quickSel = count - 1;
 
     // Up / down between the rows (held arrows repeat)
@@ -159,6 +172,7 @@ void UpdateQuickPanel(App& app, const Frame& f)
     bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
     bool close = IsKeyPressed(KEY_ESCAPE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
+    if (app.quickItem == STATUS_PROFILE && gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE)) close = true;    // Guide opened it
 
     // Mouse: hover highlights a row, a click presses it; a click next to the window closes it
     if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked())
@@ -181,11 +195,16 @@ void UpdateQuickPanel(App& app, const Frame& f)
             }
         if (!onRow && MouseClicked() && !CheckCollisionPointRec(f.mouse, PopupRect(app.quickItem, -1))) close = true;
     }
-    if (app.quickSel != oldSel) PlayUiSound(SND_MOVE);
+    if (app.quickSel != oldSel)
+    {
+        app.powerConfirm = -1;                  // Moving away cancels the question
+        PlayUiSound(SND_MOVE);
+    }
 
     if (close)
     {
         app.quickOpen = false;
+        app.powerConfirm = -1;
         PlayUiSound(SND_BACK);
         return;
     }
@@ -210,7 +229,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
     const float a = PanelAlpha(app);
     if (a <= 0.002f) return;
     const int item = app.quickItem;
-    int   rows[4];
+    int   rows[kMaxRows];
     int   count = PanelRows(item, rows);
 
     const float drop = roundf((1.0f - a) * -10.0f);             // Comes down a little while it fades in
@@ -259,7 +278,8 @@ void DrawQuickPanel(const App& app, const Frame& f)
         r.y += drop;
         const float focus = ButtonFocus(focusAnim[row], sel, f.dt);
         DrawFocusBox(r, 8.0f, 0.0f, focus, a);
-        const Color ink = Fade(ButtonInk(focus), a);
+        const bool  asking = row >= QR_POWER && row - QR_POWER == app.powerConfirm;     // Restart / shut down: the question in red
+        const Color ink = Fade(asking ? (FOCUS_WHITE ? Color{ 220, 50, 50, 255 } : Color{ 255, 120, 110, 255 }) : ButtonInk(focus), a);
         const float left = r.x + kTextX, right = r.x + r.width - kTextX, mid = r.y + r.height / 2.0f;
         // DrawToggle and DrawSelector keep 30 px from the right end of their row, here it is kTextX
         const Rectangle control = { r.x, r.y, r.width + 30.0f - kTextX, r.height };
@@ -295,6 +315,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_NETWORK:  label = "Network settings"; break;
         case QR_BATTERY:  label = "Battery settings"; break;
         case QR_DATETIME: label = "Date and time settings"; break;
+        default:          label = PowerItemLabel(app, row - QR_POWER); break;
         }
         if (label[0]) UiTextMiddle(label, (int)left, mid, 20, ink);
         if (IsLink(row)) DrawSelector(control, "", 0, -1, sel, a, 200 + row, 20.0f);     // Only the arrow ">"
@@ -304,6 +325,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
     DrawBottomHints(count == 1 ? "[ENTER] Open    [ESC] Close"
         : row == QR_VOLUME     ? "[^][v] Move    [<][>] Volume    [ESC] Close"
         : row == QR_POWER_MODE ? "[^][v] Move    [<][>] Change    [ESC] Close"
+        : row >= QR_POWER      ? "[^][v] Move    [ENTER] Select    [ESC] Close"
         : IsLink(row)          ? "[^][v] Move    [ENTER] Open    [ESC] Close"
                                : "[^][v] Move    [ENTER] On / off    [ESC] Close", a);
 }

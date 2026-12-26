@@ -148,11 +148,16 @@ void UpdateMenuScreen(App& app, const Frame& f)
         UpdatePowerMenu(app, f);
         return;
     }
+    static int  lastStatus = -1, lastTab = 0, lastTabFilter = -1, lastProfile = -1;
+    static bool quickByEsc = false;         // The window of the avatar was opened with ESC / Guide: closing it goes back there
     if (app.quickOpen)
     {
         UpdateQuickPanel(app, f);
+        if (!app.quickOpen && quickByEsc) app.statusFocus = -1;
+        if (app.activeProfile < 0) lastProfile = -1;        // Switch profile: the next login starts at the shown tab
         return;
     }
+    quickByEsc = false;
     app.topFocus = TOP_NONE;        // No top bar icons in this menu (ESC = power, S = settings)
     if (f.visibleCount == 0) app.menuRow = 0;
 
@@ -171,7 +176,6 @@ void UpdateMenuScreen(App& app, const Frame& f)
 
     // UP from the covers goes back to where the top row was left: this top bar item (-1 = the tabs), or this
     // tab, also when it was only focused. Another profile, or a list changed meanwhile (TAB): the shown tab
-    static int lastStatus = -1, lastTab = 0, lastTabFilter = -1, lastProfile = -1;
     if (lastProfile != app.activeProfile) { lastProfile = app.activeProfile; lastStatus = -1; lastTabFilter = -1; }
     if (app.tabFocus < 0 && app.statusFocus < 0 && app.menuRow == 0 && up && lastStatus >= 0 && StatusItemShown(lastStatus))
     {
@@ -255,7 +259,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) || (hover >= 0 && MouseClicked());
             bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
-            if (open && app.statusFocus == STATUS_PROFILE)          // The avatar: switch profile (like P)
+            if (open && app.statusFocus == STATUS_PROFILE && !POWER_IN_PROFILE)     // The avatar: switch profile (like P)
             {
                 app.statusFocus = -1;
                 lastProfile = -1;                   // The next login starts at the shown tab
@@ -390,7 +394,13 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
     else if (IsKeyPressed(KEY_ESCAPE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE)))
     {
-        OpenPowerMenu(app);
+        if (POWER_IN_PROFILE)               // The window of the avatar
+        {
+            app.statusFocus = STATUS_PROFILE;
+            quickByEsc = true;
+            OpenQuickPanel(app, STATUS_PROFILE);
+        }
+        else OpenPowerMenu(app);
     }
 }
 
@@ -643,7 +653,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     if (app.tabFocus >= 0)
         DrawBottomHints("[<][>] Select    [ENTER] Show    [ESC] Back", 1.0f - app.quickAnim);
     else if (app.statusFocus >= 0)
-        DrawBottomHints(app.statusFocus == STATUS_PROFILE ? "[<][>] Select    [ENTER] Switch profile    [ESC] Back"
+        DrawBottomHints(app.statusFocus == STATUS_PROFILE && !POWER_IN_PROFILE ? "[<][>] Select    [ENTER] Switch profile    [ESC] Back"
                                                           : "[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
     else
         DrawBottomHints(app.menuRow == 0
