@@ -107,6 +107,10 @@ void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alph
 float ButtonFocus(float& anim, bool focused, float dt);
 Color ButtonInk(float focus);                      // Text / icon: white, dark on the focused button with FOCUS_WHITE
 void  DrawPopupWindow(Rectangle r, float alpha);   // Small dark window with a thin border around r ("..." menu, top bar icons)
+// Texts: like UiInk / UiInkSmall (icons, switches), or white (settings: Colored texts in menu / in settings)
+void  SetWhiteTexts(bool white, float dt);         // Every frame, changes smoothly
+Color UiTextInk();
+Color UiTextInkSmall();
 Color UiInkDark();                                 // Dark ink on a light part (switch, white circle): a dark shade of the color of the game
 void  DrawButtonShape(Rectangle r, float radius, float focus);
 

@@ -25,8 +25,8 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, added later, sit under the background)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 5, 13, 14, 16, 17, 6, 7, 8, 9, 10, 11, 12, 15 };
+    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 6, 7, 8, 9, 10, 11, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -265,6 +265,14 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         case 17:     // Darker screen behind the windows of the top bar icons: on / off
             app.settings.noPopupDim = !app.settings.noPopupDim;
             break;
+
+        case 18:     // Texts of the settings: color of the background <-> white
+            app.settings.coloredTexts = !app.settings.coloredTexts;
+            break;
+
+        case 19:     // Texts of the main menu and game details: color of the game <-> white
+            app.settings.whiteMenuTexts = !app.settings.whiteMenuTexts;
+            break;
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
@@ -280,7 +288,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
     // Header with a small gear
-    UiText("SETTINGS", 60, 40, 28, Fade(UiInk(), 0.8f));
+    UiText("SETTINGS", 60, 40, 28, Fade(UiTextInk(), 0.8f));
     //DrawGear(Vector2{ 60.0f + UiMeasure("SETTINGS", 28) + 36.0f, 56.0f }, 14.0f, Fade(WHITE, 0.8f));
     //DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
 
@@ -300,8 +308,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
         bool      sel = (i == app.settingsSel);
         const bool dark = sel && FOCUS_WHITE;            // Dark text on a white row
-        Color     mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : UiInk(), vis);
-        Color     dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiInkSmall(), 0.6f * vis);
+        Color     mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : UiTextInk(), vis);
+        Color     dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
 
         char label[64], sub[160], value[128];
         int  toggle = -1;                   // 0 / 1: an on / off switch is drawn instead of the value text
@@ -413,6 +421,16 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Darker screen behind the sound, Wi-Fi, battery and time windows");
             value[0] = 0; toggle = app.settings.noPopupDim ? 0 : 1;
             break;
+        case 18:
+            snprintf(label, sizeof(label), "Colored texts in settings");
+            snprintf(sub, sizeof(sub), "In the color of the background, off = white");
+            value[0] = 0; toggle = app.settings.coloredTexts ? 1 : 0;
+            break;
+        case 19:
+            snprintf(label, sizeof(label), "Colored texts in menu");
+            snprintf(sub, sizeof(sub), "Main menu and game details in the color of the game, off = white");
+            value[0] = 0; toggle = app.settings.whiteMenuTexts ? 0 : 1;
+            break;
         default:
         if (i == SysInfoRow())
         {
@@ -501,7 +519,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (vis <= 0.0f) continue;
 
         int textW = UiMeasure(kSectionNames[s], 17);
-        UiText(kSectionNames[s], (int)hr.x + 6, (int)(hr.y + SECTION_TITLE_Y), 17, Fade(UiInk(), 0.65f * vis));
+        UiText(kSectionNames[s], (int)hr.x + 6, (int)(hr.y + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f * vis));
         //DrawRectangle((int)hr.x + 6 + textW + 16, (int)hr.y + 23, (int)hr.width - textW - 28, 1, Fade(WHITE, 0.2f * vis));
     }
 

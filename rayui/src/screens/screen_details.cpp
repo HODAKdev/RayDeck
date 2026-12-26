@@ -339,13 +339,13 @@ static void DrawOverview(const Game& game, float pulse)
     const float rowY = 202.0f;
     int genreW = UiMeasure(g->genre, 20) + 30;
     DrawRectangleRounded(Rectangle{ (float)textX, rowY - 17.0f, (float)genreW, 34 }, 0.5f, 8, UiFill(0.2f));
-    UiTextMiddle(g->genre, textX + 15, rowY, 20, UiInk());
+    UiTextMiddle(g->genre, textX + 15, rowY, 20, UiTextInk());
     int infoX = textX + genreW + 20;
     char line[256];
     if (g->store >= 0) snprintf(line, sizeof(line), "%s  -  Play time: %s", g->description, FormatPlaytime(g->playSeconds));
     else               snprintf(line, sizeof(line), "Play time: %s", FormatPlaytime(g->playSeconds));
     int lineSize = UiFitSize(line, 19, SCREEN_W - 60 - infoX, 14);
-    UiTextMiddle(line, infoX, rowY, lineSize, Fade(UiInkSmall(), 0.9f));
+    UiTextMiddle(line, infoX, rowY, lineSize, Fade(UiTextInkSmall(), 0.9f));
     if (g->rating > 0) DrawRating(g->rating, infoX + UiMeasure(line, lineSize) + 24.0f, rowY);
 
     SteamInfo info;
@@ -363,7 +363,7 @@ static void DrawOverview(const Game& game, float pulse)
     }
     if (!made.empty())
     {
-        UiTextMiddle(made.c_str(), textX, y, UiFitSize(made.c_str(), 19, (int)kTextW, 13), Fade(UiInkSmall(), 0.9f * gInfoAnim));
+        UiTextMiddle(made.c_str(), textX, y, UiFitSize(made.c_str(), 19, (int)kTextW, 13), Fade(UiTextInkSmall(), 0.9f * gInfoAnim));
         y += 28.0f;
     }
 
@@ -373,7 +373,7 @@ static void DrawOverview(const Game& game, float pulse)
         Color verdict = info.percent >= 70 ? Color{ 102, 192, 244, 255 } : info.percent >= 40 ? Color{ 214, 184, 120, 255 } : Color{ 224, 110, 80, 255 };
         UiTextMiddle(info.label.c_str(), textX, y, 20, Fade(verdict, gInfoAnim));
         std::string rest = std::to_string(info.percent) + "% of " + Thousands(info.count) + " Steam reviews are positive";
-        UiTextMiddle(rest.c_str(), textX + UiMeasure(info.label.c_str(), 20) + 14, y, 19, Fade(UiInkSmall(), 0.9f * gInfoAnim));
+        UiTextMiddle(rest.c_str(), textX + UiMeasure(info.label.c_str(), 20) + 14, y, 19, Fade(UiTextInkSmall(), 0.9f * gInfoAnim));
         y += 32.0f;
     }
 
@@ -386,7 +386,7 @@ static void DrawOverview(const Game& game, float pulse)
             float w = UiMeasure(tag.c_str(), 16) + 24.0f;
             if (x + w > textX + kTextW) break;
             DrawSoftRoundedRect(Rectangle{ x, y - 13.0f, w, 26.0f }, 8.0f, UiFill(0.16f * gInfoAnim));
-            UiTextMiddle(tag.c_str(), (int)x + 12, y, 16, Fade(UiInkSmall(), 0.85f * gInfoAnim));
+            UiTextMiddle(tag.c_str(), (int)x + 12, y, 16, Fade(UiTextInkSmall(), 0.85f * gInfoAnim));
             x += w + 8.0f;
         }
         y += 38.0f;
@@ -399,7 +399,7 @@ static void DrawOverview(const Game& game, float pulse)
         float top = roundf(242.0f + (fmaxf(y, 242.0f) - 242.0f) * gTextMove);     // Makes room for the lines above
         char lines[3][256];
         int  count = UiWrapSentences(summary, 20, (int)kTextW, lines, 3);
-        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, top + i * 26.0f, 20, Fade(UiInkSmall(), 0.9f * gTextAnim));
+        for (int i = 0; i < count; i++) UiTextMiddle(lines[i], textX, top + i * 26.0f, 20, Fade(UiTextInkSmall(), 0.9f * gTextAnim));
     }
 
     // ----- Screenshots ------------------------------------------------------
@@ -411,7 +411,7 @@ static void DrawOverview(const Game& game, float pulse)
     if (nothing)
     {
         const char* note = "No information found on Steam";
-        UiTextMiddle(note, (int)(textX + (kTextW - UiMeasure(note, 18)) / 2.0f), 353.5f, 18, Fade(UiInkSmall(), 0.6f * gNoteAnim));
+        UiTextMiddle(note, (int)(textX + (kTextW - UiMeasure(note, 18)) / 2.0f), 353.5f, 18, Fade(UiTextInkSmall(), 0.6f * gNoteAnim));
     }
     for (int i = gFirst; i < shots && i < gFirst + kShotsShown; i++)
     {
@@ -431,7 +431,7 @@ static void DrawOverview(const Game& game, float pulse)
     {
         char counter[16];
         snprintf(counter, sizeof(counter), "%d / %d", gShot + 1, shots);
-        UiTextMiddle(counter, SCREEN_W - 60 - UiMeasure(counter, 15), kShotY + kShotH + 18.0f, 15, Fade(UiInk(), gRow == ROW_CONTENT ? 0.8f : 0.5f));
+        UiTextMiddle(counter, SCREEN_W - 60 - UiMeasure(counter, 15), kShotY + kShotH + 18.0f, 15, Fade(UiTextInk(), gRow == ROW_CONTENT ? 0.8f : 0.5f));
     }
 }
 
@@ -454,12 +454,12 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     }
 
     // Header
-    UiText("GAME DETAILS", 60, 40, 28, Fade(UiInk(), 0.8f));
+    UiText("GAME DETAILS", 60, 40, 28, Fade(UiTextInk(), 0.8f));
     if (g->store >= 0)
         for (int t = 0; t < PAGE_COUNT; t++)
         {
             Rectangle r = TabRect(t);
-            UiTextMiddle(kPages[t], (int)r.x, kTabsY, 22, t == gPage ? UiInk() : Fade(UiInk(), 0.45f));
+            UiTextMiddle(kPages[t], (int)r.x, kTabsY, 22, t == gPage ? UiTextInk() : Fade(UiTextInk(), 0.45f));
             gTabLine[t] += ((gRow == ROW_TABS && t == gPage ? 1.0f : 0.0f) - gTabLine[t]) * (1.0f - expf(-f.dt * 18.0f));
             if (gTabLine[t] < 0.01f) continue;
             float x = roundf(r.x + UiInkLeft(kPages[t], 22));
@@ -497,7 +497,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     // ----- Info (right side) ------------------------------------------------
     const int textX = kTextX;
     int titleSize = UiFitSize(g->title, 56, (int)kTextW, 20);     // Long titles get smaller
-    UiTextMiddle(UiCutText(g->title, titleSize, (int)kTextW).c_str(), textX, 150.0f, titleSize, UiInk());
+    UiTextMiddle(UiCutText(g->title, titleSize, (int)kTextW).c_str(), textX, 150.0f, titleSize, UiTextInk());
 
     if (gPage == PAGE_OVERVIEW) DrawOverview(*g, pulse);
     else DrawDetailsPage(gPage, gRow == ROW_CONTENT);
@@ -530,7 +530,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         else             DrawBackArrow(Rectangle{ mid.x - 10.0f, mid.y - 10.0f, 20.0f, 20.0f }, ink);
 
         if (focus > 0.0f && b > 0)                                  // Only an icon: its name under it
-            UiTextMiddle(labels[b], (int)roundf(mid.x - UiMeasure(labels[b], 15) / 2.0f), br.y + br.height + 20.0f, 15, Fade(UiInk(), 0.8f * focus));
+            UiTextMiddle(labels[b], (int)roundf(mid.x - UiMeasure(labels[b], 15) / 2.0f), br.y + br.height + 20.0f, 15, Fade(UiTextInk(), 0.8f * focus));
     }
 
     // ----- Menu of the "..." button -------------------------------------------
@@ -580,7 +580,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         const float gap = 40.0f;                                    // The same from the top and from the right
         const Rectangle box = { SCREEN_W - gap - cw - 24.0f, gap, cw + 24.0f, 34.0f };
         DrawSoftRoundedRect(box, 8.0f, Fade(BLACK, 0.55f * gViewAnim));
-        UiTextMiddle(counter, (int)box.x + 12, box.y + box.height / 2.0f, 20, Fade(UiInk(), gViewAnim));
+        UiTextMiddle(counter, (int)box.x + 12, box.y + box.height / 2.0f, 20, Fade(UiTextInk(), gViewAnim));
         DrawBottomHints("[<][>] Next picture    [ESC] Close", gViewAnim);
     }
 

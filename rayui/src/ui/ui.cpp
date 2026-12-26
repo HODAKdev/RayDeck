@@ -1166,7 +1166,7 @@ void DrawCoverPlaceholder(Rectangle r, float radius, const char* title, int font
     int   count = UiWrapSentences(title, fontSize, (int)r.width - 24, lines, 3);
     float lineH = fontSize * 1.3f, y = r.y + r.height / 2.0f - (count - 1) * lineH / 2.0f;
     for (int i = 0; i < count; i++)
-        UiTextMiddle(lines[i], (int)roundf(r.x + (r.width - UiMeasure(lines[i], fontSize)) / 2.0f), y + i * lineH, fontSize, Fade(UiInkSmall(), 0.8f * alpha));
+        UiTextMiddle(lines[i], (int)roundf(r.x + (r.width - UiMeasure(lines[i], fontSize)) / 2.0f), y + i * lineH, fontSize, Fade(UiTextInkSmall(), 0.8f * alpha));
 }
 
 float ButtonFocus(float& anim, bool focused, float dt)
@@ -1191,8 +1191,13 @@ void DrawPopupWindow(Rectangle r, float alpha)
     DrawSoftRoundedRect(r, 14.0f, Fade(panel, alpha));
 }
 
+static float gWhiteTexts = 0.0f;                    // 0 = colored .. 1 = white
+void  SetWhiteTexts(bool white, float dt) { gWhiteTexts += ((white ? 1.0f : 0.0f) - gWhiteTexts) * (1.0f - expf(-10.0f * dt)); }
+Color UiTextInk() { return MixColor(UiInk(), WHITE, gWhiteTexts); }
+Color UiTextInkSmall() { return MixColor(UiInkSmall(), WHITE, gWhiteTexts); }
+
 Color UiInkDark() { return UiPanel(Color{ 20, 20, 40, 255 }); }
-Color ButtonInk(float focus) { return MixColor(UiInk(), UiInkDark(), FOCUS_WHITE ? focus : 0.0f); }
+Color ButtonInk(float focus) { return MixColor(UiTextInk(), UiInkDark(), FOCUS_WHITE ? focus : 0.0f); }
 
 void DrawButtonShape(Rectangle r, float radius, float focus) { DrawFocusBox(r, radius, 0.16f, focus, 1.0f); }
 
@@ -1285,7 +1290,7 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     static Texture2D chevron = SoftChevron();
     static Texture2D dot = SoftCapsule(64.0f, 64.0f, 0.0f);
     const Color ink = UiInkDark();
-    Color main = selected && FOCUS_WHITE ? ink : UiInk();
+    Color main = selected && FOCUS_WHITE ? ink : UiTextInk();
     main.a = (unsigned char)(255 * alpha);
 
     const float arrowW = 10.0f, arrowH = 15.0f, gap = 7.0f;   // 9 px between the arrow and the text

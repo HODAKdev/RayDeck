@@ -158,6 +158,10 @@ void AppUpdateBackground(App& app, const Frame& f)
     {
         static Vector3 tint = { 255.0f, 255.0f, 255.0f };
         Color to = WHITE;
+        const bool inSettings = app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES;
+        const bool inMenu = app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS;
+        if (inSettings)  SetWhiteTexts(!app.settings.coloredTexts, f.dt);
+        else if (inMenu) SetWhiteTexts(app.settings.whiteMenuTexts, f.dt);      // The other screens are white anyway
         if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size())
         {
             const Game& g = app.games[gi];
@@ -165,8 +169,7 @@ void AppUpdateBackground(App& app, const Frame& f)
             if (g.hasAccent)  to = g.accentFocus;
             else if (loading) to = FocusRingTint();         // Known in a moment: no white flash in between
         }
-        else if (SETTINGS_COLOR && (app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES))
-            to = BrightColor(top);
+        else if (SETTINGS_COLOR && inSettings) to = BrightColor(top);
         float k = 1.0f - expf(-10.0f * f.dt);
         tint.x += (to.r - tint.x) * k;
         tint.y += (to.g - tint.y) * k;

@@ -245,8 +245,8 @@ void DrawQuickPanel(const App& app, const Frame& f)
         snprintf(title, sizeof(title), "%s", FormatDate(&tmInfo));
     }
     const int textX = (int)(all.x + kPad + kTextX);
-    if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiInk(), a));
-    if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 44.0f, 16, Fade(UiInkSmall(), 0.7f * a));
+    if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiTextInk(), a));
+    if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 44.0f, 16, Fade(UiTextInkSmall(), 0.7f * a));
 
     // ----- Rows -----
     static float focusAnim[QR_COUNT] = { 0 };

@@ -399,10 +399,10 @@ static void DrawInfoCard(Rectangle r, const char* label, const char* value, cons
 {
     DrawRectangleRounded(r, 0.16f, 8, Fade(BLACK, 0.45f));
     DrawRectangleRoundedLinesEx(r, 0.16f, 8, 1.0f, Fade(WHITE, 0.14f));
-    UiText(label, (int)r.x + 16, (int)r.y + 12, 15, Fade(UiInk(), 0.65f));
+    UiText(label, (int)r.x + 16, (int)r.y + 12, 15, Fade(UiTextInk(), 0.65f));
     int valueSize = UiFitSize(value, 26, (int)r.width - 32, 16);
-    UiText(value, (int)r.x + 16, (int)r.y + 32, valueSize, UiInk());
-    UiText(sub, (int)r.x + 16, (int)r.y + 62, 14, Fade(UiInk(), 0.55f));
+    UiText(value, (int)r.x + 16, (int)r.y + 32, valueSize, UiTextInk());
+    UiText(sub, (int)r.x + 16, (int)r.y + 62, 14, Fade(UiTextInk(), 0.55f));
 }
 
 void DrawMenuScreen(const App& app, const Frame& f)
@@ -440,13 +440,13 @@ void DrawMenuScreen(const App& app, const Frame& f)
         Rectangle tr = GetMenuTabRect(t);
         bool      active = (t == app.filter);
         bool      focused = (t == app.tabFocus);              // UP from the covers: the top bar focus look
-        Color     col = active ? UiInk() : Fade(UiInk(), 0.45f);
+        Color     col = active ? UiTextInk() : Fade(UiTextInk(), 0.45f);
         if (focused && TAB_FOCUS_STYLE == 0)
         {
             DrawTopBarFocusBox(TabFocusRect(t));
             col = ButtonInk(1.0f);
         }
-        else if (focused) col = UiInk();                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)
+        else if (focused) col = UiTextInk();                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)
         if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
         else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
 #if TAB_UNDERLINE
@@ -459,7 +459,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     {
         Rectangle last = GetMenuTabRect(FILTER_COUNT - 1);
         UiTextMiddle("Syncing library...", (int)(last.x + last.width + 36), TOPBAR_CY, 14,
-            Fade(UiInk(), 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
+            Fade(UiTextInk(), 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
     }
 
     // ----- Empty state ----------------------------------------------------
@@ -564,7 +564,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         const Game* g = &app.games[f.visible[app.selected]];
         float x = kRowX + kTileW * (1.0f + kTileZoom) + kTileGap;
         int   size = UiFitSize(g->title, 24, (int)(SCREEN_W - 60 - x), 16);
-        UiTextMiddle(UiCutText(g->title, size, (int)(SCREEN_W - 60 - x)).c_str(), (int)x, kRowY + kTileH + 22.0f, size, Fade(UiInk(), rowFocused ? 1.0f : 0.7f));
+        UiTextMiddle(UiCutText(g->title, size, (int)(SCREEN_W - 60 - x)).c_str(), (int)x, kRowY + kTileH + 22.0f, size, Fade(UiTextInk(), rowFocused ? 1.0f : 0.7f));
     }
 
     // ----- Selected game: title, info, buttons, cards -------------------------
@@ -585,9 +585,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
         char lines[kMaxLines][256];
         int  count = UiWrapSentences(info, 19, maxW, lines, kMaxLines);
         float lift = (count > 1 ? count - 1 : 0) * lineH;  // The last line stays where the one line was
-        UiTextMiddle(UiCutText(g->title, titleSize, SCREEN_W - 60 - (int)kRowX).c_str(), (int)kRowX, kTitleY - lift, titleSize, UiInk());
+        UiTextMiddle(UiCutText(g->title, titleSize, SCREEN_W - 60 - (int)kRowX).c_str(), (int)kRowX, kTitleY - lift, titleSize, UiTextInk());
         for (int i = 0; i < count; i++)
-            UiTextMiddle(lines[i], (int)kRowX, kInfoY - lift + i * lineH, 19, Fade(UiInkSmall(), 0.8f));
+            UiTextMiddle(lines[i], (int)kRowX, kInfoY - lift + i * lineH, 19, Fade(UiTextInkSmall(), 0.8f));
 
         // Buttons: Play and "..." (details)
         bool playable = !(g->store >= 0 && !g->installed);

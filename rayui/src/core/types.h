@@ -121,6 +121,8 @@ typedef struct {
     bool         hideHints;     // true = no button hints and no dark strip behind them at the bottom of the screens
     bool         focusPulse;    // Ring around the focused thing: true = the whole ring pulses, false = a light passes over it
     bool         noPopupDim;    // true = the screen does not get darker behind the windows of the top bar icons
+    bool         coloredTexts;  // Texts in the settings: true = in the color of the background, false = white
+    bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
 } Settings;
 
 // Which screen is currently shown
