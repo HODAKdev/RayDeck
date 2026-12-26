@@ -195,25 +195,6 @@ void UpdateQuickPanel(App& app, const Frame& f)
     else if (right)  ChangeRow(app, row, +1, true);
 }
 
-// Slider of the volume: moves smoothly, dim while the sounds are off
-static void DrawVolumeSlider(const App& app, float dt, float left, float right, float y, float a)
-{
-    static float shown = -1.0f;
-    float target = app.settings.volume / 10.0f;
-    if (shown < 0.0f) shown = target;
-    shown += (target - shown) * (1.0f - expf(-dt * 18.0f));
-
-    const float trackH = 6.0f, knobR = 8.0f, on = app.settings.muted ? 0.4f : 1.0f;
-    const float knobX = left + knobR + (right - left - 2.0f * knobR) * shown;       // The knob stays inside the track
-    DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, right - left, trackH }, trackH / 2.0f, UiFill(0.25f * a));
-    // One solid color: a see-through bar would show under the knob
-    const Color full = UiInk(), back = UiPanel(Color{ 26, 26, 32, 255 });
-    const Color bar = Fade(Color{ (unsigned char)(back.r + (full.r - back.r) * on), (unsigned char)(back.g + (full.g - back.g) * on),
-                                  (unsigned char)(back.b + (full.b - back.b) * on), 255 }, a);
-    DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, knobX - left, trackH }, trackH / 2.0f, bar);
-    DrawSmoothDot(Vector2{ knobX, y }, knobR, bar);
-}
-
 static float PanelAlpha(const App& app) { return app.quickAnim * app.quickAnim * (3.0f - 2.0f * app.quickAnim); }     // Soft start and stop
 
 void DrawQuickPanelDim(const App& app)
@@ -238,6 +219,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
 
     // ----- State above the rows -----
     char title[48] = "";
+    char state[64] = "";
     const char* sub = "";
     if (item == STATUS_WIFI)
     {
@@ -250,7 +232,12 @@ void DrawQuickPanel(const App& app, const Frame& f)
         int percent = 0; bool charging = false;
         TopBarBattery(f.time, percent, charging);
         snprintf(title, sizeof(title), "%d%%", percent);
-        sub = charging ? "Charging" : percent <= 20 ? "Low, plug in the charger" : "On battery";
+        bool filling = false;
+        int  minutes = TopBarBatteryMinutes(f.time, filling);
+        if (minutes > 0) snprintf(state, sizeof(state), filling ? "Charging, full in about %s" : percent <= 20 ? "Low, about %s left" : "On battery, about %s left",
+            FormatPlaytime(minutes * 60.0f));
+        else snprintf(state, sizeof(state), "%s", charging ? (percent >= 100 ? "Fully charged" : filling ? "Charging" : "Plugged in") : percent <= 20 ? "Low, plug in the charger" : "On battery");
+        sub = state;
     }
     else if (item == STATUS_CLOCK)
     {
@@ -285,7 +272,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "%d%%", app.settings.volume * 10);
             UiTextMiddle("Volume", (int)left, r.y + 22.0f, 20, ink);
             UiTextMiddle(value, (int)(right - UiMeasure(value, 20)), r.y + 22.0f, 20, Fade(ButtonInk(focus), (app.settings.muted ? 0.4f : 1.0f) * a));
-            DrawVolumeSlider(app, f.dt, left, right, r.y + 48.0f, a);
+            DrawSlider(left, right, r.y + 48.0f, app.settings.volume / 10.0f, app.settings.muted, a, row);
             break;
         }
         case QR_SOUNDS:

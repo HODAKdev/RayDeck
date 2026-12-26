@@ -37,6 +37,10 @@ bool UnprotectString(const std::string& hexIn, std::string& plain);
 // "percent" is 0..100, "charging" is true while the charger is plugged in.
 bool GetBatteryStatus(int& percent, bool& charging);
 
+// Energy in the battery now and when full (mWh) and the power flowing in (+) or out (-) in mW, 0 = none.
+// Returns false when the battery does not report them.
+bool GetBatteryPower(float& energy, float& full, float& power);
+
 // Battery and power settings that Linux has (power-profiles-daemon, the charge threshold of the battery).
 // Windows does nothing with them yet: PowerSettingsSupported() is false there and the values are only
 // kept while the launcher runs, so the battery panel can already show and change them.

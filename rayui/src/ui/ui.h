@@ -60,6 +60,10 @@ Color PaletteColor(int i);
 // when on, the knob slides over. "selected" = the row is the white highlighted one (colors swap).
 // "id" keeps the slide animation of each switch apart (any number that is unique on the screen).
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id);
+
+// Slider from "left" to "right" around the line "y": the filled part and the knob move smoothly to "value" (0..1).
+// "dim" = it has no effect now (sounds off). "id": as in DrawToggle
+void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id);
 const float TOGGLE_W = 52.0f, TOGGLE_H = 28.0f;
 
 // Value with several choices at the right end of a settings row: the value with small arrows on both

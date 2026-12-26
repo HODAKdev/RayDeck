@@ -42,6 +42,14 @@ static float MaxScroll(int count) { return fmaxf(SettingsContentHeight(count) + 
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
 static float Visibility(Rectangle r, float scroll, int count) { return ScrollFade(r.y, r.y + r.height, scroll, MaxScroll(count)); }
 
+// Slider of the volume row: x = left end, width = length (the value has its place right of it, as wide as "100%")
+static Rectangle VolumeSlider(Rectangle row)
+{
+    const float w = 220.0f, gap = 18.0f;
+    float right = row.x + row.width - 30.0f - UiMeasure("100%", 24) - gap;
+    return Rectangle{ right - w, row.y, w, row.height };
+}
+
 // ENTER on a store row: connect, or (pressed twice) disconnect
 static void PressStoreRow(App& app, int s)
 {
@@ -84,6 +92,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) ||
             IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)))) dir = 1;
+
+    // The volume is a slider: only the arrows move it (held ones keep moving)
+    const bool left = NavLeft(), right = NavRight();
+    if (app.settingsSel < SETTINGS_BASE_COUNT && OptionOf(app.settingsSel) == 10) dir = left ? -1 : right ? 1 : 0;
 
     // Mouse: hover highlights an option, click changes it (only fully visible rows)
     for (int i = 0; i < count; i++)
@@ -217,11 +229,18 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.muted = !app.settings.muted;
             break;
 
-        case 10:     // Volume 0..10 (ENTER wraps around from 10 to 0)
+        case 10:     // Volume 0..10: arrows, or a click on the slider
         {
             int v = app.settings.volume + dir;
-            if (dir > 0 && v > 10) v = IsKeyPressed(KEY_RIGHT) ? 10 : 0;
+            if (MouseClicked())
+            {
+                Rectangle s = VolumeSlider(GetSettingsRowRect(app.settingsSel, app.settingsScroll));
+                if (f.mouse.x < s.x) return;
+                v = (int)roundf((f.mouse.x - s.x - 8.0f) / (s.width - 16.0f) * 10.0f);
+            }
+            if (v > 10) v = 10;
             if (v < 0) v = 0;
+            if (v == app.settings.volume) return;
             app.settings.volume = (unsigned char)v;
             break;
         }
@@ -296,6 +315,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         char label[64], sub[160], value[128];
         int  toggle = -1;                   // 0 / 1: an on / off switch is drawn instead of the value text
         int  choice = -1, choices = 0;      // Several choices: arrows + dots (DrawSelector)
+        bool slider = false;                // A slider left of the value
         switch (i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1)
         {
         case 0:
@@ -359,7 +379,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
             snprintf(value, sizeof(value), "%d%%", app.settings.volume * 10);
-            choice = app.settings.volume; choices = 11;
+            slider = true;
             break;
         case 11:
         {
@@ -472,6 +492,11 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         else
             UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
         if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i);
+        if (slider)
+        {
+            Rectangle s = VolumeSlider(rr);
+            DrawSlider(s.x, s.x + s.width, rr.y + rr.height / 2.0f, app.settings.volume / 10.0f, app.settings.muted, vis, i);
+        }
     }
 
     // Section titles (Top bar, Appearance, Sound, Display, Controls, Accounts, Profile, About) with a thin line after the text

@@ -253,6 +253,18 @@ bool GetBatteryStatus(int& percent, bool& charging)
     return true;
 }
 
+bool GetBatteryPower(float& energy, float& full, float& power)
+{
+    SYSTEM_BATTERY_STATE b = { 0 };
+    if (CallNtPowerInformation(SystemBatteryState, NULL, 0, &b, sizeof(b)) != 0 || !b.BatteryPresent) return false;
+    if (b.MaxCapacity == 0 || b.MaxCapacity == 0xFFFFFFFF || b.RemainingCapacity == 0xFFFFFFFF || b.Rate == 0x80000000) return false;   // Unknown
+
+    energy = (float)b.RemainingCapacity;
+    full = (float)b.MaxCapacity;
+    power = (float)(LONG)b.Rate;
+    return true;
+}
+
 // ------------------------------------------------------------------------------------
 // Network (top bar): an adapter that is up and has a default gateway counts as connected.
 // Wi-Fi wins over a cable.

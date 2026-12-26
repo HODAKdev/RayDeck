@@ -21,6 +21,8 @@ Rectangle StatusItemRect(int item);             // Its highlight (circle / box) 
 
 // The same state the top bar shows (read every few seconds): false = no battery
 bool     TopBarBattery(double time, int& percent, bool& charging);
+// Minutes until the battery is empty, or full with the charger ("filling"). -1 = not known (yet)
+int      TopBarBatteryMinutes(double time, bool& filling);
 NetState TopBarNetwork(double time);
 
 // White rounded box + pulsing ring, the focus look of the top bar items (the main menu tabs use it too)

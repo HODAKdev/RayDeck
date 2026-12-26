@@ -19,17 +19,53 @@ namespace {
 // System state (battery, network), read now and then: it changes slowly
 // ------------------------------------------------------------------------------------
 
-struct BatteryInfo { bool present; int percent; bool charging; };
+struct BatteryInfo { bool present; int percent; bool charging; int minutes; bool filling; };
+
+// Time left from the power that flows out of (into) the battery. The power jumps with what the PC does,
+// so it is averaged over about a minute; it starts again when the charger is plugged in or out.
+// The charging power climbs for a while after plugging in: no time until it settles, only "filling"
+void UpdateBatteryTime(BatteryInfo& info, double time)
+{
+    static float  average = 0.0f;
+    static double last = 0.0, started = 0.0;
+    static bool   first = true;                 // Start of the launcher: the charger was plugged in before
+    const double  settle = 30.0;
+    const bool    launch = first;
+    first = false;
+    float energy = 0.0f, full = 0.0f, power = 0.0f;
+    info.minutes = -1;
+    info.filling = false;
+    if (!info.present || !GetBatteryPower(energy, full, power) || power == 0.0f || (power > 0.0f) != info.charging)
+    {
+        average = 0.0f;                         // Full, or the charger was plugged in / out just now
+        return;
+    }
+    if (average == 0.0f || (average > 0.0f) != (power > 0.0f))
+    {
+        average = power;
+        started = launch ? time - settle : time;
+    }
+    else if (power > 0.0f && time - started < settle) average = power;      // Not averaged while it climbs
+    else average += (power - average) * (1.0f - expf(-(float)(time - last) / 60.0f));
+    last = time;
+
+    info.filling = average > 0.0f;
+    if (info.filling && time - started < settle) return;
+    float minutes = (info.filling ? full - energy : energy) / fabsf(average) * 60.0f;
+    if (minutes < 0.0f || minutes > 24.0f * 60.0f) return;      // Nonsense (almost no power)
+    info.minutes = minutes < 1.0f ? 1 : minutes < 60.0f ? (int)(minutes + 0.5f) : (int)(minutes / 5.0f + 0.5f) * 5;    // From an hour up in steps of 5
+}
 
 // Reads the battery state at most once per 5 seconds
 BatteryInfo GetBattery(double time)
 {
-    static BatteryInfo info = { false, 0, false };
+    static BatteryInfo info = { false, 0, false, -1, false };
     static double      lastRead = -100.0;
     if (time - lastRead >= 5.0 || time < lastRead)
     {
         lastRead = time;
         info.present = GetBatteryStatus(info.percent, info.charging);
+        UpdateBatteryTime(info, time);
     }
     return info;
 }
@@ -483,6 +519,13 @@ bool TopBarBattery(double time, int& percent, bool& charging)
     percent = b.percent;
     charging = b.charging;
     return b.present;
+}
+
+int TopBarBatteryMinutes(double time, bool& filling)
+{
+    BatteryInfo b = GetBattery(time);
+    filling = b.filling;
+    return b.minutes;
 }
 
 NetState TopBarNetwork(double time)

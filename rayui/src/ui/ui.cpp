@@ -1196,6 +1196,23 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
     DrawSoft(knob, Rectangle{ cx - r, cy - r, 2.0f * r, 2.0f * r }, kc);
 }
 
+void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id)
+{
+    static float anim[256];
+    static bool  started[256];
+    int slot = ((id % 256) + 256) % 256;
+    if (!started[slot]) { anim[slot] = value; started[slot] = true; }
+    anim[slot] += (value - anim[slot]) * (1.0f - expf(-GetFrameTime() * 18.0f));
+
+    const float trackH = 6.0f, knobR = 8.0f;
+    const float knobX = left + knobR + (right - left - 2.0f * knobR) * anim[slot];      // The knob stays inside the track
+    DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, right - left, trackH }, trackH / 2.0f, UiFill(0.25f * alpha));
+    // One solid color: a see-through bar would show under the knob
+    const Color bar = Fade(MixColor(UiPanel(Color{ 26, 26, 32, 255 }), UiInk(), dim ? 0.4f : 1.0f), alpha);
+    DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, knobX - left, trackH }, trackH / 2.0f, bar);
+    DrawSmoothDot(Vector2{ knobX, y }, knobR, bar);
+}
+
 // Arrow ">" (UI px box 10 x 15, line 2.5 thick, round ends), soft edges like the switch
 static Texture2D SoftChevron()
 {
