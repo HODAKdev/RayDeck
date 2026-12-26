@@ -24,7 +24,7 @@ bool     TopBarBattery(double time, int& percent, bool& charging);
 int      BatteryLevel(int percent);             // Bar of the battery icons: 0-10 / -35 / -60 / -85 / more % = 0 .. 4
 // Minutes until the battery is empty, or full with the charger ("filling"). -1 = not known (yet)
 int      TopBarBatteryMinutes(double time, bool& filling);
-NetState TopBarNetwork(double time);
+NetState TopBarNetwork(double time, std::string* name = nullptr);     // name: of the Wi-Fi network, empty = not known
 
 // White rounded box + pulsing ring, the focus look of the top bar items (the main menu tabs use it too)
 void DrawTopBarFocusBox(Rectangle hr);

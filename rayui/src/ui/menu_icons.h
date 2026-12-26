@@ -4,7 +4,8 @@
 #include <math.h>
 
 // The first ones in the order of the items of the power menu
-enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIRED, MI_GEAR,
+enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIFI_1, MI_WIFI_2,      // All waves, only one, two
+    MI_WIRED, MI_GEAR,
     MI_BATTERY, MI_BATTERY_0, MI_BATTERY_4 = MI_BATTERY_0 + 4,     // Empty; with the bar of the charge, 0 .. 4 (BatteryLevel)
     MI_GAUGE, MI_LEAF, MI_BOLT,
     // Settings
@@ -72,10 +73,11 @@ inline float MenuIconDistance(int icon, float x, float y)
         return fminf(fminf(IconArc(x, y, -6.0f, 6.5f, 3.0f, 0.0f, 180.0f), IconArc(x, y, 6.0f, 4.5f, 3.0f, 0.0f, 180.0f)),
             fminf(IconSegment(x, y, -3.0f, -7.0f, 9.0f, -9.0f),
                 fminf(IconSegment(x, y, -3.0f, 6.5f, -3.0f, -7.0f), IconSegment(x, y, 9.0f, 4.5f, 9.0f, -9.0f))));
-    case MI_WIFI:       // Dot and three waves above it
+    case MI_WIFI: case MI_WIFI_1: case MI_WIFI_2:       // Dot and three waves above it (fewer: weak signal)
     {
         float d = IconDot(x, y, 0.0f, 7.0f, 1.5f);
-        for (int i = 1; i <= 3; i++) d = fminf(d, IconArc(x, y, 0.0f, 7.0f, i * 4.8f, 270.0f, 45.0f));
+        const int waves = icon == MI_WIFI ? 3 : icon == MI_WIFI_2 ? 2 : 1;
+        for (int i = 1; i <= waves; i++) d = fminf(d, IconArc(x, y, 0.0f, 7.0f, i * 4.8f, 270.0f, 45.0f));
         return d;
     }
     case MI_WIRED:      // Cable network: one box connected to two

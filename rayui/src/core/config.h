@@ -82,6 +82,7 @@
 #define POPUP_ALIGN_RIGHT       1       // Windows of the top bar icons: 1 = all end level with the clock, 0 = centered under their icon (when they fit)
 #define POPUP_RADIUS            14.0f   // Their round corners (without the line); the rows inside follow them
 #define POPUP_LINE              1       // 1 = thin line between the state (charge, connection, date) and the rows below it, 0 = none
+#define WIFI_SIMULATED          1       // Wi-Fi window: 1 = also on / off, disconnect and other networks. They only pretend: the names are made up and Windows stays connected (platform_win.cpp)
 #define POPUP_BORDER            2.0f    // Thickness of the line around the small windows (top bar icons, "..." menu)
 #define HERO_PLAY_ICON          0       // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
 #define BUTTON_PILL             1       // Play / Install button (main menu, game details): 1 = fully round ends, 0 = small round corners

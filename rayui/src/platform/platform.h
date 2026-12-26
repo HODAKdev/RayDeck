@@ -56,7 +56,18 @@ bool SetChargeLimit(int percent);
 // Network connection of the computer (top bar)
 enum NetState { NET_NONE, NET_WIFI, NET_WIRED };
 NetState GetNetworkStatus();
-int      GetWifiSignal();            // Signal of the connected Wi-Fi, 0-100 %; -1 = unknown / none
+int      GetWifiSignal(std::string* name = nullptr);     // Signal of the connected Wi-Fi, 0-100 %; -1 = unknown / none. name: of the network (SSID), stays empty when Windows does not tell it
+
+// Wi-Fi control for the Wi-Fi window (WIFI_SIMULATED). Like the power settings above only pretended on
+// Windows, while the launcher runs. Call them on the main thread.
+struct WifiNetwork { std::string name; int signal; bool locked; };
+bool GetWifiOn();
+void SetWifiOn(bool on);
+std::vector<WifiNetwork> GetWifiNetworks(const std::string& current);       // In range, without the current one
+void ConnectWifi(const std::string& name);
+void DisconnectWifi();
+bool WifiConnecting();                                  // Just chosen, not connected yet
+void ApplyWifiState(NetState& state, int& signal, std::string& name);       // What Windows says -> with the pretended changes
 
 // Power actions of the computer. Return false when Windows refused (e.g. no permission).
 bool SystemShutdown();      // Turns the computer off

@@ -293,7 +293,7 @@ NetState GetNetworkStatus()
     return wired ? NET_WIRED : NET_NONE;
 }
 
-int GetWifiSignal()
+int GetWifiSignal(std::string* name)
 {
     HANDLE client = NULL;
     DWORD  version = 0;
@@ -312,6 +312,13 @@ int GetWifiSignal()
                                    NULL, &size, (PVOID*)&conn, NULL) == ERROR_SUCCESS && conn != NULL)
             {
                 signal = (int)conn->wlanAssociationAttributes.wlanSignalQuality;
+                // Up to 32 bytes without an end, normally UTF-8: anything else is left out
+                const DOT11_SSID& ssid = conn->wlanAssociationAttributes.dot11Ssid;
+                const char* text = (const char*)ssid.ucSSID;
+                const int   len = ssid.uSSIDLength <= DOT11_SSID_MAX_LENGTH ? (int)ssid.uSSIDLength : 0;
+                bool ok = len > 0 && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, len, NULL, 0) > 0;
+                for (int c = 0; c < len; c++) if (ssid.ucSSID[c] < 32) ok = false;
+                if (name && ok) name->assign(text, len);
                 WlanFreeMemory(conn);
             }
         }
@@ -577,3 +584,49 @@ bool GetBatterySaver()                 { return gBatterySaver; }
 bool SetBatterySaver(bool on)          { gBatterySaver = on; return false; }
 int  GetChargeLimit()                  { return gChargeLimit; }
 bool SetChargeLimit(int percent)       { gChargeLimit = percent; return false; }
+
+// ----- Wi-Fi control, pretended -----
+static bool        gWifiOn = true;
+static bool        gWifiChosen = false;     // false = what Windows says, true = gWifiChoice (empty = disconnected)
+static std::string gWifiChoice;
+static WifiNetwork gWifiReal = { "", -1, true };      // The one Windows is connected to
+static ULONGLONG   gWifiConnectUntil = 0;
+static const WifiNetwork kWifiMadeUp[] = { { "Home 5G", 82, true }, { "Living room", 54, true }, { "Guest", 28, false } };
+
+bool GetWifiOn()       { return gWifiOn; }
+void SetWifiOn(bool on) { gWifiOn = on; }
+void DisconnectWifi()  { gWifiChosen = true; gWifiChoice.clear(); }
+bool WifiConnecting()  { return GetTickCount64() < gWifiConnectUntil; }
+
+void ConnectWifi(const std::string& name)
+{
+    gWifiChosen = name != gWifiReal.name;           // Back to the real one: Windows tells its state again
+    gWifiChoice = name;
+    gWifiConnectUntil = GetTickCount64() + 1500;
+}
+
+std::vector<WifiNetwork> GetWifiNetworks(const std::string& current)
+{
+    std::vector<WifiNetwork> list;
+    if (!gWifiOn) return list;
+    if (!gWifiReal.name.empty() && gWifiReal.name != current) list.push_back(gWifiReal);
+    for (const WifiNetwork& n : kWifiMadeUp) if (n.name != current && n.name != gWifiReal.name) list.push_back(n);
+    return list;
+}
+
+void ApplyWifiState(NetState& state, int& signal, std::string& name)
+{
+    if (state == NET_WIRED) return;
+    if (state == NET_WIFI)
+    {
+        if (name.empty()) name = "Wi-Fi";           // Windows does not tell it
+        gWifiReal.name = name;
+        gWifiReal.signal = signal;
+    }
+    if (gWifiOn && !gWifiChosen) return;
+    state = NET_NONE; signal = -1; name.clear();
+    if (!gWifiOn || gWifiChoice.empty()) return;
+    state = NET_WIFI; name = gWifiChoice;
+    for (const WifiNetwork& n : kWifiMadeUp) if (n.name == name) signal = n.signal;
+}
+// ----- end -----

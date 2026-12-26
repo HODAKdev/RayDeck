@@ -71,7 +71,7 @@ BatteryInfo GetBattery(double time)
 }
 
 // Network state and Wi-Fi signal, read on a worker thread every 5 seconds (the Windows calls can take a moment)
-struct NetInfo { NetState state = NET_NONE; int signal = -1; };
+struct NetInfo { NetState state = NET_NONE; int signal = -1; std::string name; };
 
 NetInfo GetNet(double time)
 {
@@ -86,11 +86,13 @@ NetInfo GetNet(double time)
         pending = std::async(std::launch::async, []() {
             NetInfo n;
             n.state = GetNetworkStatus();
-            if (n.state == NET_WIFI) n.signal = GetWifiSignal();
+            if (n.state == NET_WIFI) n.signal = GetWifiSignal(&n.name);
             return n;
         });
     }
-    return info;
+    NetInfo now = info;
+    if (WIFI_SIMULATED) ApplyWifiState(now.state, now.signal, now.name);
+    return now;
 }
 
 // ------------------------------------------------------------------------------------
@@ -529,9 +531,11 @@ int TopBarBatteryMinutes(double time, bool& filling)
     return b.minutes;
 }
 
-NetState TopBarNetwork(double time)
+NetState TopBarNetwork(double time, std::string* name)
 {
-    return GetNet(time).state;
+    NetInfo n = GetNet(time);
+    if (name) *name = n.name;
+    return n.state;
 }
 
 // The focus look of the top bar (TOPBAR_SELECT_STYLE 2, like the clock): a white box with
