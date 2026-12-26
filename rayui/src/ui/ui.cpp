@@ -874,23 +874,28 @@ void DrawScrollBar(float x, float top, float bottom, float view, float content, 
     DrawRectangleRounded(Rectangle{ x, top + (trackH - barH) * t, 4.0f, barH }, 1.0f, 4, Fade(UiInk(), 0.5f));
 }
 
-static float FadeAtBottom(float bottom, float scroll, float maxScroll)
+float ListRowFade(float top, float bottom)
 {
-    return (SETTINGS_LIST_BOTTOM + fmaxf(SCROLL_FADE - 2.0f * (maxScroll - scroll), 0.0f) - bottom) / SCROLL_FADE;
+    // Fully visible from the place of the first row under its title down to the end of the list
+    float up = (top - (SETTINGS_LIST_TOP + SECTION_HEADER_H - ROW_FADE)) / ROW_FADE;
+    float down = (SETTINGS_LIST_BOTTOM + ROW_FADE_BOTTOM - bottom) / ROW_FADE_BOTTOM;
+    return fminf(fmaxf(fminf(up, down), 0.0f), 1.0f);
 }
 
-float ListRowFade(float top, float bottom, float scroll, float maxScroll)
-{
-    // Fully visible down from the place of the first row under its title
-    float vis = (top - (SETTINGS_LIST_TOP + SECTION_HEADER_H - ROW_FADE)) / ROW_FADE;
-    return fminf(fmaxf(fminf(vis, FadeAtBottom(bottom, scroll, maxScroll)), 0.0f), 1.0f);
-}
-
-float ListTitleFade(float& y, float lastRowTop, float scroll, float maxScroll)
+float ListTitleFade(float& y, float firstRowBottom, float lastRowTop)
 {
     y = fmaxf(y, SETTINGS_LIST_TOP);
-    float vis = (lastRowTop - (SETTINGS_LIST_TOP + SECTION_HEADER_H - ROW_FADE)) / ROW_FADE;
-    return fminf(fmaxf(fminf(vis, FadeAtBottom(y + SECTION_TITLE_Y + 17.0f, scroll, maxScroll)), 0.0f), 1.0f);
+    return ListRowFade(lastRowTop, firstRowBottom);
+}
+
+float ListScrollTarget(int sel, float scroll, float rowH, const std::function<float(int)>& rowTop)
+{
+    const float under = SETTINGS_LIST_TOP + SECTION_HEADER_H;       // Place of a row right under the title
+    float target = fminf(scroll, rowTop(sel) - under);
+    target = fmaxf(target, rowTop(sel) + rowH - SETTINGS_LIST_BOTTOM);
+    for (int i = 0; i < sel; i++)                                   // The next position with a row in that place
+        if (rowTop(i) - under >= target - 0.25f) return rowTop(i) - under;
+    return rowTop(sel) - under;
 }
 
 float ScrollFade(float top, float bottom, float scroll, float maxScroll)
@@ -899,7 +904,8 @@ float ScrollFade(float top, float bottom, float scroll, float maxScroll)
     // the list there is nothing more to scroll to, so the edge moves out of the way and
     // the first (last) item is fully visible right at the edge.
     float edgeTop = SCROLLBAR_TOP - fmaxf(SCROLL_FADE - 2.0f * scroll, 0.0f);
-    float vis = fminf((top - edgeTop) / SCROLL_FADE, FadeAtBottom(bottom, scroll, maxScroll));
+    float edgeBottom = SETTINGS_LIST_BOTTOM + fmaxf(SCROLL_FADE - 2.0f * (maxScroll - scroll), 0.0f);
+    float vis = fminf(top - edgeTop, edgeBottom - bottom) / SCROLL_FADE;
     return fminf(fmaxf(vis, 0.0f), 1.0f);
 }
 

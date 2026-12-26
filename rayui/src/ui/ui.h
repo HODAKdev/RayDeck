@@ -2,6 +2,7 @@
 
 #include "core/types.h"
 
+#include <functional>
 #include <string>
 
 // The UI font used for all text (loaded in main() after the window is created)
@@ -164,7 +165,10 @@ float ScrollFade(float top, float bottom, float scroll, float maxScroll);
 
 // Lists with section titles (settings, system info): the title of the section on top stays at the top of the list.
 // ListRowFade: visibility of a row (it is gone before it touches that title).
-// ListTitleFade: visibility of a title; moves "y" (top of its line) to where it is drawn. It goes away with
-// the last row of its section ("lastRowTop" = top of that row)
-float ListRowFade(float top, float bottom, float scroll, float maxScroll);
-float ListTitleFade(float& y, float lastRowTop, float scroll, float maxScroll);
+// ListTitleFade: visibility of a title; moves "y" (top of its line) to where it is drawn. It comes with the
+// first row of its section and goes away with the last one
+// ListScrollTarget: where the list has to stop so row "sel" is visible: always with a whole row right under the
+// title, no half faded ones. rowTop(i) = top of a row in the unscrolled list (y on the screen)
+float ListRowFade(float top, float bottom);
+float ListTitleFade(float& y, float firstRowBottom, float lastRowTop);
+float ListScrollTarget(int sel, float scroll, float rowH, const std::function<float(int)>& rowTop);

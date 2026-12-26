@@ -130,7 +130,6 @@ Rectangle GetSettingsHeaderRect(int section, float scroll)
     return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + y - scroll, 760.0f, kHeaderH };
 }
 
-float SettingsContentHeight(int count) { return count > 0 ? RowY(count - 1) + kRowH : 0.0f; }
 
 Vector2 GetPowerCenter(void)
 {

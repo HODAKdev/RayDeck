@@ -96,8 +96,9 @@ float RowY(int i)
     return y;
 }
 
-float ContentHeight(void) { return gRows.empty() ? 0.0f : RowY((int)gRows.size() - 1) + kRowH + 8.0f; }
-float MaxScroll(void) { return fmaxf(ContentHeight() - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f); }
+float RowTop(int i) { return SETTINGS_LIST_TOP + RowY(i); }
+float ScrollFor(int sel, float scroll) { return ListScrollTarget(sel, scroll, kRowH, RowTop); }
+float MaxScroll(void) { return gRows.empty() ? 0.0f : ScrollFor((int)gRows.size() - 1, 0.0f); }
 
 Rectangle RowRect(int i)
 {
@@ -139,14 +140,7 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
     if (gSel != oldSel) PlayUiSound(SND_MOVE);
 
     // Scroll so the highlighted row is clear of the fade (same rules as the settings)
-    float viewH = SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP;
-    float rowY = SETTINGS_LIST_TOP + RowY(gSel);
-    float selTop = rowY - kHeaderH - SETTINGS_LIST_TOP;
-    float selBottom = rowY + kRowH + 6.0f + SCROLL_FADE - SETTINGS_LIST_TOP;
-    float target = gScroll;
-    if (selTop < target)            target = selTop;
-    if (selBottom > target + viewH) target = selBottom - viewH;
-    target = fminf(fmaxf(target, 0.0f), MaxScroll());
+    float target = count > 0 ? ScrollFor(gSel, gScroll) : 0.0f;
     float oldScroll = gScroll;
     gScroll += (target - gScroll) * (1.0f - expf(-f.dt * 14.0f));
     if (fabsf(target - gScroll) < 0.2f) gScroll = target;
@@ -178,11 +172,11 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
             int last = i;
             while (last + 1 < (int)gRows.size() && gRows[last + 1].section == row.section) last++;
             float ty = rr.y - kHeaderH;
-            float tvis = ListTitleFade(ty, RowRect(last).y, gScroll, MaxScroll());
+            float tvis = ListTitleFade(ty, rr.y + rr.height, RowRect(last).y);
             if (tvis > 0.0f) UiText(kSections[row.section], (int)rr.x + 6, (int)(ty + SECTION_TITLE_Y), 17, Fade(UiInk(), 0.65f * tvis));
         }
 
-        float vis = ListRowFade(rr.y, rr.y + rr.height, gScroll, MaxScroll());
+        float vis = ListRowFade(rr.y, rr.y + rr.height);
         if (vis <= 0.0f) continue;
 
         bool  sel = (i == gSel);
@@ -207,7 +201,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
     }
 
     DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
-        ContentHeight(), gScroll);
+        MaxScroll() + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, gScroll);
 
     DrawBottomHints("[^][v] Move    [ESC] Back");
 }

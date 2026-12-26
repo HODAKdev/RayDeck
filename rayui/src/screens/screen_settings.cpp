@@ -37,10 +37,12 @@ static int OptionOf(int i)
 }
 
 // Largest scroll position of the list
-static float MaxScroll(int count) { return fmaxf(SettingsContentHeight(count) + 8.0f - (SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP), 0.0f); }
+static float RowTop(int i) { return GetSettingsRowRect(i, 0.0f).y; }
+static float ScrollFor(int sel, float scroll) { return ListScrollTarget(sel, scroll, GetSettingsRowRect(0, 0.0f).height, RowTop); }
+static float MaxScroll(int count) { return ScrollFor(count - 1, 0.0f); }
 
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
-static float Visibility(Rectangle r, float scroll, int count) { return ListRowFade(r.y, r.y + r.height, scroll, MaxScroll(count)); }
+static float Visibility(Rectangle r) { return ListRowFade(r.y, r.y + r.height); }
 
 // Slider of the volume row: x = left end, width = length (the value has its place right of it, as wide as "100%")
 static Rectangle VolumeSlider(Rectangle row)
@@ -101,7 +103,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     for (int i = 0; i < count; i++)
     {
         Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
-        if (Visibility(rr, app.settingsScroll, count) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
+        if (Visibility(rr) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSel = i;
             if (MouseClicked()) { app.settingsSel = i; dir = 1; }
@@ -110,16 +112,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     if (app.settingsSel != oldSel) PlayUiSound(SND_MOVE);
 
     // Scroll so the highlighted row is visible (smoothly), below the section title that stays on top
-    float     viewH = SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP;
-    float     maxScroll = fmaxf(SettingsContentHeight(count) + 8.0f - viewH, 0.0f);
-    Rectangle sr = GetSettingsRowRect(app.settingsSel, 0.0f);
-    // The selected row (with its 6 px glow) stays clear of the fade at both ends
-    float     selTop = sr.y - SECTION_HEADER_H - SETTINGS_LIST_TOP;
-    float     selBottom = sr.y + sr.height + 6.0f + SCROLL_FADE - SETTINGS_LIST_TOP;
-    float     target = app.settingsScroll;
-    if (selTop < target)             target = selTop;
-    if (selBottom > target + viewH)  target = selBottom - viewH;
-    target = fminf(fmaxf(target, 0.0f), maxScroll);
+    float target = ScrollFor(app.settingsSel, app.settingsScroll);
     float oldScroll = app.settingsScroll;
     app.settingsScroll += (target - app.settingsScroll) * (1.0f - expf(-f.dt * 14.0f));
     if (fabsf(target - app.settingsScroll) < 0.2f) app.settingsScroll = target;
@@ -302,7 +295,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     for (int i = 0; i < count; i++)
     {
         Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
-        float     vis = Visibility(rr, app.settingsScroll, count);                  // Rows scrolling out fade away
+        float     vis = Visibility(rr);                  // Rows scrolling out fade away
         if (vis <= 0.0f) continue;
 
         bool      sel = (i == app.settingsSel);
@@ -504,7 +497,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)
         Rectangle hr = GetSettingsHeaderRect(s, app.settingsScroll);
         int       last = (s + 1 < SETTINGS_SECTIONS ? (int)fminf((float)SettingsSectionFirst(s + 1), (float)count) : count) - 1;
-        float     vis = ListTitleFade(hr.y, GetSettingsRowRect(last, app.settingsScroll).y, app.settingsScroll, MaxScroll(count));
+        float     vis = ListTitleFade(hr.y, hr.y + hr.height + GetSettingsRowRect(last, 0.0f).height, GetSettingsRowRect(last, app.settingsScroll).y);
         if (vis <= 0.0f) continue;
 
         int textW = UiMeasure(kSectionNames[s], 17);
@@ -514,7 +507,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
     // Scroll bar next to the list when it is longer than the screen (like the licenses)
     DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
-        SettingsContentHeight(count) + 8.0f, app.settingsScroll);
+        MaxScroll(count) + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, app.settingsScroll);
 
     DrawBottomHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back");
 

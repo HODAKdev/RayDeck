@@ -45,4 +45,3 @@ int       SettingsSectionOf(int index);                 // Section of an option 
 int       SettingsSectionFirst(int section);            // First option row of a section
 Rectangle GetSettingsRowRect(int index, float scroll);
 Rectangle GetSettingsHeaderRect(int section, float scroll);
-float     SettingsContentHeight(int count);             // Height of the whole list in pixels
