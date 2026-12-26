@@ -125,7 +125,7 @@ void DrawGear(Vector2 c, float r, Color col);
 
 // Draws the power symbol: an open ring with a line at the top
 void DrawPowerIcon(Vector2 c, float r, Color col);
-void DrawPowerItemIcon(int item, Vector2 c, float size, Color col);    // Icon of a power menu item, soft edges
+void DrawMenuIcon(int icon, Vector2 c, float size, Color col);         // MenuIcon (ui/menu_icons.h), soft edges
 
 // Highlight of the selected item (console style): dark glass, a light
 // sweeping across it and a thin border that lights up where the light passes

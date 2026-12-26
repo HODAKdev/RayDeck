@@ -12,6 +12,7 @@
 #include "platform/platform.h"
 #include "util/timeutil.h"
 #include "ui/topbar.h"
+#include "ui/menu_icons.h"
 #include "ui/ui.h"
 
 #include <math.h>
@@ -284,6 +285,15 @@ void DrawQuickPanel(const App& app, const Frame& f)
         // DrawToggle and DrawSelector keep 30 px from the right end of their row, here it is kTextX
         const Rectangle control = { r.x, r.y, r.width + 30.0f - kTextX, r.height };
 
+        // Icon in front of the name, in the color of the top bar icons
+        const int icon = row >= QR_POWER ? MI_PROFILE + row - QR_POWER : row == QR_VOLUME ? MI_VOLUME : row == QR_SOUNDS ? MI_NOTE : -1;
+        float textLeft = left;
+        if (icon >= 0)
+        {
+            DrawMenuIcon(icon, Vector2{ left + 10.0f, row == QR_VOLUME ? r.y + 22.0f : mid }, 24.0f, asking || FOCUS_WHITE ? ink : Fade(UiInk(), a));
+            textLeft += 34.0f;
+        }
+
         const char* label = "";
         switch (row)
         {
@@ -291,7 +301,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         {
             char value[16];
             snprintf(value, sizeof(value), "%d%%", app.settings.volume * 10);
-            UiTextMiddle("Volume", (int)left, r.y + 22.0f, 20, ink);
+            UiTextMiddle("Volume", (int)textLeft, r.y + 22.0f, 20, ink);
             UiTextMiddle(value, (int)(right - UiMeasure(value, 20)), r.y + 22.0f, 20, Fade(ButtonInk(focus), (app.settings.muted ? 0.4f : 1.0f) * a));
             DrawSlider(left, right, r.y + 48.0f, app.settings.volume / 10.0f, app.settings.muted, a, row);
             break;
@@ -316,12 +326,6 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_BATTERY:  label = "Battery settings"; break;
         case QR_DATETIME: label = "Date and time settings"; break;
         default:          label = PowerItemLabel(app, row - QR_POWER); break;
-        }
-        float textLeft = left;
-        if (row >= QR_POWER)                    // Icon in front of the name, in the color of the top bar icons
-        {
-            DrawPowerItemIcon(row - QR_POWER, Vector2{ left + 10.0f, mid }, 24.0f, asking || FOCUS_WHITE ? ink : Fade(UiInk(), a));
-            textLeft += 34.0f;
         }
         if (label[0]) UiTextMiddle(label, (int)textLeft, mid, 20, ink);
         if (IsLink(row)) DrawSelector(control, "", 0, -1, sel, a, 200 + row, 20.0f);     // Only the arrow ">"

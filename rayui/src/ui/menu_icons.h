@@ -1,8 +1,10 @@
 #pragma once
-// Shapes of the power icons (window of the avatar in the main menu): distance from the middle line of
+// Shapes of the icons in the windows of the top bar (quick_panel.cpp): distance from the middle line of
 // the strokes, on a 24 x 24 grid with 0, 0 in the middle (y down). Strokes are 2 wide with round ends.
-// Same order as the items of the power menu: switch profile, sleep, restart, shut down, close.
 #include <math.h>
+
+// The first ones in the order of the items of the power menu
+enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
 {
@@ -23,20 +25,31 @@ inline float IconArc(float x, float y, float cx, float cy, float r, float mid, f
     return fminf(hypotf(x - r * cosf(a1), y - r * sinf(a1)), hypotf(x - r * cosf(a2), y - r * sinf(a2)));
 }
 
-inline float PowerIconDistance(int item, float x, float y)
+inline float MenuIconDistance(int icon, float x, float y)
 {
-    switch (item)
+    switch (icon)
     {
-    case 0:     // Person: head and shoulders
+    case MI_PROFILE:    // Person: head and shoulders
         return fminf(IconArc(x, y, 0.0f, -5.5f, 4.0f, 0.0f, 180.0f), IconArc(x, y, 0.0f, 9.5f, 7.5f, 270.0f, 90.0f));
-    case 1:     // Moon: a circle with a smaller one cut out of its top right
+    case MI_SLEEP:      // Moon: a circle with a smaller one cut out of its top right
         return fminf(IconArc(x, y, 0.0f, 0.0f, 9.0f, 135.0f, 129.0f), IconArc(x, y, 4.2f, -4.2f, 7.0f, 135.0f, 87.7f));
-    case 2:     // Round arrow
+    case MI_RESTART:    // Round arrow
         return fminf(IconArc(x, y, 0.0f, 0.0f, 8.5f, 178.5f, 153.5f),
             fminf(IconSegment(x, y, 8.5f, -9.0f, 8.5f, -4.0f), IconSegment(x, y, 8.5f, -4.0f, 3.5f, -4.0f)));
-    case 3:     // Power sign
+    case MI_SHUTDOWN:   // Power sign
         return fminf(IconArc(x, y, 0.0f, 1.0f, 8.5f, 90.0f, 138.0f), IconSegment(x, y, 0.0f, -9.5f, 0.0f, -0.5f));
-    default:    // Cross
+    case MI_VOLUME:     // Speaker with two waves
+    {
+        static const float p[6][2] = { { -1.0f, -7.0f }, { -5.5f, -3.0f }, { -9.5f, -3.0f }, { -9.5f, 3.0f }, { -5.5f, 3.0f }, { -1.0f, 7.0f } };
+        float d = fminf(IconArc(x, y, -0.5f, 0.0f, 5.0f, 0.0f, 45.0f), IconArc(x, y, -0.5f, 0.0f, 9.5f, 0.0f, 45.0f));
+        for (int i = 0; i < 6; i++) d = fminf(d, IconSegment(x, y, p[i][0], p[i][1], p[(i + 1) % 6][0], p[(i + 1) % 6][1]));
+        return d;
+    }
+    case MI_NOTE:       // Two notes
+        return fminf(fminf(IconArc(x, y, -6.0f, 6.5f, 3.0f, 0.0f, 180.0f), IconArc(x, y, 6.0f, 4.5f, 3.0f, 0.0f, 180.0f)),
+            fminf(IconSegment(x, y, -3.0f, -7.0f, 9.0f, -9.0f),
+                fminf(IconSegment(x, y, -3.0f, 6.5f, -3.0f, -7.0f), IconSegment(x, y, 9.0f, 4.5f, 9.0f, -9.0f))));
+    default:            // Cross
         return fminf(IconSegment(x, y, -6.5f, -6.5f, 6.5f, 6.5f), IconSegment(x, y, -6.5f, 6.5f, 6.5f, -6.5f));
     }
 }

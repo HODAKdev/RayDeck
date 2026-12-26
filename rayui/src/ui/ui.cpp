@@ -1,5 +1,5 @@
 #include "ui/ui.h"
-#include "ui/power_icons.h"
+#include "ui/menu_icons.h"
 
 #include "rlgl.h"
 
@@ -573,10 +573,10 @@ void DrawToast(const char* text, float timer)
     DrawTextCentered(text, SCREEN_W / 2, 126, 22, Fade(WHITE, a));
 }
 
-void DrawPowerItemIcon(int item, Vector2 c, float size, Color col)
+void DrawMenuIcon(int item, Vector2 c, float size, Color col)
 {
-    static Texture2D tex[POWER_ITEM_COUNT] = {};
-    if (item < 0 || item >= POWER_ITEM_COUNT) return;
+    static Texture2D tex[MI_COUNT] = {};
+    if (item < 0 || item >= MI_COUNT) return;
     if (tex[item].id == 0)
     {
         const int S = 128;                          // Made once, big, drawn scaled down
@@ -585,7 +585,7 @@ void DrawPowerItemIcon(int item, Vector2 c, float size, Color col)
         for (int y = 0; y < S; y++)
             for (int x = 0; x < S; x++)
             {
-                float d = PowerIconDistance(item, (x + 0.5f) * 24.0f / S - 12.0f, (y + 0.5f) * 24.0f / S - 12.0f);
+                float d = MenuIconDistance(item, (x + 0.5f) * 24.0f / S - 12.0f, (y + 0.5f) * 24.0f / S - 12.0f);
                 px[y * S + x].a = (unsigned char)(fminf(fmaxf((1.0f - d) * S / 24.0f + 0.5f, 0.0f), 1.0f) * 255.0f + 0.5f);
             }
         tex[item] = LoadTextureFromImage(img);
