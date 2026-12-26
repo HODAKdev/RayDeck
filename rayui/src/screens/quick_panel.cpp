@@ -265,7 +265,14 @@ void DrawQuickPanel(const App& app, const Frame& f)
         struct tm tmInfo = GetLocalTime();
         snprintf(title, sizeof(title), "%s", FormatDate(&tmInfo));
     }
-    const int textX = (int)(all.x + kPad + kTextX);
+    int textX = (int)(all.x + kPad + kTextX);
+    if (item == STATUS_WIFI)            // Big icon of the connection, dim without one; the texts line up with the row below
+    {
+        NetState net = TopBarNetwork(f.time);
+        DrawMenuIcon(net == NET_WIRED ? MI_WIRED : MI_WIFI, Vector2{ textX + 10.0f, all.y + kPad + 32.0f }, 24.0f,
+            Fade(UiInk(), (net == NET_WIRED || net == NET_WIFI ? 1.0f : 0.4f) * a));
+        textX += 34;
+    }
     if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiTextInk(), a));
     if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 44.0f, 16, Fade(UiTextInkSmall(), 0.7f * a));
 
@@ -286,7 +293,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         const Rectangle control = { r.x, r.y, r.width + 30.0f - kTextX, r.height };
 
         // Icon in front of the name, in the color of the top bar icons
-        const int icon = row >= QR_POWER ? MI_PROFILE + row - QR_POWER : row == QR_VOLUME ? MI_VOLUME : row == QR_SOUNDS ? MI_NOTE : -1;
+        const int icon = row >= QR_POWER ? MI_PROFILE + row - QR_POWER : row == QR_VOLUME ? MI_VOLUME : row == QR_SOUNDS ? MI_NOTE : row == QR_NETWORK ? MI_GEAR : -1;
         float textLeft = left;
         if (icon >= 0)
         {

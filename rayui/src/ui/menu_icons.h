@@ -4,7 +4,7 @@
 #include <math.h>
 
 // The first ones in the order of the items of the power menu
-enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_COUNT };
+enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIRED, MI_GEAR, MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
 {
@@ -49,6 +49,34 @@ inline float MenuIconDistance(int icon, float x, float y)
         return fminf(fminf(IconArc(x, y, -6.0f, 6.5f, 3.0f, 0.0f, 180.0f), IconArc(x, y, 6.0f, 4.5f, 3.0f, 0.0f, 180.0f)),
             fminf(IconSegment(x, y, -3.0f, -7.0f, 9.0f, -9.0f),
                 fminf(IconSegment(x, y, -3.0f, 6.5f, -3.0f, -7.0f), IconSegment(x, y, 9.0f, 4.5f, 9.0f, -9.0f))));
+    case MI_WIFI:       // Dot and waves from the bottom left, like the top bar icon
+    {
+        float d = hypotf(x + 7.5f, y - 7.5f) - 0.5f;
+        for (int i = 1; i <= 3; i++) d = fminf(d, IconArc(x, y, -7.5f, 7.5f, i * 5.0f, 315.0f, 45.0f));
+        return d;
+    }
+    case MI_WIRED:      // Cable network: one box connected to two
+    {
+        static const float box[3][2] = { { 0.0f, -6.5f }, { -6.5f, 6.5f }, { 6.5f, 6.5f } };
+        float d = fminf(IconSegment(x, y, 0.0f, -4.0f, 0.0f, 0.0f), IconSegment(x, y, -6.5f, 0.0f, 6.5f, 0.0f));
+        d = fminf(d, fminf(IconSegment(x, y, -6.5f, 0.0f, -6.5f, 4.0f), IconSegment(x, y, 6.5f, 0.0f, 6.5f, 4.0f)));
+        for (int i = 0; i < 3; i++)
+        {
+            float bx = fabsf(x - box[i][0]), by = fabsf(y - box[i][1]);
+            d = fminf(d, fminf(IconSegment(bx, by, 2.5f, 0.0f, 2.5f, 2.5f), IconSegment(bx, by, 0.0f, 2.5f, 2.5f, 2.5f)));
+        }
+        return d;
+    }
+    case MI_GEAR:       // Gear with 6 teeth: one half of a tooth, repeated around
+    {
+        const float deg = 3.14159265f / 180.0f;
+        float a = fabsf(remainderf(atan2f(y, x) + 90.0f * deg, 60.0f * deg)), r = hypotf(x, y);
+        float gx = r * cosf(a), gy = r * sinf(a);
+        const float tx = 9.5f * cosf(12.0f * deg), ty = 9.5f * sinf(12.0f * deg), bx = 6.8f * cosf(18.0f * deg), by = 6.8f * sinf(18.0f * deg);
+        float d = fminf(IconSegment(gx, gy, tx, 0.0f, tx, ty), IconSegment(gx, gy, tx, ty, bx, by));
+        d = fminf(d, IconSegment(gx, gy, bx, by, 6.8f * cosf(30.0f * deg), 6.8f * sinf(30.0f * deg)));
+        return fminf(d, fabsf(r - 2.8f));
+    }
     default:            // Cross
         return fminf(IconSegment(x, y, -6.5f, -6.5f, 6.5f, 6.5f), IconSegment(x, y, -6.5f, 6.5f, 6.5f, -6.5f));
     }
