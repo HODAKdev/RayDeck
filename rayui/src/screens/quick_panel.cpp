@@ -393,7 +393,10 @@ void DrawQuickPanel(const App& app, const Frame& f)
         float textLeft = left;
         if (icon >= 0)
         {
-            DrawMenuIcon(icon, Vector2{ left + 10.0f, mid }, 24.0f, asking || FOCUS_WHITE ? ink : Fade(UiInk(), a));
+            const Color c = asking || FOCUS_WHITE ? ink : Fade(UiInk(), a);
+            if (icon == MI_WIFI_1 || icon == MI_WIFI_2)     // Weak signal: the missing waves stay, dim
+                DrawMenuIcon(MI_WIFI, Vector2{ left + 10.0f, mid }, 24.0f, Fade(c, 0.3f * a));
+            DrawMenuIcon(icon, Vector2{ left + 10.0f, mid }, 24.0f, c);
             textLeft += 34.0f;
         }
 
@@ -432,7 +435,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
             if (row >= QR_POWER) { label = PowerItemLabel(app, row - QR_POWER); break; }
             netName = UiCutText(gNets[row - QR_NET].name.c_str(), 20, (int)(right - 24.0f - textLeft));
             label = netName.c_str();
-            if (gNets[row - QR_NET].locked) DrawLockIcon(Vector2{ right - 6.0f, mid }, 14.0f, Fade(ink, 0.6f * a));     // Needs a password
+            if (gNets[row - QR_NET].locked) DrawMenuIcon(MI_LOCK, Vector2{ right - 8.0f, mid }, 20.0f, Fade(FOCUS_WHITE ? ink : UiInk(), 0.7f * a));     // Needs a password
         }
         if (label[0]) UiTextMiddle(label, (int)textLeft, mid, 20, ink);
         if (IsLink(row)) DrawSelector(control, "", 0, -1, sel, a, 200 + row, 20.0f);     // Only the arrow ">"
