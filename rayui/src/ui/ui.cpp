@@ -1,4 +1,5 @@
 #include "ui/ui.h"
+#include "ui/power_icons.h"
 
 #include "rlgl.h"
 
@@ -570,6 +571,30 @@ void DrawToast(const char* text, float timer)
     Rectangle box = { SCREEN_W / 2.0f - w / 2.0f, 115, (float)w, 44 };
     DrawRectangleRounded(box, 0.5f, 8, Fade(BLACK, 0.65f * a));
     DrawTextCentered(text, SCREEN_W / 2, 126, 22, Fade(WHITE, a));
+}
+
+void DrawPowerItemIcon(int item, Vector2 c, float size, Color col)
+{
+    static Texture2D tex[POWER_ITEM_COUNT] = {};
+    if (item < 0 || item >= POWER_ITEM_COUNT) return;
+    if (tex[item].id == 0)
+    {
+        const int S = 128;                          // Made once, big, drawn scaled down
+        Image  img = GenImageColor(S, S, Color{ 255, 255, 255, 0 });
+        Color* px = (Color*)img.data;
+        for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float d = PowerIconDistance(item, (x + 0.5f) * 24.0f / S - 12.0f, (y + 0.5f) * 24.0f / S - 12.0f);
+                px[y * S + x].a = (unsigned char)(fminf(fmaxf((1.0f - d) * S / 24.0f + 0.5f, 0.0f), 1.0f) * 255.0f + 0.5f);
+            }
+        tex[item] = LoadTextureFromImage(img);
+        UnloadImage(img);
+        GenTextureMipmaps(&tex[item]);
+        SetTextureFilter(tex[item], TEXTURE_FILTER_TRILINEAR);
+    }
+    DrawTexturePro(tex[item], Rectangle{ 0, 0, (float)tex[item].width, (float)tex[item].height },
+        Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
 void DrawPowerIcon(Vector2 c, float r, Color col)

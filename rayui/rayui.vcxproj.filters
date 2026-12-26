@@ -191,6 +191,9 @@
     <ClInclude Include="src\ui\layout.h">
       <Filter>src\ui</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\power_icons.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\topbar.h">
       <Filter>src\ui</Filter>
     </ClInclude>

@@ -317,7 +317,13 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_DATETIME: label = "Date and time settings"; break;
         default:          label = PowerItemLabel(app, row - QR_POWER); break;
         }
-        if (label[0]) UiTextMiddle(label, (int)left, mid, 20, ink);
+        float textLeft = left;
+        if (row >= QR_POWER)                    // Icon in front of the name, in the color of the top bar icons
+        {
+            DrawPowerItemIcon(row - QR_POWER, Vector2{ left + 10.0f, mid }, 24.0f, asking || FOCUS_WHITE ? ink : Fade(UiInk(), a));
+            textLeft += 34.0f;
+        }
+        if (label[0]) UiTextMiddle(label, (int)textLeft, mid, 20, ink);
         if (IsLink(row)) DrawSelector(control, "", 0, -1, sel, a, 200 + row, 20.0f);     // Only the arrow ">"
     }
 
