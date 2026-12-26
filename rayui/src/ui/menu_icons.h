@@ -4,7 +4,7 @@
 #include <math.h>
 
 // The first ones in the order of the items of the power menu
-enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIFI_1, MI_WIFI_2, MI_LOCK,     // All waves, only one, two
+enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLUME, MI_NOTE, MI_WIFI, MI_WIFI_1, MI_WIFI_2, MI_LOCK, MI_SLIDERS,     // All waves, only one, two
     MI_WIRED, MI_GEAR,
     MI_BATTERY, MI_BATTERY_0, MI_BATTERY_4 = MI_BATTERY_0 + 4,     // Empty; with the bar of the charge, 0 .. 4 (BatteryLevel)
     MI_GAUGE, MI_LEAF, MI_BOLT,
@@ -83,6 +83,17 @@ inline float MenuIconDistance(int icon, float x, float y)
     case MI_LOCK:       // High shackle with straight legs, keyhole
         return fminf(fminf(IconBox(x, y, 0.0f, 4.0f, 7.5f, 5.5f, 2.0f), IconArc(x, y, 0.0f, -5.0f, 4.5f, 270.0f, 90.0f)),
             fminf(IconSegment(fabsf(x), y, 4.5f, -5.0f, 4.5f, -1.5f), IconSegment(x, y, 0.0f, 3.2f, 0.0f, 4.8f)));
+    case MI_SLIDERS:    // Three lines with knobs
+    {
+        static const float knob[3] = { 3.5f, -4.0f, 1.5f };
+        float d = 100.0f;
+        for (int i = 0; i < 3; i++)
+        {
+            float ly = (i - 1) * 6.5f, k = knob[i];
+            d = fminf(d, fminf(IconCircle(x, y, k, ly, 2.2f), fminf(IconSegment(x, y, -9.0f, ly, k - 2.2f, ly), IconSegment(x, y, k + 2.2f, ly, 9.0f, ly))));
+        }
+        return d;
+    }
     case MI_WIRED:      // Cable network: one box connected to two
     {
         static const float box[3][2] = { { 0.0f, -6.5f }, { -6.5f, 6.5f }, { 6.5f, 6.5f } };

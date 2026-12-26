@@ -83,6 +83,7 @@ static float HeaderH(int item)
 }
 
 static const float kRowH = 48.0f;
+static const float kSliderW = 136.0f;       // Volume slider, at the right end of its row
 
 // Wi-Fi window: a line before and after the other networks
 static bool LineBefore(const int* rows, int i)
@@ -241,10 +242,11 @@ void UpdateQuickPanel(App& app, const Frame& f)
                 app.quickSel = i;
                 onRow = true;
                 if (MouseClicked()) confirm = true;
-                if (rows[i] == QR_VOLUME && MouseClicked())        // A click on the slider sets it
+                Rectangle r = PopupRect(app.quickItem, i);
+                const float sliderX = r.x + r.width - kTextX - kSliderW;
+                if (rows[i] == QR_VOLUME && MouseClicked() && f.mouse.x >= sliderX - 10.0f)        // A click on the slider sets it
                 {
-                    Rectangle r = PopupRect(app.quickItem, i);
-                    int v = (int)roundf((f.mouse.x - r.x - 24.0f) / (r.width - 48.0f) * 10.0f);
+                    int v = (int)roundf((f.mouse.x - sliderX) / kSliderW * 10.0f);
                     app.settings.volume = (unsigned char)(v < 0 ? 0 : v > 10 ? 10 : v);
                     SettingChanged(app);
                     return;
@@ -378,6 +380,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         int icon = -1;
         switch (row)
         {
+        case QR_VOLUME:        icon = MI_SLIDERS; break;
         case QR_SOUNDS:        icon = MI_NOTE; break;
         case QR_POWER_MODE:    icon = MI_GAUGE; break;
         case QR_BATTERY_SAVER: icon = MI_LEAF; break;
@@ -404,8 +407,9 @@ void DrawQuickPanel(const App& app, const Frame& f)
         std::string netName;
         switch (row)
         {
-        case QR_VOLUME:         // Only the slider: the texts above it say what it is
-            DrawSlider(left, right, mid, app.settings.volume / 10.0f, app.settings.muted, a, row);
+        case QR_VOLUME:
+            label = "Volume";
+            DrawSlider(right - kSliderW, right, mid, app.settings.volume / 10.0f, app.settings.muted, a, row);
             break;
         case QR_SOUNDS:
             label = "Sounds";
