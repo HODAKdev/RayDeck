@@ -295,7 +295,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         Rectangle  r = PopupRect(item, i);
         r.y += drop;
         const float focus = ButtonFocus(focusAnim[row], sel, f.dt);
-        DrawFocusBox(r, 8.0f, 0.0f, focus, a);
+        DrawFocusBox(r, POPUP_RADIUS - kPad, 0.0f, focus, a);        // Same middle of the corners as the window: an even gap
         const bool  asking = row >= QR_POWER && row - QR_POWER == app.powerConfirm;     // Restart / shut down: the question in red
         const Color ink = Fade(asking ? (FOCUS_WHITE ? Color{ 220, 50, 50, 255 } : Color{ 255, 120, 110, 255 }) : ButtonInk(focus), a);
         const float left = r.x + kTextX, right = r.x + r.width - kTextX, mid = r.y + r.height / 2.0f;

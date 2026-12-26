@@ -547,7 +547,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             Rectangle r = MoreRect(i, count);
             r.y += rise;
             bool sel = (i == gMoreItem);
-            DrawFocusBox(r, 8.0f, 0.0f, sel ? 1.0f : 0.0f, gMoreAnim);
+            DrawFocusBox(r, POPUP_RADIUS - (r.x - all.x), 0.0f, sel ? 1.0f : 0.0f, gMoreAnim);
             UiTextMiddle(items[i].label, (int)r.x + 16, r.y + r.height / 2.0f, 20, Fade(ButtonInk(sel ? 1.0f : 0.0f), gMoreAnim));
         }
     }

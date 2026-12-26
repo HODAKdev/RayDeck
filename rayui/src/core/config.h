@@ -80,6 +80,7 @@
                                         // A multiple of 4, so it is a whole pixel in 1600x900 (x 1.25) and 1920x1080 (x 1.5) too
 #define POPUP_DIM               0.35f   // Darkness over the screen while a window of a top bar icon is open (0 = none .. 1 = black); the icons stay bright
 #define POPUP_ALIGN_RIGHT       1       // Windows of the top bar icons: 1 = all end level with the clock, 0 = centered under their icon (when they fit)
+#define POPUP_RADIUS            14.0f   // Their round corners (without the line); the rows inside follow them
 #define POPUP_BORDER            2.0f    // Thickness of the line around the small windows (top bar icons, "..." menu)
 #define HERO_PLAY_ICON          0       // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
 #define BUTTON_PILL             1       // Play / Install button (main menu, game details): 1 = fully round ends, 0 = small round corners
