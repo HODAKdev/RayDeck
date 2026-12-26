@@ -7,6 +7,7 @@
 #include "util/timeutil.h"
 #include "ui/ui.h"
 #include "ui/display.h"
+#include "ui/menu_icons.h"
 
 #include <math.h>
 #include <string.h>
@@ -34,6 +35,39 @@ static int OptionOf(int i)
         if (i-- == 0) return opt;
     }
     return -1;
+}
+
+// Icon of row "i"
+static int IconOf(int i)
+{
+    switch (i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1)
+    {
+    case 0:  return MI_CLOCK;
+    case 1:  return MI_CALENDAR;
+    case 2:  return MI_BATTERY;
+    case 3:  return MI_DROP;
+    case 4:  return MI_SPARKLE;
+    case 5:  return MI_IMAGE;
+    case 6:  return MI_BUBBLES;
+    case 7:  return MI_LAYERS;
+    case 8:  return MI_SLEEP;
+    case 9:  return MI_NOTE;
+    case 10: return MI_VOLUME;
+    case 11: return MI_MONITOR;
+    case 12: return MI_FORWARD;
+    case 13: return MI_TILES;
+    case 14: return MI_CARD;
+    case 15: return MI_KEYBOARD;
+    case 16: return MI_FOCUS;
+    case 17: return MI_CONTRAST;
+    case 18: case 19: return MI_TEXT;
+    }
+    if (i == RenameRow())   return MI_PENCIL;
+    if (i == PictureRow())  return MI_PROFILE;
+    if (i == DeleteRow())   return MI_TRASH;
+    if (i == SysInfoRow())  return MI_INFO;
+    if (i == LicensesRow()) return MI_DOCUMENT;
+    return MI_BAG;          // Game stores
 }
 
 // Largest scroll position of the list
@@ -472,7 +506,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
             if (st.error[0] != '\0')     snprintf(sub, sizeof(sub), "%s", st.error);
             else if (st.syncing)         snprintf(sub, sizeof(sub), "Updating your %s library...", store->Name());
-            else if (st.account.connected) snprintf(sub, sizeof(sub), "Your %s games and covers are in the menu", store->Name());
+            else if (st.account.connected) snprintf(sub, sizeof(sub), "Your %s library and covers are in the menu", store->Name());
             else                         snprintf(sub, sizeof(sub), "Show your %s library and covers in the menu", store->Name());
 
             if (st.connecting)              snprintf(value, sizeof(value), "Connecting...");
@@ -489,14 +523,21 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
         DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
-        UiText(label, (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
-        UiText(sub, (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
+        int textX = (int)rr.x + 30;
+        if (SETTINGS_ICONS)                             // In the color of the background, also with white texts
+        {
+            DrawMenuIcon(IconOf(i), Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 28.0f, dark ? mainColor : Fade(UiInk(), vis));
+            textX += 44;
+        }
+        UiText(label, textX, (int)rr.y + 12, 26, mainColor);
 
         // "...  >": a row that opens something; the ">" becomes the drawn arrow (DrawSelector, no dots)
         size_t valueLen = strlen(value);
         bool   link = valueLen >= 3 && strcmp(value + valueLen - 3, "  >") == 0;
         if (link) value[valueLen - 3] = 0;
         int valueW = UiMeasure(value, 24);
+        // The second line never runs into a long value (name of an account)
+        UiText(UiCutText(sub, 16, (int)(rr.x + rr.width) - 30 - valueW - 20 - textX).c_str(), textX, (int)rr.y + 42, 16, dimColor);
         if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i);
         else
             UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
