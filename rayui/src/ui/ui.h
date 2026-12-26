@@ -89,6 +89,7 @@ void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radiu
 void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom);
 void SetFocusRingTint(Color c);                                  // Every frame: color of the focus (white, or the color of the game)
 Color FocusRingTint(void);
+Color BrightColor(Color c);                                      // The same hue, bright enough for texts and lines on a dark background
 Color UiInk(void);                                               // Icons, tabs, clock: white with a bit of the game's color (UI_GAME_COLOR)
 // Tile of a game without its cover: dark, with a bit of the current color. title = NULL while the cover loads (it breathes)
 void DrawCoverPlaceholder(Rectangle r, float radius, const char* title, int fontSize, float alpha);

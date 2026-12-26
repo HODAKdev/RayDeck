@@ -142,24 +142,6 @@ void AppUpdateBackground(App& app, const Frame& f)
         // Store game whose cover is not loaded yet: keep the theme until it is
     }
 
-    // Focus ring in the color of the same game, white on the other screens (smooth change)
-    {
-        static Vector3 tint = { 255.0f, 255.0f, 255.0f };
-        Color to = WHITE;
-        if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size())
-        {
-            const Game& g = app.games[gi];
-            bool loading = g.coverState == COVER_ON_DISK || g.coverState == COVER_DECODING;
-            if (g.hasAccent)  to = g.accentFocus;
-            else if (loading) to = FocusRingTint();         // Known in a moment: no white flash in between
-        }
-        float k = 1.0f - expf(-10.0f * f.dt);
-        tint.x += (to.r - tint.x) * k;
-        tint.y += (to.g - tint.y) * k;
-        tint.z += (to.b - tint.z) * k;
-        SetFocusRingTint(Color{ (unsigned char)(tint.x + 0.5f), (unsigned char)(tint.y + 0.5f), (unsigned char)(tint.z + 0.5f), 255 });
-    }
-
     // "Animated colors": the hue slowly travels around the color wheel (one round per
     // COLOR_CYCLE_SECONDS). Only the gradient changes, the game art stays as it is.
     // Turned off, the phase goes back to 0 and the fade below returns to the normal colors.
@@ -170,6 +152,27 @@ void AppUpdateBackground(App& app, const Frame& f)
         bottom = ShiftHue(bottom, app.colorPhase + 30.0f);     // A bit ahead: livelier gradient
     }
     else app.colorPhase = 0.0f;
+
+    // Focus ring in the color of the same game, in the settings in the color of the background (theme,
+    // also while it slowly changes), white on the other screens (smooth change)
+    {
+        static Vector3 tint = { 255.0f, 255.0f, 255.0f };
+        Color to = WHITE;
+        if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size())
+        {
+            const Game& g = app.games[gi];
+            bool loading = g.coverState == COVER_ON_DISK || g.coverState == COVER_DECODING;
+            if (g.hasAccent)  to = g.accentFocus;
+            else if (loading) to = FocusRingTint();         // Known in a moment: no white flash in between
+        }
+        else if (SETTINGS_COLOR && (app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES))
+            to = BrightColor(top);
+        float k = 1.0f - expf(-10.0f * f.dt);
+        tint.x += (to.r - tint.x) * k;
+        tint.y += (to.g - tint.y) * k;
+        tint.z += (to.b - tint.z) * k;
+        SetFocusRingTint(Color{ (unsigned char)(tint.x + 0.5f), (unsigned char)(tint.y + 0.5f), (unsigned char)(tint.z + 0.5f), 255 });
+    }
 
     // Smooth fade: covers about 70% of the way in 0.3 s, independent of the frame rate
     float t = 1.0f - expf(-f.dt * 4.0f);

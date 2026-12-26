@@ -86,6 +86,7 @@
 #define POWER_GLASS             0       // Power menu, selected item: 1 = glass card with a sweeping light, 0 = the same focus look as everywhere
 #define TILE_FOCUS_RING         1       // Selected game tile (main menu), profile (profile select) and screenshot (game details): 1 = only the same ring as the buttons, 0 = white frame + wide glow
 #define TILE_FOCUS_COLOR        1       // Ring of the selected game tile (main menu): 1 = the most striking color of its picture, 0 = white
+#define SETTINGS_COLOR          1       // Settings, system info and licenses: 1 = texts, rows and switches in the color of the background, 0 = white
 #define FOCUS_GAME_COLOR        1       // Main menu and game details: 1 = the focus ring of the buttons and the top bar has the color of the game too, 0 = white
 #define BUTTON_GAME_COLOR       1       // Main menu and game details, also without the focus: 1 = buttons and labels have a background in the color of the game, 0 = white
 #define UI_GAME_COLOR           0.6f    // The same for all the text, the icons, tabs and clock: how much they take the color (0 = white .. 1 = fully)

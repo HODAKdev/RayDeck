@@ -289,7 +289,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
     // Header with a small gear
-    UiText("SETTINGS", 60, 40, 28, Fade(WHITE, 0.8f));
+    UiText("SETTINGS", 60, 40, 28, Fade(UiInk(), 0.8f));
     //DrawGear(Vector2{ 60.0f + UiMeasure("SETTINGS", 28) + 36.0f, 56.0f }, 14.0f, Fade(WHITE, 0.8f));
     //DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
 
@@ -309,8 +309,8 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
         bool      sel = (i == app.settingsSel);
         const bool dark = sel && FOCUS_WHITE;            // Dark text on a white row
-        Color     mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : WHITE, vis);
-        Color     dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
+        Color     mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : UiInk(), vis);
+        Color     dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiInkSmall(), 0.6f * vis);
 
         char label[64], sub[160], value[128];
         int  toggle = -1;                   // 0 / 1: an on / off switch is drawn instead of the value text
@@ -509,7 +509,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (vis <= 0.0f) continue;
 
         int textW = UiMeasure(kSectionNames[s], 17);
-        UiText(kSectionNames[s], (int)hr.x + 6, (int)(hr.y + SECTION_TITLE_Y), 17, Fade(WHITE, 0.65f * vis));
+        UiText(kSectionNames[s], (int)hr.x + 6, (int)(hr.y + SECTION_TITLE_Y), 17, Fade(UiInk(), 0.65f * vis));
         //DrawRectangle((int)hr.x + 6 + textW + 16, (int)hr.y + 23, (int)hr.width - textW - 28, 1, Fade(WHITE, 0.2f * vis));
     }
 

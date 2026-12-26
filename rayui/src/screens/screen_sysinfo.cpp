@@ -165,7 +165,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
-    UiText("SYSTEM INFO", 60, 40, 28, Fade(WHITE, 0.8f));
+    UiText("SYSTEM INFO", 60, 40, 28, Fade(UiInk(), 0.8f));
 
     for (int i = 0; i < (int)gRows.size(); i++)
     {
@@ -177,7 +177,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         {
             float ty = rr.y - kHeaderH + SECTION_TITLE_Y;
             float tvis = ScrollFade(ty, ty + 17.0f, gScroll, MaxScroll());
-            if (tvis > 0.0f) UiText(kSections[row.section], (int)rr.x + 6, (int)ty, 17, Fade(WHITE, 0.65f * tvis));
+            if (tvis > 0.0f) UiText(kSections[row.section], (int)rr.x + 6, (int)ty, 17, Fade(UiInk(), 0.65f * tvis));
         }
 
         float vis = ScrollFade(rr.y, rr.y + rr.height, gScroll, MaxScroll());
@@ -185,8 +185,8 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
 
         bool  sel = (i == gSel);
         const bool dark = sel && FOCUS_WHITE;            // Dark text on a white row
-        Color mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : WHITE, vis);
-        Color dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(WHITE, 0.6f * vis);
+        Color mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : UiInk(), vis);
+        Color dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiInkSmall(), 0.6f * vis);
 
         const float radius = 0.1f * rr.height;          // Round corners, the ring follows them
         static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text

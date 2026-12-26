@@ -96,7 +96,7 @@ void DrawLicensesScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    UiText("LICENSES", 60, 40, 28, Fade(WHITE, 0.8f));
+    UiText("LICENSES", 60, 40, 28, Fade(UiInk(), 0.8f));
     //DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
 
     float y = kTop - gShown;
@@ -112,12 +112,12 @@ void DrawLicensesScreen(const App& app, const Frame& f)
             {
                 const char* title = line.c_str() + 1;
                 while (*title == ' ') title++;
-                UiText(title, (int)kTextX, (int)(y + SECTION_TITLE_Y), 26, Fade(WHITE, vis));
+                UiText(title, (int)kTextX, (int)(y + SECTION_TITLE_Y), 26, Fade(UiInk(), vis));
             }
             else if (line.compare(0, 4, "http") == 0)
                 UiText(line.c_str(), (int)kTextX, (int)y, 16, Fade(Color{ 120, 190, 255, 255 }, 0.9f * vis));
             else
-                UiText(line.c_str(), (int)kTextX, (int)y, 16, Fade(WHITE, 0.65f * vis));
+                UiText(line.c_str(), (int)kTextX, (int)y, 16, Fade(UiInkSmall(), 0.65f * vis));
         }
         y += h;
     }

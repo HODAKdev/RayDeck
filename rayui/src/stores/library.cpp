@@ -120,19 +120,7 @@ Color ComputeFocusColor(const std::vector<unsigned char>& rgba, int w, int h)
         int i = (best + k + BINS) % BINS;
         cr += r[i]; cg += g[i]; cb += b[i];
     }
-    Vector3 hsv = ColorToHSV(Color{ (unsigned char)(cr / bestSum), (unsigned char)(cg / bestSum), (unsigned char)(cb / bestSum), 255 });
-    Color   out = ColorFromHSV(hsv.x, fminf(fmaxf(hsv.y, 0.45f), 0.8f), 1.0f);
-
-    // Blue and red look dark even at full brightness: a bit of white until they are light enough
-    float light = (0.299f * out.r + 0.587f * out.g + 0.114f * out.b) / 255.0f;
-    if (light < 0.55f)
-    {
-        float t = (0.55f - light) / (1.0f - light);
-        out.r = (unsigned char)(out.r + (255 - out.r) * t);
-        out.g = (unsigned char)(out.g + (255 - out.g) * t);
-        out.b = (unsigned char)(out.b + (255 - out.b) * t);
-    }
-    return out;
+    return BrightColor(Color{ (unsigned char)(cr / bestSum), (unsigned char)(cg / bestSum), (unsigned char)(cb / bestSum), 255 });
 }
 
 // Cuts the middle 16:9 part out of an image and scales it down to at most 1920x1080

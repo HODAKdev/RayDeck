@@ -870,8 +870,8 @@ void DrawScrollBar(float x, float top, float bottom, float view, float content, 
     float trackH = bottom - top;
     float barH = fmaxf(trackH * view / content, 24.0f);
     float t = fminf(fmaxf(scroll / (content - view), 0.0f), 1.0f);
-    DrawRectangleRounded(Rectangle{ x, top, 4.0f, trackH }, 1.0f, 4, Fade(WHITE, 0.1f));
-    DrawRectangleRounded(Rectangle{ x, top + (trackH - barH) * t, 4.0f, barH }, 1.0f, 4, Fade(WHITE, 0.5f));
+    DrawRectangleRounded(Rectangle{ x, top, 4.0f, trackH }, 1.0f, 4, Fade(UiInk(), 0.1f));
+    DrawRectangleRounded(Rectangle{ x, top + (trackH - barH) * t, 4.0f, barH }, 1.0f, 4, Fade(UiInk(), 0.5f));
 }
 
 float ScrollFade(float top, float bottom, float scroll, float maxScroll)
@@ -1003,6 +1003,16 @@ void SetFocusRingPulse(bool on) { gRingPulse = on; }
 static Color gRingTint = WHITE;
 void  SetFocusRingTint(Color c) { gRingTint = c; }
 Color FocusRingTint(void) { return gRingTint; }
+Color BrightColor(Color c)
+{
+    Vector3 hsv = ColorToHSV(c);
+    Color   out = ColorFromHSV(hsv.x, fminf(fmaxf(hsv.y, 0.45f), 0.8f), 1.0f);
+
+    // Blue and red look dark even at full brightness: a bit of white until they are light enough
+    float light = (0.299f * out.r + 0.587f * out.g + 0.114f * out.b) / 255.0f;
+    if (light < 0.55f) out = MixColor(out, WHITE, (0.55f - light) / (1.0f - light));
+    return out;
+}
 Color UiInk(void) { return MixColor(WHITE, gRingTint, UI_GAME_COLOR); }
 Color UiInkSmall(void) { return MixColor(WHITE, gRingTint, UI_GAME_COLOR_SMALL); }
 Color UiPanel(Color dark)
