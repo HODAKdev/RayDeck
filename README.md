@@ -65,6 +65,18 @@ icons and windows take their color from the game you have selected.
 - System info: processor, graphics, memory, storage, Windows version, monitor and more
 - Licenses of the libraries and assets
 
+## Is this AI slop?
+
+No. The code is written with Claude Code, and that is no secret: it is in the credits too. But a human
+decides what gets built, tries it on a real PC and sends it back until it is right.
+
+- Every screen was checked on screenshots and corrected down to single pixels
+- Ideas that did not look good were thrown away, and there were many of them
+- It is a native C++ program that draws its own interface, not a web page in a window
+- All of the code is here, so read it and judge it yourself
+
+Found something bad? [Open an issue](https://github.com/HODAKdev/RayDeck/issues) and it will get looked at.
+
 ## Controls
 
 | Action        | Keyboard          | Xbox controller |
