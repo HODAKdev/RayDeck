@@ -6,7 +6,7 @@
 <title>RayDeck: free game launcher for Steam and Epic Games</title>
 <meta name="description" content="Free game launcher for Windows that puts your Steam and Epic Games libraries on one fullscreen row of covers. Made for the couch and a controller, open source.">
 <link rel="canonical" href="https://hodakdev.github.io/RayDeck/">
-<meta name="theme-color" content="#3a0e26">
+<meta name="theme-color" content="#26061a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RayDeck">
 <meta property="og:url" content="https://hodakdev.github.io/RayDeck/">
@@ -42,8 +42,8 @@
 <style>
 /* RayDeck takes its colors from the selected game. The page takes them from the picture you scroll to.
    Registered as colors, so that they fade from one to the other. */
-@property --bg   { syntax: "<color>"; inherits: true; initial-value: #3a0e26; }
-@property --ink  { syntax: "<color>"; inherits: true; initial-value: #ffb3d1; }
+@property --bg   { syntax: "<color>"; inherits: true; initial-value: #26061a; }
+@property --btn  { syntax: "<color>"; inherits: true; initial-value: #c2255c; }
 
 @font-face {
   font-family: "Google Sans"; src: url(fonts/GoogleSans.woff2) format("woff2");
@@ -53,49 +53,59 @@
 :root {
   --edge: max(clamp(20px, 5vw, 80px), (100vw - 1320px) / 2);
   --gap: clamp(32px, 5vw, 80px);
-  --soft: color-mix(in srgb, var(--ink) 35%, #fff 45%);
-  --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  --soft: #fff;
+  --line: rgb(255 255 255 / .2);
   color-scheme: dark;
-  transition: --bg .7s, --ink .7s;
+  transition: --bg .7s, --btn .7s;
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: #fff; overflow-x: hidden; font: 400 18px/1.6 "Google Sans", "Segoe UI", system-ui, sans-serif; }
 
 h1, h2, h3, p, dl, dd, figure { margin: 0; }
-h1, h2 { font-weight: 400; text-wrap: balance; color: var(--ink); letter-spacing: -.02em; line-height: 1.08; }
+h1, h2 { font-weight: 400; text-wrap: balance; letter-spacing: -.02em; line-height: 1.08; }
 h1 { font-size: clamp(42px, 6vw, 84px); }
 h2 { font-size: clamp(32px, 3.8vw, 54px); }
 h3 { font-weight: 500; font-size: 20px; line-height: 1.4; }
 p, dd { color: var(--soft); }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 img { display: block; max-width: 100%; height: auto; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
 
 .top { display: flex; align-items: center; gap: 32px; padding: 26px var(--edge); }
-.brand { display: flex; align-items: center; gap: 12px; font-size: 22px; text-decoration: none; margin-right: auto; }
-.top nav { display: flex; gap: 32px; }
+.top nav { display: flex; gap: 32px; width: 100%; }
+.top nav a:last-child { margin-left: auto; }
 .top nav a { text-decoration: none; padding: 6px 0; }
-.top nav a:hover { color: var(--ink); }
+.top nav a:hover { text-decoration: underline; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 12px 30px; border-radius: 10px;
-  background: var(--ink); color: #14060d; font-weight: 500; text-decoration: none;
+  background: var(--btn); color: #fff; font-weight: 500; position: relative; overflow: hidden; text-decoration: none;
 }
-.btn:hover { background: color-mix(in srgb, var(--ink) 70%, #fff); }
+/* The focus of the program: a thin ring and a light that passes over once */
+.btn::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; transform: translateX(-160%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent); }
+.btn:hover, .btn:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+.btn:hover::after, .btn:focus-visible::after { transform: translateX(380%) skewX(-20deg); transition: transform .9s ease-in-out; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 28px; }
 .note { margin-top: 16px; font-size: 16px; max-width: 32em; }
 
 .hero { padding: clamp(28px, 5vw, 72px) var(--edge) 0; }
-.hero .text { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
-.hero .lead { font-size: 20px; }
-.shot { border-radius: 14px; overflow: hidden; background: #0008; }
-.shot img { width: 100%; }
+.hero .text { max-width: 860px; margin: 0 auto; text-align: center; }
+.hero .lead { font-size: 21px; max-width: 34em; margin: 24px auto 0; }
+.hero .actions { justify-content: center; }
+.hero .note { margin: 18px auto 0; }
+/* Light behind the picture, like a TV with lamps on its back: the same picture, blurred */
+.shot { position: relative; isolation: isolate; }
+.shot img { width: 100%; border-radius: 14px; }
+.shot::before { content: ""; position: absolute; inset: 1% 2%; z-index: -1; background: var(--pic) center / 100% 100%; filter: blur(60px) saturate(2.2) brightness(1.9); opacity: .75; }
 .hero .shot { margin-top: clamp(36px, 5vw, 72px); }
 
 section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
-.part { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); align-items: center; }
-.part.flip { grid-template-columns: 7fr 5fr; }
+.part { display: grid; grid-template-columns: minmax(300px, 4fr) 8fr; gap: var(--gap); align-items: center; padding-right: 0; }
+.part .shot img { border-radius: 14px 0 0 14px; }
+.part.flip { grid-template-columns: 8fr minmax(300px, 4fr); padding-right: var(--edge); padding-left: 0; }
+.part.flip .shot img { border-radius: 0 14px 14px 0; }
 .part.flip .shot { order: -1; }
 .part h2 + p { margin-top: 20px; }
 .part p + p { margin-top: 14px; }
@@ -105,7 +115,7 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 .more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px var(--gap); margin-top: 48px; }
 .more dt { font-weight: 500; font-size: 20px; }
 /* The icons of the program: a 24 x 24 grid with strokes 2 wide */
-dt svg, .btn svg { flex: none; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+dt svg, .btn svg { flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .more dt svg { display: block; width: 36px; height: 36px; margin: 0 0 14px -3px; }
 .need dt svg { width: 26px; height: 26px; }
 .btn svg { width: 24px; height: 24px; margin-left: -4px; stroke: currentColor; }
@@ -122,6 +132,9 @@ footer p { margin-right: auto; }
 
 @media (max-width: 860px) {
   .hero .text, .part, .part.flip, .light, .get .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .part, .part.flip { padding-left: var(--edge); padding-right: var(--edge); }
+  .part .shot img, .part.flip .shot img { border-radius: 12px; }
+  .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
   .more dl { grid-template-columns: 1fr 1fr; }
 }
@@ -143,7 +156,6 @@ footer p { margin-right: auto; }
 </head>
 <body>
 <header class="top" id="top">
-  <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="38" height="38">RayDeck</a>
   <nav aria-label="Page">
     <a class="extra" href="#features">Features</a>
     <a href="#download">Download</a>
@@ -152,7 +164,7 @@ footer p { margin-right: auto; }
 </header>
 
 <main>
-  <div class="hero" data-bg="#3a0e26" data-ink="#ffb3d1">
+  <div class="hero" data-bg="#26061a" data-btn="#c2255c">
     <div class="text">
       <h1>A console menu for your PC games</h1>
       <div>
@@ -164,45 +176,45 @@ footer p { margin-right: auto; }
         <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
       </div>
     </div>
-    <figure class="shot"><img src="img/battery.webp" width="1600" height="900" alt="Main menu of RayDeck: a row of games, the art of the selected one behind it and the battery window open"></figure>
+    <figure class="shot" style="--pic: url(img/battery.webp)"><img src="img/battery.webp" width="1600" height="900" alt="Main menu of RayDeck: a row of games, the art of the selected one behind it and the battery window open"></figure>
   </div>
 
-  <section class="part" id="features" data-bg="#14264a" data-ink="#b5d2ff">
+  <section class="part" id="features" data-bg="#0a1730" data-btn="#1c5fd0">
     <div>
       <h2>Two stores, one library</h2>
       <p>Connect Steam and Epic Games once. RayDeck fills in your games, their covers and your play time, and starts each game through its own store.</p>
       <p>Favorites and installed games have their own tabs, so a big library stays easy to get through.</p>
     </div>
-    <figure class="shot"><img loading="lazy" src="img/menu.webp" width="1600" height="900" alt="Main menu with the game Insurmountable selected"></figure>
+    <figure class="shot" style="--pic: url(img/menu.webp)"><img loading="lazy" src="img/menu.webp" width="1600" height="900" alt="Main menu with the game Insurmountable selected"></figure>
   </section>
 
-  <section class="part flip" data-bg="#43102c" data-ink="#ff9fc6">
+  <section class="part flip" data-bg="#2c0820" data-btn="#c2255c">
     <div>
       <h2>It takes the color of your game</h2>
       <p>Select a game and the whole menu changes with it: texts, buttons, icons and windows are tinted from its art.</p>
       <p>Prefer it plain? One switch in the settings turns the texts white.</p>
     </div>
-    <figure class="shot"><img loading="lazy" src="img/color.webp" width="600" height="450" alt="Battery window in the pink of the selected game"></figure>
+    <figure class="shot" style="--pic: url(img/color.webp)"><img loading="lazy" src="img/color.webp" width="600" height="450" alt="Battery window in the pink of the selected game"></figure>
   </section>
 
-  <section class="part" data-bg="#073528" data-ink="#93ebc8">
+  <section class="part" data-bg="#03211a" data-btn="#0b7a52">
     <div>
       <h2>A profile for everyone at home</h2>
       <p>Each profile has its own favorites, play time, theme and store logins. Give it a drawn picture, and a PIN if you want to keep it to yourself.</p>
     </div>
-    <figure class="shot"><img loading="lazy" src="img/profiles.webp" width="1600" height="900" alt="Profile screen asking who is playing, with five profiles"></figure>
+    <figure class="shot" style="--pic: url(img/profiles.webp)"><img loading="lazy" src="img/profiles.webp" width="1600" height="900" alt="Profile screen asking who is playing, with five profiles"></figure>
   </section>
 
-  <section class="part flip" data-bg="#22104a" data-ink="#cbb8ff">
+  <section class="part flip" data-bg="#150833" data-btn="#6741d9">
     <div>
       <h2>Leave the keyboard on the desk</h2>
       <p>Everything works with an Xbox controller, typing included. A keyboard and a mouse work too, and the button hints change to whichever you use.</p>
       <p>The power menu puts the PC to sleep, restarts it or shuts it down.</p>
     </div>
-    <figure class="shot"><img loading="lazy" src="img/keyboard.webp" width="1600" height="900" alt="Keyboard on the screen used to rename a profile"></figure>
+    <figure class="shot" style="--pic: url(img/keyboard.webp)"><img loading="lazy" src="img/keyboard.webp" width="1600" height="900" alt="Keyboard on the screen used to rename a profile"></figure>
   </section>
 
-  <section class="light" data-bg="#1c1c22" data-ink="#ffffff">
+  <section class="light" data-bg="#131317" data-btn="#55555f">
     <h2>One 1.2 MB program and no browser inside</h2>
     <p>RayDeck is written in C++ and draws everything itself with OpenGL. There is no Electron, Chromium or web view in it. Next to the program there is one 1.8 MB library, plus its fonts, icons and sounds.</p>
   </section>
@@ -219,7 +231,7 @@ footer p { margin-right: auto; }
     </dl>
   </section>
 
-  <section class="get" id="download" data-bg="#0c3a1d" data-ink="#86efac">
+  <section class="get" id="download" data-bg="#07260f" data-btn="#15803d">
     <div class="cols">
       <div>
         <h2>Get RayDeck</h2>
@@ -255,7 +267,7 @@ function recolor() {
   if (now === colored) return;
   colored = now;
   document.documentElement.style.setProperty("--bg", now.dataset.bg);
-  document.documentElement.style.setProperty("--ink", now.dataset.ink);
+  document.documentElement.style.setProperty("--btn", now.dataset.btn);
   document.querySelector('meta[name="theme-color"]').content = now.dataset.bg;
 }
 addEventListener("scroll", recolor, { passive: true });
