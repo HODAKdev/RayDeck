@@ -34,7 +34,7 @@ bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop);        
 bool BackSelected(void);                        // The arrow is highlighted instead of a row
 void UnselectBack(void);                        // The mouse went to a row
 const char* BackHints(const char* hints);       // Hints for the bottom: "hints", or those of the highlighted arrow
-void DrawBackButton(const Frame& f);
+void DrawBackButton(void);
 
 // Main menu with the tile row                       (screen_menu.cpp)
 void UpdateMenuScreen(App& app, const Frame& f);

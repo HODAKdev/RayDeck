@@ -501,6 +501,25 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     return (int)left;
 }
 
+// The same steps as for the icons in DrawTopBarStatus (style 2), but always white, without the color of the game
+void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float& anim)
+{
+    static Texture2D disc = SoftCircleTexture(0.0f);
+    anim += ((focused ? 1.0f : 0.0f) - anim) * (1.0f - expf(-GetFrameTime() * 18.0f));
+    const float a = anim < 0.01f ? 0.0f : anim;
+    const float r = HL_SIZE / 2.0f;
+    const bool  seeThrough = !TOPBAR_FOCUS_WHITE;
+    if (a > 0.0f)
+    {
+        DrawSoftCircle(disc, c, r, Fade(WHITE, (seeThrough ? 0.2f : 1.0f) * a));
+        DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, a, WHITE);
+#if TOPBAR_SELECT_LABEL
+        UiText(name, (int)roundf(c.x - UiMeasure(name, 16) / 2.0f), (int)(c.y + r + FOCUS_RING_GAP + FOCUS_RING_THICK + 3), 16, Fade(WHITE, 0.85f * a));
+#endif
+    }
+    DrawMenuIcon(icon, c, 24.0f, seeThrough ? WHITE : ColorLerp(WHITE, Color{ 20, 20, 20, 255 }, a));
+}
+
 // Items that can be focused and clicked (the clock only with TOPBAR_CLOCK_SELECT)
 bool StatusItemShown(int item)
 {

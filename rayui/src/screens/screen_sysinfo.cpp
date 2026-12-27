@@ -160,7 +160,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
-    DrawBackButton(f);
+    DrawBackButton();
 
     for (int i = 0; i < (int)gRows.size(); i++)
     {

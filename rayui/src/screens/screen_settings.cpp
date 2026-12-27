@@ -5,6 +5,7 @@
 #include "platform/platform.h"
 #include "core/storage.h"
 #include "util/timeutil.h"
+#include "ui/topbar.h"
 #include "ui/ui.h"
 #include "ui/display.h"
 #include "ui/menu_icons.h"
@@ -196,12 +197,12 @@ static void PlayRowSound(const App& app, int opt)
 }
 
 // ----- Back arrow in the top left corner -----
-// A thin arrow like the icons of the rows. Highlighted (UP from the first row, or the mouse) it gets a circle with the focus ring.
+// Highlighted with UP from the first row, or the mouse. It looks like the icons of the top bar, with the same focus.
 static const float kBackR = TOPBAR_AVATAR_SIZE / 2.0f;      // As big as the circles of the top bar
 // Mirrors the top bar: the same middle line as its clock and icons, the tip of the arrow as far from the left edge as the clock is from
 // the right one (60 px). The tip is 9 px left of the middle of the icon.
-static Vector2 BackCenter(void) { return Vector2{ 60.0f + 9.0f, roundf(TOPBAR_CY - UiCapMiddle(28)) + UiCapTop(28) + UiCapHeight(28) / 2.0f }; }
-static bool gBackSel = false, gBackByMouse = false;
+static Vector2 BackCenter(void) { return Vector2{ 60.0f + 9.0f, roundf(roundf(TOPBAR_CY - UiCapMiddle(28)) + UiCapTop(28) + UiCapHeight(28) / 2.0f - kBackR) + kBackR }; }
+static bool gBackSel = false;
 
 bool BackSelected(void) { return gBackSel; }
 void UnselectBack(void)
@@ -211,26 +212,26 @@ void UnselectBack(void)
 }
 const char* BackHints(const char* hints) { return gBackSel ? "[v] Down    [ENTER] / [ESC] Back" : hints; }
 
-static void SelectBack(bool byMouse)
+static void SelectBack(void)
 {
     if (!gBackSel) PlayUiSound(SND_MOVE);
     gBackSel = true;
-    gBackByMouse = byMouse;
 }
 
 bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop)
 {
     const bool gamepad = IsGamepadAvailable(0);
     bool clicked = false;
-    if (CheckCollisionPointCircle(f.mouse, BackCenter(), kBackR))
+    const Vector2 c = BackCenter();
+    if (CheckCollisionPointRec(f.mouse, Rectangle{ c.x - kBackR, c.y - kBackR, 2.0f * kBackR, 2.0f * kBackR }))
     {
         clicked = MouseClicked();
-        if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) SelectBack(true);       // Not when the mouse only lies there
+        if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) SelectBack();       // Not when the mouse only lies there
     }
-    else if (gBackSel && gBackByMouse) gBackSel = false;
+    else if (MouseClicked()) UnselectBack();        // A click somewhere else; the mouse alone leaves it highlighted, like in the top bar
 
     if (gBackSel && down) { UnselectBack(); down = false; }     // To the row that was highlighted before
-    else if (!gBackSel && up && atTop) SelectBack(false);
+    else if (!gBackSel && atTop && (IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP)))) SelectBack();    // A new press: a held UP stops at the first row
     if (gBackSel) up = false;
 
     bool back = clicked || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
@@ -239,17 +240,13 @@ bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop)
     return back;
 }
 
-void DrawBackButton(const Frame& f)
+void DrawBackButton(void)
 {
-    static float focusAnim = 0.0f;
-    float   focus = ButtonFocus(focusAnim, gBackSel, f.dt);
-    Vector2 c = BackCenter();
-    if (focus > 0.0f)
-    {
-        DrawSmoothDot(c, kBackR, Fade(UiInk(), 0.2f * focus));
-        DrawFocusEdge(Rectangle{ c.x - kBackR, c.y - kBackR, 2.0f * kBackR, 2.0f * kBackR }, kBackR, focus);
-    }
-    DrawMenuIcon(MI_BACK, c, 24.0f, Fade(UiTextInk(), 0.65f + 0.35f * focus));      // At rest as strong as the title
+    static float anim = 0.0f;
+    static double last = 0.0;
+    if (GetTime() - last > 0.25) anim = 0.0f;       // Not on the screen before: no rest of the old highlight
+    last = GetTime();
+    DrawTopBarButton(MI_BACK, BackCenter(), "Back", gBackSel, anim);
 }
 
 // List of the sections: ENTER opens one, ESC goes to the menu
@@ -560,7 +557,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
-    DrawBackButton(f);
+    DrawBackButton();
 
     if (!app.settingsOpen)
     {

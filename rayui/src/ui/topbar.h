@@ -13,6 +13,10 @@ enum StatusItem { STATUS_PROFILE, STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STA
 // "profile": its avatar is drawn left of the icons, in a slot like theirs (main menu)
 int DrawTopBarStatus(const App& app, const Frame& f, int focus = -1, const Profile* profile = nullptr);
 
+// An icon (MenuIcon) with the focus look of the top bar items: circle, dark icon, ring and its name under it, all white (not in the color of the game). "c" = its middle,
+// "anim" keeps the fade (one per button, 0 at the start). Settings: the back arrow
+void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float& anim);
+
 // From the last drawn frame: is the item there (no battery on a desktop PC), which one is under
 // the mouse (-1 = none)
 bool StatusItemShown(int item);
