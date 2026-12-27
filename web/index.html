@@ -111,6 +111,8 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 .part p + p { margin-top: 14px; }
 
 .light { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
+.light.answer { align-items: start; }
+.answer p + p { margin-top: 14px; }
 
 .more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px var(--gap); margin-top: 48px; }
 .more dt { font-weight: 500; font-size: 20px; }
@@ -229,6 +231,14 @@ footer p { margin-right: auto; }
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1-7l-4.5 4h-4v6h4L-1 7zM3-3.5a5 5 0 0 1 0 7M6.2-6.7a9.5 9.5 0 0 1 0 13.4"/></svg>Sound packs</dt><dd>Two sets of menu sounds, with volume and mute.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-10" y="-6.5" width="20" height="10" rx="1.5"/><path d="M-4.5-3v3M0-3v3M4.5-3v3M-7.5 3.5V7M-2.5 3.5V7M2.5 3.5V7M7.5 3.5V7"/></svg>System info</dt><dd>Processor, graphics, memory and more on one screen.</dd></div>
     </dl>
+  </section>
+
+  <section class="light answer" id="ai">
+    <h2>Is this AI slop?</h2>
+    <div>
+      <p>No. The code is written with Claude Code, and that is no secret. But a human decides what gets built, tries it on a real PC and sends it back until it is right.</p>
+      <p>Ideas that did not look good were thrown away, and there were many of them. All of the code is on GitHub, so <a href="https://github.com/HODAKdev/RayDeck">read it and judge it yourself</a>.</p>
+    </div>
   </section>
 
   <section class="get" id="download" data-bg="#07260f" data-btn="#15803d">
