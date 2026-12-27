@@ -150,8 +150,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
     {
         PlayUiSound(SND_PAGE);
         SoundScanPacks();           // For the "Sound pack" row
-        app.settingsSel = 0;
-        app.settingsScroll = 0.0f;
+        app.settingsOpen = false;   // Starts with the list of the sections
+        app.settingsSection = 0;
         app.screen = SCREEN_SETTINGS;
         app.fade = 1.0f;
     }

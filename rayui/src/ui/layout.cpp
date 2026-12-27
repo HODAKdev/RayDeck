@@ -97,12 +97,12 @@ Vector2 GetGearCenter(void)
     return Vector2{ SCREEN_W - 60.0f - GEAR_RADIUS, TOPBAR_CY };    // Right edge on the margin
 }
 
-// First option of every section: Clock, Appearance, Sound, Display, Accounts (one row per store +
-// Delete profile), About (Licenses)
+// First option of every section: Appearance, Top bar, Sound, Display, Controls, Profile and accounts
+// (one row per store + name, picture, delete), About (system info, licenses)
 static int SectionFirst(int section)
 {
     const int d = TOPBAR_DATE + TOPBAR_PERCENT;     // Rows switched off in config.h (date, battery percent): the rest moves up
-    const int first[SETTINGS_SECTIONS] = { 0, 1 + d, 14 + d, 17 + d, 19 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount(), SETTINGS_BASE_COUNT + StoreCount() + 3 };
+    const int first[SETTINGS_SECTIONS] = { 0, 10, 13 + d, 16 + d, 19 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount() + 3 };
     return first[section];
 }
 static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;
@@ -116,18 +116,17 @@ int SettingsSectionOf(int index)
 
 int SettingsSectionFirst(int section) { return SectionFirst(section); }
 
-// Top of a row inside the list: every section adds its title height
-static float RowY(int index) { return index * (kRowH + kRowGap) + (SettingsSectionOf(index) + 1) * kHeaderH; }
+// Top of a row inside the list of its section, under the title
+static float RowY(int index) { return (index - SectionFirst(SettingsSectionOf(index))) * (kRowH + kRowGap) + kHeaderH; }
 
 Rectangle GetSettingsRowRect(int index, float scroll)
 {
     return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(index) - scroll, 760.0f, kRowH };
 }
 
-Rectangle GetSettingsHeaderRect(int section, float scroll)
+Rectangle GetSettingsSectionRect(int section)
 {
-    float y = RowY(SectionFirst(section)) - kHeaderH;
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + y - scroll, 760.0f, kHeaderH };
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + kHeaderH + section * (kRowH + kRowGap), 760.0f, kRowH };
 }
 
 

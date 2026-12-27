@@ -39,9 +39,9 @@ Vector2 GetPowerCenter(void);
 Rectangle GetPowerItemRect(int index, int count = POWER_ITEM_COUNT);   // Row "index" of "count" items, centered
 
 // Returns the rectangle of an option row on the settings screen
-// Settings list, grouped into sections with a title above each group.
+// Every section has its own list with its title above it.
 // "scroll" is in pixels (0 = top of the list).
 int       SettingsSectionOf(int index);                 // Section of an option row
 int       SettingsSectionFirst(int section);            // First option row of a section
 Rectangle GetSettingsRowRect(int index, float scroll);
-Rectangle GetSettingsHeaderRect(int section, float scroll);
+Rectangle GetSettingsSectionRect(int section);          // Row of a section in the list of the sections

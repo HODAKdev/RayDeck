@@ -26,8 +26,13 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 = colored texts in the settings, 19 = menu texts, added later, sit under the background, 20 = sound pack, 21 = window border, 22 = frame rate)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 21, 6, 7, 8, 9, 10, 20, 11, 22, 12, 15 };
+    // Display order of the options, by sections (SectionFirst in layout.cpp knows how many each one has)
+    static const int kOrder[] = {
+        3, 4, 19, 18, 5, 13, 14, 16, 6, 7,      // Appearance: theme, animated colors, menu texts, settings texts, background, game tiles, info cards, focus style, particles, parallax
+        0, 1, 2, 17, 21,                        // Top bar: time, date, battery percentage, dim background, window border
+        9, 10, 20,                              // Sound: sounds, volume, sound pack
+        11, 22, 8,                              // Display: resolution, frame rate, screen saver
+        12, 15 };                               // Controls: hold to repeat, button hints
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -73,10 +78,29 @@ static int IconOf(int i)
     return MI_BAG;          // Game stores
 }
 
-// Largest scroll position of the list
-static float RowTop(int i) { return GetSettingsRowRect(i, 0.0f).y; }
-static float ScrollFor(int sel, float scroll) { return ListScrollTarget(sel, scroll, GetSettingsRowRect(0, 0.0f).height, RowTop); }
-static float MaxScroll(int count) { return ScrollFor(count - 1, 0.0f); }
+// Sections: names, what is in them and icons
+static const char* kSectionNames[SETTINGS_SECTIONS] = { "Appearance", "Top bar", "Sound", "Display", "Controls", "Profile and accounts", "About" };
+static const char* kSectionSubs[SETTINGS_SECTIONS] = {
+    "Colors, texts, background, game tiles and particles",
+    "Time format and the windows of the icons",
+    "Volume and sound packs",
+    "Resolution, frame rate and screen saver",
+    "Hold to repeat and button hints",
+    "Name, picture, Steam and Epic Games",
+    "System info and licenses" };
+static const int kSectionIcons[SETTINGS_SECTIONS] = { MI_DROP, MI_CLOCK, MI_VOLUME, MI_MONITOR, MI_GAMEPAD, MI_PROFILE, MI_INFO };
+
+// Rows of a section: first .. last
+static int FirstRow(int section) { return SettingsSectionFirst(section); }
+static int LastRow(int section) { return (section + 1 < SETTINGS_SECTIONS ? SettingsSectionFirst(section + 1) : SettingsCount()) - 1; }
+
+// Scroll position that shows row "sel" of its section, and the largest one of a section
+static float ScrollFor(int sel, float scroll)
+{
+    const int first = FirstRow(SettingsSectionOf(sel));
+    return ListScrollTarget(sel - first, scroll, GetSettingsRowRect(first, 0.0f).height, [first](int i) { return GetSettingsRowRect(first + i, 0.0f).y; });
+}
+static float MaxScroll(int section) { return ScrollFor(LastRow(section), 0.0f); }
 
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
 static float Visibility(Rectangle r) { return ListRowFade(r.y, r.y + r.height); }
@@ -170,17 +194,53 @@ static void PlayRowSound(const App& app, int opt)
     else                PlayUiSound(on < 0 ? SND_TOGGLE : on ? SND_ON : SND_OFF);
 }
 
-void UpdateSettingsScreen(App& app, const Frame& f)
+// List of the sections: ENTER opens one, ESC goes to the menu
+static void UpdateSectionList(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
-    int  count = SettingsCount();
+    int  oldSel = app.settingsSection;
+    if (NavUp() && app.settingsSection > 0) app.settingsSection--;
+    if (NavDown() && app.settingsSection < SETTINGS_SECTIONS - 1) app.settingsSection++;
+
+    bool open = IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
+        (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)));
+    for (int s = 0; s < SETTINGS_SECTIONS; s++)
+        if (CheckCollisionPointRec(f.mouse, GetSettingsSectionRect(s)))
+        {
+            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSection = s;
+            if (MouseClicked()) { app.settingsSection = s; open = true; }
+        }
+
+    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
+    {
+        PlayUiSound(SND_BACK);
+        app.screen = SCREEN_MENU;
+        app.fade = 1.0f;
+    }
+    else if (open)
+    {
+        PlayUiSound(SND_PAGE);
+        app.settingsOpen = true;
+        app.settingsSel = FirstRow(app.settingsSection);
+        app.settingsScroll = 0.0f;
+        app.fade = 1.0f;
+    }
+    else if (app.settingsSection != oldSel) PlayUiSound(SND_MOVE);
+}
+
+void UpdateSettingsScreen(App& app, const Frame& f)
+{
+    if (!app.settingsOpen) { UpdateSectionList(app, f); return; }
+
+    bool gamepad = IsGamepadAvailable(0);
+    const int first = FirstRow(app.settingsSection), last = LastRow(app.settingsSection);
 
     // Move between the options
     bool up = NavUp();                  // Held arrows repeat
     bool down = NavDown();
     int  oldSel = app.settingsSel;
-    if (up && app.settingsSel > 0)          app.settingsSel--;
-    if (down && app.settingsSel < count - 1) app.settingsSel++;
+    if (up && app.settingsSel > first)  app.settingsSel--;
+    if (down && app.settingsSel < last) app.settingsSel++;
 
     // Change the highlighted option (the direction only matters for the theme)
     int dir = 0;
@@ -194,7 +254,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     if (IsSlider(app.settingsSel)) dir = left ? -1 : right ? 1 : 0;
 
     // Mouse: hover highlights an option, click changes it (only fully visible rows)
-    for (int i = 0; i < count; i++)
+    for (int i = first; i <= last; i++)
     {
         Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
         if (Visibility(rr) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
@@ -212,13 +272,15 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     if (fabsf(target - app.settingsScroll) < 0.2f) app.settingsScroll = target;
     ParticlesParallax(0.0f, app.settingsScroll - oldScroll);     // Particles follow the list a little
 
-    // Back to the menu
+    // Back to the list of the sections
     bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
     if (back)
     {
         PlayUiSound(SND_BACK);
-        app.screen = SCREEN_MENU;
+        app.settingsOpen = false;
+        app.disconnectTimer = 0.0f;         // "Press again" does not wait for the next visit
+        app.deleteProfileTimer = 0.0f;
         app.fade = 1.0f;
     }
     else if (dir > 0 && app.settingsSel == SysInfoRow())
@@ -399,10 +461,32 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     }
 }
 
+// Texts of a row: dark on a white highlight
+static Color RowInk(bool sel, float vis) { return Fade(sel && FOCUS_WHITE ? Color{ 20, 20, 40, 255 } : UiTextInk(), vis); }
+
+// Box of a row with its focus ring, icon and two lines of text. The second line is cut before subEnd
+static void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int icon, const char* label, const char* sub, int subEnd)
+{
+    // Focus ring (or the old pulsing glow) around the highlighted row
+    const float radius = 0.1f * rr.height;          // Round corners, the ring follows them
+    static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text
+    float focus = ButtonFocus(focusAnim[id % 256], sel, dt);
+    if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
+    DrawFocusBox(rr, radius, 0.12f, focus, vis);
+
+    int textX = (int)rr.x + 30;
+    if (SETTINGS_ICONS)                             // Like the texts: white or in the color of the background
+    {
+        DrawMenuIcon(icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 24.0f, RowInk(sel, vis));
+        textX += 44;
+    }
+    UiText(label, textX, (int)rr.y + 12, 26, RowInk(sel, vis));
+    Color dimColor = sel && FOCUS_WHITE ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
+    UiText(UiCutText(sub, 16, subEnd - 20 - textX).c_str(), textX, (int)rr.y + 42, 16, dimColor);
+}
+
 void DrawSettingsScreen(const App& app, const Frame& f)
 {
-    int   count = SettingsCount();
-
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
@@ -410,6 +494,21 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     UiText("SETTINGS", 60, 40, 28, Fade(UiTextInk(), 0.8f));
     //DrawGear(Vector2{ 60.0f + UiMeasure("SETTINGS", 28) + 36.0f, 56.0f }, 14.0f, Fade(WHITE, 0.8f));
     //DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
+
+    if (!app.settingsOpen)
+    {
+        for (int s = 0; s < SETTINGS_SECTIONS; s++)
+        {
+            Rectangle rr = GetSettingsSectionRect(s);
+            bool      sel = (s == app.settingsSection);
+            const int id = 200 + s;                 // Its own fades, not those of the options
+            DrawRow(rr, id, sel, 1.0f, f.dt, kSectionIcons[s], kSectionNames[s], kSectionSubs[s], (int)(rr.x + rr.width) - 50);
+            DrawSelector(rr, "", -1, -1, sel, 1.0f, id);
+        }
+        DrawBottomHints("[^][v] Move    [ENTER] Open    [ESC] Back");
+        DrawToast(app.toastText, app.toastTimer);
+        return;
+    }
 
     // Texts of the options (the time format row shows the current time as a preview)
     struct tm tmInfo = GetLocalTime();
@@ -419,16 +518,14 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     char themeValue[48];
     snprintf(themeValue, sizeof(themeValue), "%s", app.themes[app.themeIndex].name);
 
-    for (int i = 0; i < count; i++)
+    for (int i = FirstRow(app.settingsSection); i <= LastRow(app.settingsSection); i++)
     {
         Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
         float     vis = Visibility(rr);                  // Rows scrolling out fade away
         if (vis <= 0.0f) continue;
 
         bool      sel = (i == app.settingsSel);
-        const bool dark = sel && FOCUS_WHITE;            // Dark text on a white row
-        Color     mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : UiTextInk(), vis);
-        Color     dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
+        Color     mainColor = RowInk(sel, vis);
 
         char label[64], sub[160], value[128];
         const int toggle = i < SETTINGS_BASE_COUNT ? ToggleOf(app.settings, OptionOf(i)) : -1;     // 0 / 1: an on / off switch is drawn instead of the value text
@@ -629,21 +726,6 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         } break;
         }
 
-        // Focus ring (or the old pulsing glow) around the highlighted row
-        const float radius = 0.1f * rr.height;          // Round corners, the ring follows them
-        static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text
-        float focus = ButtonFocus(focusAnim[i % 256], sel, f.dt);
-        if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
-        DrawFocusBox(rr, radius, 0.12f, focus, vis);
-
-        int textX = (int)rr.x + 30;
-        if (SETTINGS_ICONS)                             // Like the texts: white or in the color of the background
-        {
-            DrawMenuIcon(IconOf(i), Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 24.0f, mainColor);
-            textX += 44;
-        }
-        UiText(label, textX, (int)rr.y + 12, 26, mainColor);
-
         // "...  >": a row that opens something; the ">" becomes the drawn arrow (DrawSelector, no dots)
         size_t valueLen = strlen(value);
         bool   link = valueLen >= 3 && strcmp(value + valueLen - 3, "  >") == 0;
@@ -651,7 +733,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         int valueW = UiMeasure(value, 24);
         // The second line never runs into a long value (name of an account)
         const int subEnd = slider >= 0.0f ? (int)SliderRect(rr).x : (int)(rr.x + rr.width) - 30 - valueW;
-        UiText(UiCutText(sub, 16, subEnd - 20 - textX).c_str(), textX, (int)rr.y + 42, 16, dimColor);
+        DrawRow(rr, i, sel, vis, f.dt, IconOf(i), label, sub, subEnd);
         if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i);
         else
             UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
@@ -663,24 +745,15 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         }
     }
 
-    // Section titles (Top bar, Appearance, Sound, Display, Controls, Accounts, Profile, About) with a thin line after the text
-    static const char* kSectionNames[SETTINGS_SECTIONS] = { "TOP BAR", "APPEARANCE", "SOUND", "DISPLAY", "CONTROLS", "ACCOUNTS", "PROFILE", "ABOUT" };
-    for (int s = 0; s < SETTINGS_SECTIONS; s++)
-    {
-        if (SettingsSectionFirst(s) >= count) break;       // Empty section (e.g. no stores)
-        Rectangle hr = GetSettingsHeaderRect(s, app.settingsScroll);
-        int       last = (s + 1 < SETTINGS_SECTIONS ? (int)fminf((float)SettingsSectionFirst(s + 1), (float)count) : count) - 1;
-        float     vis = ListTitleFade(hr.y, hr.y + hr.height + GetSettingsRowRect(last, 0.0f).height, GetSettingsRowRect(last, app.settingsScroll).y);
-        if (vis <= 0.0f) continue;
-
-        int textW = UiMeasure(kSectionNames[s], 17);
-        UiText(kSectionNames[s], (int)hr.x + 6, (int)(hr.y + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f * vis));
-        //DrawRectangle((int)hr.x + 6 + textW + 16, (int)hr.y + 23, (int)hr.width - textW - 28, 1, Fade(WHITE, 0.2f * vis));
-    }
+    // Title of the section: stays on top while its rows scroll
+    char title[48];
+    snprintf(title, sizeof(title), "%s", kSectionNames[app.settingsSection]);
+    for (char* c = title; *c; c++) if (*c >= 'a' && *c <= 'z') *c -= 'a' - 'A';
+    UiText(title, (int)GetSettingsSectionRect(0).x + 6, (int)(SETTINGS_LIST_TOP + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f));
 
     // Scroll bar next to the list when it is longer than the screen (like the licenses)
     DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
-        MaxScroll(count) + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, app.settingsScroll);
+        MaxScroll(app.settingsSection) + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, app.settingsScroll);
 
     DrawBottomHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back");
 
