@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RayDeck: a console menu for your PC games</title>
+<meta name="description" content="RayDeck puts your Steam and Epic Games libraries on one full-screen row of covers. Free and open source, for Windows 10 and 11.">
+<meta name="theme-color" content="#3a0e26">
+<meta property="og:title" content="RayDeck">
+<meta property="og:description" content="A console menu for your PC games. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/share.jpg">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/GoogleSans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* RayDeck takes its colors from the selected game. The page takes them from the picture you scroll to.
+   Registered as colors, so that they fade from one to the other. */
+@property --bg   { syntax: "<color>"; inherits: true; initial-value: #3a0e26; }
+@property --ink  { syntax: "<color>"; inherits: true; initial-value: #ffb3d1; }
+
+@font-face {
+  font-family: "Google Sans"; src: url(fonts/GoogleSans.woff2) format("woff2");
+  font-weight: 400 700; font-display: swap;
+}
+
+:root {
+  --edge: max(clamp(20px, 5vw, 80px), (100vw - 1320px) / 2);
+  --gap: clamp(32px, 5vw, 80px);
+  --soft: color-mix(in srgb, var(--ink) 35%, #fff 45%);
+  --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  color-scheme: dark;
+  transition: --bg .7s, --ink .7s;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #fff; overflow-x: hidden; font: 400 18px/1.6 "Google Sans", "Segoe UI", system-ui, sans-serif; }
+
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2 { font-weight: 400; text-wrap: balance; color: var(--ink); letter-spacing: -.02em; line-height: 1.08; }
+h1 { font-size: clamp(42px, 6vw, 84px); }
+h2 { font-size: clamp(32px, 3.8vw, 54px); }
+h3 { font-weight: 500; font-size: 20px; line-height: 1.4; }
+p, dd { color: var(--soft); }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+
+.top { display: flex; align-items: center; gap: 32px; padding: 26px var(--edge); }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 22px; text-decoration: none; margin-right: auto; }
+.top nav { display: flex; gap: 32px; }
+.top nav a { text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 30px; border-radius: 10px;
+  background: var(--ink); color: #14060d; font-weight: 500; text-decoration: none;
+}
+.btn:hover { background: color-mix(in srgb, var(--ink) 70%, #fff); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 28px; }
+.note { margin-top: 16px; font-size: 16px; max-width: 32em; }
+
+.hero { padding: clamp(28px, 5vw, 72px) var(--edge) 0; }
+.hero .text { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
+.hero .lead { font-size: 20px; }
+.shot { border-radius: 14px; overflow: hidden; background: #0008; }
+.shot img { width: 100%; }
+.hero .shot { margin-top: clamp(36px, 5vw, 72px); }
+
+section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
+.part { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); align-items: center; }
+.part.flip { grid-template-columns: 7fr 5fr; }
+.part.flip .shot { order: -1; }
+.part h2 + p { margin-top: 20px; }
+.part p + p { margin-top: 14px; }
+
+.light { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
+
+.more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px var(--gap); margin-top: 48px; }
+.more dt { font-weight: 500; font-size: 20px; }
+.more dd { margin-top: 4px; }
+
+.get { padding-bottom: clamp(72px, 9vw, 130px); }
+.get .cols { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); }
+.need { display: grid; grid-template-columns: max-content 1fr; align-self: start; }
+.need dt, .need dd { border-bottom: 1px solid var(--line); padding: 15px 0; }
+.need dt { padding-right: 40px; }
+
+footer { display: flex; flex-wrap: wrap; gap: 10px 30px; padding: 26px var(--edge) 36px; border-top: 1px solid var(--line); font-size: 16px; }
+footer p { margin-right: auto; }
+
+@media (max-width: 860px) {
+  .hero .text, .part, .part.flip, .light, .get .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .part.flip .shot { order: 0; }
+  .more dl { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .top, .top nav { gap: 20px; }
+  .top nav a.extra { display: none; }
+  .actions .btn { width: 100%; }
+  .more dl, .need { grid-template-columns: 1fr; }
+  .more dl { gap: 26px; }
+  .need dt { border-bottom: 0; padding-bottom: 0; }
+  .need dd { padding-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :root { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="38" height="38">RayDeck</a>
+  <nav aria-label="Page">
+    <a class="extra" href="#features">Features</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/HODAKdev/RayDeck">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero" data-bg="#3a0e26" data-ink="#ffb3d1">
+    <div class="text">
+      <h1>A console menu for your PC games</h1>
+      <div>
+        <p class="lead">RayDeck puts your Steam and Epic Games libraries on one full-screen row of covers. Sit on the couch, pick a game with a controller and play.</p>
+        <div class="actions">
+          <a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases">Download for Windows</a>
+          <a href="https://github.com/HODAKdev/RayDeck">View the source</a>
+        </div>
+        <p class="note" data-note>Free and open source, for Windows 10 and 11.</p>
+      </div>
+    </div>
+    <figure class="shot"><img src="img/battery.webp" width="1600" height="900" alt="Main menu of RayDeck: a row of games, the art of the selected one behind it and the battery window open"></figure>
+  </div>
+
+  <section class="part" id="features" data-bg="#14264a" data-ink="#b5d2ff">
+    <div>
+      <h2>Two stores, one library</h2>
+      <p>Connect Steam and Epic Games once. RayDeck fills in your games, their covers and your play time, and starts each game through its own store.</p>
+      <p>Favorites and installed games have their own tabs, so a big library stays easy to get through.</p>
+    </div>
+    <figure class="shot"><img loading="lazy" src="img/menu.webp" width="1600" height="900" alt="Main menu with the game Insurmountable selected"></figure>
+  </section>
+
+  <section class="part flip" data-bg="#43102c" data-ink="#ff9fc6">
+    <div>
+      <h2>It takes the color of your game</h2>
+      <p>Select a game and the whole menu changes with it: texts, buttons, icons and windows are tinted from its art.</p>
+      <p>Prefer it plain? One switch in the settings turns the texts white.</p>
+    </div>
+    <figure class="shot"><img loading="lazy" src="img/color.webp" width="600" height="450" alt="Battery window in the pink of the selected game"></figure>
+  </section>
+
+  <section class="part" data-bg="#073528" data-ink="#93ebc8">
+    <div>
+      <h2>A profile for everyone at home</h2>
+      <p>Each profile has its own favorites, play time, theme and store logins. Give it a drawn picture, and a PIN if you want to keep it to yourself.</p>
+    </div>
+    <figure class="shot"><img loading="lazy" src="img/profiles.webp" width="1600" height="900" alt="Profile screen asking who is playing, with five profiles"></figure>
+  </section>
+
+  <section class="part flip" data-bg="#22104a" data-ink="#cbb8ff">
+    <div>
+      <h2>Leave the keyboard on the desk</h2>
+      <p>Everything works with an Xbox controller, typing included. A keyboard and a mouse work too, and the button hints change to whichever you use.</p>
+      <p>The power menu puts the PC to sleep, restarts it or shuts it down.</p>
+    </div>
+    <figure class="shot"><img loading="lazy" src="img/keyboard.webp" width="1600" height="900" alt="On-screen keyboard used to rename a profile"></figure>
+  </section>
+
+  <section class="light" data-bg="#1c1c22" data-ink="#ffffff">
+    <h2>One 0.9 MB program and no browser inside</h2>
+    <p>RayDeck is written in C++ and draws everything itself with OpenGL. There is no Electron, Chromium or web view in it. Next to the program there is one 1.8 MB library, plus its fonts, icons and sounds.</p>
+  </section>
+
+  <section class="more">
+    <h2>Also in RayDeck</h2>
+    <dl>
+      <div><dt>Game details</dt><dd>Description, screenshots, reviews and tags of a game.</dd></div>
+      <div><dt>Will it run?</dt><dd>Compares the requirements of a game with your hardware.</dd></div>
+      <div><dt>Screen saver</dt><dd>Dims to black after 1 to 30 minutes, for OLED screens.</dd></div>
+      <div><dt>Sharp up to 4K</dt><dd>A window from 1280 x 720 to 3840 x 2160, or fullscreen.</dd></div>
+      <div><dt>Sound packs</dt><dd>Two sets of menu sounds, with volume and mute.</dd></div>
+      <div><dt>System info</dt><dd>Processor, graphics, memory and more on one screen.</dd></div>
+    </dl>
+  </section>
+
+  <section class="get" id="download" data-bg="#0c3a1d" data-ink="#86efac">
+    <div class="cols">
+      <div>
+        <h2>Get RayDeck</h2>
+        <div class="actions"><a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases">Download for Windows</a></div>
+        <p class="note" data-note>Free and open source, for Windows 10 and 11.</p>
+      </div>
+      <dl class="need">
+        <dt>System</dt><dd>Windows 10 or 11, 64-bit. Linux is planned.</dd>
+        <dt>Graphics</dt><dd>Any card with OpenGL 3.3</dd>
+        <dt>Steam games</dt><dd>A Steam account and a free <a href="https://steamcommunity.com/dev/apikey">Steam Web API key</a></dd>
+        <dt>Epic games</dt><dd>An Epic account, and the Epic Games Launcher to play</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>RayDeck is not made by or connected with Valve or Epic Games.</p>
+  <a href="https://discord.gg/mPeKnsJRFF">Discord</a>
+  <a href="https://github.com/HODAKdev/RayDeck/issues">Report a problem</a>
+  <a href="https://github.com/HODAKdev/RayDeck/blob/main/LICENSE">GPL-3.0 license</a>
+</footer>
+
+<script>
+const REPO = "HODAKdev/RayDeck";
+
+// --- Colors: the last part whose top has passed the middle of the window gives the page its colors
+const parts = [...document.querySelectorAll("[data-bg]")];
+let colored = parts[0];
+function recolor() {
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+  const now = atEnd ? parts.at(-1) : parts.findLast(p => p.getBoundingClientRect().top < innerHeight * .5) || parts[0];
+  if (now === colored) return;
+  colored = now;
+  document.documentElement.style.setProperty("--bg", now.dataset.bg);
+  document.documentElement.style.setProperty("--ink", now.dataset.ink);
+  document.querySelector('meta[name="theme-color"]').content = now.dataset.bg;
+}
+addEventListener("scroll", recolor, { passive: true });
+addEventListener("resize", recolor);
+recolor();
+
+// --- Download: the buttons lead straight to the file of the newest release, when there is one ----
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=5`).then(r => r.ok ? r.json() : null).then(list => {
+  if (!list) return;                      // No answer: the links to the list of releases stay
+  const release = list.find(r => !r.draft && r.assets.some(a => /\.(zip|exe|msi)$/i.test(a.name)));
+  const buttons = document.querySelectorAll("[data-download]"), notes = document.querySelectorAll("[data-note]");
+  if (release) {
+    const file = release.assets.find(a => /\.(zip|exe|msi)$/i.test(a.name));
+    buttons.forEach(b => b.href = file.browser_download_url);
+    notes.forEach(n => n.textContent = `Version ${release.tag_name.replace(/^v/i, "")}, ${(file.size / 1048576).toFixed(1)} MB. Free and open source, for Windows 10 and 11.`);
+  } else {
+    buttons.forEach(b => { b.href = `https://github.com/${REPO}#build`; b.textContent = "Build it from source"; });
+    notes.forEach(n => n.textContent = "The first ready-made version for Windows is not out yet. Until then you can build it in Visual Studio 2022.");
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>
