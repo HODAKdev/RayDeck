@@ -125,6 +125,7 @@ typedef struct {
     bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)
     char         soundPack[32]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
+    unsigned char popupBorder;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
 } Settings;
 
 // Which screen is currently shown

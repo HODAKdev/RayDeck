@@ -82,6 +82,7 @@ static float HeaderH(int item)
     return item == STATUS_PROFILE ? 0.0f : (item == STATUS_CLOCK ? 46.0f : 62.0f) + kLineGap;
 }
 
+static float gBorder = POPUP_BORDER;       // Line around the window (settings)
 static const float kRowH = 48.0f;
 static const float kSliderW = 136.0f;       // Volume slider, at the right end of its row
 
@@ -104,9 +105,9 @@ static Rectangle PopupRect(int item, int index)
     for (int i = 0; i < count; i++) if (LineBefore(rows, i)) h += kLineGap;
 
     Rectangle icon = StatusItemRect(item);
-    float x = SCREEN_W - kMarginRight - POPUP_BORDER - w;
+    float x = SCREEN_W - kMarginRight - gBorder - w;
     if (!POPUP_ALIGN_RIGHT) x = roundf(fminf(icon.x + icon.width / 2.0f - w / 2.0f, x));
-    float y = HERO_TILES_TOP + POPUP_BORDER;    // Its border starts level with the game tiles, below the name of the icon
+    float y = HERO_TILES_TOP + gBorder;    // Its border starts level with the game tiles, below the name of the icon
     if (index < 0) return Rectangle{ x, y, w, h };
 
     float ry = y + kPad + HeaderH(item);
@@ -215,6 +216,7 @@ void UpdateQuickPanel(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
     int  rows[kMaxRows];
+    gBorder = GetPopupBorder(app.settings);
     if (app.quickItem == STATUS_WIFI) ReadWifi(f.time);
     int  count = PanelRows(app.quickItem, rows);
     UpdatePowerConfirm(app, f.dt);
@@ -282,11 +284,22 @@ void DrawQuickPanelDim(const App& app)
     if (a > 0.002f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, a));
 }
 
+// Thin line between parts of the window, "y" = its middle. On whole pixels of the real window, so its edges are sharp
+static void DrawPanelLine(float x, float y, float w, float alpha)
+{
+    const float scale = fminf((float)GetScreenWidth() / SCREEN_W, (float)GetScreenHeight() / SCREEN_H);
+    const float offY = (GetScreenHeight() - SCREEN_H * scale) / 2.0f;
+    const float thick = fmaxf(1.0f, roundf(POPUP_LINE_THICK * scale));
+    const float top = roundf(offY + y * scale - thick / 2.0f);
+    DrawRectangleRec(Rectangle{ x, (top - offY) / scale, w, thick / scale }, UiFill(0.2f * alpha));
+}
+
 void DrawQuickPanel(const App& app, const Frame& f)
 {
     const float a = PanelAlpha(app);
     if (a <= 0.002f) return;
     const int item = app.quickItem;
+    gBorder = GetPopupBorder(app.settings);
     int   rows[kMaxRows];
     if (item == STATUS_WIFI) ReadWifi(f.time);
     int   count = PanelRows(item, rows);
@@ -294,7 +307,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
     const float drop = roundf((1.0f - a) * -10.0f);             // Comes down a little while it fades in
     Rectangle all = PopupRect(item, -1);
     all.y += drop;
-    DrawPopupWindow(all, a);
+    DrawPopupWindow(all, a, gBorder);
 
     // ----- State above the rows -----
     char title[48] = "";
@@ -354,8 +367,8 @@ void DrawQuickPanel(const App& app, const Frame& f)
     if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiTextInk(), a));
     if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 44.0f, 16, Fade(UiTextInkSmall(), 0.7f * a));
 
-    if (POPUP_LINE && HeaderH(item) > 0.0f)     // As wide as the content of the rows; 1.6 = 2 whole pixels at 1600x900
-        DrawRectangleRec(Rectangle{ all.x + kPad + kTextX, all.y + kPad + HeaderH(item) - kLineGap, all.width - 2.0f * (kPad + kTextX), 1.6f }, UiFill(0.2f * a));
+    if (POPUP_LINE && HeaderH(item) > 0.0f)     // As wide as the content of the rows
+        DrawPanelLine(all.x + kPad + kTextX, all.y + kPad + HeaderH(item) - kLineGap + POPUP_LINE_THICK / 2.0f, all.width - 2.0f * (kPad + kTextX), a);
 
     // ----- Rows -----
     static float focusAnim[QR_COUNT] = { 0 };
@@ -366,7 +379,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         Rectangle  r = PopupRect(item, i);
         r.y += drop;
         if (LineBefore(rows, i))                // In the middle of the gap between the two rows
-            DrawRectangleRec(Rectangle{ r.x + kTextX, r.y - (kRowGap + kLineGap) / 2.0f, r.width - 2.0f * kTextX, 1.6f }, UiFill(0.2f * a));
+            DrawPanelLine(r.x + kTextX, r.y - (kRowGap + kLineGap) / 2.0f, r.width - 2.0f * kTextX, a);
         const float focus = ButtonFocus(focusAnim[row], sel, f.dt);
         DrawFocusBox(r, POPUP_RADIUS - kPad, 0.0f, focus, a);        // Same middle of the corners as the window: an even gap
         const bool  asking = row >= QR_POWER && row - QR_POWER == app.powerConfirm;     // Restart / shut down: the question in red

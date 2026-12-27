@@ -85,7 +85,11 @@
 #define POPUP_RADIUS            14.0f   // Their round corners (without the line); the rows inside follow them
 #define POPUP_LINE              1       // 1 = thin line between the state (charge, connection, date) and the rows below it, 0 = none
 #define WIFI_SIMULATED          1       // Wi-Fi window: 1 = also on / off, disconnect and other networks. They only pretend: the names are made up and Windows stays connected (platform_win.cpp)
-#define POPUP_BORDER            2.0f    // Thickness of the line around the small windows (top bar icons, "..." menu)
+#define POPUP_LINE_THICK        1.6f    // Thickness of these lines: 1.6 = 2 whole pixels at 1600x900 (x 1.25)
+#define POPUP_BORDER            1.6f    // Thickness of the line around the small windows (top bar icons, "..." menu), the same as the lines inside.
+                                        // The top bar ones can be changed in the settings ("Window border"): 1 .. POPUP_BORDER_MAX
+#define POPUP_BORDER_MAX        2.0f
+#define POPUP_BORDER_STEP       0.2f    // One step of that slider
 #define HERO_PLAY_ICON          0       // Main menu Play button: 1 = triangle + "Play", 0 = only the text "Play Game"
 #define BUTTON_PILL             1       // Play / Install button (main menu, game details): 1 = fully round ends, 0 = small round corners
 #define BUTTON_FOCUS_RING       1       // Focused buttons, rows and keys: 1 = the thin ring (fades in / out), 0 = wide soft glow
@@ -170,7 +174,7 @@
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
 #define SETTINGS_ICONS          1       // 1 = an icon in front of every row of the settings, 0 = only texts
-#define SETTINGS_BASE_COUNT     (19 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, colored texts (menu, settings), background, game tiles, info cards, focus style, dim background, particles,
+#define SETTINGS_BASE_COUNT     (20 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, colored texts (menu, settings), background, game tiles, info cards, focus style, dim background, window border, particles,
                                                                      // parallax, screen saver, sounds, volume, sound pack, resolution, hold to repeat, button hints
                                                                      // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS       8       // Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts,

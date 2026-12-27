@@ -26,8 +26,8 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background, 20 = sound pack)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 6, 7, 8, 9, 10, 20, 11, 12, 15 };
+    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background, 20 = sound pack, 21 = window border)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 21, 6, 7, 8, 9, 10, 20, 11, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -60,6 +60,7 @@ static int IconOf(int i)
     case 15: return MI_KEYBOARD;
     case 16: return MI_FOCUS;
     case 17: return MI_CONTRAST;
+    case 21: return MI_BORDER;
     case 18: case 19: return MI_TEXT;
     case 20: return MI_SLIDERS;
     }
@@ -79,12 +80,16 @@ static float MaxScroll(int count) { return ScrollFor(count - 1, 0.0f); }
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
 static float Visibility(Rectangle r) { return ListRowFade(r.y, r.y + r.height); }
 
-// Slider of the volume and dim background rows: x = left end, width = length (the value has its place right of it, as wide as "100%")
+// Slider of the volume, dim background and window border rows: x = left end, width = length (the value has its place right of it, as wide as "100%")
 static bool IsSlider(int i)
 {
     int opt = i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1;
-    return opt == 10 || opt == 17;
+    return opt == 10 || opt == 17 || opt == 21;
 }
+// Place of the window border slider: 0 (1 px) .. kBorderSteps (POPUP_BORDER_MAX)
+static const int kBorderSteps = (int)((POPUP_BORDER_MAX - 1.0f) / POPUP_BORDER_STEP + 0.5f);
+static int BorderStep(const Settings& s) { return (int)((GetPopupBorder(s) - 1.0f) / POPUP_BORDER_STEP + 0.5f); }
+
 static Rectangle SliderRect(Rectangle row)
 {
     const float w = 220.0f, gap = 18.0f;
@@ -158,6 +163,7 @@ static void PlayRowSound(const App& app, int opt)
     int on = ToggleOf(app.settings, opt);
     if (opt == 10)      PlayUiSound(SND_SLIDER, SliderPitch(app.settings.volume / 10.0f));
     else if (opt == 17) PlayUiSound(SND_SLIDER, SliderPitch(GetPopupDim(app.settings) / 100.0f));
+    else if (opt == 21) PlayUiSound(SND_SLIDER, SliderPitch(BorderStep(app.settings) / (float)kBorderSteps));
     else                PlayUiSound(on < 0 ? SND_TOGGLE : on ? SND_ON : SND_OFF);
 }
 
@@ -354,6 +360,14 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.whiteMenuTexts = !app.settings.whiteMenuTexts;
             break;
 
+        case 21:     // Line around the windows of the top bar icons
+        {
+            int v = SliderValue(app, f, BorderStep(app.settings), kBorderSteps, dir);
+            if (v < 0) return;
+            app.settings.popupBorder = (unsigned char)(v + 1);
+            break;
+        }
+
         case 20:     // Sound pack: the folders in data/sounds (LEFT goes back)
         {
             SoundScanPacks();
@@ -525,6 +539,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(label, sizeof(label), "Colored texts in menu");
             snprintf(sub, sizeof(sub), "Main menu and game details in the color of the game, off = white");
             value[0] = 0;
+            break;
+        case 21:
+            snprintf(label, sizeof(label), "Window border");
+            snprintf(sub, sizeof(sub), "Line around top bar windows, in pixels");
+            snprintf(value, sizeof(value), "%g", GetPopupBorder(app.settings));
+            slider = BorderStep(app.settings) / (float)kBorderSteps;
             break;
         case 20:
             snprintf(label, sizeof(label), "Sound pack");

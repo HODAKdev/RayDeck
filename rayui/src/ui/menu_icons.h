@@ -9,7 +9,7 @@ enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLU
     MI_BATTERY, MI_BATTERY_0, MI_BATTERY_4 = MI_BATTERY_0 + 4,     // Empty; with the bar of the charge, 0 .. 4 (BatteryLevel)
     MI_GAUGE, MI_LEAF, MI_BOLT,
     // Settings
-    MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BUBBLES, MI_LAYERS,
+    MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BORDER, MI_BUBBLES, MI_LAYERS,
     MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT, MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
@@ -170,6 +170,9 @@ inline float MenuIconDistance(int icon, float x, float y)
     }
     case MI_CONTRAST:   // Circle, the right half is full
         return fminf(IconCircle(x, y, 0.0f, 0.0f, 9.0f), fmaxf(hypotf(x, y) - 8.0f, 1.0f - x));
+    case MI_BORDER:     // Three lines, thin to thick
+        return fminf(IconSegment(x, y, -8.5f, -7.0f, 8.5f, -7.0f) + 0.25f,
+            fminf(IconSegment(x, y, -8.0f, -1.0f, 8.0f, -1.0f) - 0.5f, IconSegment(x, y, -7.0f, 6.5f, 7.0f, 6.5f) - 1.5f));
     case MI_BUBBLES:
         return fminf(IconCircle(x, y, -3.5f, 2.5f, 5.5f), fminf(IconCircle(x, y, 6.0f, -5.5f, 3.0f), IconCircle(x, y, 7.0f, 6.5f, 1.8f)));
     case MI_LAYERS:

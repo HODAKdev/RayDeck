@@ -106,7 +106,7 @@ void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alph
 // which fades it in "anim" (one per button, call it once per frame)
 float ButtonFocus(float& anim, bool focused, float dt);
 Color ButtonInk(float focus);                      // Text / icon: white, dark on the focused button with FOCUS_WHITE
-void  DrawPopupWindow(Rectangle r, float alpha);   // Small dark window with a thin border around r ("..." menu, top bar icons)
+void  DrawPopupWindow(Rectangle r, float alpha, float border = POPUP_BORDER);   // Small dark window with a thin border around r ("..." menu, top bar icons)
 // Texts: like UiInk / UiInkSmall (icons, switches), or white (settings: Colored texts in menu / in settings)
 void  SetWhiteTexts(bool white, float dt);         // Every frame, changes smoothly
 Color UiTextInk();

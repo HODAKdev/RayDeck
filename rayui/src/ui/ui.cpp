@@ -1156,13 +1156,13 @@ float ButtonFocus(float& anim, bool focused, float dt)
     return anim;
 }
 
-void DrawPopupWindow(Rectangle r, float alpha)
+void DrawPopupWindow(Rectangle r, float alpha, float border)
 {
     // The border is a solid color: a see-through one lets the pictures below shine through as a jagged line
     const Color panel = UiPanel(Color{ 26, 26, 32, 255 }), line = UiFill(0.2f);
-    const Color border = MixColor(panel, Color{ line.r, line.g, line.b, 255 }, line.a / 255.0f);
-    const float b = POPUP_BORDER;
-    DrawSoftRoundedRect(Rectangle{ r.x - b, r.y - b, r.width + 2.0f * b, r.height + 2.0f * b }, POPUP_RADIUS + b, Fade(border, alpha));
+    const Color edge = MixColor(panel, Color{ line.r, line.g, line.b, 255 }, line.a / 255.0f);
+    const float b = border;
+    DrawSoftRoundedRect(Rectangle{ r.x - b, r.y - b, r.width + 2.0f * b, r.height + 2.0f * b }, POPUP_RADIUS + b, Fade(edge, alpha));
     DrawSoftRoundedRect(r, POPUP_RADIUS, Fade(panel, alpha));
 }
 

@@ -46,6 +46,13 @@ int GetPopupDim(const Settings& s)
     return s.popupDim > 101 ? 100 : s.popupDim - 1;
 }
 
+float GetPopupBorder(const Settings& s)
+{
+    if (s.popupBorder == 0) return POPUP_BORDER;
+    float b = 1.0f + (s.popupBorder - 1) * POPUP_BORDER_STEP;
+    return b > POPUP_BORDER_MAX ? POPUP_BORDER_MAX : b;
+}
+
 bool NamesEqualIgnoreCase(const char* a, const char* b)
 {
     while (*a && *b)
