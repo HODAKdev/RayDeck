@@ -25,7 +25,7 @@
   "description": "Free game launcher for Windows that puts your Steam and Epic Games libraries on one fullscreen row of covers. Made for the couch and a controller, open source.",
   "url": "https://hodakdev.github.io/RayDeck/",
   "image": "https://hodakdev.github.io/RayDeck/img/share.jpg",
-  "screenshot": "https://hodakdev.github.io/RayDeck/img/menu_insurmountable.webp",
+  "screenshot": "https://hodakdev.github.io/RayDeck/img/menu_ghostrunner.webp",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Game launcher",
   "operatingSystem": "Windows 10, Windows 11",
@@ -97,13 +97,7 @@ img { display: block; max-width: 100%; height: auto; }
 .shot { position: relative; isolation: isolate; }
 .shot img { width: 100%; border-radius: 14px; }
 .shot::before { content: ""; position: absolute; inset: 1% 2%; z-index: -1; background: var(--pic) center / 100% 100%; filter: blur(60px) saturate(2.2) brightness(1.9); opacity: .75; }
-/* The menu stays in the middle of the window while the games change with the scrolling */
-.stage { margin-top: clamp(36px, 5vw, 72px); --w: min(100vw - 2 * var(--edge), (100vh - 80px) * 16 / 9); }
-.stage::after { content: ""; display: block; height: 270vh; }
-.stack { position: sticky; top: calc((100vh - var(--w) * 9 / 16) / 2); width: var(--w); margin: 0 auto; display: grid; }
-/* The next one fades in over the last one, which goes away only after that */
-.stack .shot { grid-area: 1 / 1; opacity: 0; transition: opacity 0s .7s; }
-.stack .shot.on { opacity: 1; z-index: 1; transition: opacity .7s; }
+.stage { width: min(100%, (100vh - 80px) * 16 / 9); margin: clamp(36px, 5vw, 72px) auto 0; }
 
 section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 .part { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); align-items: center; padding-left: var(--gap); padding-right: 0; }
@@ -159,7 +153,6 @@ footer p { margin-right: auto; }
   .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
   .part > div { justify-self: start; }
-  .stage::after { height: 180vh; }
   .more dl { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
@@ -195,16 +188,7 @@ footer p { margin-right: auto; }
         <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
       </div>
     </div>
-    <div class="stage">
-      <div class="stack">
-        <figure data-look="#1a1b04 #6b6c0a" class="shot on" style="--pic: url(img/menu_ghostrunner.webp)"><img src="img/menu_ghostrunner.webp" width="1920" height="1080" alt="Main menu with the game Ghostrunner 2 selected"></figure>
-        <figure data-look="#0a1730 #1c5fd0" class="shot" style="--pic: url(img/menu_insurmountable.webp)"><img loading="lazy" src="img/menu_insurmountable.webp" width="1920" height="1080" alt="Main menu with the game Insurmountable selected"></figure>
-        <figure data-look="#2a0606 #b91c1c" class="shot" style="--pic: url(img/menu_blair_witch.webp)"><img loading="lazy" src="img/menu_blair_witch.webp" width="1920" height="1080" alt="Main menu with the game Blair Witch selected"></figure>
-        <figure data-look="#04282a #0b7480" class="shot" style="--pic: url(img/menu_escapists.webp)"><img loading="lazy" src="img/menu_escapists.webp" width="1920" height="1080" alt="Main menu with the game The Escapists selected"></figure>
-        <figure data-look="#150833 #6741d9" class="shot" style="--pic: url(img/menu_demons.webp)"><img loading="lazy" src="img/menu_demons.webp" width="1920" height="1080" alt="Main menu with the game Hell is other demons selected"></figure>
-        <figure data-look="#251006 #a8480f" class="shot" style="--pic: url(img/menu_offworld.webp)"><img loading="lazy" src="img/menu_offworld.webp" width="1920" height="1080" alt="Main menu with the game Offworld Trading Company selected"></figure>
-      </div>
-    </div>
+    <figure class="shot stage" style="--pic: url(img/menu_ghostrunner.webp)"><img src="img/menu_ghostrunner.webp" width="1920" height="1080" alt="Main menu with the game Ghostrunner 2 selected"></figure>
   </div>
 
   <section class="light">
@@ -336,17 +320,11 @@ const REPO = "HODAKdev/RayDeck";
 
 // --- Colors: the last part whose top has passed the middle of the window gives the page its colors
 const parts = [...document.querySelectorAll("[data-bg]")];
-const stage = document.querySelector(".stage"), stack = stage.firstElementChild, looks = [...stack.children];
 let colors = "";
 function recolor() {
-  // Game of the menu picture: how far it has moved in the space it can move in
-  const moved = (stack.getBoundingClientRect().top - stage.getBoundingClientRect().top) / (stage.offsetHeight - stack.offsetHeight);
-  const look = looks[Math.min(looks.length - 1, Math.max(0, Math.floor(moved * looks.length)))];
-  looks.forEach(l => l.classList.toggle("on", l === look));
-
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
   const now = atEnd ? parts.at(-1) : parts.findLast(p => p.getBoundingClientRect().top < innerHeight * .5) || parts[0];
-  const next = now === parts[0] ? look.dataset.look : `${now.dataset.bg} ${now.dataset.btn}`;
+  const next = `${now.dataset.bg} ${now.dataset.btn}`;
   if (next === colors) return;
   colors = next;
   const [bg, btn] = next.split(" ");
