@@ -54,7 +54,7 @@
 :root {
   --edge: max(clamp(20px, 5vw, 80px), (100vw - 1320px) / 2);
   --gap: clamp(32px, 5vw, 80px);
-  --soft: rgb(255 255 255 / .78);
+  --soft: rgb(255 255 255 / .65);
   --line: rgb(255 255 255 / .2);
   color-scheme: dark;
   transition: --bg .7s, --btn .7s;
@@ -118,8 +118,7 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 
 /* The sections with only texts need more air than the ones with pictures */
 .light, .bar, .more, .get { padding-top: clamp(104px, 15vw, 240px); }
-.light { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
-.light.answer { align-items: start; }
+.light { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: start; }
 .light p + p { margin-top: 14px; }
 
 .more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px var(--gap); margin-top: 60px; }
@@ -271,7 +270,7 @@ footer p { margin-right: auto; }
     </dl>
   </section>
 
-  <section class="light answer" id="ai">
+  <section class="light" id="ai">
     <h2>Is this AI slop?</h2>
     <div>
       <p>No. The code is written with Claude Code, and that is no secret. But a human decides what gets built, tries it on a real PC and sends it back until it is right.</p>
