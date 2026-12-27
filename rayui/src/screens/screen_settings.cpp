@@ -26,8 +26,8 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background, 20 = sound pack, 21 = window border)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 21, 6, 7, 8, 9, 10, 20, 11, 12, 15 };
+    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background, 20 = sound pack, 21 = window border, 22 = frame rate)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 21, 6, 7, 8, 9, 10, 20, 11, 22, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -61,6 +61,7 @@ static int IconOf(int i)
     case 16: return MI_FOCUS;
     case 17: return MI_CONTRAST;
     case 21: return MI_BORDER;
+    case 22: return MI_SYNC;
     case 18: case 19: return MI_TEXT;
     case 20: return MI_SLIDERS;
     }
@@ -323,6 +324,10 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             ApplyDisplay(app.settings);
             break;
 
+        case 22:     // Frame rate: V-Sync -> 60 FPS -> unlocked (LEFT goes back)
+            app.settings.frameRate = (unsigned char)((app.settings.frameRate + dir + FRAME_RATE_COUNT) % FRAME_RATE_COUNT);
+            break;
+
         case 12:     // Held arrows: repeat on / off
             app.settings.noNavRepeat = !app.settings.noNavRepeat;
             break;
@@ -496,6 +501,16 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Size of the window, or fullscreen (also F11)");
             snprintf(value, sizeof(value), "%s", res);
             choice = app.settings.resolution; choices = RESOLUTION_COUNT;
+        } break;
+        case 22:
+        {
+            static const char* names[FRAME_RATE_COUNT] = { "V-Sync", "60 FPS", "Unlocked" };
+            snprintf(label, sizeof(label), "Frame rate");
+            if (app.settings.frameRate == FRAME_VSYNC) snprintf(sub, sizeof(sub), "Smoothest, the same as the monitor (%d Hz)", GetMonitorRefreshRate(GetCurrentMonitor()));
+            else if (app.settings.frameRate == FRAME_60) snprintf(sub, sizeof(sub), "Always 60 frames per second");
+            else snprintf(sub, sizeof(sub), "No limit, uses more power (now %d FPS)", GetFPS());
+            snprintf(value, sizeof(value), "%s", names[app.settings.frameRate]);
+            choice = app.settings.frameRate; choices = FRAME_RATE_COUNT;
         } break;
         case 12:
             snprintf(label, sizeof(label), "Hold to repeat");

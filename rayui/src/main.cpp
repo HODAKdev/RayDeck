@@ -152,7 +152,6 @@ int main(void)
     // Debug: graphics card name for the FPS corner, e.g. "NVIDIA GeForce RTX 3060 (GPU)"
     std::string gpuText = GetGpuName() + (IsIntegratedGpu(GetGpuName()) ? "  (iGPU)" : "  (GPU)");
 #endif
-    SetTargetFPS(60);
     HideCursor();
 
     // --- Load the UI font (must happen after InitWindow) ---------------------------
@@ -170,6 +169,7 @@ int main(void)
     App app;
     AppInit(app);
     ApplyDisplay(app.settings);   // Saved window size / fullscreen
+    ApplyFrameRate(app.settings);
     LibraryInit();
     SoundInit();             // UI sounds from data/sounds/<pack> (missing files stay silent)
     BeginDrawing();          // A black picture first, so the window does not flash white when it appears
@@ -216,6 +216,7 @@ int main(void)
 
         // --- Results from the store threads (new library, downloaded covers) ---------
         SoundApplySettings(&app.settings);
+        ApplyFrameRate(app.settings);
         LibraryPoll(app);
 
         // --- Build the list of visible games (depends on the filter) -----------------

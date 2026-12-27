@@ -41,6 +41,29 @@ int NextResolution(int index, int dir)
     return 0;
 }
 
+void ApplyFrameRate(const Settings& settings)
+{
+    // Unlocked only while the launcher is used: in the background it would slow down a running game
+    int mode = settings.frameRate;
+    if (mode == FRAME_UNLOCKED && !IsWindowFocused()) mode = FRAME_60;
+
+    static int applied = -1;
+    if (mode == applied) return;
+    applied = mode;
+
+    if (mode != FRAME_VSYNC)
+    {
+        ClearWindowState(FLAG_VSYNC_HINT);
+        SetTargetFPS(mode == FRAME_60 ? 60 : 0);        // 0 = no limit
+        return;
+    }
+    // The monitor sets the pace. The limit is far above it and only matters when the graphics driver has
+    // V-Sync switched off: the launcher must not draw thousands of pictures per second then
+    SetWindowState(FLAG_VSYNC_HINT);
+    int hz = GetMonitorRefreshRate(GetCurrentMonitor());
+    SetTargetFPS(hz > 60 ? 2 * hz : 120);
+}
+
 void ApplyDisplay(const Settings& settings)
 {
     int  index = (settings.resolution < RESOLUTION_COUNT) ? settings.resolution : 0;

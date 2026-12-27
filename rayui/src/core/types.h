@@ -100,6 +100,14 @@ typedef struct {
     int          structSize;
 } SaveHeader;
 
+// How many pictures per second are drawn (Settings > Display > Frame rate)
+typedef enum {
+    FRAME_VSYNC,                // As many as the monitor shows
+    FRAME_60,
+    FRAME_UNLOCKED,             // As many as the graphics card can (60 while another window is used)
+    FRAME_RATE_COUNT
+} FrameRateMode;
+
 // Console-wide settings (shared by all profiles)
 typedef struct {
     unsigned int magic;         // Identifies a valid settings file
@@ -126,6 +134,7 @@ typedef struct {
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)
     char         soundPack[32]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
     unsigned char popupBorder;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
+    unsigned char frameRate;    // FrameRateMode: V-Sync, 60 FPS, unlocked
 } Settings;
 
 // Which screen is currently shown

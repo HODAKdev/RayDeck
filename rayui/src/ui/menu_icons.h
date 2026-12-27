@@ -10,7 +10,9 @@ enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLU
     MI_GAUGE, MI_LEAF, MI_BOLT,
     // Settings
     MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BORDER, MI_BUBBLES, MI_LAYERS,
-    MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT, MI_COUNT };
+    MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT,
+    // System info
+    MI_CPU, MI_GPU, MI_MEMORY, MI_DISK, MI_PANES, MI_CUBE, MI_CODE, MI_GAMEPAD, MI_WINDOW, MI_SYNC, MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
 {
@@ -53,6 +55,45 @@ inline float MenuIconDistance(int icon, float x, float y)
 {
     switch (icon)
     {
+    case MI_CPU:        // Chip with two pins on every side
+    {
+        float ax = fabsf(x), ay = fabsf(y);
+        return fminf(fminf(IconBox(x, y, 0.0f, 0.0f, 6.5f, 6.5f, 1.5f), IconBox(x, y, 0.0f, 0.0f, 2.0f, 2.0f, 0.5f)),
+            fminf(IconSegment(ax, ay, 3.0f, 6.5f, 3.0f, 10.0f), IconSegment(ax, ay, 6.5f, 3.0f, 10.0f, 3.0f)));
+    }
+    case MI_GPU:        // Graphics card: bracket, body with a fan, connector
+    {
+        static const float p[3][2] = { { -10.5f, -7.5f }, { -8.5f, -7.5f }, { -8.5f, 8.5f } };
+        return fminf(fminf(IconPath(x, y, p, 3, false), IconBox(x, y, 1.0f, -0.5f, 9.5f, 5.5f, 1.5f)),
+            fminf(IconCircle(x, y, 3.5f, -0.5f, 2.5f), IconSegment(x, y, -3.0f, 8.5f, 3.0f, 8.5f)));
+    }
+    case MI_MEMORY:     // Memory stick: chips and contacts
+        return fminf(fminf(IconBox(x, y, 0.0f, -1.5f, 10.0f, 5.0f, 1.5f), IconSegment(fabsf(x), y, 4.5f, -3.0f, 4.5f, 0.0f)),
+            fminf(IconSegment(x, y, 0.0f, -3.0f, 0.0f, 0.0f), fminf(IconSegment(fabsf(x), y, 2.5f, 3.5f, 2.5f, 7.0f), IconSegment(fabsf(x), y, 7.5f, 3.5f, 7.5f, 7.0f))));
+    case MI_DISK:       // Drive: a box with a line and a light
+        return fminf(fminf(IconBox(x, y, 0.0f, 0.0f, 9.5f, 7.5f, 2.0f), IconSegment(x, y, -9.5f, 1.5f, 9.5f, 1.5f)),
+            fminf(IconDot(x, y, 5.5f, 4.5f, 1.2f), IconSegment(x, y, -5.5f, 4.5f, -1.0f, 4.5f)));
+    case MI_PANES:      // Window with four panes
+        return fminf(IconBox(x, y, 0.0f, 0.0f, 9.0f, 9.0f, 1.5f), fminf(IconSegment(x, y, 0.0f, -9.0f, 0.0f, 9.0f), IconSegment(x, y, -9.0f, 0.0f, 9.0f, 0.0f)));
+    case MI_CUBE:       // 3D cube
+        return fminf(fminf(IconSegment(fabsf(x), y, 0.0f, -10.0f, 8.7f, -5.0f), IconSegment(fabsf(x), y, 8.7f, -5.0f, 8.7f, 5.0f)),
+            fminf(IconSegment(fabsf(x), y, 8.7f, 5.0f, 0.0f, 10.0f), fminf(IconSegment(fabsf(x), y, 0.0f, 0.0f, 8.7f, -5.0f), IconSegment(x, y, 0.0f, 0.0f, 0.0f, 10.0f))));
+    case MI_CODE:       // < / >
+        return fminf(IconSegment(fabsf(x), fabsf(y), 10.0f, 0.0f, 5.5f, 5.0f), IconSegment(x, y, 2.0f, -8.0f, -2.0f, 8.0f));
+    case MI_GAMEPAD:    // Controller: cross and two buttons
+        return fminf(IconBox(x, y, 0.0f, 0.0f, 10.5f, 6.5f, 5.5f),
+            fminf(fminf(IconSegment(x, y, -7.0f, 0.0f, -2.5f, 0.0f), IconSegment(x, y, -4.75f, -2.25f, -4.75f, 2.25f)),
+                fminf(IconDot(x, y, 3.5f, 1.8f, 1.4f), IconDot(x, y, 6.5f, -1.8f, 1.4f))));
+    case MI_SYNC:       // Two round arrows
+    {
+        float d = 100.0f;
+        for (int i = 0; i < 2; i++, x = -x, y = -y)
+            d = fminf(d, fminf(IconArc(x, y, 0.0f, 0.0f, 8.5f, 268.0f, 70.0f),
+                fminf(IconSegment(x, y, 8.5f, -8.5f, 8.5f, -3.5f), IconSegment(x, y, 8.5f, -3.5f, 3.5f, -3.5f))));
+        return d;
+    }
+    case MI_WINDOW:     // Window with a title bar
+        return fminf(IconBox(x, y, 0.0f, 0.0f, 9.5f, 8.0f, 2.0f), IconSegment(x, y, -9.5f, -3.5f, 9.5f, -3.5f));
     case MI_PROFILE:    // Person: head and shoulders
         return fminf(IconArc(x, y, 0.0f, -5.5f, 4.0f, 0.0f, 180.0f), IconArc(x, y, 0.0f, 9.5f, 7.5f, 270.0f, 90.0f));
     case MI_SLEEP:      // Moon: a circle with a smaller one cut out of its top right

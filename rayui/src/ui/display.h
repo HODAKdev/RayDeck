@@ -17,3 +17,6 @@ int  NextResolution(int index, int dir);
 
 // Makes the window match settings.resolution (call after InitWindow and after a change)
 void ApplyDisplay(const Settings& settings);
+
+// Sets the frame rate chosen in the settings (call once per frame, it only acts on a change)
+void ApplyFrameRate(const Settings& settings);

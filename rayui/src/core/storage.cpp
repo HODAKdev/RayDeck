@@ -30,6 +30,7 @@ void LoadSettings(Settings* s)
     s->soundPack[sizeof(s->soundPack) - 1] = 0;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
     if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
+    if (s->frameRate >= FRAME_RATE_COUNT) s->frameRate = FRAME_VSYNC;
     if (s->resolution >= RESOLUTION_COUNT) s->resolution = 0;
 
     UnloadFileData(data);

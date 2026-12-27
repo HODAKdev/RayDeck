@@ -6,6 +6,8 @@
 #include "screens/screens.h"
 #include "audio/sound.h"
 #include "platform/platform.h"
+#include "ui/menu_icons.h"
+#include "ui/topbar.h"
 #include "ui/ui.h"
 
 #include <math.h>
@@ -21,6 +23,7 @@ const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;   // Sa
 struct InfoRow
 {
     int         section;        // Index into kSections
+    int         icon;           // MenuIcon
     std::string label, sub, value;
 };
 
@@ -50,38 +53,38 @@ void ReadRows(void)
     gRows.clear();
 
     // --- Hardware ---------------------------------------------------------------
-    gRows.push_back({ 0, "Processor", Format("%d threads", gThreads), gCpu });
-    gRows.push_back({ 0, "Graphics", IsIntegratedGpu(gGpu) ? "Integrated graphics (iGPU)" : "Dedicated graphics card", gGpu });
+    gRows.push_back({ 0, MI_CPU, "Processor", Format("%d threads", gThreads), gCpu });
+    gRows.push_back({ 0, MI_GPU, "Graphics", IsIntegratedGpu(gGpu) ? "Integrated graphics (iGPU)" : "Dedicated graphics card", gGpu });
 
     double total = 0.0, freeGB = 0.0;
     if (GetMemoryInfo(total, freeGB))
-        gRows.push_back({ 0, "Memory", Format("%.1f GB free", freeGB), Format("%.1f GB", total) });
+        gRows.push_back({ 0, MI_MEMORY, "Memory", Format("%.1f GB free", freeGB), Format("%.1f GB", total) });
     if (GetDiskInfo(total, freeGB))
-        gRows.push_back({ 0, "Storage", Format("%.0f GB free on the drive of the launcher", freeGB), Format("%.0f GB", total) });
+        gRows.push_back({ 0, MI_DISK, "Storage", Format("%.0f GB free on the drive of the launcher", freeGB), Format("%.0f GB", total) });
 
     int  percent = 0;
     bool charging = false;
     if (GetBatteryStatus(percent, charging))
-        gRows.push_back({ 0, "Battery", charging ? "Charging" : "On battery", Format("%d%%", percent) });
+        gRows.push_back({ 0, MI_BATTERY_0 + BatteryLevel(percent), "Battery", charging ? "Charging" : "On battery", Format("%d%%", percent) });
 
     // --- Software ---------------------------------------------------------------
-    gRows.push_back({ 1, "Operating system", "Windows version and build", gOs });
+    gRows.push_back({ 1, MI_PANES, "Operating system", "Windows version and build", gOs });
 
     int up = (int)GetUptimeSeconds();
-    gRows.push_back({ 1, "Uptime", "Time since the computer started",
+    gRows.push_back({ 1, MI_CLOCK, "Uptime", "Time since the computer started",
         up >= 86400 ? Format("%dd %dh %dm", up / 86400, up / 3600 % 24, up / 60 % 60) : Format("%dh %dm", up / 3600, up / 60 % 60) });
 
-    gRows.push_back({ 1, "OpenGL", "Graphics driver used for drawing", gGl });
-    gRows.push_back({ 1, "raylib", "Library for the graphics, input and sound", RAYLIB_VERSION });
-    gRows.push_back({ 1, WINDOW_NAME, "Version of the launcher, built " __DATE__, "Version " APP_VERSION });
+    gRows.push_back({ 1, MI_CUBE, "OpenGL", "Graphics driver used for drawing", gGl });
+    gRows.push_back({ 1, MI_CODE, "raylib", "Library for the graphics, input and sound", RAYLIB_VERSION });
+    gRows.push_back({ 1, MI_GAMEPAD, WINDOW_NAME, "Version of the launcher, built " __DATE__, "Version " APP_VERSION });
 
     // --- Display ----------------------------------------------------------------
     int monitor = GetCurrentMonitor();
-    gRows.push_back({ 2, "Monitor", GetMonitorName(monitor),
+    gRows.push_back({ 2, MI_MONITOR, "Monitor", GetMonitorName(monitor),
         Format("%d x %d  %d Hz", GetMonitorWidth(monitor), GetMonitorHeight(monitor), GetMonitorRefreshRate(monitor)) });
-    gRows.push_back({ 2, "Window", IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE) ? "Fullscreen" : "Size of the launcher window",
+    gRows.push_back({ 2, MI_WINDOW, "Window", IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE) ? "Fullscreen" : "Size of the launcher window",
         Format("%d x %d", GetScreenWidth(), GetScreenHeight()) });
-    gRows.push_back({ 2, "Frame rate", "Frames drawn per second", Format("%d FPS", GetFPS()) });
+    gRows.push_back({ 2, MI_GAUGE, "Frame rate", "Frames drawn per second", Format("%d FPS", GetFPS()) });
 }
 
 // Top of row i inside the list: every new section adds its title height
@@ -190,11 +193,17 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
         DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
-        UiText(row.label.c_str(), (int)rr.x + 30, (int)rr.y + 12, 26, mainColor);
-        UiText(row.sub.c_str(), (int)rr.x + 30, (int)rr.y + 42, 16, dimColor);
+        int textX = (int)rr.x + 30;
+        if (SETTINGS_ICONS)                             // Same place and size as in the settings
+        {
+            DrawMenuIcon(row.icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 24.0f, mainColor);
+            textX += 44;
+        }
+        UiText(row.label.c_str(), textX, (int)rr.y + 12, 26, mainColor);
+        UiText(row.sub.c_str(), textX, (int)rr.y + 42, 16, dimColor);
 
         // Value on the right; long ones (CPU / GPU names) get a smaller font
-        int labelRight = (int)rr.x + 30 + UiMeasure(row.label.c_str(), 26) + 40;
+        int labelRight = textX + UiMeasure(row.label.c_str(), 26) + 40;
         int size = UiFitSize(row.value.c_str(), 24, (int)(rr.x + rr.width - 30) - labelRight, 14);
         int valueW = UiMeasure(row.value.c_str(), size);
         UiText(row.value.c_str(), (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - size) / 2.0f), size, mainColor);

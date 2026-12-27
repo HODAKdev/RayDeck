@@ -174,8 +174,8 @@
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
 #define SETTINGS_ICONS          1       // 1 = an icon in front of every row of the settings, 0 = only texts
-#define SETTINGS_BASE_COUNT     (20 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, colored texts (menu, settings), background, game tiles, info cards, focus style, dim background, window border, particles,
-                                                                     // parallax, screen saver, sounds, volume, sound pack, resolution, hold to repeat, button hints
+#define SETTINGS_BASE_COUNT     (21 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, colored texts (menu, settings), background, game tiles, info cards, focus style, dim background, window border, particles,
+                                                                     // parallax, screen saver, sounds, volume, sound pack, resolution, frame rate, hold to repeat, button hints
                                                                      // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS       8       // Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts,
                                         // Profile (name, picture, delete), About
