@@ -195,24 +195,84 @@ static void PlayRowSound(const App& app, int opt)
     else                PlayUiSound(on < 0 ? SND_TOGGLE : on ? SND_ON : SND_OFF);
 }
 
+// ----- Back arrow in the top left corner -----
+// A thin arrow like the icons of the rows. Highlighted (UP from the first row, or the mouse) it gets a circle with the focus ring.
+static const float kBackR = TOPBAR_AVATAR_SIZE / 2.0f;      // As big as the circles of the top bar
+// Mirrors the top bar: the same middle line as its clock and icons, the tip of the arrow as far from the left edge as the clock is from
+// the right one (60 px). The tip is 9 px left of the middle of the icon.
+static Vector2 BackCenter(void) { return Vector2{ 60.0f + 9.0f, roundf(TOPBAR_CY - UiCapMiddle(28)) + UiCapTop(28) + UiCapHeight(28) / 2.0f }; }
+static bool gBackSel = false, gBackByMouse = false;
+
+bool BackSelected(void) { return gBackSel; }
+void UnselectBack(void)
+{
+    if (gBackSel) PlayUiSound(SND_MOVE);
+    gBackSel = false;
+}
+const char* BackHints(const char* hints) { return gBackSel ? "[v] Down    [ENTER] / [ESC] Back" : hints; }
+
+static void SelectBack(bool byMouse)
+{
+    if (!gBackSel) PlayUiSound(SND_MOVE);
+    gBackSel = true;
+    gBackByMouse = byMouse;
+}
+
+bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop)
+{
+    const bool gamepad = IsGamepadAvailable(0);
+    bool clicked = false;
+    if (CheckCollisionPointCircle(f.mouse, BackCenter(), kBackR))
+    {
+        clicked = MouseClicked();
+        if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) SelectBack(true);       // Not when the mouse only lies there
+    }
+    else if (gBackSel && gBackByMouse) gBackSel = false;
+
+    if (gBackSel && down) { UnselectBack(); down = false; }     // To the row that was highlighted before
+    else if (!gBackSel && up && atTop) SelectBack(false);
+    if (gBackSel) up = false;
+
+    bool back = clicked || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
+    if (gBackSel && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)))) back = true;
+    if (back) gBackSel = false;         // The next screen starts on its list
+    return back;
+}
+
+void DrawBackButton(const Frame& f)
+{
+    static float focusAnim = 0.0f;
+    float   focus = ButtonFocus(focusAnim, gBackSel, f.dt);
+    Vector2 c = BackCenter();
+    if (focus > 0.0f)
+    {
+        DrawSmoothDot(c, kBackR, Fade(UiInk(), 0.2f * focus));
+        DrawFocusEdge(Rectangle{ c.x - kBackR, c.y - kBackR, 2.0f * kBackR, 2.0f * kBackR }, kBackR, focus);
+    }
+    DrawMenuIcon(MI_BACK, c, 24.0f, Fade(UiTextInk(), 0.65f + 0.35f * focus));      // At rest as strong as the title
+}
+
 // List of the sections: ENTER opens one, ESC goes to the menu
 static void UpdateSectionList(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
     int  oldSel = app.settingsSection;
-    if (NavUp() && app.settingsSection > 0) app.settingsSection--;
-    if (NavDown() && app.settingsSection < SETTINGS_SECTIONS - 1) app.settingsSection++;
+    bool up = NavUp(), down = NavDown();
+    const bool back = UpdateBackButton(f, up, down, app.settingsSection == 0);
+    if (up && app.settingsSection > 0) app.settingsSection--;
+    if (down && app.settingsSection < SETTINGS_SECTIONS - 1) app.settingsSection++;
 
     bool open = IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)));
+    if (BackSelected()) open = false;
     for (int s = 0; s < SETTINGS_SECTIONS; s++)
         if (CheckCollisionPointRec(f.mouse, GetSettingsSectionRect(s)))
         {
-            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSection = s;
-            if (MouseClicked()) { app.settingsSection = s; open = true; }
+            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.settingsSection = s; UnselectBack(); }
+            if (MouseClicked()) { app.settingsSection = s; UnselectBack(); open = true; }
         }
 
-    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
+    if (back)
     {
         PlayUiSound(SND_BACK);
         app.screen = SCREEN_MENU;
@@ -239,6 +299,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     // Move between the options
     bool up = NavUp();                  // Held arrows repeat
     bool down = NavDown();
+    const bool back = UpdateBackButton(f, up, down, app.settingsSel == first);
     int  oldSel = app.settingsSel;
     if (up && app.settingsSel > first)  app.settingsSel--;
     if (down && app.settingsSel < last) app.settingsSel++;
@@ -253,6 +314,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     // Sliders: only the arrows move them (held ones keep moving)
     const bool left = NavLeft(), right = NavRight();
     if (IsSlider(app.settingsSel)) dir = left ? -1 : right ? 1 : 0;
+    if (BackSelected()) dir = 0;
 
     // Mouse: hover highlights an option, click changes it (only fully visible rows)
     for (int i = first; i <= last; i++)
@@ -260,8 +322,8 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         Rectangle rr = GetSettingsRowRect(i, app.settingsScroll);
         if (Visibility(rr) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
         {
-            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.settingsSel = i;
-            if (MouseClicked()) { app.settingsSel = i; dir = 1; }
+            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.settingsSel = i; UnselectBack(); }
+            if (MouseClicked()) { app.settingsSel = i; UnselectBack(); dir = 1; }
         }
     }
     if (app.settingsSel != oldSel) PlayUiSound(SND_MOVE);
@@ -274,8 +336,6 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     ParticlesParallax(0.0f, app.settingsScroll - oldScroll);     // Particles follow the list a little
 
     // Back to the list of the sections
-    bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
-        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
     if (back)
     {
         PlayUiSound(SND_BACK);
@@ -490,27 +550,30 @@ static void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int ico
     UiText(UiCutText(sub, 16, subEnd - 20 - textX).c_str(), textX, (int)rr.y + 42, 16, dimColor);
 }
 
+// Title above the rows: the only one of the screen
+static void DrawListTitle(const char* title)
+{
+    UiText(title, (int)GetSettingsSectionRect(0).x + 6, (int)(SETTINGS_LIST_TOP + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f));
+}
+
 void DrawSettingsScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
-
-    // Header with a small gear
-    UiText("SETTINGS", 60, 40, 28, Fade(UiTextInk(), 0.8f));
-    //DrawGear(Vector2{ 60.0f + UiMeasure("SETTINGS", 28) + 36.0f, 56.0f }, 14.0f, Fade(WHITE, 0.8f));
-    //DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
+    DrawBackButton(f);
 
     if (!app.settingsOpen)
     {
+        DrawListTitle("SETTINGS");
         for (int s = 0; s < SETTINGS_SECTIONS; s++)
         {
             Rectangle rr = GetSettingsSectionRect(s);
-            bool      sel = (s == app.settingsSection);
+            bool      sel = (s == app.settingsSection && !BackSelected());
             const int id = 200 + s;                 // Its own fades, not those of the options
             DrawRow(rr, id, sel, 1.0f, f.dt, kSectionIcons[s], kSectionNames[s], kSectionSubs[s], (int)(rr.x + rr.width) - 50);
             DrawSelector(rr, "", -1, -1, sel, 1.0f, id);
         }
-        DrawBottomHints("[^][v] Move    [ENTER] Open    [ESC] Back");
+        DrawBottomHints(BackHints("[^][v] Move    [ENTER] Open    [ESC] Back"));
         DrawToast(app.toastText, app.toastTimer);
         return;
     }
@@ -529,7 +592,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         float     vis = Visibility(rr);                  // Rows scrolling out fade away
         if (vis <= 0.0f) continue;
 
-        bool      sel = (i == app.settingsSel);
+        bool      sel = (i == app.settingsSel && !BackSelected());
         Color     mainColor = RowInk(sel, vis);
 
         char label[64], sub[160], value[128];
@@ -759,13 +822,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     char title[48];
     snprintf(title, sizeof(title), "%s", kSectionNames[app.settingsSection]);
     for (char* c = title; *c; c++) if (*c >= 'a' && *c <= 'z') *c -= 'a' - 'A';
-    UiText(title, (int)GetSettingsSectionRect(0).x + 6, (int)(SETTINGS_LIST_TOP + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f));
+    DrawListTitle(title);
 
     // Scroll bar next to the list when it is longer than the screen (like the licenses)
     DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
         MaxScroll(app.settingsSection) + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, app.settingsScroll);
 
-    DrawBottomHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back");
+    DrawBottomHints(BackHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back"));
 
     DrawToast(app.toastText, app.toastTimer);
 }

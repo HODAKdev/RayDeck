@@ -10,7 +10,7 @@ enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLU
     MI_GAUGE, MI_LEAF, MI_BOLT,
     // Settings
     MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BORDER, MI_BUBBLES, MI_LAYERS,
-    MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT,
+    MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT, MI_BACK,
     // System info
     MI_CPU, MI_GPU, MI_MEMORY, MI_DISK, MI_PANES, MI_CUBE, MI_CODE, MI_GAMEPAD, MI_WINDOW, MI_SYNC, MI_COUNT };
 
@@ -224,6 +224,8 @@ inline float MenuIconDistance(int icon, float x, float y)
             fminf(IconSegment(x, y, 0.0f, 4.5f, 0.0f, 8.5f), IconSegment(x, y, -4.5f, 8.5f, 4.5f, 8.5f)));
     case MI_FORWARD:    // Two arrows to the right
         return fminf(IconSegment(x, fabsf(y), 1.5f, 6.5f, 8.0f, 0.0f), IconSegment(x, fabsf(y), -7.0f, 6.5f, -0.5f, 0.0f));
+    case MI_BACK:       // Arrow to the left
+        return fminf(IconSegment(x, y, -8.0f, 0.0f, 8.0f, 0.0f), IconSegment(x, fabsf(y), -8.0f, 0.0f, -1.5f, 6.5f));
     case MI_KEYBOARD:
         return fminf(fminf(IconBox(x, y, 0.0f, 0.0f, 10.0f, 6.5f, 2.0f), IconSegment(x, y, -4.0f, 2.5f, 4.0f, 2.5f)),
             fminf(IconDot(fabsf(x), y, 2.0f, -2.2f, 1.2f), IconDot(fabsf(x), y, 6.0f, -2.2f, 1.2f)));

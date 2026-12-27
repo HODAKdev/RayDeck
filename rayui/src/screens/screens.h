@@ -29,6 +29,12 @@ void DrawPinScreen(const App& app, const Frame& f);
 // Settings                                          (screen_settings.cpp)
 void UpdateSettingsScreen(App& app, const Frame& f);
 void DrawSettingsScreen(const App& app, const Frame& f);
+bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop);          // Arrow in the top left corner of the settings, system info and licenses, true = go back (the arrow, ESC or B).
+                                                // UP at the top of the list selects it, DOWN goes back to the list: then up / down are used up
+bool BackSelected(void);                        // The arrow is highlighted instead of a row
+void UnselectBack(void);                        // The mouse went to a row
+const char* BackHints(const char* hints);       // Hints for the bottom: "hints", or those of the highlighted arrow
+void DrawBackButton(const Frame& f);
 
 // Main menu with the tile row                       (screen_menu.cpp)
 void UpdateMenuScreen(App& app, const Frame& f);

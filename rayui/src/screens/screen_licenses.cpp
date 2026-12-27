@@ -64,6 +64,9 @@ void UpdateLicensesScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
 
+    bool up = NavUp(), down = NavDown();
+    const bool back = UpdateBackButton(f, up, down, gScroll <= 0.0f);     // UP at the start of the text selects the arrow
+
     // Scrolling: arrows / D-pad (held), stick, page keys, mouse wheel
     float speed = 0.0f;
     if (IsKeyDown(KEY_DOWN) || (gamepad && IsGamepadButtonDown(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN))) speed += 1.0f;
@@ -82,8 +85,7 @@ void UpdateLicensesScreen(App& app, const Frame& f)
     gShown += (gScroll - gShown) * fminf(f.dt * 14.0f, 1.0f);
     ParticlesParallax(0.0f, gShown - oldShown);                 // Particles follow the text a little
 
-    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
-        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
+    if (back)
     {
         PlayUiSound(SND_BACK);
         app.screen = SCREEN_SETTINGS;
@@ -96,9 +98,7 @@ void DrawLicensesScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    UiText("LICENSES", 60, 40, 28, Fade(UiTextInk(), 0.8f));
-    //DrawLine(60, 100, SCREEN_W - 60, 100, Fade(WHITE, 0.3f));
-
+    DrawBackButton(f);
     float y = kTop - gShown;
     for (const std::string& line : gLines)
     {
@@ -125,5 +125,5 @@ void DrawLicensesScreen(const App& app, const Frame& f)
     // Scroll bar next to the text when it is longer than the screen (like the settings)
     DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, kBottom, kBottom - kTop, ContentHeight(), gShown);
 
-    DrawBottomHints("[^][v] Scroll    [ESC] Back");
+    DrawBottomHints(BackHints("[^][v] Scroll    [ESC] Back"));
 }

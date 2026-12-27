@@ -129,13 +129,12 @@ void OpenSysInfoScreen(App& app)
 
 void UpdateSysInfoScreen(App& app, const Frame& f)
 {
-    bool gamepad = IsGamepadAvailable(0);
-
     if (f.time - gReadTime >= 1.0) { ReadRows(); gReadTime = f.time; }     // Live values
     int count = (int)gRows.size();
 
     bool up = NavUp();                  // Held arrows repeat
     bool down = NavDown();
+    const bool back = UpdateBackButton(f, up, down, gSel <= 0);
     int  oldSel = gSel;
     if (up && gSel > 0)          gSel--;
     if (down && gSel < count - 1) gSel++;
@@ -149,8 +148,7 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
     if (fabsf(target - gScroll) < 0.2f) gScroll = target;
     ParticlesParallax(0.0f, gScroll - oldScroll);
 
-    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
-        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
+    if (back)
     {
         PlayUiSound(SND_BACK);
         app.screen = SCREEN_SETTINGS;
@@ -162,7 +160,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
-    UiText("SYSTEM INFO", 60, 40, 28, Fade(UiTextInk(), 0.8f));
+    DrawBackButton(f);
 
     for (int i = 0; i < (int)gRows.size(); i++)
     {
@@ -182,7 +180,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         float vis = ListRowFade(rr.y, rr.y + rr.height);
         if (vis <= 0.0f) continue;
 
-        bool  sel = (i == gSel);
+        bool  sel = (i == gSel && !BackSelected());
         const bool dark = sel && FOCUS_WHITE;            // Dark text on a white row
         Color mainColor = Fade(dark ? Color{ 20, 20, 40, 255 } : UiTextInk(), vis);
         Color dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
@@ -212,5 +210,5 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
     DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
         MaxScroll() + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, gScroll);
 
-    DrawBottomHints("[^][v] Move    [ESC] Back");
+    DrawBottomHints(BackHints("[^][v] Move    [ESC] Back"));
 }
