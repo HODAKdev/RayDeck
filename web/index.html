@@ -68,7 +68,7 @@ h1, h2 { font-weight: 400; text-wrap: balance; letter-spacing: -.02em; line-heig
 h1 { font-size: clamp(42px, 6vw, 84px); }
 h2 { font-size: clamp(32px, 3.8vw, 54px); }
 h3 { font-weight: 500; font-size: 20px; line-height: 1.4; }
-p, dd { color: var(--soft); }
+p, dd { color: var(--soft); text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 img { display: block; max-width: 100%; height: auto; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
@@ -105,13 +105,17 @@ img { display: block; max-width: 100%; height: auto; }
 .hero .shot { margin-top: clamp(36px, 5vw, 72px); }
 
 section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
-.part { display: grid; grid-template-columns: minmax(300px, 4fr) 8fr; gap: var(--gap); align-items: center; padding-right: 0; }
+.part { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); align-items: center; padding-left: var(--gap); padding-right: 0; }
+/* The text is bigger and in the middle of the free space next to the picture */
+.part > div { justify-self: center; max-width: 620px; }
+.part h2 { font-size: clamp(32px, 3.8vw, 68px); }
+.part p { font-size: clamp(18px, 1.2vw, 23px); }
 .part .shot img { border-radius: 14px 0 0 14px; }
-.part.flip { grid-template-columns: 8fr minmax(300px, 4fr); padding-right: var(--edge); padding-left: 0; }
+.part.flip { grid-template-columns: 7fr 5fr; padding-left: 0; padding-right: var(--gap); }
 .part.flip .shot img { border-radius: 0 14px 14px 0; }
 .part.flip .shot { order: -1; }
-.part h2 + p { margin-top: 20px; }
-.part p + p { margin-top: 14px; }
+.part h2 + p { margin-top: 26px; }
+.part p + p { margin-top: 18px; }
 
 .light { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
 .light.answer { align-items: start; }
@@ -141,6 +145,7 @@ footer p { margin-right: auto; }
   .part .shot img, .part.flip .shot img { border-radius: 12px; }
   .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
+  .part > div { justify-self: start; }
   .more dl { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
