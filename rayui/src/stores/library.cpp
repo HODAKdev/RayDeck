@@ -952,9 +952,11 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
         gRTReady = true;
     }
 
+    const bool atOnce = ScreenIsBlack(app);         // No fade behind a screen that just opened
     if (target != gLayerKey)
     {
-        if (gSnapAlpha > 0.0f || gLayerAlpha > 0.0f)
+        if (atOnce) gSnapAlpha = 0.0f;
+        else if (gSnapAlpha > 0.0f || gLayerAlpha > 0.0f)
         {
             BeginTextureMode(gSpareRT);
             ClearBackground(BLACK);
@@ -991,7 +993,7 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
         gLayerDrawn = true;
     }
 
-    float t = 1.0f - expf(-f.dt * 7.0f);
+    float t = atOnce ? 1.0f : 1.0f - expf(-f.dt * 7.0f);
     if (gLayerDrawn)
     {
         gLayerAlpha += (1.0f - gLayerAlpha) * t;

@@ -158,3 +158,7 @@ void AppLogout(App& app);
 
 // Moves the background colors towards the selected game's cover colors (call once per frame)
 void AppUpdateBackground(App& app, const Frame& f);
+
+// The screen has just changed and is still (almost) black: the background, its colors and the color of the focus
+// change at once now, unseen, instead of fading behind the new screen
+inline bool ScreenIsBlack(const App& app) { return app.fade > 0.85f; }

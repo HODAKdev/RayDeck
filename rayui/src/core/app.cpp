@@ -122,6 +122,8 @@ static Color ShiftHue(Color c, float degrees)
 
 void AppUpdateBackground(App& app, const Frame& f)
 {
+    const bool atOnce = ScreenIsBlack(app);
+    const float textDt = atOnce ? 10.0f : f.dt;
     // Target: the color theme, or the colors of the selected game
     Color top = app.themes[app.themeIndex].top;
     Color bottom = app.themes[app.themeIndex].bottom;
@@ -159,7 +161,7 @@ void AppUpdateBackground(App& app, const Frame& f)
         Color to = WHITE;
         const bool inSettings = app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES;
         const bool inMenu = app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS;
-        if (inSettings)  SetWhiteTexts(!app.settings.coloredTexts, f.dt);
+        if (inSettings)  SetWhiteTexts(!app.settings.coloredTexts, textDt);
         else if (inMenu)                                                        // The other screens are white anyway
         {
             static bool blends = false;             // Auto: kept until the art of the next game is known
@@ -169,7 +171,7 @@ void AppUpdateBackground(App& app, const Frame& f)
                 bool loading = g.coverState == COVER_ON_DISK || g.coverState == COVER_DECODING;
                 if (g.hasAccent || !loading) blends = LibraryColorBlends(app, g, g.hasAccent ? g.accentFocus : WHITE, blends);
             }
-            SetWhiteTexts(app.settings.autoMenuTexts ? blends : app.settings.whiteMenuTexts, f.dt);
+            SetWhiteTexts(app.settings.autoMenuTexts ? blends : app.settings.whiteMenuTexts, textDt);
         }
         if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size())
         {
@@ -179,7 +181,7 @@ void AppUpdateBackground(App& app, const Frame& f)
             else if (loading) to = FocusRingTint();         // Known in a moment: no white flash in between
         }
         else if (SETTINGS_COLOR && inSettings) to = BrightColor(top);
-        float k = 1.0f - expf(-10.0f * f.dt);
+        float k = atOnce ? 1.0f : 1.0f - expf(-10.0f * f.dt);
         tint.x += (to.r - tint.x) * k;
         tint.y += (to.g - tint.y) * k;
         tint.z += (to.b - tint.z) * k;
@@ -187,7 +189,7 @@ void AppUpdateBackground(App& app, const Frame& f)
     }
 
     // Smooth fade: covers about 70% of the way in 0.3 s, independent of the frame rate
-    float t = 1.0f - expf(-f.dt * 4.0f);
+    float t = atOnce ? 1.0f : 1.0f - expf(-f.dt * 4.0f);
     Vector3 tt = ToVec(top), tb = ToVec(bottom);
     app.bgTop.x += (tt.x - app.bgTop.x) * t;
     app.bgTop.y += (tt.y - app.bgTop.y) * t;
