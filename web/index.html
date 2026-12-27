@@ -114,8 +114,6 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 
 .bar h2 + p { margin-top: 20px; max-width: 34em; }
 .windows { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); margin-top: 60px; }
-.bar.pair { padding-top: clamp(40px, 5vw, 80px); }   /* Belongs to the profiles above it */
-.pair .windows { grid-template-columns: repeat(2, 1fr); margin-top: 0; }
 
 /* The sections with only texts need more air than the ones with pictures */
 .light, .bar, .more, .get { padding-top: clamp(104px, 15vw, 240px); }
@@ -161,7 +159,7 @@ footer p { margin-right: auto; }
   .get .actions { width: 100%; }
   .get .btn { justify-content: center; }
   .actions a:not(.btn) { margin-left: 0; }
-  .windows, .pair .windows { grid-template-columns: 1fr; }
+  .windows { grid-template-columns: 1fr; }
   .more dl, .need { grid-template-columns: 1fr; }
   .more dl { gap: 26px; }
   .need dt { border-bottom: 0; padding-bottom: 0; }
@@ -248,13 +246,6 @@ footer p { margin-right: auto; }
       <p>Each profile has its own favorites, play time, theme and store logins. Give it a drawn picture, and a PIN if you want to keep it to yourself.</p>
     </div>
     <figure class="shot" style="--pic: url(img/profiles.webp)"><img loading="lazy" src="img/profiles.webp" width="1920" height="1080" alt="Profile screen asking who is playing, with five profiles"></figure>
-  </section>
-
-  <section class="bar pair" data-bg="#050e2c" data-btn="#2f55c8">
-    <div class="windows">
-      <figure class="shot" style="--pic: url(img/profile_picture.webp)"><img loading="lazy" src="img/profile_picture.webp" width="1340" height="1005" alt="Choosing a color or a drawn picture for a profile"></figure>
-      <figure class="shot" style="--pic: url(img/profile_pin.webp)"><img loading="lazy" src="img/profile_pin.webp" width="1340" height="1005" alt="Entering the PIN of a profile"></figure>
-    </div>
   </section>
 
   <section class="part flip" data-bg="#050e2c" data-btn="#2f55c8">
