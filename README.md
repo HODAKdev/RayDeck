@@ -1,5 +1,7 @@
 <p align="center"><img src="logo/new/raydeck_stack.png" width="260" alt="RayDeck logo"></p>
 
+<p align="center"><b><a href="https://hodakdev.github.io/RayDeck/">Website of RayDeck</a></b></p>
+
 **RayDeck is a game launcher for PC in the style of a console, made to be used from the couch with a gamepad.**
 
 It puts your PC games on one fullscreen row of covers, the way a game console does. You pick your
