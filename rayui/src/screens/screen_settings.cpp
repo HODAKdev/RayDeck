@@ -614,7 +614,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         int textX = (int)rr.x + 30;
         if (SETTINGS_ICONS)                             // Like the texts: white or in the color of the background
         {
-            DrawMenuIcon(IconOf(i), Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 28.0f, mainColor);
+            DrawMenuIcon(IconOf(i), Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 24.0f, mainColor);
             textX += 44;
         }
         UiText(label, textX, (int)rr.y + 12, 26, mainColor);
