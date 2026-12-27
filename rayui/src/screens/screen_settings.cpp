@@ -26,7 +26,7 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background, 20 = sound pack, 21 = window border, 22 = frame rate)
+    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 = colored texts in the settings, 19 = menu texts, added later, sit under the background, 20 = sound pack, 21 = window border, 22 = frame rate)
     static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 21, 6, 7, 8, 9, 10, 20, 11, 22, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
@@ -139,6 +139,9 @@ static void PressStoreRow(App& app, int s)
     }
 }
 
+// Menu texts: 0 = auto, 1 = color of the game, 2 = white
+static int MenuTexts(const Settings& s) { return s.autoMenuTexts ? 0 : s.whiteMenuTexts ? 2 : 1; }
+
 // On / off switch of an option: 1 = on, 0 = off, -1 = not a switch
 static int ToggleOf(const Settings& s, int opt)
 {
@@ -153,7 +156,6 @@ static int ToggleOf(const Settings& s, int opt)
     case 14: return s.hideInfoCards ? 0 : 1;
     case 15: return s.hideHints ? 0 : 1;
     case 18: return s.coloredTexts ? 1 : 0;
-    case 19: return s.whiteMenuTexts ? 0 : 1;
     }
     return -1;
 }
@@ -361,9 +363,13 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.coloredTexts = !app.settings.coloredTexts;
             break;
 
-        case 19:     // Texts of the main menu and game details: color of the game <-> white
-            app.settings.whiteMenuTexts = !app.settings.whiteMenuTexts;
+        case 19:     // Texts of the main menu and game details: auto -> color of the game -> white (LEFT goes back)
+        {
+            int next = (MenuTexts(app.settings) + dir + 3) % 3;
+            app.settings.autoMenuTexts = (next == 0);
+            app.settings.whiteMenuTexts = (next == 2);
             break;
+        }
 
         case 21:     // Line around the windows of the top bar icons
         {
@@ -551,10 +557,14 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             value[0] = 0;
             break;
         case 19:
-            snprintf(label, sizeof(label), "Colored texts in menu");
-            snprintf(sub, sizeof(sub), "Main menu and game details in the color of the game, off = white");
-            value[0] = 0;
-            break;
+        {
+            static const char* names[3] = { "Auto", "Color", "White" };
+            static const char* subs[3] = { "Color of the game, white where it would blend in", "Always in the color of the game", "Always white" };
+            choice = MenuTexts(app.settings); choices = 3;
+            snprintf(label, sizeof(label), "Menu texts");
+            snprintf(sub, sizeof(sub), "%s", subs[choice]);
+            snprintf(value, sizeof(value), "%s", names[choice]);
+        } break;
         case 21:
             snprintf(label, sizeof(label), "Window border");
             snprintf(sub, sizeof(sub), "Line around top bar windows, in pixels");

@@ -160,7 +160,17 @@ void AppUpdateBackground(App& app, const Frame& f)
         const bool inSettings = app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES;
         const bool inMenu = app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS;
         if (inSettings)  SetWhiteTexts(!app.settings.coloredTexts, f.dt);
-        else if (inMenu) SetWhiteTexts(app.settings.whiteMenuTexts, f.dt);      // The other screens are white anyway
+        else if (inMenu)                                                        // The other screens are white anyway
+        {
+            static bool blends = false;             // Auto: kept until the art of the next game is known
+            if (gi >= 0 && gi < (int)app.games.size())
+            {
+                const Game& g = app.games[gi];
+                bool loading = g.coverState == COVER_ON_DISK || g.coverState == COVER_DECODING;
+                if (g.hasAccent || !loading) blends = LibraryColorBlends(app, g, g.hasAccent ? g.accentFocus : WHITE, blends);
+            }
+            SetWhiteTexts(app.settings.autoMenuTexts ? blends : app.settings.whiteMenuTexts, f.dt);
+        }
         if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size())
         {
             const Game& g = app.games[gi];

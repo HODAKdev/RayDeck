@@ -61,6 +61,10 @@ bool LibraryAnySyncing(const App& app);
 // Picks / downloads / cross-fades the background art of the selected game (call once per frame)
 void LibraryUpdateBackdrop(App& app, const Frame& f);
 
+// true = texts in this color would blend in with the art of the game behind the title and description of the main
+// menu ("before" while the art is not known yet)
+bool LibraryColorBlends(const App& app, const Game& g, Color ink, bool before);
+
 // Draws the screen background: color gradient, game art (if enabled) and particles.
 // Used by every screen instead of DrawBackground().
 void DrawGameBackground(const App& app, const Frame& f);

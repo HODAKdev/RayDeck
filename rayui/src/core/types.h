@@ -135,6 +135,7 @@ typedef struct {
     char         soundPack[32]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
     unsigned char popupBorder;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
     unsigned char frameRate;    // FrameRateMode: V-Sync, 60 FPS, unlocked
+    bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)
 } Settings;
 
 // Which screen is currently shown

@@ -14,6 +14,7 @@ void LoadSettings(Settings* s)
     s->showDate = true;
     s->volume = 8;
     s->screenSaver = 3;         // 5 minutes
+    s->autoMenuTexts = true;
 
     int size = 0;
     unsigned char* data = LoadFileData(SETTINGS_FILE, &size);

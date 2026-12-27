@@ -101,6 +101,8 @@
 #define BUTTON_GAME_COLOR       1       // Main menu and game details, also without the focus: 1 = buttons and labels have a background in the color of the game, 0 = white
 #define UI_GAME_COLOR           0.6f    // The same for all the text, the icons, tabs and clock: how much they take the color (0 = white .. 1 = fully)
 #define UI_GAME_COLOR_SMALL     0.3f    // ... and the small text (description, info lines, tags, requirements, reviews): lighter, so it stays easy to read
+#define TEXT_BLEND_LIMIT        16.0f   // Settings > Menu texts > Auto: white texts from this value up (how much the color of the game blends in with the art
+                                        // behind the title and description, 0 .. about 40): lower = white for more games
 #define TILE_RADIUS             6.0f    // Round corners of the game tiles in the main menu (px), 0 = sharp
 #define TILE_SHADOW             0       // 1 = the game tiles, the profiles and the cover in the game details have a shadow (it fades on the focused one), 0 = no shadow
 #define TILE_OPAQUE             1       // 1 = the background does not shine through the game tiles, 0 = they are a bit see-through

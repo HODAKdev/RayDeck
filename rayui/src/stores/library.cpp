@@ -51,6 +51,7 @@ struct Event
     std::vector<unsigned char> rgba;
     int                        width = 0, height = 0;
     Color                      accentTop = { 0 }, accentBottom = { 0 }, accentFocus = { 0 };
+    std::vector<Color>         artGrid;     // BG_DECODED: ComputeArtGrid
 };
 
 // Main color of rows y0..y1 of an RGBA image. Vivid pixels count much more than grey
@@ -123,6 +124,39 @@ Color ComputeFocusColor(const std::vector<unsigned char>& rgba, int w, int h)
     return BrightColor(Color{ (unsigned char)(cr / bestSum), (unsigned char)(cg / bestSum), (unsigned char)(cb / bestSum), 255 });
 }
 
+// The background art as a grid of average colors, one per 40 x 40 px of the 1280 x 720 screen
+const int ART_GRID = 40, ART_GRID_W = SCREEN_W / ART_GRID, ART_GRID_H = SCREEN_H / ART_GRID;
+std::vector<Color> ComputeArtGrid(const std::vector<unsigned char>& rgba, int w, int h)
+{
+    std::vector<Color> grid(ART_GRID_W * ART_GRID_H, BLACK);
+    for (int cy = 0; cy < ART_GRID_H; cy++)
+        for (int cx = 0; cx < ART_GRID_W; cx++)
+        {
+            unsigned int r = 0, g = 0, b = 0, count = 0;
+            for (int y = cy * h / ART_GRID_H; y < (cy + 1) * h / ART_GRID_H; y += 4)
+                for (int x = cx * w / ART_GRID_W; x < (cx + 1) * w / ART_GRID_W; x += 4)
+                {
+                    const unsigned char* p = rgba.data() + ((size_t)y * w + x) * 4;
+                    r += p[0]; g += p[1]; b += p[2];
+                    count++;
+                }
+            if (count > 0) grid[cy * ART_GRID_W + cx] = Color{ (unsigned char)(r / count), (unsigned char)(g / count), (unsigned char)(b / count), 255 };
+        }
+    return grid;
+}
+
+// Color in CIELAB, where distances are as big as the eye sees them: x = lightness 0..100, y / z = green-red / blue-yellow
+Vector3 ToLab(Color c, float light = 1.0f)
+{
+    auto lin = [light](unsigned char v) { float f = v * light / 255.0f; return f <= 0.04045f ? f / 12.92f : powf((f + 0.055f) / 1.055f, 2.4f); };
+    auto curve = [](float t) { return t > 0.008856f ? cbrtf(t) : 7.787f * t + 16.0f / 116.0f; };
+    const float r = lin(c.r), g = lin(c.g), b = lin(c.b);
+    const float x = curve((0.4124f * r + 0.3576f * g + 0.1805f * b) / 0.9505f);
+    const float y = curve(0.2126f * r + 0.7152f * g + 0.0722f * b);
+    const float z = curve((0.0193f * r + 0.1192f * g + 0.9505f * b) / 1.089f);
+    return Vector3{ 116.0f * y - 16.0f, 500.0f * (x - y), 200.0f * (y - z) };
+}
+
 // Cuts the middle 16:9 part out of an image and scales it down to at most 1920x1080
 // (bilinear), so every background fills the screen the same way.
 void CropTo16x9(std::vector<unsigned char>& rgba, int& w, int& h)
@@ -189,7 +223,11 @@ struct Backdrop
     Texture2D     tex = { 0 };
     float         alpha = 0.0f;         // Cross-fade: 0 = invisible, 1 = fully shown
     double        lastUsed = 0.0;
+    std::vector<Color> grid;            // ComputeArtGrid, kept when the texture is unloaded
 };
+
+// Darkness over the art: everywhere, and how much more it gets from the middle to the bottom of the screen
+const float ART_DIM = 0.40f, ART_DIM_BOTTOM = 0.70f;
 
 std::map<std::string, Backdrop> gBackdrops;     // Key: "store:id"
 std::string                     gBgTarget;      // Backdrop that should be shown ("" = colors)
@@ -458,6 +496,7 @@ void DecodeWorker(std::deque<DecodeJob>* jobs)
         // than the original JPG and needs no cropping)
         if (job.background && LoadPreparedBackground(BgPreparedPath(job.store, job.gameId), e.rgba, e.width, e.height))
         {
+            e.artGrid = ComputeArtGrid(e.rgba, e.width, e.height);
             PushEvent(std::move(e));
             continue;
         }
@@ -470,6 +509,7 @@ void DecodeWorker(std::deque<DecodeJob>* jobs)
             {
                 CropTo16x9(e.rgba, e.width, e.height);
                 SavePreparedBackground(BgPreparedPath(job.store, job.gameId), e.rgba, e.width, e.height);
+                e.artGrid = ComputeArtGrid(e.rgba, e.width, e.height);
             }
             else
             {
@@ -942,9 +982,9 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
             Rectangle{ 0, 0, (float)SCREEN_W, (float)SCREEN_H }, Vector2{ 0, 0 }, 0.0f, WHITE);
 
         // Darken the art so the tiles and texts stay readable (more at the top and bottom bars)
-        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.40f));
+        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, ART_DIM));
         DrawRectangleGradientV(0, 0, SCREEN_W, 160, Fade(BLACK, 0.45f), Fade(BLACK, 0.0f));
-        DrawRectangleGradientV(0, SCREEN_H / 2, SCREEN_W, SCREEN_H / 2, Fade(BLACK, 0.0f), Fade(BLACK, 0.70f));
+        DrawRectangleGradientV(0, SCREEN_H / 2, SCREEN_W, SCREEN_H / 2, Fade(BLACK, 0.0f), Fade(BLACK, ART_DIM_BOTTOM));
         SealAlpha();
         EndMode2D();
         EndTextureMode();
@@ -976,6 +1016,35 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
         ready[i].second->tex = Texture2D{ 0 };
         ready[i].second->state = BG_ON_DISK;
     }
+}
+
+bool LibraryColorBlends(const App& app, const Game& g, Color ink, bool before)
+{
+    if (app.settings.plainBackground || g.store < 0) return false;      // Only the dark gradient
+    auto it = gBackdrops.find(BgKey(g.store, g.storeId));
+    if (it == gBackdrops.end()) return before;
+    const Backdrop& b = it->second;
+    if (b.state == BG_MISSING) return false;
+    if (b.grid.empty()) return before;                                  // Still loading
+
+    // Behind the title and description: how strong the hue of the text is in the art, and how light the art is
+    const int top = app.settings.hideInfoCards ? 480 : 360;             // They sit lower without the info cards
+    const Vector3 text = ToLab(ink);
+    const float   chroma = fmaxf(sqrtf(text.y * text.y + text.z * text.z), 1.0f);
+    float sum = 0.0f;
+    int   count = 0;
+    for (int cy = top / ART_GRID; cy < (top + 160) / ART_GRID; cy++)
+    {
+        float down = fmaxf(0.0f, ((cy + 0.5f) * ART_GRID - SCREEN_H / 2.0f) / (SCREEN_H / 2.0f));
+        float light = (1.0f - ART_DIM) * (1.0f - ART_DIM_BOTTOM * down);
+        for (int cx = 40 / ART_GRID; cx < 960 / ART_GRID; cx++)
+        {
+            Vector3 art = ToLab(b.grid[cy * ART_GRID_W + cx], light);
+            sum += fmaxf(0.0f, (art.y * text.y + art.z * text.z) / chroma) + 0.25f * art.x;
+            count++;
+        }
+    }
+    return sum / count >= TEXT_BLEND_LIMIT;
 }
 
 void DrawGameBackground(const App& app, const Frame& f)
@@ -1176,6 +1245,7 @@ void LibraryPoll(App& app)
                 SetTextureFilter(b.tex, TEXTURE_FILTER_TRILINEAR);
                 b.state = BG_READY;
                 b.alpha = 0.0f;
+                b.grid = std::move(e.artGrid);
             }
             else b.state = BG_MISSING;
         }
