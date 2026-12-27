@@ -6,7 +6,7 @@
 <title>RayDeck: free game launcher for Steam and Epic Games</title>
 <meta name="description" content="Free game launcher for Windows that puts your Steam and Epic Games libraries on one fullscreen row of covers. Made for the couch and a controller, open source.">
 <link rel="canonical" href="https://hodakdev.github.io/RayDeck/">
-<meta name="theme-color" content="#0a1730">
+<meta name="theme-color" content="#1a1b04">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RayDeck">
 <meta property="og:url" content="https://hodakdev.github.io/RayDeck/">
@@ -43,8 +43,8 @@
 <style>
 /* RayDeck takes its colors from the selected game. The page takes them from the picture you scroll to.
    Registered as colors, so that they fade from one to the other. */
-@property --bg   { syntax: "<color>"; inherits: true; initial-value: #0a1730; }
-@property --btn  { syntax: "<color>"; inherits: true; initial-value: #1c5fd0; }
+@property --bg   { syntax: "<color>"; inherits: true; initial-value: #1a1b04; }
+@property --btn  { syntax: "<color>"; inherits: true; initial-value: #6b6c0a; }
 
 @font-face {
   font-family: "Google Sans"; src: url(fonts/GoogleSans.woff2) format("woff2");
@@ -180,7 +180,7 @@ footer p { margin-right: auto; }
 </head>
 <body>
 <main>
-  <div class="hero" data-bg="#0a1730" data-btn="#1c5fd0">
+  <div class="hero" data-bg="#1a1b04" data-btn="#6b6c0a">
     <div class="text">
       <h1>A console menu for your PC games</h1>
       <div>
@@ -195,8 +195,8 @@ footer p { margin-right: auto; }
     </div>
     <div class="stage">
       <div class="stack">
-        <figure data-look="#0a1730 #1c5fd0" class="shot on" style="--pic: url(img/menu_insurmountable.webp)"><img src="img/menu_insurmountable.webp" width="1920" height="1080" alt="Main menu with the game Insurmountable selected"></figure>
-        <figure data-look="#1a1b04 #6b6c0a" class="shot" style="--pic: url(img/menu_ghostrunner.webp)"><img loading="lazy" src="img/menu_ghostrunner.webp" width="1920" height="1080" alt="Main menu with the game Ghostrunner 2 selected"></figure>
+        <figure data-look="#1a1b04 #6b6c0a" class="shot on" style="--pic: url(img/menu_ghostrunner.webp)"><img src="img/menu_ghostrunner.webp" width="1920" height="1080" alt="Main menu with the game Ghostrunner 2 selected"></figure>
+        <figure data-look="#0a1730 #1c5fd0" class="shot" style="--pic: url(img/menu_insurmountable.webp)"><img loading="lazy" src="img/menu_insurmountable.webp" width="1920" height="1080" alt="Main menu with the game Insurmountable selected"></figure>
         <figure data-look="#2a0606 #b91c1c" class="shot" style="--pic: url(img/menu_blair_witch.webp)"><img loading="lazy" src="img/menu_blair_witch.webp" width="1920" height="1080" alt="Main menu with the game Blair Witch selected"></figure>
         <figure data-look="#04282a #0b7480" class="shot" style="--pic: url(img/menu_escapists.webp)"><img loading="lazy" src="img/menu_escapists.webp" width="1920" height="1080" alt="Main menu with the game The Escapists selected"></figure>
         <figure data-look="#150833 #6741d9" class="shot" style="--pic: url(img/menu_demons.webp)"><img loading="lazy" src="img/menu_demons.webp" width="1920" height="1080" alt="Main menu with the game Hell is other demons selected"></figure>
