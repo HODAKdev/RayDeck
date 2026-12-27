@@ -79,7 +79,7 @@ img { display: block; max-width: 100%; height: auto; }
 .top nav a:hover { color: var(--ink); }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 30px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 12px 30px; border-radius: 10px;
   background: var(--ink); color: #14060d; font-weight: 500; text-decoration: none;
 }
 .btn:hover { background: color-mix(in srgb, var(--ink) 70%, #fff); }
@@ -105,9 +105,10 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 .more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px var(--gap); margin-top: 48px; }
 .more dt { font-weight: 500; font-size: 20px; }
 /* The icons of the program: a 24 x 24 grid with strokes 2 wide */
-dt svg { flex: none; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+dt svg, .btn svg { flex: none; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .more dt svg { display: block; width: 36px; height: 36px; margin: 0 0 14px -3px; }
 .need dt svg { width: 26px; height: 26px; }
+.btn svg { width: 24px; height: 24px; margin-left: -4px; stroke: currentColor; }
 .more dd { margin-top: 4px; }
 
 .get { padding-bottom: clamp(72px, 9vw, 130px); }
@@ -157,7 +158,7 @@ footer p { margin-right: auto; }
       <div>
         <p class="lead">RayDeck is a free game launcher that puts your Steam and Epic Games libraries on one fullscreen row of covers. Sit on the couch, pick a game with a controller and play.</p>
         <div class="actions">
-          <a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip">Download for Windows</a>
+          <a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip"><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="1.5"/><path d="M0-9V9M-9 0H9"/></svg>Download for Windows</a>
           <a href="https://github.com/HODAKdev/RayDeck">View the source</a>
         </div>
         <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
@@ -222,7 +223,7 @@ footer p { margin-right: auto; }
     <div class="cols">
       <div>
         <h2>Get RayDeck</h2>
-        <div class="actions"><a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip">Download for Windows</a></div>
+        <div class="actions"><a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip"><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="1.5"/><path d="M0-9V9M-9 0H9"/></svg>Download for Windows</a></div>
         <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
       </div>
       <dl class="need">
