@@ -6,7 +6,7 @@
 <title>RayDeck: free game launcher for Steam and Epic Games</title>
 <meta name="description" content="Free game launcher for Windows that puts your Steam and Epic Games libraries on one fullscreen row of covers. Made for the couch and a controller, open source.">
 <link rel="canonical" href="https://hodakdev.github.io/RayDeck/">
-<meta name="theme-color" content="#26061a">
+<meta name="theme-color" content="#1c1405">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RayDeck">
 <meta property="og:url" content="https://hodakdev.github.io/RayDeck/">
@@ -25,7 +25,7 @@
   "description": "Free game launcher for Windows that puts your Steam and Epic Games libraries on one fullscreen row of covers. Made for the couch and a controller, open source.",
   "url": "https://hodakdev.github.io/RayDeck/",
   "image": "https://hodakdev.github.io/RayDeck/img/share.jpg",
-  "screenshot": "https://hodakdev.github.io/RayDeck/img/battery.webp",
+  "screenshot": "https://hodakdev.github.io/RayDeck/img/menu_sheltered.webp",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Game launcher",
   "operatingSystem": "Windows 10, Windows 11",
@@ -43,8 +43,8 @@
 <style>
 /* RayDeck takes its colors from the selected game. The page takes them from the picture you scroll to.
    Registered as colors, so that they fade from one to the other. */
-@property --bg   { syntax: "<color>"; inherits: true; initial-value: #26061a; }
-@property --btn  { syntax: "<color>"; inherits: true; initial-value: #c2255c; }
+@property --bg   { syntax: "<color>"; inherits: true; initial-value: #1c1405; }
+@property --btn  { syntax: "<color>"; inherits: true; initial-value: #8a6414; }
 
 @font-face {
   font-family: "Google Sans"; src: url(fonts/GoogleSans.woff2) format("woff2");
@@ -97,7 +97,13 @@ img { display: block; max-width: 100%; height: auto; }
 .shot { position: relative; isolation: isolate; }
 .shot img { width: 100%; border-radius: 14px; }
 .shot::before { content: ""; position: absolute; inset: 1% 2%; z-index: -1; background: var(--pic) center / 100% 100%; filter: blur(60px) saturate(2.2) brightness(1.9); opacity: .75; }
-.hero .shot { margin-top: clamp(36px, 5vw, 72px); }
+/* The menu stays in the middle of the window while the games change with the scrolling */
+.stage { margin-top: clamp(36px, 5vw, 72px); --w: min(100vw - 2 * var(--edge), (100vh - 80px) * 16 / 9); }
+.stage::after { content: ""; display: block; height: 220vh; }
+.stack { position: sticky; top: calc((100vh - var(--w) * 9 / 16) / 2); width: var(--w); margin: 0 auto; display: grid; }
+/* The next one fades in over the last one, which goes away only after that */
+.stack .shot { grid-area: 1 / 1; opacity: 0; transition: opacity 0s .7s; }
+.stack .shot.on { opacity: 1; z-index: 1; transition: opacity .7s; }
 
 section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 .part { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); align-items: center; padding-left: var(--gap); padding-right: 0; }
@@ -112,8 +118,11 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 .part h2 + p { margin-top: 26px; }
 .part p + p { margin-top: 18px; }
 
+.bar h2 + p { margin-top: 20px; max-width: 34em; }
+.windows { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); margin-top: 60px; }
+
 /* The sections with only texts need more air than the ones with pictures */
-.light, .more, .get { padding-top: clamp(104px, 15vw, 240px); }
+.light, .bar, .more, .get { padding-top: clamp(104px, 15vw, 240px); }
 .light { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
 .light.answer { align-items: start; }
 .answer p + p { margin-top: 14px; }
@@ -148,6 +157,7 @@ footer p { margin-right: auto; }
   .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
   .part > div { justify-self: start; }
+  .stage::after { height: 150vh; }
   .more dl { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
@@ -156,6 +166,7 @@ footer p { margin-right: auto; }
   .get .actions { width: 100%; }
   .get .btn { justify-content: center; }
   .actions a:not(.btn) { margin-left: 0; }
+  .windows { grid-template-columns: 1fr; }
   .more dl, .need { grid-template-columns: 1fr; }
   .more dl { gap: 26px; }
   .need dt { border-bottom: 0; padding-bottom: 0; }
@@ -169,7 +180,7 @@ footer p { margin-right: auto; }
 </head>
 <body>
 <main>
-  <div class="hero" data-bg="#26061a" data-btn="#c2255c">
+  <div class="hero" data-bg="#1c1405" data-btn="#8a6414">
     <div class="text">
       <h1>A console menu for your PC games</h1>
       <div>
@@ -182,8 +193,34 @@ footer p { margin-right: auto; }
         <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
       </div>
     </div>
-    <figure class="shot" style="--pic: url(img/battery.webp)"><img src="img/battery.webp" width="1600" height="900" alt="Main menu of RayDeck: a row of games, the art of the selected one behind it and the battery window open"></figure>
+    <div class="stage">
+      <div class="stack">
+        <figure data-look="#1c1405 #8a6414" class="shot on" style="--pic: url(img/menu_sheltered.webp)"><img src="img/menu_sheltered.webp" width="1920" height="1080" alt="Main menu with the game Sheltered selected"></figure>
+        <figure data-look="#0a1730 #1c5fd0" class="shot" style="--pic: url(img/menu_insurmountable.webp)"><img loading="lazy" src="img/menu_insurmountable.webp" width="1920" height="1080" alt="Main menu with the game Insurmountable selected"></figure>
+        <figure data-look="#1a1b04 #6b6c0a" class="shot" style="--pic: url(img/menu_ghostrunner.webp)"><img loading="lazy" src="img/menu_ghostrunner.webp" width="1920" height="1080" alt="Main menu with the game Ghostrunner 2 selected"></figure>
+        <figure data-look="#1b1a1c #7a6444" class="shot" style="--pic: url(img/menu_hogwarts.webp)"><img loading="lazy" src="img/menu_hogwarts.webp" width="1920" height="1080" alt="Main menu with the game Hogwarts Legacy selected"></figure>
+        <figure data-look="#1d1208 #8a5a1e" class="shot" style="--pic: url(img/menu_deus_ex.webp)"><img loading="lazy" src="img/menu_deus_ex.webp" width="1920" height="1080" alt="Main menu with the game Deus Ex: Mankind Divided selected"></figure>
+      </div>
+    </div>
   </div>
+
+  <section class="light">
+    <h2>It takes the color of your game</h2>
+    <div>
+      <p>Select a game and the whole menu changes with it: texts, buttons, icons and windows are tinted from its art.</p>
+      <p>Prefer it plain? One switch in the settings turns the texts white.</p>
+    </div>
+  </section>
+
+  <section class="bar">
+    <h2>Sound, battery and power at the top</h2>
+    <p>Press up from your games and open the icon you need. The game stays where it was.</p>
+    <div class="windows">
+      <figure class="shot" style="--pic: url(img/bar_user.webp)"><img loading="lazy" src="img/bar_user.webp" width="570" height="620" alt="Window of the profile icon: switch profile, sleep, restart, shut down, close launcher"></figure>
+      <figure class="shot" style="--pic: url(img/bar_volume.webp)"><img loading="lazy" src="img/bar_volume.webp" width="570" height="620" alt="Window of the sound icon with a volume slider"></figure>
+      <figure class="shot" style="--pic: url(img/bar_battery.webp)"><img loading="lazy" src="img/bar_battery.webp" width="570" height="620" alt="Window of the battery icon with the charge and power options"></figure>
+    </div>
+  </section>
 
   <section class="part" id="features" data-bg="#0a1730" data-btn="#1c5fd0">
     <div>
@@ -191,33 +228,40 @@ footer p { margin-right: auto; }
       <p>Connect Steam and Epic Games once. RayDeck fills in your games, their covers and your play time, and starts each game through its own store.</p>
       <p>Favorites and installed games have their own tabs, so a big library stays easy to get through.</p>
     </div>
-    <figure class="shot" style="--pic: url(img/menu.webp)"><img loading="lazy" src="img/menu.webp" width="1600" height="900" alt="Main menu with the game Insurmountable selected"></figure>
+    <figure class="shot" style="--pic: url(img/library.webp)"><img loading="lazy" src="img/library.webp" width="1120" height="630" alt="Tabs All Games, Favorites and Installed above a row of games"></figure>
   </section>
 
-  <section class="part flip" data-bg="#2c0820" data-btn="#c2255c">
+  <section class="part flip" data-bg="#150833" data-btn="#6741d9">
     <div>
-      <h2>It takes the color of your game</h2>
-      <p>Select a game and the whole menu changes with it: texts, buttons, icons and windows are tinted from its art.</p>
-      <p>Prefer it plain? One switch in the settings turns the texts white.</p>
+      <h2>Know the game before you install it</h2>
+      <p>The details show what a game is about, who made it, its screenshots and what other players say.</p>
     </div>
-    <figure class="shot" style="--pic: url(img/color.webp)"><img loading="lazy" src="img/color.webp" width="600" height="450" alt="Battery window in the pink of the selected game"></figure>
+    <figure class="shot" style="--pic: url(img/details.webp)"><img loading="lazy" src="img/details.webp" width="1920" height="1080" alt="Details of the game Hell is other demons with tags, description and screenshots"></figure>
   </section>
 
-  <section class="part" data-bg="#03211a" data-btn="#0b7a52">
+  <section class="part">
+    <div>
+      <h2>Will it run?</h2>
+      <p>RayDeck compares the requirements of a game with your hardware and marks each line, so you do not have to look anything up.</p>
+    </div>
+    <figure class="shot" style="--pic: url(img/requirements.webp)"><img loading="lazy" src="img/requirements.webp" width="1920" height="1080" alt="Requirements of a game with a green mark at each line"></figure>
+  </section>
+
+  <section class="part flip" data-bg="#2a0808" data-btn="#b3262b">
     <div>
       <h2>A profile for everyone at home</h2>
       <p>Each profile has its own favorites, play time, theme and store logins. Give it a drawn picture, and a PIN if you want to keep it to yourself.</p>
     </div>
-    <figure class="shot" style="--pic: url(img/profiles.webp)"><img loading="lazy" src="img/profiles.webp" width="1600" height="900" alt="Profile screen asking who is playing, with five profiles"></figure>
+    <figure class="shot" style="--pic: url(img/profiles.webp)"><img loading="lazy" src="img/profiles.webp" width="1920" height="1080" alt="Profile screen asking who is playing, with five profiles"></figure>
   </section>
 
-  <section class="part flip" data-bg="#150833" data-btn="#6741d9">
+  <section class="part" data-bg="#050e2c" data-btn="#2f55c8">
     <div>
       <h2>Leave the keyboard on the desk</h2>
       <p>Everything works with an Xbox controller, typing included. A keyboard and a mouse work too, and the button hints change to whichever you use.</p>
       <p>The power menu puts the PC to sleep, restarts it or shuts it down.</p>
     </div>
-    <figure class="shot" style="--pic: url(img/keyboard.webp)"><img loading="lazy" src="img/keyboard.webp" width="1600" height="900" alt="Keyboard on the screen used to rename a profile"></figure>
+    <figure class="shot" style="--pic: url(img/keyboard.webp)"><img loading="lazy" src="img/keyboard.webp" width="1920" height="1080" alt="Keyboard on the screen used to name a new profile"></figure>
   </section>
 
   <section class="light" data-bg="#131317" data-btn="#55555f">
@@ -228,8 +272,8 @@ footer p { margin-right: auto; }
   <section class="more">
     <h2>Also in RayDeck</h2>
     <dl>
-      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9"/><path d="M0-.5V4.5M0-4.5v.01"/></svg>Game details</dt><dd>Description, screenshots, reviews and tags of a game.</dd></div>
-      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-6.5" y="-6.5" width="13" height="13" rx="1.5"/><rect x="-2" y="-2" width="4" height="4" rx=".5"/><path d="M-3-10v3.5M3-10v3.5M-3 6.5V10M3 6.5V10M-10-3h3.5M-10 3h3.5M6.5-3H10M6.5 3H10"/></svg>Will it run?</dt><dd>Compares the requirements of a game with your hardware.</dd></div>
+      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cx="-3.5" cy="2.5" r="5"/><circle cx="5.5" cy="-5" r="3"/><circle cx="6.5" cy="6" r="1.8"/></svg>Particles</dt><dd>Bubbles, rain or snow over the background, or nothing.</dd></div>
+      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9.5C4-5 6.5-1.5 6.5 2.5a6.5 6.5 0 0 1-13 0C-6.5-1.5-4-5 0-9.5z"/></svg>Color themes</dt><dd>One for each profile, and the colors can slowly move.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1.5-9A9 9 0 1 0 9 1.5 7 7 0 0 1-1.5-9z"/></svg>Screen saver</dt><dd>Dims to black after 1 to 30 minutes, for OLED screens.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-9.5" y="-9" width="19" height="13" rx="2"/><path d="M0 4v4.5M-5 8.5H5"/></svg>Sharp up to 4K</dt><dd>A window from 1280 x 720 to 3840 x 2160, or fullscreen.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1-7l-4.5 4h-4v6h4L-1 7zM3-3.5a5 5 0 0 1 0 7M6.2-6.7a9.5 9.5 0 0 1 0 13.4"/></svg>Sound packs</dt><dd>Two sets of menu sounds, with volume and mute.</dd></div>
@@ -274,15 +318,23 @@ const REPO = "HODAKdev/RayDeck";
 
 // --- Colors: the last part whose top has passed the middle of the window gives the page its colors
 const parts = [...document.querySelectorAll("[data-bg]")];
-let colored = parts[0];
+const stage = document.querySelector(".stage"), stack = stage.firstElementChild, looks = [...stack.children];
+let colors = "";
 function recolor() {
+  // Game of the menu picture: how far it has moved in the space it can move in
+  const moved = (stack.getBoundingClientRect().top - stage.getBoundingClientRect().top) / (stage.offsetHeight - stack.offsetHeight);
+  const look = looks[Math.min(looks.length - 1, Math.max(0, Math.floor(moved * looks.length)))];
+  looks.forEach(l => l.classList.toggle("on", l === look));
+
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
   const now = atEnd ? parts.at(-1) : parts.findLast(p => p.getBoundingClientRect().top < innerHeight * .5) || parts[0];
-  if (now === colored) return;
-  colored = now;
-  document.documentElement.style.setProperty("--bg", now.dataset.bg);
-  document.documentElement.style.setProperty("--btn", now.dataset.btn);
-  document.querySelector('meta[name="theme-color"]').content = now.dataset.bg;
+  const next = now === parts[0] ? look.dataset.look : `${now.dataset.bg} ${now.dataset.btn}`;
+  if (next === colors) return;
+  colors = next;
+  const [bg, btn] = next.split(" ");
+  document.documentElement.style.setProperty("--bg", bg);
+  document.documentElement.style.setProperty("--btn", btn);
+  document.querySelector('meta[name="theme-color"]').content = bg;
 }
 addEventListener("scroll", recolor, { passive: true });
 addEventListener("resize", recolor);
