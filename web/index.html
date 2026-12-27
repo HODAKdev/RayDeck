@@ -112,11 +112,13 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 .part h2 + p { margin-top: 26px; }
 .part p + p { margin-top: 18px; }
 
+/* The sections with only texts need more air than the ones with pictures */
+.light, .more, .get { padding-top: clamp(104px, 15vw, 240px); }
 .light { display: grid; grid-template-columns: 7fr 5fr; gap: var(--gap); align-items: end; }
 .light.answer { align-items: start; }
 .answer p + p { margin-top: 14px; }
 
-.more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px var(--gap); margin-top: 48px; }
+.more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px var(--gap); margin-top: 60px; }
 .more dt { font-weight: 500; font-size: 20px; }
 /* The icons of the program: a 24 x 24 grid with strokes 2 wide */
 dt svg, .btn svg { flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
