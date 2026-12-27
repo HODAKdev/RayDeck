@@ -1,8 +1,8 @@
 <p align="center"><img src="logo/new/raydeck_stack.png" width="260" alt="RayDeck logo"></p>
 
-**RayDeck is a console-style game launcher for PC, made to be used from the couch with a gamepad.**
+**RayDeck is a game launcher for PC in the style of a console, made to be used from the couch with a gamepad.**
 
-It puts your PC games on one full-screen row of covers, the way a game console does. You pick your
+It puts your PC games on one fullscreen row of covers, the way a game console does. You pick your
 profile, scroll through your games with a controller or the keyboard and press **A** to play.
 
 It connects to your Steam and Epic Games libraries, so the covers and the list of games are filled in for you.
@@ -34,9 +34,9 @@ icons and windows take their color from the game you have selected.
 
 **Profiles**
 - Several profiles, each with its own favorites, play time, theme and store logins
-- Optional PIN, entered on an on-screen numeric pad
+- Optional PIN, entered on a numeric pad on the screen
 - Avatars: a letter, or a generated picture (DiceBear) you can reroll
-- On-screen keyboard, so everything works without a physical keyboard
+- Keyboard on the screen, so everything works without a physical keyboard
 
 **Library**
 - Steam library with 600x900 covers (SteamID or profile name + Steam Web API key)
@@ -46,7 +46,7 @@ icons and windows take their color from the game you have selected.
 
 **Look and feel**
 - Pixel perfect and color perfect: the whole menu takes the color of the selected game
-- The background follows the selected game: its colors or its art, with smooth cross-fades
+- The background follows the selected game: its colors or its art, with smooth fades
 - Themes and animated colors
 - Background particles (bubbles, snow, rain) with a 3D parallax effect while scrolling
 - Screen saver that dims the screen to black with particles after 1 to 30 minutes, for OLED screens
@@ -67,7 +67,7 @@ icons and windows take their color from the game you have selected.
 
 | Action        | Keyboard          | Xbox controller |
 |---------------|-------------------|-----------------|
-| Move          | Arrow keys        | D-pad           |
+| Move          | Arrow keys        | Directional pad |
 | Select / play | Enter             | A               |
 | Back          | Esc / Backspace   | B               |
 | Fullscreen    | F11               |                 |
@@ -77,9 +77,9 @@ The hints at the bottom right of every screen show the other buttons for that sc
 ## Requirements
 
 RayDeck runs on Windows only for now. Support for **Linux** and **RayDeckOS** is planned:
-the Windows-only code is kept in `rayui/src/platform/`, so other systems can be added there.
+the code only for Windows is kept in `rayui/src/platform/`, so other systems can be added there.
 
-- Windows 10 or Windows 11 (64-bit)
+- Windows 10 or Windows 11 (64 bit)
 - A graphics card with OpenGL 3.3
 - For the Steam library: a Steam account and a [Steam Web API key](https://steamcommunity.com/dev/apikey)
 - For the Epic Games library: an Epic account (the Epic Games Launcher to play the games)
@@ -102,9 +102,9 @@ rayui/
     core/         app state, settings, saving and loading, log
     screens/      one file per screen (profiles, menu, settings, ...)
     stores/       game stores (Steam, Epic Games) and the merged library
-    ui/           drawing helpers, layout, on-screen keyboard, hints, display
+    ui/           drawing helpers, layout, keyboard on the screen, hints, display
     audio/        UI sounds
-    platform/     Windows-only code (HTTP, images, power, system info)
+    platform/     code only for Windows (HTTP, images, power, system info)
     util/         time helpers
 logo/             RayDeck logo
 screenshot/       screenshots for this README

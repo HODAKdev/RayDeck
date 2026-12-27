@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RayDeck: a console menu for your PC games</title>
-<meta name="description" content="RayDeck puts your Steam and Epic Games libraries on one full-screen row of covers. Free and open source, for Windows 10 and 11.">
+<meta name="description" content="RayDeck puts your Steam and Epic Games libraries on one fullscreen row of covers. Free and open source, for Windows 10 and 11.">
 <meta name="theme-color" content="#3a0e26">
 <meta property="og:title" content="RayDeck">
 <meta property="og:description" content="A console menu for your PC games. Free and open source.">
@@ -124,7 +124,7 @@ footer p { margin-right: auto; }
     <div class="text">
       <h1>A console menu for your PC games</h1>
       <div>
-        <p class="lead">RayDeck puts your Steam and Epic Games libraries on one full-screen row of covers. Sit on the couch, pick a game with a controller and play.</p>
+        <p class="lead">RayDeck puts your Steam and Epic Games libraries on one fullscreen row of covers. Sit on the couch, pick a game with a controller and play.</p>
         <div class="actions">
           <a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases">Download for Windows</a>
           <a href="https://github.com/HODAKdev/RayDeck">View the source</a>
@@ -167,7 +167,7 @@ footer p { margin-right: auto; }
       <p>Everything works with an Xbox controller, typing included. A keyboard and a mouse work too, and the button hints change to whichever you use.</p>
       <p>The power menu puts the PC to sleep, restarts it or shuts it down.</p>
     </div>
-    <figure class="shot"><img loading="lazy" src="img/keyboard.webp" width="1600" height="900" alt="On-screen keyboard used to rename a profile"></figure>
+    <figure class="shot"><img loading="lazy" src="img/keyboard.webp" width="1600" height="900" alt="Keyboard on the screen used to rename a profile"></figure>
   </section>
 
   <section class="light" data-bg="#1c1c22" data-ink="#ffffff">
@@ -195,7 +195,7 @@ footer p { margin-right: auto; }
         <p class="note" data-note>Free and open source, for Windows 10 and 11.</p>
       </div>
       <dl class="need">
-        <dt>System</dt><dd>Windows 10 or 11, 64-bit. Linux is planned.</dd>
+        <dt>System</dt><dd>Windows 10 or 11, 64 bit. Linux is planned.</dd>
         <dt>Graphics</dt><dd>Any card with OpenGL 3.3</dd>
         <dt>Steam games</dt><dd>A Steam account and a free <a href="https://steamcommunity.com/dev/apikey">Steam Web API key</a></dd>
         <dt>Epic games</dt><dd>An Epic account, and the Epic Games Launcher to play</dd>
@@ -208,7 +208,7 @@ footer p { margin-right: auto; }
   <p>RayDeck is not made by or connected with Valve or Epic Games.</p>
   <a href="https://discord.gg/mPeKnsJRFF">Discord</a>
   <a href="https://github.com/HODAKdev/RayDeck/issues">Report a problem</a>
-  <a href="https://github.com/HODAKdev/RayDeck/blob/main/LICENSE">GPL-3.0 license</a>
+  <a href="https://github.com/HODAKdev/RayDeck/blob/main/LICENSE">GPL 3.0 license</a>
 </footer>
 
 <script>
@@ -241,7 +241,7 @@ fetch(`https://api.github.com/repos/${REPO}/releases?per_page=5`).then(r => r.ok
     notes.forEach(n => n.textContent = `Version ${release.tag_name.replace(/^v/i, "")}, ${(file.size / 1048576).toFixed(1)} MB. Free and open source, for Windows 10 and 11.`);
   } else {
     buttons.forEach(b => { b.href = `https://github.com/${REPO}#build`; b.textContent = "Build it from source"; });
-    notes.forEach(n => n.textContent = "The first ready-made version for Windows is not out yet. Until then you can build it in Visual Studio 2022.");
+    notes.forEach(n => n.textContent = "The first version for Windows is not out yet. Until then you can build it in Visual Studio 2022.");
   }
 }).catch(() => {});
 </script>
