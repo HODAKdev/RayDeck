@@ -234,13 +234,20 @@ void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color
 
 // 0 = hidden .. 1 = shown (Settings > Controls > Button hints); -1 = not set yet
 static float gHintsShown = -1.0f;
+static float gStripShown = -1.0f;       // The same for the dark strip behind them (Hints background)
 
-void SetBottomHintsVisible(bool on, float dt)
+static void FadeTo(float& shown, bool on, float dt)
 {
     float target = on ? 1.0f : 0.0f;
-    if (gHintsShown < 0.0f) gHintsShown = target;           // Program start: no fade
-    gHintsShown += (target - gHintsShown) * (1.0f - expf(-14.0f * dt));
-    if (fabsf(target - gHintsShown) < 0.01f) gHintsShown = target;
+    if (shown < 0.0f) shown = target;                       // Program start: no fade
+    shown += (target - shown) * (1.0f - expf(-14.0f * dt));
+    if (fabsf(target - shown) < 0.01f) shown = target;
+}
+
+void SetBottomHintsVisible(bool on, bool strip, float dt)
+{
+    FadeTo(gHintsShown, on, dt);
+    FadeTo(gStripShown, strip, dt);
 }
 
 void DrawBottomHints(const char* text, float alpha)
@@ -251,7 +258,7 @@ void DrawBottomHints(const char* text, float alpha)
     // Dark strip at the bottom: from transparent to slightly black
     const float stripH = 110.0f;
     DrawRectangleGradientV(0, (int)(SCREEN_H - stripH), SCREEN_W, (int)stripH,
-        Fade(BLACK, 0.0f), Fade(BLACK, 0.6f * alpha));
+        Fade(BLACK, 0.0f), Fade(BLACK, 0.6f * alpha * fabsf(gStripShown)));
 
     // Hints in the bottom-right corner
     const int fontSize = 18;

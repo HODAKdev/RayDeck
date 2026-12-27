@@ -32,7 +32,7 @@ static int OptionOf(int i)
         0, 1, 2, 17, 21,                        // Top bar: time, date, battery percentage, dim background, window border
         9, 10, 20,                              // Sound: sounds, volume, sound pack
         11, 22, 8,                              // Display: resolution, frame rate, screen saver
-        12, 15 };                               // Controls: hold to repeat, button hints
+        12, 15, 23 };                           // Controls: hold to repeat, button hints, hints background
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -64,7 +64,7 @@ static int IconOf(int i)
     case 14: return MI_CARD;
     case 15: return MI_KEYBOARD;
     case 16: return MI_FOCUS;
-    case 17: return MI_CONTRAST;
+    case 17: case 23: return MI_CONTRAST;
     case 21: return MI_BORDER;
     case 22: return MI_SYNC;
     case 18: case 19: return MI_TEXT;
@@ -179,6 +179,7 @@ static int ToggleOf(const Settings& s, int opt)
     case 12: return s.noNavRepeat ? 0 : 1;
     case 14: return s.hideInfoCards ? 0 : 1;
     case 15: return s.hideHints ? 0 : 1;
+    case 23: return s.noHintStrip ? 0 : 1;
     case 18: return s.coloredTexts ? 1 : 0;
     }
     return -1;
@@ -405,8 +406,12 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.hideInfoCards = !app.settings.hideInfoCards;
             break;
 
-        case 15:     // Button hints and the dark strip at the bottom of the screens: on / off
+        case 15:     // Button hints at the bottom of the screens: on / off
             app.settings.hideHints = !app.settings.hideHints;
+            break;
+
+        case 23:     // Dark strip behind the button hints: on / off
+            app.settings.noHintStrip = !app.settings.noHintStrip;
             break;
 
         case 16:     // Ring around the focused thing: moving light <-> pulsing
@@ -633,7 +638,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             break;
         case 15:
             snprintf(label, sizeof(label), "Button hints");
-            snprintf(sub, sizeof(sub), "Keys and buttons with a dark strip at the bottom of the screens");
+            snprintf(sub, sizeof(sub), "Keys and buttons at the bottom of the screens");
+            value[0] = 0;
+            break;
+        case 23:
+            snprintf(label, sizeof(label), "Hints background");
+            snprintf(sub, sizeof(sub), "%s", app.settings.hideHints ? "Button hints are off" : "Dark strip behind the button hints");
             value[0] = 0;
             break;
         case 16:

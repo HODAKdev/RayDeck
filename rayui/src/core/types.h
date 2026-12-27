@@ -126,7 +126,7 @@ typedef struct {
     bool         wideTiles;     // true = 16:9 game tiles in the main menu (wide store art), false = portrait covers
     bool         hideInfoCards; // Main menu: no cards (your time, status, favorite, count) under the buttons
     unsigned char lastProfile;  // Profile used last: highlighted on "Who's playing?" at the next start
-    bool         hideHints;     // true = no button hints and no dark strip behind them at the bottom of the screens
+    bool         hideHints;     // true = no button hints at the bottom of the screens (and no dark strip behind them)
     bool         focusPulse;    // Ring around the focused thing: true = the whole ring pulses, false = a light passes over it
     bool         noPopupDim;    // Older on / off switch of popupDim, only read while that is not set: true = 0 %
     bool         coloredTexts;  // Texts in the settings: true = in the color of the background, false = white
@@ -136,6 +136,7 @@ typedef struct {
     unsigned char popupBorder;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
     unsigned char frameRate;    // FrameRateMode: V-Sync, 60 FPS, unlocked
     bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)
+    bool         noHintStrip;   // true = no dark strip behind the button hints
 } Settings;
 
 // Which screen is currently shown

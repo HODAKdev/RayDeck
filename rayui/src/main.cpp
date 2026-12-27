@@ -230,7 +230,7 @@ int main(void)
         UpdateInputDevice();     // Keyboard or gamepad icons in the hints
         SetParallaxEnabled(!app.settings.noParallax);
         SetNavRepeatEnabled(!app.settings.noNavRepeat);
-        SetBottomHintsVisible(!app.settings.hideHints, f.dt);
+        SetBottomHintsVisible(!app.settings.hideHints, !app.settings.noHintStrip, f.dt);
         SetFocusRingPulse(app.settings.focusPulse);
 
         // --- Update timers -------------------------------------------------------------
