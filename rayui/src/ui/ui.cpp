@@ -252,6 +252,11 @@ void SetParallaxEnabled(bool on) { gParallaxOn = on; }
 
 void ParticlesParallax(float dx, float dy) { if (gParallaxOn) { gParallaxX += dx; gParallaxY += dy; } }
 
+// A particle leaves the screen this far outside its edges. The parallax wraps it at the same place: with a
+// smaller limit in UpdateParticles, a snowflake wrapped to the bottom was started at the top again at once,
+// and all of them gathered there while a list was scrolled down
+static const float kParticleEdge = 30.0f;
+
 // Moves the particles by the parallax: closer ones move more with the UI, far ones less, so
 // the background looks deep. Bubbles and snowflakes: bigger = closer. Rain (size = streak
 // length): a fixed depth per drop. The real position is moved (not only the drawing), so
@@ -260,7 +265,7 @@ void ParticlesParallax(float dx, float dy) { if (gParallaxOn) { gParallaxX += dx
 static void ApplyParallax(Particle* particles, int count, int style)
 {
     if (gParallaxX == 0.0f && gParallaxY == 0.0f) return;
-    const float spanX = SCREEN_W + 60.0f, spanY = SCREEN_H + 60.0f;
+    const float spanX = SCREEN_W + 2.0f * kParticleEdge, spanY = SCREEN_H + 2.0f * kParticleEdge;
     for (int i = 0; i < count; i++)
     {
         Particle& p = particles[i];
@@ -268,10 +273,10 @@ static void ApplyParallax(Particle* particles, int count, int style)
                                                 : fminf(0.15f + 0.08f * p.size, 0.75f);
         p.pos.x -= gParallaxX * depth;
         p.pos.y -= gParallaxY * depth;
-        while (p.pos.x < -30.0f)          p.pos.x += spanX;
-        while (p.pos.x >= SCREEN_W + 30.0f) p.pos.x -= spanX;
-        while (p.pos.y < -30.0f)          p.pos.y += spanY;
-        while (p.pos.y >= SCREEN_H + 30.0f) p.pos.y -= spanY;
+        while (p.pos.x < -kParticleEdge)            p.pos.x += spanX;
+        while (p.pos.x >= SCREEN_W + kParticleEdge) p.pos.x -= spanX;
+        while (p.pos.y < -kParticleEdge)            p.pos.y += spanY;
+        while (p.pos.y >= SCREEN_H + kParticleEdge) p.pos.y -= spanY;
     }
     gParallaxX = gParallaxY = 0.0f;
 }
@@ -294,18 +299,19 @@ void UpdateParticles(Particle* particles, int style, float dt)
         case PARTICLES_RAIN:
             p.pos.x += kRainDir.x * p.speed * dt;
             p.pos.y += kRainDir.y * p.speed * dt;
-            if (p.pos.y > SCREEN_H + 30.0f || p.pos.x < -40.0f) SpawnParticle(p, style, false);
+            if (p.pos.y > SCREEN_H + kParticleEdge || p.pos.x < -40.0f) SpawnParticle(p, style, false);
             break;
 
         case PARTICLES_SNOW:
             p.pos.y += p.speed * dt;
             p.pos.x -= 6.0f * dt;                       // Light wind
-            if (p.pos.y > SCREEN_H + 10.0f) SpawnParticle(p, style, false);
+            if (p.pos.x < -kParticleEdge) p.pos.x += SCREEN_W + 2.0f * kParticleEdge;
+            if (p.pos.y > SCREEN_H + kParticleEdge) SpawnParticle(p, style, false);
             break;
 
         default:    // Bubbles float up and come back at the bottom
             p.pos.y -= p.speed * dt;
-            if (p.pos.y < -10.0f) SpawnParticle(p, style, false);
+            if (p.pos.y < -kParticleEdge) SpawnParticle(p, style, false);
             break;
         }
     }
