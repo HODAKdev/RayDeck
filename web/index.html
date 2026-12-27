@@ -6,7 +6,7 @@
 <title>RayDeck: free game launcher for Steam and Epic Games</title>
 <meta name="description" content="Free game launcher for Windows that puts your Steam and Epic Games libraries on one fullscreen row of covers. Made for the couch and a controller, open source.">
 <link rel="canonical" href="https://hodakdev.github.io/RayDeck/">
-<meta name="theme-color" content="#1c1405">
+<meta name="theme-color" content="#0a1730">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RayDeck">
 <meta property="og:url" content="https://hodakdev.github.io/RayDeck/">
@@ -25,7 +25,7 @@
   "description": "Free game launcher for Windows that puts your Steam and Epic Games libraries on one fullscreen row of covers. Made for the couch and a controller, open source.",
   "url": "https://hodakdev.github.io/RayDeck/",
   "image": "https://hodakdev.github.io/RayDeck/img/share.jpg",
-  "screenshot": "https://hodakdev.github.io/RayDeck/img/menu_sheltered.webp",
+  "screenshot": "https://hodakdev.github.io/RayDeck/img/menu_insurmountable.webp",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Game launcher",
   "operatingSystem": "Windows 10, Windows 11",
@@ -43,8 +43,8 @@
 <style>
 /* RayDeck takes its colors from the selected game. The page takes them from the picture you scroll to.
    Registered as colors, so that they fade from one to the other. */
-@property --bg   { syntax: "<color>"; inherits: true; initial-value: #1c1405; }
-@property --btn  { syntax: "<color>"; inherits: true; initial-value: #8a6414; }
+@property --bg   { syntax: "<color>"; inherits: true; initial-value: #0a1730; }
+@property --btn  { syntax: "<color>"; inherits: true; initial-value: #1c5fd0; }
 
 @font-face {
   font-family: "Google Sans"; src: url(fonts/GoogleSans.woff2) format("woff2");
@@ -99,7 +99,7 @@ img { display: block; max-width: 100%; height: auto; }
 .shot::before { content: ""; position: absolute; inset: 1% 2%; z-index: -1; background: var(--pic) center / 100% 100%; filter: blur(60px) saturate(2.2) brightness(1.9); opacity: .75; }
 /* The menu stays in the middle of the window while the games change with the scrolling */
 .stage { margin-top: clamp(36px, 5vw, 72px); --w: min(100vw - 2 * var(--edge), (100vh - 80px) * 16 / 9); }
-.stage::after { content: ""; display: block; height: 220vh; }
+.stage::after { content: ""; display: block; height: 270vh; }
 .stack { position: sticky; top: calc((100vh - var(--w) * 9 / 16) / 2); width: var(--w); margin: 0 auto; display: grid; }
 /* The next one fades in over the last one, which goes away only after that */
 .stack .shot { grid-area: 1 / 1; opacity: 0; transition: opacity 0s .7s; }
@@ -157,7 +157,7 @@ footer p { margin-right: auto; }
   .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
   .part > div { justify-self: start; }
-  .stage::after { height: 150vh; }
+  .stage::after { height: 180vh; }
   .more dl { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
@@ -180,7 +180,7 @@ footer p { margin-right: auto; }
 </head>
 <body>
 <main>
-  <div class="hero" data-bg="#1c1405" data-btn="#8a6414">
+  <div class="hero" data-bg="#0a1730" data-btn="#1c5fd0">
     <div class="text">
       <h1>A console menu for your PC games</h1>
       <div>
@@ -195,11 +195,12 @@ footer p { margin-right: auto; }
     </div>
     <div class="stage">
       <div class="stack">
-        <figure data-look="#1c1405 #8a6414" class="shot on" style="--pic: url(img/menu_sheltered.webp)"><img src="img/menu_sheltered.webp" width="1920" height="1080" alt="Main menu with the game Sheltered selected"></figure>
-        <figure data-look="#0a1730 #1c5fd0" class="shot" style="--pic: url(img/menu_insurmountable.webp)"><img loading="lazy" src="img/menu_insurmountable.webp" width="1920" height="1080" alt="Main menu with the game Insurmountable selected"></figure>
+        <figure data-look="#0a1730 #1c5fd0" class="shot on" style="--pic: url(img/menu_insurmountable.webp)"><img src="img/menu_insurmountable.webp" width="1920" height="1080" alt="Main menu with the game Insurmountable selected"></figure>
         <figure data-look="#1a1b04 #6b6c0a" class="shot" style="--pic: url(img/menu_ghostrunner.webp)"><img loading="lazy" src="img/menu_ghostrunner.webp" width="1920" height="1080" alt="Main menu with the game Ghostrunner 2 selected"></figure>
-        <figure data-look="#1b1a1c #7a6444" class="shot" style="--pic: url(img/menu_hogwarts.webp)"><img loading="lazy" src="img/menu_hogwarts.webp" width="1920" height="1080" alt="Main menu with the game Hogwarts Legacy selected"></figure>
-        <figure data-look="#1d1208 #8a5a1e" class="shot" style="--pic: url(img/menu_deus_ex.webp)"><img loading="lazy" src="img/menu_deus_ex.webp" width="1920" height="1080" alt="Main menu with the game Deus Ex: Mankind Divided selected"></figure>
+        <figure data-look="#2a0606 #b91c1c" class="shot" style="--pic: url(img/menu_blair_witch.webp)"><img loading="lazy" src="img/menu_blair_witch.webp" width="1920" height="1080" alt="Main menu with the game Blair Witch selected"></figure>
+        <figure data-look="#04282a #0b7480" class="shot" style="--pic: url(img/menu_escapists.webp)"><img loading="lazy" src="img/menu_escapists.webp" width="1920" height="1080" alt="Main menu with the game The Escapists selected"></figure>
+        <figure data-look="#150833 #6741d9" class="shot" style="--pic: url(img/menu_demons.webp)"><img loading="lazy" src="img/menu_demons.webp" width="1920" height="1080" alt="Main menu with the game Hell is other demons selected"></figure>
+        <figure data-look="#251006 #a8480f" class="shot" style="--pic: url(img/menu_offworld.webp)"><img loading="lazy" src="img/menu_offworld.webp" width="1920" height="1080" alt="Main menu with the game Offworld Trading Company selected"></figure>
       </div>
     </div>
   </div>
@@ -234,7 +235,7 @@ footer p { margin-right: auto; }
   <section class="part flip" data-bg="#150833" data-btn="#6741d9">
     <div>
       <h2>Know the game before you install it</h2>
-      <p>The details show what a game is about, who made it, its screenshots and what other players say.</p>
+      <p>The details show what a game is about, who made it, its tags and screenshots.</p>
     </div>
     <figure class="shot" style="--pic: url(img/details.webp)"><img loading="lazy" src="img/details.webp" width="1920" height="1080" alt="Details of the game Hell is other demons with tags, description and screenshots"></figure>
   </section>
@@ -247,7 +248,15 @@ footer p { margin-right: auto; }
     <figure class="shot" style="--pic: url(img/requirements.webp)"><img loading="lazy" src="img/requirements.webp" width="1920" height="1080" alt="Requirements of a game with a green mark at each line"></figure>
   </section>
 
-  <section class="part flip" data-bg="#2a0808" data-btn="#b3262b">
+  <section class="part flip">
+    <div>
+      <h2>Read what players think</h2>
+      <p>Steam reviews are right in the details, with the hours each player spent in the game.</p>
+    </div>
+    <figure class="shot" style="--pic: url(img/reviews.webp)"><img loading="lazy" src="img/reviews.webp" width="1920" height="1080" alt="Player reviews of a game with their play time"></figure>
+  </section>
+
+  <section class="part" data-bg="#2a0808" data-btn="#b3262b">
     <div>
       <h2>A profile for everyone at home</h2>
       <p>Each profile has its own favorites, play time, theme and store logins. Give it a drawn picture, and a PIN if you want to keep it to yourself.</p>
@@ -255,7 +264,7 @@ footer p { margin-right: auto; }
     <figure class="shot" style="--pic: url(img/profiles.webp)"><img loading="lazy" src="img/profiles.webp" width="1920" height="1080" alt="Profile screen asking who is playing, with five profiles"></figure>
   </section>
 
-  <section class="part" data-bg="#050e2c" data-btn="#2f55c8">
+  <section class="part flip" data-bg="#050e2c" data-btn="#2f55c8">
     <div>
       <h2>Leave the keyboard on the desk</h2>
       <p>Everything works with an Xbox controller, typing included. A keyboard and a mouse work too, and the button hints change to whichever you use.</p>
