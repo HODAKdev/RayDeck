@@ -161,6 +161,8 @@ footer p { margin-right: auto; }
   .get .btn { justify-content: center; }
   .actions a:not(.btn) { margin-left: 0; }
   .windows { grid-template-columns: 1fr; }
+  .light br, .bar br { display: none; }   /* Narrow window: the sentences follow each other */
+  .light p + p { margin-top: 14px; }
   .more dl, .need { grid-template-columns: 1fr; }
   .more dl { gap: 26px; }
   .need dt { border-bottom: 0; padding-bottom: 0; }
@@ -193,14 +195,14 @@ footer p { margin-right: auto; }
   <section class="light">
     <h2>It takes the color of your game</h2>
     <div>
-      <p>Select a game and the whole menu changes with it: texts, buttons, icons and windows are tinted from its art.</p>
+      <p>Select a game and the whole menu changes with it. <br>Texts, buttons, icons and windows are tinted from its art.</p>
       <p>Prefer it plain? One switch in the settings turns the texts white.</p>
     </div>
   </section>
 
   <section class="bar">
     <h2>Sound, battery and power at the top</h2>
-    <p>Press up from your games and open the icon you need. The game stays where it was.</p>
+    <p>Press up from your games and open the icon you need. <br>The game stays where it was.</p>
     <div class="windows">
       <figure class="shot" style="--pic: url(img/bar_user.webp)"><img loading="lazy" src="img/bar_user.webp" width="570" height="620" alt="Window of the profile icon: switch profile, sleep, restart, shut down, close launcher"></figure>
       <figure class="shot" style="--pic: url(img/bar_volume.webp)"><img loading="lazy" src="img/bar_volume.webp" width="570" height="620" alt="Window of the sound icon with a volume slider"></figure>
