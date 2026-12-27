@@ -612,9 +612,9 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
         int textX = (int)rr.x + 30;
-        if (SETTINGS_ICONS)                             // In the color of the background, also with white texts
+        if (SETTINGS_ICONS)                             // Like the texts: white or in the color of the background
         {
-            DrawMenuIcon(IconOf(i), Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 28.0f, dark ? mainColor : Fade(UiInk(), vis));
+            DrawMenuIcon(IconOf(i), Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 28.0f, mainColor);
             textX += 44;
         }
         UiText(label, textX, (int)rr.y + 12, 26, mainColor);
