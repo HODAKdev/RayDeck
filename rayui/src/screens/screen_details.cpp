@@ -32,6 +32,7 @@ enum { ROW_BUTTONS, ROW_CONTENT, ROW_TABS };
 const char* const kPages[PAGE_COUNT] = { "Overview", "Requirements", "Reviews" };
 
 int   gPage = PAGE_OVERVIEW;    // Shown page, the tabs are in the header row
+int   gTab = PAGE_OVERVIEW;     // Focused tab, ENTER shows its page
 int   gRow = ROW_BUTTONS;
 float gTabLine[PAGE_COUNT] = { 0 };     // Line under the focused tab, fades like in the main menu
 int   gShot = 0;                // Selected screenshot
@@ -62,6 +63,7 @@ Rectangle TabRect(int t)
 
 void OpenPage(int page)
 {
+    gTab = page;
     if (page == gPage) return;
     gPage = page;
     if (gRow == ROW_CONTENT) gRow = ROW_BUTTONS;
@@ -113,7 +115,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     if (ShotsSelect(app.games[app.currentGame]))            // Another game: from the start
     {
         gRow = ROW_BUTTONS;
-        gPage = PAGE_OVERVIEW;
+        gPage = gTab = PAGE_OVERVIEW;
         gShot = gFirst = 0;
         for (float& a : gTabLine) a = 0.0f;
         DetailsPagesReset();
@@ -192,7 +194,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         return;
     }
 
-    // ----- Pages: TAB / SHIFT+TAB, RB / LB, a click or LEFT / RIGHT on the tabs (store games only) -----
+    // ----- Pages: TAB / SHIFT+TAB, RB / LB, a click or ENTER on a tab (store games only) -----
     const bool tabs = app.games[app.currentGame].store >= 0;
     if (tabs)
     {
@@ -209,7 +211,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     // ----- Move the highlight: UP / DOWN between the rows, a long text scrolls first -----
     const bool overview = (gPage == PAGE_OVERVIEW);
     const bool content = overview ? shots > 0 : DetailsPageCanScroll();
-    int oldButton = app.detailButton, oldRow = gRow, oldShot = gShot;
+    int oldButton = app.detailButton, oldRow = gRow, oldShot = gShot, oldTab = gTab;
     if (gRow == ROW_CONTENT && !overview)
     {
         if (up && DetailsPageAtTop())            gRow = ROW_TABS;
@@ -223,9 +225,12 @@ void UpdateDetailsScreen(App& app, const Frame& f)
 
     if (gRow == ROW_TABS && oldRow == ROW_TABS)
     {
-        if (left && gPage > 0)                    OpenPage(gPage - 1);
-        else if (right && gPage < PAGE_COUNT - 1) OpenPage(gPage + 1);
+        // Only the focus moves, like in the main menu
+        if (left && gTab > 0)                    gTab--;
+        else if (right && gTab < PAGE_COUNT - 1) gTab++;
+        if (confirm) { OpenPage(gTab); oldTab = gTab; confirm = false; }
     }
+    else if (gRow == ROW_TABS) oldTab = gTab = gPage;       // Came up to the tabs: the shown one
     else if (overview && gRow == ROW_CONTENT && oldRow == ROW_CONTENT)
     {
         if (left && gShot > 0)          gShot--;
@@ -256,7 +261,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
             if (MouseClicked()) { gShot = i; gRow = ROW_CONTENT; confirm = true; }
         }
     }
-    if (app.detailButton != oldButton || gRow != oldRow || gShot != oldShot) PlayUiSound(SND_MOVE);
+    if (app.detailButton != oldButton || gRow != oldRow || gShot != oldShot || gTab != oldTab) PlayUiSound(SND_MOVE);
 
     // Go back to the menu
     if (back)
@@ -459,8 +464,8 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         for (int t = 0; t < PAGE_COUNT; t++)
         {
             Rectangle r = TabRect(t);
-            UiTextMiddle(kPages[t], (int)r.x, kTabsY, 22, t == gPage ? UiTextInk() : Fade(UiTextInk(), 0.45f));
-            gTabLine[t] += ((gRow == ROW_TABS && t == gPage ? 1.0f : 0.0f) - gTabLine[t]) * (1.0f - expf(-f.dt * 18.0f));
+            UiTextMiddle(kPages[t], (int)r.x, kTabsY, 22, t == gPage || (gRow == ROW_TABS && t == gTab) ? UiTextInk() : Fade(UiTextInk(), 0.45f));
+            gTabLine[t] += ((gRow == ROW_TABS && t == gTab ? 1.0f : 0.0f) - gTabLine[t]) * (1.0f - expf(-f.dt * 18.0f));
             if (gTabLine[t] < 0.01f) continue;
             float x = roundf(r.x + UiInkLeft(kPages[t], 22));
             DrawSoftRoundedRect(Rectangle{ x, roundf(kTabsY + UiCapHeight(22) / 2.0f + 12.0f), roundf(r.x + r.width) - x, 3.0f }, 1.5f,
@@ -555,7 +560,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     if (gViewAnim < 0.99f || !gViewer)
     {
         const char* hints = gMoreOpen ? "[^][v] Move    [ENTER] Open    [ESC] Close"
-            : gRow == ROW_TABS ? "[<][>] Page    [v] Down    [ESC] Back"
+            : gRow == ROW_TABS ? "[<][>] Select    [ENTER] Show    [v] Down    [ESC] Back"
             : gRow == ROW_CONTENT && gPage == PAGE_OVERVIEW ? "[<][>] Move    [ENTER] Show    [v] Buttons    [ESC] Back"
             : gRow == ROW_CONTENT ? "[^][v] Scroll    [TAB] Page    [ESC] Back"
             : g->store >= 0 ? "[<][>] Move    [TAB] Page    [ENTER] Select    [ESC] Back"
