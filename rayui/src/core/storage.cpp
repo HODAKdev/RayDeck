@@ -84,17 +84,6 @@ unsigned int HashPin(const char* name, const char* pin)
     return (h != 0) ? h : 1u;               // 0 is reserved for "no PIN"
 }
 
-int InitDefaultProfiles(Profile* profiles)
-{
-    memset(profiles, 0, sizeof(Profile) * MAX_PROFILES);
-
-    snprintf(profiles[0].name, sizeof(profiles[0].name), "Player 1");
-    profiles[0].color = PaletteColor(0);
-    profiles[0].themeIndex = 0;
-
-    return 1;
-}
-
 bool SaveProfiles(const Profile* profiles, int count)
 {
     unsigned char buffer[sizeof(SaveHeader) + sizeof(Profile) * MAX_PROFILES];

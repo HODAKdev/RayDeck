@@ -25,10 +25,6 @@ bool NamesEqualIgnoreCase(const char* a, const char* b);
 // This is only a family "lock" - it keeps kids out, it is not real security.
 unsigned int HashPin(const char* name, const char* pin);
 
-// Creates the default profile list (used when there is no valid save file).
-// Returns the number of profiles created.
-int InitDefaultProfiles(Profile* profiles);
-
 // Writes the first "count" profiles to disk
 bool SaveProfiles(const Profile* profiles, int count);
 

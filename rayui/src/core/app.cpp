@@ -24,9 +24,8 @@ void AppInit(App& app)
     app.bgTop = Vector3{ (float)themes[0].top.r, (float)themes[0].top.g, (float)themes[0].top.b };
     app.bgBottom = Vector3{ (float)themes[0].bottom.r, (float)themes[0].bottom.g, (float)themes[0].bottom.b };
 
-    // --- Profiles (loaded from the save file, or the defaults if there is none) -------
+    // --- Profiles (none on the first start: the screen then only offers "Add profile") ---
     app.profileCount = LoadProfiles(app.profiles);
-    if (app.profileCount == 0) app.profileCount = InitDefaultProfiles(app.profiles);
 
     for (int i = 0; i < app.profileCount; i++)      // Protect against a broken theme number
         if (app.profiles[i].themeIndex < 0 || app.profiles[i].themeIndex >= app.themeCount) app.profiles[i].themeIndex = 0;
