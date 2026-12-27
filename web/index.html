@@ -37,7 +37,8 @@
   "sameAs": "https://github.com/HODAKdev/RayDeck"
 }
 </script>
-<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/GoogleSans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* RayDeck takes its colors from the selected game. The page takes them from the picture you scroll to.
@@ -82,12 +83,14 @@ img { display: block; max-width: 100%; height: auto; }
   display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 12px 30px; border-radius: 10px;
   background: var(--btn); color: #fff; font-weight: 500; position: relative; overflow: hidden; text-decoration: none;
 }
+.btn.second { background: rgb(255 255 255 / .14); }
 /* The focus of the program: a thin ring and a light that passes over once */
 .btn::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; transform: translateX(-160%) skewX(-20deg);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent); }
 .btn:hover, .btn:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
 .btn:hover::after, .btn:focus-visible::after { transform: translateX(380%) skewX(-20deg); transition: transform .9s ease-in-out; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 28px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 28px; }
+.actions a:not(.btn) { margin-left: 14px; }
 .note { margin-top: 16px; font-size: 16px; max-width: 32em; }
 
 .hero { padding: clamp(28px, 5vw, 72px) var(--edge) 0; }
@@ -145,6 +148,7 @@ footer p { margin-right: auto; }
   .top, .top nav { gap: 20px; }
   .top nav a.extra { display: none; }
   .actions .btn { width: 100%; }
+  .actions a:not(.btn) { margin-left: 0; }
   .more dl, .need { grid-template-columns: 1fr; }
   .more dl { gap: 26px; }
   .need dt { border-bottom: 0; padding-bottom: 0; }
@@ -173,6 +177,7 @@ footer p { margin-right: auto; }
         <p class="lead">RayDeck is a free game launcher that puts your Steam and Epic Games libraries on one fullscreen row of covers. Sit on the couch, pick a game with a controller and play.</p>
         <div class="actions">
           <a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip"><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="1.5"/><path d="M0-9V9M-9 0H9"/></svg>Download for Windows</a>
+          <a class="btn second" href="https://discord.gg/mPeKnsJRFF"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7.5-8.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H-1l-5 4.5v-4.5h-1.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM-4-2v.01M0-2v.01M4-2v.01"/></svg>Join the Discord</a>
           <a href="https://github.com/HODAKdev/RayDeck">View the source</a>
         </div>
         <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
@@ -245,7 +250,7 @@ footer p { margin-right: auto; }
     <div class="cols">
       <div>
         <h2>Get RayDeck</h2>
-        <div class="actions"><a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip"><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="1.5"/><path d="M0-9V9M-9 0H9"/></svg>Download for Windows</a></div>
+        <div class="actions"><a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip"><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="1.5"/><path d="M0-9V9M-9 0H9"/></svg>Download for Windows</a><a class="btn second" href="https://discord.gg/mPeKnsJRFF"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7.5-8.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H-1l-5 4.5v-4.5h-1.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM-4-2v.01M0-2v.01M4-2v.01"/></svg>Join the Discord</a></div>
         <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
       </div>
       <dl class="need">
