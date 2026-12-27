@@ -263,7 +263,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
             {
                 app.statusFocus = -1;
                 lastProfile = -1;                   // The next login starts at the shown tab
-                PlayUiSound(SND_BACK);
+                PlayUiSound(SND_LOGOUT);
                 AppLogout(app);
             }
             else if (open) OpenQuickPanel(app, app.statusFocus);
@@ -335,7 +335,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         snprintf(app.toastText, sizeof(app.toastText), "%s %s", g->title,
             g->favorite ? "added to favorites" : "removed from favorites");
         app.toastTimer = 2.0f;
-        PlayUiSound(SND_TOGGLE);
+        PlayUiSound(g->favorite ? SND_FAVORITE : SND_OFF);
         AppSaveActive(app);
     }
 
@@ -359,14 +359,15 @@ void UpdateMenuScreen(App& app, const Frame& f)
     // Switch profile: logs out (saves first), a locked profile needs its PIN again
     if (IsKeyPressed(KEY_P) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT)))
     {
-        PlayUiSound(SND_BACK);
+        PlayUiSound(SND_LOGOUT);
         AppLogout(app);
         return;
     }
     // Open the settings screen
     else if (openSettings)
     {
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_PAGE);
+        SoundScanPacks();           // For the "Sound pack" row
         app.settingsSel = 0;
         app.settingsScroll = 0.0f;
         app.screen = SCREEN_SETTINGS;
@@ -375,7 +376,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     // "..." button: the details screen of the game (favorite, back)
     else if (confirm && app.menuRow == 1 && app.menuButton == 1 && f.visibleCount > 0)
     {
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_PAGE);
         app.currentGame = f.visible[app.selected];
         app.detailButton = 0;
         app.screen = SCREEN_DETAILS;

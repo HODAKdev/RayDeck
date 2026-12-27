@@ -121,14 +121,14 @@ void OpenQuickPanel(App& app, int statusItem)
     app.quickItem = (statusItem >= 0 && statusItem < STATUS_COUNT) ? statusItem : STATUS_SOUND;
     app.quickSel = 0;
     app.powerConfirm = -1;
-    PlayUiSound(SND_SELECT);
+    PlayUiSound(SND_OPEN);
 }
 
-static void SettingChanged(App& app)
+static void SettingChanged(App& app, UiSound sound, float pitch = 1.0f)
 {
     SaveSettings(&app.settings);
     SoundApplySettings(&app.settings);      // So the click below already uses the new volume
-    PlayUiSound(SND_TOGGLE);
+    PlayUiSound(sound, pitch);
 }
 
 // ENTER / click (dir = +1) or LEFT / RIGHT (dir = -1 / +1, "arrow" = true) on a row
@@ -144,7 +144,7 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
         if (arrow || row - QR_NET >= (int)gNets.size()) return;
         ConnectWifi(gNets[row - QR_NET].name);
         app.quickSel = 0;                       // The rows change: a second press must not hit another network
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_CONNECT);
         return;
     }
     switch (row)
@@ -156,24 +156,24 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
         if (v < 0) v = 0;
         if (v == app.settings.volume) return;
         app.settings.volume = (unsigned char)v;
-        SettingChanged(app);
+        SettingChanged(app, SND_SLIDER, SliderPitch(v / 10.0f));
         break;
     }
     case QR_SOUNDS:
         app.settings.muted = !app.settings.muted;
-        SettingChanged(app);
+        SettingChanged(app, SND_ON);
         break;
 
     // Windows decides about these: open its settings page
     case QR_WIFI_ON:
         SetWifiOn(!GetWifiOn());
-        PlayUiSound(SND_TOGGLE);
+        PlayUiSound(GetWifiOn() ? SND_ON : SND_OFF);
         break;
     case QR_DISCONNECT:
         if (arrow) return;
         DisconnectWifi();
         app.quickSel = 0;
-        PlayUiSound(SND_BACK);
+        PlayUiSound(SND_DISCONNECT);
         break;
     case QR_NETWORK:
         if (arrow) return;
@@ -197,11 +197,11 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
     }
     case QR_BATTERY_SAVER:
         SetBatterySaver(!GetBatterySaver());
-        PlayUiSound(SND_TOGGLE);
+        PlayUiSound(GetBatterySaver() ? SND_ON : SND_OFF);
         break;
     case QR_CHARGE_LIMIT:   // 80 % (keeps the battery healthy) or 100 %
         SetChargeLimit(GetChargeLimit() == 100 ? 80 : 100);
-        PlayUiSound(SND_TOGGLE);
+        PlayUiSound(GetChargeLimit() < 100 ? SND_ON : SND_OFF);
         break;
     case QR_DATETIME:
         if (arrow) return;
@@ -248,7 +248,7 @@ void UpdateQuickPanel(App& app, const Frame& f)
                 {
                     int v = (int)roundf((f.mouse.x - sliderX) / kSliderW * 10.0f);
                     app.settings.volume = (unsigned char)(v < 0 ? 0 : v > 10 ? 10 : v);
-                    SettingChanged(app);
+                    SettingChanged(app, SND_SLIDER, SliderPitch(app.settings.volume / 10.0f));
                     return;
                 }
             }
@@ -264,7 +264,7 @@ void UpdateQuickPanel(App& app, const Frame& f)
     {
         app.quickOpen = false;
         app.powerConfirm = -1;
-        PlayUiSound(SND_BACK);
+        PlayUiSound(SND_CLOSE);
         return;
     }
     int row = rows[app.quickSel];
@@ -278,8 +278,7 @@ static float PanelAlpha(const App& app) { return app.quickAnim * app.quickAnim *
 
 void DrawQuickPanelDim(const App& app)
 {
-    if (app.settings.noPopupDim) return;
-    float a = POPUP_DIM * PanelAlpha(app);
+    float a = GetPopupDim(app.settings) / 100.0f * PanelAlpha(app);
     if (a > 0.002f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, a));
 }
 

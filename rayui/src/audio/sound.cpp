@@ -3,7 +3,11 @@
 
 #include "raylib.h"
 
+#include <algorithm>
 #include <stdio.h>
+#include <string.h>
+#include <string>
+#include <vector>
 
 namespace {
 
@@ -25,55 +29,129 @@ const SoundSlot kSlots[SND_COUNT] = {
     { "login",  SND_SELECT },
     { "notify", SND_COUNT  },
     { "tab",    SND_MOVE   },
+    { "on",         SND_TOGGLE },
+    { "off",        SND_TOGGLE },
+    { "slider",     SND_TOGGLE },
+    { "favorite",   SND_TOGGLE },
+    { "warning",    SND_TOGGLE },
+    { "open",       SND_SELECT },
+    { "close",      SND_BACK   },
+    { "page",       SND_SELECT },
+    { "key_move",   SND_MOVE   },
+    { "delete",     SND_KEY    },
+    { "pin",        SND_KEY    },
+    { "connect",    SND_SELECT },
+    { "disconnect", SND_BACK   },
+    { "logout",     SND_BACK   },
 };
 
 bool  gAudioOk = false;
 Sound gSounds[SND_COUNT];
 bool  gLoaded[SND_COUNT];
 bool  gMuted = false;
+std::vector<std::string> gPacks;        // Folders with sounds, sorted by name
+std::string gPack;                      // The loaded one
+
+const char* kExts[] = { ".wav", ".ogg", ".mp3" };
+
+// File of a sound in a pack, empty = the pack does not have it
+std::string SoundFile(const std::string& pack, int sound)
+{
+    for (const char* ext : kExts)
+    {
+        std::string path = std::string(SOUNDS_DIR) + pack + "/" + kSlots[sound].name + ext;
+        if (FileExists(path.c_str())) return path;
+    }
+    return "";
+}
+
+int FindPack(const std::string& name)
+{
+    for (int i = 0; i < (int)gPacks.size(); i++)
+        if (gPacks[i] == name) return i;
+    return -1;
+}
+
+void UnloadPack(void)
+{
+    for (int i = 0; i < SND_COUNT; i++)
+    {
+        if (gLoaded[i]) UnloadSound(gSounds[i]);
+        gLoaded[i] = false;
+    }
+}
+
+void LoadPack(const std::string& pack)
+{
+    UnloadPack();
+    gPack = pack;
+    for (int i = 0; i < SND_COUNT; i++)
+    {
+        std::string path = SoundFile(pack, i);
+        if (path.empty()) continue;
+        gSounds[i] = LoadSound(path.c_str());
+        gLoaded[i] = IsSoundValid(gSounds[i]);
+    }
+}
 
 } // namespace
 
+void SoundScanPacks(void)
+{
+    gPacks.clear();
+    if (!DirectoryExists(SOUNDS_DIR)) return;
+    FilePathList list = LoadDirectoryFiles(SOUNDS_DIR);
+    for (unsigned int i = 0; i < list.count; i++)
+    {
+        std::string name = GetFileName(list.paths[i]);
+        if (!DirectoryExists(list.paths[i]) || name.size() >= sizeof(Settings::soundPack)) continue;
+        for (int s = 0; s < SND_COUNT; s++)
+            if (!SoundFile(name, s).empty()) { gPacks.push_back(name); break; }
+    }
+    UnloadDirectoryFiles(list);
+    std::sort(gPacks.begin(), gPacks.end());
+}
+
+int SoundPackCount(void) { return (int)gPacks.size(); }
+int SoundPackIndex(void) { return FindPack(gPack); }
+const char* SoundPackName(int index) { return index >= 0 && index < (int)gPacks.size() ? gPacks[index].c_str() : ""; }
+
 void SoundInit(void)
 {
+    SoundScanPacks();
     InitAudioDevice();
     gAudioOk = IsAudioDeviceReady();
-    if (!gAudioOk) return;          // No audio device: the launcher works silently
-
-    const char* exts[] = { ".wav", ".ogg", ".mp3" };
-    for (int i = 0; i < SND_COUNT; i++)
-    {
-        gLoaded[i] = false;
-        for (const char* ext : exts)
-        {
-            char path[256];
-            snprintf(path, sizeof(path), "%s%s/%s%s", SOUNDS_DIR, SOUND_PACK, kSlots[i].name, ext);
-            if (!FileExists(path)) continue;
-
-            gSounds[i] = LoadSound(path);
-            gLoaded[i] = IsSoundValid(gSounds[i]);
-            if (gLoaded[i]) break;
-        }
-    }
+    // No audio device: the launcher works silently. The sounds are loaded by SoundApplySettings
 }
 
 void SoundShutdown(void)
 {
     if (!gAudioOk) return;
-    for (int i = 0; i < SND_COUNT; i++)
-        if (gLoaded[i]) UnloadSound(gSounds[i]);
+    UnloadPack();
     CloseAudioDevice();
     gAudioOk = false;
 }
 
 void SoundApplySettings(const Settings* settings)
 {
+    // The chosen pack, or the default one (or any) when its folder is gone
+    int pack = settings->soundPack[0] ? FindPack(settings->soundPack) : -1;
+    if (pack < 0) pack = FindPack(SOUND_PACK);
+    if (pack < 0 && !gPacks.empty()) pack = 0;
+    if (pack >= 0 && gPacks[pack] != gPack)
+    {
+        if (gAudioOk) LoadPack(gPacks[pack]);
+        else gPack = gPacks[pack];
+    }
+
     if (!gAudioOk) return;
     gMuted = settings->muted || settings->volume == 0;
     SetMasterVolume(settings->volume / 10.0f);
 }
 
-void PlayUiSound(UiSound sound)
+float SliderPitch(float value) { return 0.8f + 0.5f * value; }
+
+void PlayUiSound(UiSound sound, float pitch)
 {
     if (!gAudioOk || gMuted || sound < 0 || sound >= SND_COUNT) return;
 
@@ -83,5 +161,6 @@ void PlayUiSound(UiSound sound)
         sound = kSlots[sound].fallback;
         if (sound == SND_COUNT) return;
     }
+    SetSoundPitch(gSounds[sound], pitch);
     PlaySound(gSounds[sound]);
 }

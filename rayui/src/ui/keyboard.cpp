@@ -163,12 +163,12 @@ TextInputResult TextInputUpdate(TextInput& in, const Frame& f)
         }
     }
 
-    if (in.row != oldRow || in.col != oldCol) PlayUiSound(SND_MOVE);
+    if (in.row != oldRow || in.col != oldCol) PlayUiSound(SND_KEY_MOVE);
 
     if (press)
     {
         result = PressKey(in, in.row, in.col);
-        if (result == TEXT_INPUT_NONE) PlayUiSound(SND_KEY);   // OK / CANCEL: the caller plays its sound
+        if (result == TEXT_INPUT_NONE) PlayUiSound(strcmp(kbLabels[in.row][in.col], "DEL") == 0 || strcmp(kbLabels[in.row][in.col], "CLEAR") == 0 ? SND_DELETE : SND_KEY);   // OK / CANCEL: the caller plays its sound
     }
 
     // Direct typing on the physical keyboard (printable ASCII characters)

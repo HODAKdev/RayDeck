@@ -42,7 +42,7 @@ void OpenPowerMenu(App& app)
     app.powerSel = FirstItem(app);
     app.powerConfirm = -1;
     app.powerConfirmTimer = 0.0f;
-    PlayUiSound(SND_SELECT);
+    PlayUiSound(SND_OPEN);
 }
 
 static void ClosePowerMenu(App& app)
@@ -72,11 +72,11 @@ void PressPowerItem(App& app, int item)
     {
         app.powerConfirm = item;
         app.powerConfirmTimer = 3.0f;
-        PlayUiSound(SND_TOGGLE);
+        PlayUiSound(SND_WARNING);
         return;
     }
 
-    PlayUiSound(SND_SELECT);
+    PlayUiSound(item == PW_SWITCH_PROFILE ? SND_LOGOUT : SND_SELECT);
     AppSaveActive(app);         // Nothing is lost, whatever happens next
 
     switch (item)
@@ -159,7 +159,7 @@ void UpdatePowerMenu(App& app, const Frame& f)
 
     if (back || clickedOutside)
     {
-        PlayUiSound(SND_BACK);
+        PlayUiSound(SND_CLOSE);
         ClosePowerMenu(app);
     }
     else if (confirm) PressPowerItem(app, app.powerSel);

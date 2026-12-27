@@ -120,9 +120,11 @@ typedef struct {
     unsigned char lastProfile;  // Profile used last: highlighted on "Who's playing?" at the next start
     bool         hideHints;     // true = no button hints and no dark strip behind them at the bottom of the screens
     bool         focusPulse;    // Ring around the focused thing: true = the whole ring pulses, false = a light passes over it
-    bool         noPopupDim;    // true = the screen does not get darker behind the windows of the top bar icons
+    bool         noPopupDim;    // Older on / off switch of popupDim, only read while that is not set: true = 0 %
     bool         coloredTexts;  // Texts in the settings: true = in the color of the background, false = white
     bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
+    unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)
+    char         soundPack[32]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
 } Settings;
 
 // Which screen is currently shown

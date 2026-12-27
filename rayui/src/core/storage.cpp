@@ -27,6 +27,7 @@ void LoadSettings(Settings* s)
         if (loaded.magic == SETTINGS_MAGIC) *s = loaded;
     }
     if (s->volume > 10) s->volume = 10;
+    s->soundPack[sizeof(s->soundPack) - 1] = 0;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
     if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
     if (s->resolution >= RESOLUTION_COUNT) s->resolution = 0;
@@ -37,6 +38,12 @@ void LoadSettings(Settings* s)
 void SaveSettings(const Settings* s)
 {
     SaveFileData(SETTINGS_FILE, (void*)s, (int)sizeof(Settings));
+}
+
+int GetPopupDim(const Settings& s)
+{
+    if (s.popupDim == 0) return s.noPopupDim ? 0 : POPUP_DIM;
+    return s.popupDim > 101 ? 100 : s.popupDim - 1;
 }
 
 bool NamesEqualIgnoreCase(const char* a, const char* b)

@@ -78,7 +78,9 @@
 #define TOPBAR_SLIDE            1       // 1 = the white circle fades out / in in place between the top bar icons (style 2), 0 = it jumps
 #define HERO_TILES_TOP          108.0f  // Main menu: top of the small game tiles; the windows of the top bar icons start on the same line.
                                         // A multiple of 4, so it is a whole pixel in 1600x900 (x 1.25) and 1920x1080 (x 1.5) too
-#define POPUP_DIM               0.35f   // Darkness over the screen while a window of a top bar icon is open (0 = none .. 1 = black); the icons stay bright
+#define POPUP_DIM               35      // Darkness over the screen while a window of a top bar icon is open, 0 (none) .. 100 % (black), until it is
+                                        // changed in the settings ("Dim background"); the icons stay bright
+#define POPUP_DIM_STEP          5       // One step of that slider in %
 #define POPUP_ALIGN_RIGHT       1       // Windows of the top bar icons: 1 = all end level with the clock, 0 = centered under their icon (when they fit)
 #define POPUP_RADIUS            14.0f   // Their round corners (without the line); the rows inside follow them
 #define POPUP_LINE              1       // 1 = thin line between the state (charge, connection, date) and the rows below it, 0 = none
@@ -168,8 +170,8 @@
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
 #define SETTINGS_ICONS          1       // 1 = an icon in front of every row of the settings, 0 = only texts
-#define SETTINGS_BASE_COUNT     (18 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, colored texts (menu, settings), background, game tiles, info cards, focus style, dim background, particles,
-                                                                     // parallax, screen saver, sounds, volume, resolution, hold to repeat, button hints
+#define SETTINGS_BASE_COUNT     (19 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options: time, (date), (battery percent), theme, animated colors, colored texts (menu, settings), background, game tiles, info cards, focus style, dim background, particles,
+                                                                     // parallax, screen saver, sounds, volume, sound pack, resolution, hold to repeat, button hints
                                                                      // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS       8       // Top bar (clock, date, battery), Appearance, Sound, Display, Controls, Accounts,
                                         // Profile (name, picture, delete), About
@@ -207,7 +209,7 @@
 // Sounds
 // ------------------------------------------------------------------------------------
 #define SOUNDS_DIR              "data/sounds/"
-#define SOUND_PACK              "minimal"  // Folder in SOUNDS_DIR with the UI sounds
+#define SOUND_PACK              "aura"  // Folder in SOUNDS_DIR with the UI sounds until another one is chosen in the settings ("Sound pack" lists every folder there)
 
 // ------------------------------------------------------------------------------------
 // Game stores (Steam, Epic...)

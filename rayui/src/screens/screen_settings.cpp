@@ -26,8 +26,8 @@ static int LicensesRow(void) { return DeleteRow() + 2; }
 // and the rows after them move up
 static int OptionOf(int i)
 {
-    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background)
-    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 6, 7, 8, 9, 10, 11, 12, 15 };
+    // Display order of the options (13 = game tiles, 14 = info cards, 16 = focus style, 17 = dim background, 18 / 19 = colored texts in the settings / menu, added later, sit under the background, 20 = sound pack)
+    static const int kOrder[] = { 0, 1, 2, 3, 4, 19, 18, 5, 13, 14, 16, 17, 6, 7, 8, 9, 10, 20, 11, 12, 15 };
     for (int k = 0; k < (int)(sizeof(kOrder) / sizeof(kOrder[0])); k++)
     {
         int opt = kOrder[k];
@@ -61,6 +61,7 @@ static int IconOf(int i)
     case 16: return MI_FOCUS;
     case 17: return MI_CONTRAST;
     case 18: case 19: return MI_TEXT;
+    case 20: return MI_SLIDERS;
     }
     if (i == RenameRow())   return MI_PENCIL;
     if (i == PictureRow())  return MI_PROFILE;
@@ -78,12 +79,31 @@ static float MaxScroll(int count) { return ScrollFor(count - 1, 0.0f); }
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
 static float Visibility(Rectangle r) { return ListRowFade(r.y, r.y + r.height); }
 
-// Slider of the volume row: x = left end, width = length (the value has its place right of it, as wide as "100%")
-static Rectangle VolumeSlider(Rectangle row)
+// Slider of the volume and dim background rows: x = left end, width = length (the value has its place right of it, as wide as "100%")
+static bool IsSlider(int i)
+{
+    int opt = i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1;
+    return opt == 10 || opt == 17;
+}
+static Rectangle SliderRect(Rectangle row)
 {
     const float w = 220.0f, gap = 18.0f;
     float right = row.x + row.width - 30.0f - UiMeasure("100%", 24) - gap;
     return Rectangle{ right - w, row.y, w, row.height };
+}
+
+// New value of the slider row (0 .. max) after a step with the arrows or a click on it, -1 = nothing changes
+static int SliderValue(const App& app, const Frame& f, int value, int max, int dir)
+{
+    int v = value + dir;
+    if (MouseClicked())
+    {
+        Rectangle s = SliderRect(GetSettingsRowRect(app.settingsSel, app.settingsScroll));
+        if (f.mouse.x < s.x) return -1;
+        v = (int)roundf((f.mouse.x - s.x - 8.0f) / (s.width - 16.0f) * max);
+    }
+    v = v < 0 ? 0 : v > max ? max : v;
+    return v == value ? -1 : v;
 }
 
 // ENTER on a store row: connect, or (pressed twice) disconnect
@@ -94,10 +114,12 @@ static void PressStoreRow(App& app, int s)
 
     if (!st.account.connected)
     {
+        PlayUiSound(SND_PAGE);
         OpenStoreLogin(app, s);
     }
     else if (app.disconnectStore == s && app.disconnectTimer > 0.0f)
     {
+        PlayUiSound(SND_DISCONNECT);
         LibraryDisconnect(app, s);
         app.disconnectTimer = 0.0f;
         snprintf(app.toastText, sizeof(app.toastText), "%s disconnected", GetStore(s)->Name());
@@ -105,9 +127,38 @@ static void PressStoreRow(App& app, int s)
     }
     else
     {
+        PlayUiSound(SND_WARNING);
         app.disconnectStore = s;    // Ask for a second press first
         app.disconnectTimer = 3.0f;
     }
+}
+
+// On / off switch of an option: 1 = on, 0 = off, -1 = not a switch
+static int ToggleOf(const Settings& s, int opt)
+{
+    switch (opt)
+    {
+    case 1:  return s.showDate ? 1 : 0;
+    case 2:  return s.hideBatteryPercent ? 0 : 1;
+    case 4:  return s.animatedColors ? 1 : 0;
+    case 7:  return s.noParallax ? 0 : 1;
+    case 9:  return s.muted ? 0 : 1;
+    case 12: return s.noNavRepeat ? 0 : 1;
+    case 14: return s.hideInfoCards ? 0 : 1;
+    case 15: return s.hideHints ? 0 : 1;
+    case 18: return s.coloredTexts ? 1 : 0;
+    case 19: return s.whiteMenuTexts ? 0 : 1;
+    }
+    return -1;
+}
+
+// Sound of a changed option: switched on, off, a step of a slider (higher = more) or another choice
+static void PlayRowSound(const App& app, int opt)
+{
+    int on = ToggleOf(app.settings, opt);
+    if (opt == 10)      PlayUiSound(SND_SLIDER, SliderPitch(app.settings.volume / 10.0f));
+    else if (opt == 17) PlayUiSound(SND_SLIDER, SliderPitch(GetPopupDim(app.settings) / 100.0f));
+    else                PlayUiSound(on < 0 ? SND_TOGGLE : on ? SND_ON : SND_OFF);
 }
 
 void UpdateSettingsScreen(App& app, const Frame& f)
@@ -129,9 +180,9 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) ||
             IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)))) dir = 1;
 
-    // The volume is a slider: only the arrows move it (held ones keep moving)
+    // Sliders: only the arrows move them (held ones keep moving)
     const bool left = NavLeft(), right = NavRight();
-    if (app.settingsSel < SETTINGS_BASE_COUNT && OptionOf(app.settingsSel) == 10) dir = left ? -1 : right ? 1 : 0;
+    if (IsSlider(app.settingsSel)) dir = left ? -1 : right ? 1 : 0;
 
     // Mouse: hover highlights an option, click changes it (only fully visible rows)
     for (int i = 0; i < count; i++)
@@ -163,25 +214,25 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     }
     else if (dir > 0 && app.settingsSel == SysInfoRow())
     {
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_PAGE);
         OpenSysInfoScreen(app);
     }
     else if (dir != 0 && app.settingsSel == SysInfoRow()) { }    // LEFT: nothing
     else if (dir > 0 && app.settingsSel == LicensesRow())
     {
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_PAGE);
         OpenLicensesScreen(app);
     }
     else if (dir != 0 && app.settingsSel == LicensesRow()) { }   // LEFT: nothing
     else if (dir > 0 && app.settingsSel == RenameRow())
     {
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_PAGE);
         OpenRenameProfile(app);
     }
     else if (dir != 0 && app.settingsSel == RenameRow()) { }     // LEFT: nothing
     else if (dir > 0 && app.settingsSel == PictureRow())
     {
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_PAGE);
         OpenChangeAvatar(app);
     }
     else if (dir != 0 && app.settingsSel == PictureRow()) { }    // LEFT: nothing
@@ -196,7 +247,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         }
         else
         {
-            PlayUiSound(SND_SELECT);
+            PlayUiSound(SND_WARNING);
             app.deleteProfileTimer = 3.0f;
         }
     }
@@ -205,7 +256,6 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     {
         if (dir > 0)
         {
-            PlayUiSound(SND_SELECT);
             PressStoreRow(app, app.settingsSel - SETTINGS_BASE_COUNT);
         }
     }
@@ -256,16 +306,8 @@ void UpdateSettingsScreen(App& app, const Frame& f)
 
         case 10:     // Volume 0..10: arrows, or a click on the slider
         {
-            int v = app.settings.volume + dir;
-            if (MouseClicked())
-            {
-                Rectangle s = VolumeSlider(GetSettingsRowRect(app.settingsSel, app.settingsScroll));
-                if (f.mouse.x < s.x) return;
-                v = (int)roundf((f.mouse.x - s.x - 8.0f) / (s.width - 16.0f) * 10.0f);
-            }
-            if (v > 10) v = 10;
-            if (v < 0) v = 0;
-            if (v == app.settings.volume) return;
+            int v = SliderValue(app, f, app.settings.volume, 10, dir);
+            if (v < 0) return;
             app.settings.volume = (unsigned char)v;
             break;
         }
@@ -296,9 +338,13 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             app.settings.focusPulse = !app.settings.focusPulse;
             break;
 
-        case 17:     // Darker screen behind the windows of the top bar icons: on / off
-            app.settings.noPopupDim = !app.settings.noPopupDim;
+        case 17:     // Darker screen behind the windows of the top bar icons: 0 .. 100 %
+        {
+            int v = SliderValue(app, f, GetPopupDim(app.settings) / POPUP_DIM_STEP, 100 / POPUP_DIM_STEP, dir);
+            if (v < 0) return;
+            app.settings.popupDim = (unsigned char)(v * POPUP_DIM_STEP + 1);
             break;
+        }
 
         case 18:     // Texts of the settings: color of the background <-> white
             app.settings.coloredTexts = !app.settings.coloredTexts;
@@ -307,10 +353,24 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         case 19:     // Texts of the main menu and game details: color of the game <-> white
             app.settings.whiteMenuTexts = !app.settings.whiteMenuTexts;
             break;
+
+        case 20:     // Sound pack: the folders in data/sounds (LEFT goes back)
+        {
+            SoundScanPacks();
+            int n = SoundPackCount();
+            if (n == 0) return;
+            int cur = SoundPackIndex();
+            int next = cur < 0 ? 0 : (cur + dir + n) % n;
+            snprintf(app.settings.soundPack, sizeof(app.settings.soundPack), "%s", SoundPackName(next));
+            SaveSettings(&app.settings);
+            SoundApplySettings(&app.settings);
+            PlayUiSound(SND_SELECT);            // How the new pack sounds
+            return;
+        }
         }
         SaveSettings(&app.settings);
         SoundApplySettings(&app.settings);     // So the click below already uses the new volume
-        PlayUiSound(SND_TOGGLE);
+        PlayRowSound(app, OptionOf(app.settingsSel));
     }
 }
 
@@ -346,9 +406,9 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         Color     dimColor = dark ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
 
         char label[64], sub[160], value[128];
-        int  toggle = -1;                   // 0 / 1: an on / off switch is drawn instead of the value text
+        const int toggle = i < SETTINGS_BASE_COUNT ? ToggleOf(app.settings, OptionOf(i)) : -1;     // 0 / 1: an on / off switch is drawn instead of the value text
         int  choice = -1, choices = 0;      // Several choices: arrows + dots (DrawSelector)
-        bool slider = false;                // A slider left of the value
+        float slider = -1.0f;               // 0 .. 1: a slider left of the value
         switch (i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1)
         {
         case 0:
@@ -359,12 +419,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 1:
             snprintf(label, sizeof(label), "Show date");
             snprintf(sub, sizeof(sub), "Date under the clock in the top bar");
-            value[0] = 0; toggle = app.settings.showDate ? 1 : 0;
+            value[0] = 0;
             break;
         case 2:
             snprintf(label, sizeof(label), "Battery percentage");
             snprintf(sub, sizeof(sub), "Percent next to the battery icon (laptops only)");
-            value[0] = 0; toggle = app.settings.hideBatteryPercent ? 0 : 1;
+            value[0] = 0;
             break;
         case 3:
             snprintf(label, sizeof(label), "Color theme");
@@ -375,7 +435,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 4:
             snprintf(label, sizeof(label), "Animated colors");
             snprintf(sub, sizeof(sub), "Background colors slowly change over time");
-            value[0] = 0; toggle = app.settings.animatedColors ? 1 : 0;
+            value[0] = 0;
             break;
         case 5:
             snprintf(label, sizeof(label), "Background");
@@ -394,7 +454,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 7:
             snprintf(label, sizeof(label), "Parallax");
             snprintf(sub, sizeof(sub), "Particles move a little with the scrolling, like a 3D depth");
-            value[0] = 0; toggle = app.settings.noParallax ? 0 : 1;
+            value[0] = 0;
             break;
         case 8:
             snprintf(label, sizeof(label), "Screen saver");
@@ -406,13 +466,13 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 9:
             snprintf(label, sizeof(label), "Sounds");
             snprintf(sub, sizeof(sub), "Clicks and effects of the launcher");
-            value[0] = 0; toggle = app.settings.muted ? 0 : 1;
+            value[0] = 0;
             break;
         case 10:
             snprintf(label, sizeof(label), "Volume");
             snprintf(sub, sizeof(sub), "%s", app.settings.muted ? "Sounds are off" : "Loudness of the launcher sounds");
             snprintf(value, sizeof(value), "%d%%", app.settings.volume * 10);
-            slider = true;
+            slider = app.settings.volume / 10.0f;
             break;
         case 11:
         {
@@ -426,7 +486,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 12:
             snprintf(label, sizeof(label), "Hold to repeat");
             snprintf(sub, sizeof(sub), "Holding an arrow keeps moving through games, settings and menus");
-            value[0] = 0; toggle = app.settings.noNavRepeat ? 0 : 1;
+            value[0] = 0;
             break;
         case 13:
             snprintf(label, sizeof(label), "Game tiles");
@@ -437,12 +497,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         case 14:
             snprintf(label, sizeof(label), "Info cards");
             snprintf(sub, sizeof(sub), "Play time, status and favorite under the game in the main menu");
-            value[0] = 0; toggle = app.settings.hideInfoCards ? 0 : 1;
+            value[0] = 0;
             break;
         case 15:
             snprintf(label, sizeof(label), "Button hints");
             snprintf(sub, sizeof(sub), "Keys and buttons with a dark strip at the bottom of the screens");
-            value[0] = 0; toggle = app.settings.hideHints ? 0 : 1;
+            value[0] = 0;
             break;
         case 16:
             snprintf(label, sizeof(label), "Focus style");
@@ -452,18 +512,26 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             break;
         case 17:
             snprintf(label, sizeof(label), "Dim background");
-            snprintf(sub, sizeof(sub), "Darker screen behind the sound, Wi-Fi, battery and time windows");
-            value[0] = 0; toggle = app.settings.noPopupDim ? 0 : 1;
+            snprintf(sub, sizeof(sub), "Darker screen behind the top bar windows");
+            snprintf(value, sizeof(value), "%d%%", GetPopupDim(app.settings));
+            slider = GetPopupDim(app.settings) / 100.0f;
             break;
         case 18:
             snprintf(label, sizeof(label), "Colored texts in settings");
             snprintf(sub, sizeof(sub), "In the color of the background, off = white");
-            value[0] = 0; toggle = app.settings.coloredTexts ? 1 : 0;
+            value[0] = 0;
             break;
         case 19:
             snprintf(label, sizeof(label), "Colored texts in menu");
             snprintf(sub, sizeof(sub), "Main menu and game details in the color of the game, off = white");
-            value[0] = 0; toggle = app.settings.whiteMenuTexts ? 0 : 1;
+            value[0] = 0;
+            break;
+        case 20:
+            snprintf(label, sizeof(label), "Sound pack");
+            snprintf(sub, sizeof(sub), "Folders with sounds in data/sounds");
+            snprintf(value, sizeof(value), "%s", SoundPackCount() > 0 ? SoundPackName(SoundPackIndex()) : "None found");
+            if (value[0] >= 'a' && value[0] <= 'z') value[0] -= 'a' - 'A';
+            choice = SoundPackIndex(); choices = SoundPackCount();
             break;
         default:
         if (i == SysInfoRow())
@@ -475,7 +543,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         else if (i == LicensesRow())
         {
             snprintf(label, sizeof(label), "Licenses");
-            snprintf(sub, sizeof(sub), "Libraries, sounds, icons and pictures used by the launcher");
+            snprintf(sub, sizeof(sub), "Libraries, icons and pictures used by the launcher");
             snprintf(value, sizeof(value), "Show  >");
         }
         else if (i == RenameRow())
@@ -537,15 +605,16 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (link) value[valueLen - 3] = 0;
         int valueW = UiMeasure(value, 24);
         // The second line never runs into a long value (name of an account)
-        UiText(UiCutText(sub, 16, (int)(rr.x + rr.width) - 30 - valueW - 20 - textX).c_str(), textX, (int)rr.y + 42, 16, dimColor);
+        const int subEnd = slider >= 0.0f ? (int)SliderRect(rr).x : (int)(rr.x + rr.width) - 30 - valueW;
+        UiText(UiCutText(sub, 16, subEnd - 20 - textX).c_str(), textX, (int)rr.y + 42, 16, dimColor);
         if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i);
         else
             UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
         if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i);
-        if (slider)
+        if (slider >= 0.0f)
         {
-            Rectangle s = VolumeSlider(rr);
-            DrawSlider(s.x, s.x + s.width, rr.y + rr.height / 2.0f, app.settings.volume / 10.0f, app.settings.muted, vis, i);
+            Rectangle s = SliderRect(rr);
+            DrawSlider(s.x, s.x + s.width, rr.y + rr.height / 2.0f, slider, OptionOf(i) == 10 && app.settings.muted, vis, i);
         }
     }
 

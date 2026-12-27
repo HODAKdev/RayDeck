@@ -23,7 +23,7 @@ static void PressPinKey(App& app, int k)
         return;
     }
 
-    PlayUiSound(SND_KEY);
+    PlayUiSound(k == 9 ? SND_DELETE : SND_PIN);
 
     if (k == 9)         // DEL: remove the last digit
     {
@@ -66,7 +66,7 @@ void UpdatePinScreen(App& app, const Frame& f)
             if (MouseClicked()) { app.pinKey = k; press = true; }
         }
     }
-    if (app.pinKey != oldKey) PlayUiSound(SND_MOVE);
+    if (app.pinKey != oldKey) PlayUiSound(SND_KEY_MOVE);
 
     if (press) PressPinKey(app, app.pinKey);
 

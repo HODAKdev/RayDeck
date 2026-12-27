@@ -158,7 +158,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         if (gShot != oldShot) PlayUiSound(SND_MOVE);
         KeepShotVisible();
         ShotWantFull(gShot);
-        if (back || confirm || MouseClicked()) { gViewer = false; PlayUiSound(SND_BACK); }
+        if (back || confirm || MouseClicked()) { gViewer = false; PlayUiSound(SND_CLOSE); }
         return;
     }
 
@@ -187,7 +187,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
             app.toastTimer = 2.5f;
             gMoreOpen = false;
         }
-        else if (back || MouseClicked()) { gMoreOpen = false; PlayUiSound(SND_BACK); }
+        else if (back || MouseClicked()) { gMoreOpen = false; PlayUiSound(SND_CLOSE); }
         DetailsPageUpdate(gPage, f.dt);
         return;
     }
@@ -268,7 +268,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     }
     else if (confirm && gRow == ROW_CONTENT && gPage == PAGE_OVERVIEW)
     {
-        PlayUiSound(SND_SELECT);
+        PlayUiSound(SND_OPEN);
         gViewer = true;
         ShotWantFull(gShot);
     }
@@ -309,12 +309,12 @@ void UpdateDetailsScreen(App& app, const Frame& f)
 
         case 1:     // Toggle favorite (the button label updates automatically)
             g->favorite = !g->favorite;
-            PlayUiSound(SND_TOGGLE);
+            PlayUiSound(g->favorite ? SND_FAVORITE : SND_OFF);
             AppSaveActive(app);
             break;
 
         case 2:     // "...": the menu above the button
-            PlayUiSound(SND_SELECT);
+            PlayUiSound(SND_OPEN);
             gMoreOpen = true;
             gMoreItem = 0;
             break;

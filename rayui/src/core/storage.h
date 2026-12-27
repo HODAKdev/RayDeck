@@ -11,6 +11,7 @@ void LoadSettings(Settings* s);
 
 // Writes the settings to disk
 void SaveSettings(const Settings* s);
+int  GetPopupDim(const Settings& s);        // 0 .. 100 %
 
 // ------------------------------------------------------------------------------------
 // Profile helpers (PIN hashing, saving and loading)
