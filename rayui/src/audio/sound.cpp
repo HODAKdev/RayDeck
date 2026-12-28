@@ -46,7 +46,8 @@ const SoundSlot kSlots[SND_COUNT] = {
 };
 
 bool  gAudioOk = false;
-Sound gSounds[SND_COUNT];
+Sound gSounds[SND_COUNT][SOUND_VOICES];    // The first one owns the samples, the others only play them (aliases)
+int   gVoice[SND_COUNT];                    // The one to play next
 bool  gLoaded[SND_COUNT];
 bool  gMuted = false;
 std::vector<std::string> gPacks;        // Folders with sounds, sorted by name
@@ -76,7 +77,9 @@ void UnloadPack(void)
 {
     for (int i = 0; i < SND_COUNT; i++)
     {
-        if (gLoaded[i]) UnloadSound(gSounds[i]);
+        if (!gLoaded[i]) continue;
+        for (int v = 1; v < SOUND_VOICES; v++) UnloadSoundAlias(gSounds[i][v]);
+        UnloadSound(gSounds[i][0]);
         gLoaded[i] = false;
     }
 }
@@ -89,8 +92,10 @@ void LoadPack(const std::string& pack)
     {
         std::string path = SoundFile(pack, i);
         if (path.empty()) continue;
-        gSounds[i] = LoadSound(path.c_str());
-        gLoaded[i] = IsSoundValid(gSounds[i]);
+        gSounds[i][0] = LoadSound(path.c_str());
+        gLoaded[i] = IsSoundValid(gSounds[i][0]);
+        gVoice[i] = 0;
+        for (int v = 1; v < SOUND_VOICES && gLoaded[i]; v++) gSounds[i][v] = LoadSoundAlias(gSounds[i][0]);
     }
 }
 
@@ -161,6 +166,10 @@ void PlayUiSound(UiSound sound, float pitch)
         sound = kSlots[sound].fallback;
         if (sound == SND_COUNT) return;
     }
-    SetSoundPitch(gSounds[sound], pitch);
-    PlaySound(gSounds[sound]);
+    // Every time another voice, so the one before can end by itself. Starting the same one again would cut it off in the
+    // middle of a wave, which crackles when an arrow is held
+    Sound& voice = gSounds[sound][gVoice[sound]];
+    gVoice[sound] = (gVoice[sound] + 1) % SOUND_VOICES;
+    SetSoundPitch(voice, pitch);
+    PlaySound(voice);
 }
