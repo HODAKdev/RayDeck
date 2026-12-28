@@ -55,8 +55,12 @@ static void AppearanceRows(App& app)
     if (Select("Game tiles", "Shape of the games in the main menu", MI_TILES, &s.wideTiles, { "Portrait", "Wide" })) LibrarySetWideTiles(app, s.wideTiles);
     ToggleInv("Info cards", "Play time, status and favorite under the game in the main menu", MI_CARD, &s.hideInfoCards);
     Select("Focus style", "The line around the selected thing", MI_FOCUS, &s.focusPulse, { "Moving light", "Pulsing" });
+    float thick = GetRingThick(s);
+    if (Slider("Focus thickness", "The line around the selected thing, in pixels", MI_BORDER, &thick, 1.0f, FOCUS_RING_MAX, 1.0f, "%g", "100%")) SetRingThick(s, thick);
     unsigned char button = s.buttonStyle;
-    if (Select("Selected button", "Play and the other round buttons", MI_CONTRAST, &button, { "Outline", "Game color", "White" })) s.buttonStyle = button;
+    if (Select("Selected button", "Play and the other round buttons", MI_CONTRAST, &button, { "Outline", "Game color", "White", "White, others gray" })) s.buttonStyle = button;
+    unsigned char tabLine = s.whiteTabLine;
+    if (Select("Tab line", "Under the selected tab, like All Games", MI_TEXT, &tabLine, { "Game color", "White" })) s.whiteTabLine = tabLine;
     Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
@@ -251,7 +255,7 @@ static void DeveloperRows(App& app)
         s.topBarIcons = (unsigned char)((icons - TOPBAR_ICON_MIN) / TOPBAR_ICON_STEP + 1.5f);
 
     bool whiteRing = s.whiteTileRing;
-    if (ToggleInv("Colored game ring", "Around the selected game in the main menu, off = white", MI_FOCUS, &whiteRing)) s.whiteTileRing = whiteRing;
+    if (ToggleInv("Colored game ring", "Around the selected game and its pictures, off = white", MI_FOCUS, &whiteRing)) s.whiteTileRing = whiteRing;
 
     // Windows of the top bar icons
     float dim = (float)GetPopupDim(s);

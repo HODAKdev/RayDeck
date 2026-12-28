@@ -105,7 +105,8 @@ typedef struct {
 typedef enum {
     BUTTON_OUTLINE,             // See-through with a line around it
     BUTTON_COLOR,               // Full, in the color of the game
-    BUTTON_WHITE                // Full and white with dark text, like the icons of the top bar
+    BUTTON_WHITE,               // Full and white with dark text, like the icons of the top bar
+    BUTTON_WHITE_GRAY           // ... and the other buttons are gray, not in the color of the game
 } ButtonStyle;
 
 // How many pictures per second are drawn (Settings > Display > Frame rate)
@@ -142,7 +143,9 @@ typedef struct {
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)
     char         soundPack[16]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
     char         language[15];  // Name of the file in data/languages without .txt, empty = English. These 15 bytes and the next one were the unused end of soundPack
-    unsigned char centerShade : 7;      // Control center, shadow at the bottom: steps above 0 % + 1, 0 = not set, 100 % (GetCenterShade)
+    unsigned char centerShade : 4;      // Control center, shadow at the bottom: steps above 0 % + 1, 0 = not set, 100 % (GetCenterShade)
+    unsigned char ringThick : 2;        // Thickness of the ring around the focused thing: 0 = not set, FOCUS_RING_THICK (GetRingThick)
+    unsigned char whiteTabLine : 1;     // Line under the focused tab (main menu, game details): 1 = white, 0 = in the color of the game
     unsigned char centerShadeColor : 1; // ... 1 = in a dark shade of the color of the game, 0 = black
     unsigned char popupBorder : 5;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
     unsigned char buttonStyle : 2;     // ButtonStyle: look of the focused buttons (Play, "...")
@@ -158,7 +161,7 @@ typedef struct {
     bool         topBarDiscs;   // true = a circle in the color of the game under every icon of the top bar, false = only a white one under the focused icon
     bool         reserved;      // Used by the branch golden-dust-intro (tightRings), so both can read the same file
     unsigned char topBarIcons : 7;   // Size of the top bar icons: steps above TOPBAR_ICON_MIN + 1, 0 = not set, 100 % (GetTopBarIconSize)
-    unsigned char whiteTileRing : 1; // Ring of the selected game in the main menu: 1 = always white, 0 = in the color of the game. One byte with
+    unsigned char whiteTileRing : 1; // Ring of the selected game in the main menu and of the pictures in its details: 1 = always white, 0 = in the color of the game. One byte with
                                      // topBarIcons, so the file keeps its length and older versions can still read it
 } Settings;
 

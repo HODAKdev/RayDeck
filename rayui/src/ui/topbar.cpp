@@ -538,7 +538,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         if (i == STATUS_PROFILE) name = profile ? profile->name : Tr("Power");
         Rectangle hr = HighlightRect(i);
         int w = UiMeasure(name, 16);
-        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? FOCUS_RING_GAP + FOCUS_RING_THICK : 0) + 3), 16, Fade(bar, 0.85f * a));
+        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? FOCUS_RING_GAP + FocusRingThick() : 0) + 3), 16, Fade(bar, 0.85f * a));
     }
 #endif
     return (int)left;
@@ -557,7 +557,7 @@ void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float
         DrawSoftCircle(disc, c, r, Fade(WHITE, (seeThrough ? 0.2f : 1.0f) * a));
         DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, a, WHITE);
 #if TOPBAR_SELECT_LABEL
-        UiText(name, (int)roundf(c.x - UiMeasure(name, 16) / 2.0f), (int)(c.y + r + FOCUS_RING_GAP + FOCUS_RING_THICK + 3), 16, Fade(WHITE, 0.85f * a));
+        UiText(name, (int)roundf(c.x - UiMeasure(name, 16) / 2.0f), (int)(c.y + r + FOCUS_RING_GAP + FocusRingThick() + 3), 16, Fade(WHITE, 0.85f * a));
 #endif
     }
     DrawMenuIcon(icon, c, 24.0f, seeThrough ? WHITE : ColorLerp(WHITE, Color{ 20, 20, 20, 255 }, a));

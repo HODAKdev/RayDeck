@@ -336,7 +336,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
 }
 
 // Page 1: facts, description and screenshots under the title
-static void DrawOverview(const Game& game, float pulse)
+static void DrawOverview(const Game& game, float pulse, bool whiteRing)
 {
     const Game* g = &game;
     const int   textX = kTextX;
@@ -430,7 +430,7 @@ static void DrawOverview(const Game& game, float pulse)
         if (ShotThumb(i, tex)) DrawCoverImage(tex, r, BLACK, gShotFade[i], TILE_RADIUS);
         static float ring[SHOTS_MAX] = { 0 };           // The focus ring of the game tiles, fades in and out in place
         ButtonFocus(ring[i], sel, GetFrameTime());
-        if (TILE_FOCUS_RING) DrawFocusRing(r, TILE_RADIUS, ring[i]);
+        if (TILE_FOCUS_RING) DrawFocusRing(r, TILE_RADIUS, ring[i], whiteRing ? WHITE : BLANK);     // Like the games in the main menu
         else if (sel) DrawRectangleLinesEx(Rectangle{ r.x - 3, r.y - 3, r.width + 6, r.height + 6 }, 3, WHITE);
     }
     if (shots > kShotsShown)            // More than the row shows: which one is selected
@@ -470,7 +470,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             if (gTabLine[t] < 0.01f) continue;
             float x = roundf(r.x + UiInkLeft(Tr(kPages[t]), 22));
             DrawSoftRoundedRect(Rectangle{ x, roundf(kTabsY + UiCapHeight(22) / 2.0f + 12.0f), roundf(r.x + r.width) - x, 3.0f }, 1.5f,
-                Fade(FocusRingTint(), (0.6f + 0.4f * pulse) * gTabLine[t]));
+                Fade(app.settings.whiteTabLine ? WHITE : FocusRingTint(), (0.6f + 0.4f * pulse) * gTabLine[t]));
         }
 #if TOPBAR_LINE
     DrawLine(60, 100, SCREEN_W - 60, 100, Fade(UiInk(), 0.3f));   // Line under the top bar
@@ -505,7 +505,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     int titleSize = UiFitSize(g->title, 56, (int)kTextW, 20);     // Long titles get smaller
     UiTextMiddle(UiCutText(g->title, titleSize, (int)kTextW).c_str(), textX, 150.0f, titleSize, UiTextInk());
 
-    if (gPage == PAGE_OVERVIEW) DrawOverview(*g, pulse);
+    if (gPage == PAGE_OVERVIEW) DrawOverview(*g, pulse, app.settings.whiteTileRing);
     else DrawDetailsPage(gPage, gRow == ROW_CONTENT);
 
     // ----- Buttons ----------------------------------------------------------
@@ -531,7 +531,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             float inkL = UiInkLeft(labels[b], size);        // The visible letters centered
             UiTextMiddle(labels[b], (int)roundf(mid.x - (UiMeasure(labels[b], size) + inkL) / 2.0f), mid.y, size, ink);
         }
-        else if (b == 1) DrawStarShape(mid, 12.0f, !g->favorite || (sel && GetButtonStyle() == BUTTON_COLOR) ? ink : sel && (FOCUS_WHITE || GetButtonStyle() == BUTTON_WHITE) ? Color{ 235, 165, 0, 255 } : Color{ 255, 200, 40, 255 });
+        else if (b == 1) DrawStarShape(mid, 12.0f, !g->favorite || (sel && GetButtonStyle() == BUTTON_COLOR) ? ink : sel && (FOCUS_WHITE || GetButtonStyle() >= BUTTON_WHITE) ? Color{ 235, 165, 0, 255 } : Color{ 255, 200, 40, 255 });
         else if (b == 2)
             for (int i = -1; i <= 1; i++) DrawSmoothDot(Vector2{ mid.x + i * 9.0f, mid.y }, 2.6f, ink);
         else             DrawBackArrow(Rectangle{ mid.x - 10.0f, mid.y - 10.0f, 20.0f, 20.0f }, ink);

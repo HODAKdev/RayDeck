@@ -63,6 +63,19 @@ float GetSettingsRowH(const Settings& s)
     return h > SETTINGS_ROW_H_MAX ? SETTINGS_ROW_H_MAX : h;
 }
 
+// Only 2 bits in the file: the px that are not the normal ones get 1, 2, 3 in order (with 2 px as normal: 1, 3 and 4 px)
+float GetRingThick(const Settings& s)
+{
+    if (s.ringThick == 0) return FOCUS_RING_THICK;
+    return s.ringThick < FOCUS_RING_THICK ? s.ringThick : s.ringThick + 1.0f;
+}
+
+void SetRingThick(Settings& s, float px)
+{
+    const int p = (int)(px + 0.5f), normal = (int)FOCUS_RING_THICK;
+    s.ringThick = p == normal ? 0 : p < normal ? p : p - 1;
+}
+
 float GetCenterShade(const Settings& s)
 {
     if (s.centerShade == 0) return 100.0f;

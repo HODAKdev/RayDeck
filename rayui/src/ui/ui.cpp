@@ -1065,11 +1065,15 @@ Color UiFill(float alpha)
 
 // The ring around a focused thing: "r" = the thing itself, "radius" of its corners (half its height = round).
 // Built from small colored quads, so its brightness can change along the way; the edges are soft
+static float gRingThick = FOCUS_RING_THICK;
+void  SetFocusRingThick(float px) { gRingThick = px; }
+float FocusRingThick(void) { return gRingThick; }
+
 void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint)
 {
     if (alpha <= 0.0f) return;
     if (tint.a == 0) tint = gRingTint;
-    const float d = FOCUS_RING_GAP + FOCUS_RING_THICK;
+    const float d = FOCUS_RING_GAP + gRingThick;
     const float x0 = r.x - d, y0 = r.y - d, x1 = r.x + r.width + d, y1 = r.y + r.height + d;
     const float rad = fminf(radius + d, fminf(x1 - x0, y1 - y0) / 2.0f);
 
@@ -1119,7 +1123,7 @@ void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint)
         };
 
     // Across the line: soft edge, full, full, soft edge (distances from the outer edge inwards)
-    const float off[4] = { -0.4f, 0.4f, FOCUS_RING_THICK - 0.4f, FOCUS_RING_THICK + 0.4f };
+    const float off[4] = { -0.4f, 0.4f, gRingThick - 0.4f, gRingThick + 0.4f };
     const float cover[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
     rlCheckRenderBatchLimit((int)pts.size() * 18);
     rlBegin(RL_TRIANGLES);
@@ -1143,11 +1147,11 @@ void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint)
 }
 
 // The same ring right on the edge of "r", without the gap: for see-through things, where the gap would
-// look like a second frame. It covers the outer 1 px, so no seam shows between them
+// look like a second frame. It ends 1 px outside and covers the edge, so no seam shows between them; a thicker one grows inwards
 void DrawFocusEdge(Rectangle r, float radius, float alpha)
 {
-    const float in = FOCUS_RING_GAP + 1.0f;
-    DrawFocusRing(Rectangle{ r.x + in, r.y + in, r.width - 2.0f * in, r.height - 2.0f * in }, fmaxf(radius - in, 0.0f), alpha);
+    const float in = FOCUS_RING_GAP + gRingThick - 1.0f;
+    DrawFocusRing(Rectangle{ r.x + in, r.y + in, r.width - 2.0f * in, r.height - 2.0f * in }, fmaxf(radius, FOCUS_RING_GAP + 1.0f) - in, alpha);
 }
 
 // Row, key or button with the focus look: "base" = how white it is without the focus (0..1), "focus" 0..1 makes
@@ -1193,11 +1197,12 @@ float ButtonFocus(float& anim, bool focused, float dt)
 void DrawPopupWindow(Rectangle r, float alpha, float border)
 {
     // The border is a solid color: a see-through one lets the pictures below shine through as a jagged line
-    const Color panel = UiPanel(Color{ 26, 26, 32, 255 }), line = UiFill(0.2f);
+    const Color dark = { 26, 26, 32, 255 }, line = UiFill(0.2f);
+    const Color panel = MixColor(dark, UiPanel(dark), POPUP_COLOR);         // Only a hint of the color: a full one is heavy with yellow or red games
     const Color edge = MixColor(panel, Color{ line.r, line.g, line.b, 255 }, line.a / 255.0f);
-    const float b = border;
-    DrawSoftRoundedRect(Rectangle{ r.x - b, r.y - b, r.width + 2.0f * b, r.height + 2.0f * b }, POPUP_RADIUS + b, Fade(edge, alpha));
-    DrawSoftRoundedRect(r, POPUP_RADIUS, Fade(panel, alpha));
+    // Only a line around it, not a bigger box below: that one would show through the window
+    DrawSoftRoundedRect(r, POPUP_RADIUS, Fade(panel, POPUP_ALPHA * alpha));
+    DrawRectangleRoundedLinesEx(r, 2.0f * POPUP_RADIUS / fminf(r.width, r.height), 16, border, Fade(edge, alpha));
 }
 
 static float gWhiteTexts = 0.0f;                    // 0 = colored .. 1 = white
@@ -1216,22 +1221,22 @@ Color ButtonFillInk(float focus)
     if (gButtonStyle == BUTTON_OUTLINE) return ButtonInk(focus);
     // Dark on white and on light colors, white on the darker ones
     const Color c = gRingTint;
-    const bool  light = gButtonStyle == BUTTON_WHITE || 0.299f * c.r + 0.587f * c.g + 0.114f * c.b > 130.0f;
+    const bool  light = gButtonStyle >= BUTTON_WHITE || 0.299f * c.r + 0.587f * c.g + 0.114f * c.b > 130.0f;
     return MixColor(UiTextInk(), light ? Color{ 20, 20, 20, 255 } : WHITE, focus);
 }
 
 void DrawButtonRing(Rectangle r, float radius, float focus)
 {
     if (gButtonStyle == BUTTON_OUTLINE) DrawFocusEdge(r, radius, focus);
-    else DrawFocusRing(r, radius, focus, gButtonStyle == BUTTON_WHITE ? WHITE : BLANK);
+    else DrawFocusRing(r, radius, focus, gButtonStyle >= BUTTON_WHITE ? WHITE : BLANK);
 }
 
 void DrawButtonShape(Rectangle r, float radius, float focus, float alpha)
 {
     if (gButtonStyle == BUTTON_OUTLINE) { DrawFocusBox(r, radius, 0.16f, focus, alpha); return; }
-    DrawSoftRoundedRect(r, radius, UiFill(0.16f * alpha));
+    DrawSoftRoundedRect(r, radius, gButtonStyle == BUTTON_WHITE_GRAY ? Fade(WHITE, 0.16f * alpha) : UiFill(0.16f * alpha));
     if (focus <= 0.0f) return;
-    DrawSoftRoundedRect(r, radius, Fade(gButtonStyle == BUTTON_WHITE ? WHITE : gRingTint, focus * alpha));
+    DrawSoftRoundedRect(r, radius, Fade(gButtonStyle >= BUTTON_WHITE ? WHITE : gRingTint, focus * alpha));
     DrawButtonRing(r, radius, focus * alpha);
 }
 

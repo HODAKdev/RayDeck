@@ -222,13 +222,18 @@ Wide |
 Info cards |
 Play time, status and favorite under the game in the main menu |
 Focus style |
+Focus thickness |
+The line around the selected thing, in pixels |
 The line around the selected thing |
 Moving light |
 Pulsing |
 Selected button |
 Play and the other round buttons |
+Tab line |
+Under the selected tab, like All Games |
 Outline |
 Game color |
+White, others gray |
 Particles |
 Little things moving over the background |
 Bubbles |
@@ -343,7 +348,7 @@ Frames drawn per second |
 Top bar icons |
 Size of the icons next to the clock |
 Colored game ring |
-Around the selected game in the main menu, off = white |
+Around the selected game and its pictures, off = white |
 Dim background |
 Darker screen behind the top bar windows |
 Window border |

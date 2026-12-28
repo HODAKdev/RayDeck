@@ -214,13 +214,18 @@ Wide | Široké
 Info cards | Karty s informáciami
 Play time, status and favorite under the game in the main menu | Odohraný čas, stav a obľúbené pod hrou v hlavnom menu
 Focus style | Štýl výberu
+Focus thickness | Hrúbka výberu
+The line around the selected thing, in pixels | Čiara okolo vybranej veci, v pixeloch
 The line around the selected thing | Čiara okolo vybranej veci
 Moving light | Bežiace svetlo
 Pulsing | Pulzovanie
 Selected button | Vybrané tlačidlo
 Play and the other round buttons | Hrať a ostatné okrúhle tlačidlá
+Tab line | Čiara záložky
+Under the selected tab, like All Games | Pod vybranou záložkou, napríklad Všetky hry
 Outline | Obrys
 Game color | Farba hry
+White, others gray | Biele, ostatné sivé
 Particles | Častice
 Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
 Bubbles | Bubliny
@@ -335,7 +340,7 @@ Frames drawn per second | Vykreslené snímky za sekundu
 Top bar icons | Ikony hornej lišty
 Size of the icons next to the clock | Veľkosť ikon vedľa hodín
 Colored game ring | Farebný rámik hry
-Around the selected game in the main menu, off = white | Okolo vybranej hry v hlavnom menu, vypnuté = biely
+Around the selected game and its pictures, off = white | Okolo vybranej hry a jej obrázkov, vypnuté = biely
 Dim background | Stmavenie pozadia
 Darker screen behind the top bar windows | Tmavšia obrazovka za oknami hornej lišty
 Window border | Okraj okien

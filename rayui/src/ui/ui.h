@@ -118,6 +118,8 @@ Color UiPanel(Color dark);                                       // Dark panels:
 Color UiInkSmall(void);                                          // The same for small text (UI_GAME_COLOR_SMALL)
 Color UiFill(float alpha);                                       // See-through background of buttons and labels (BUTTON_GAME_COLOR)
 void SetFocusRingPulse(bool on);                                  // Every frame: Settings > Appearance > Focus style
+void  SetFocusRingThick(float px);        // Settings > Appearance > Focus thickness
+float FocusRingThick(void);
 void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint = BLANK);     // The ring around a focused thing (FOCUS_RING_*), r = the thing itself; BLANK = SetFocusRingTint()
 void DrawFocusEdge(Rectangle r, float radius, float alpha);      // The same ring right on its edge, for see-through things
 void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alpha);   // Row / key / button + its focus look; base = whiteness without the focus

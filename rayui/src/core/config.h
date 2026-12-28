@@ -87,6 +87,8 @@
                                         // changed in the settings ("Dim background"); the icons stay bright
 #define POPUP_DIM_STEP          5       // One step of that slider in %
 #define POPUP_ALIGN_RIGHT       1       // Windows of the top bar icons: 1 = all end level with the clock, 0 = centered under their icon (when they fit)
+#define POPUP_COLOR             0.35f   // Small windows (top bar icons, control center, "..." menu): how much of the color of the game, 0 = dark gray .. 1 = full
+#define POPUP_ALPHA             0.88f   // ... and how solid they are, 1 = the screen does not show through
 #define POPUP_RADIUS            14.0f   // Their round corners (without the line); the rows inside follow them
 #define POPUP_LINE              1       // 1 = thin line between the state (charge, connection, date) and the rows below it, 0 = none
 #define WIFI_SIMULATED          1       // Wi-Fi window: 1 = also on / off, disconnect and other networks. They only pretend: the names are made up and Windows stays connected (platform_win.cpp)
@@ -118,7 +120,8 @@
                                         // 1 = white with dark text, the ring 2 px out
 #define TOPBAR_FOCUS_WHITE      1       // Focused top bar icon: 1 = white circle with a dark icon, 0 = faint see-through circle with a white icon
 #define FOCUS_RING_GAP          2.0f    // The thin ring around focused pictures (games, avatars, screenshots) and top bar icons: distance from it in px ...
-#define FOCUS_RING_THICK        2.0f    // ... and its thickness
+#define FOCUS_RING_THICK        2.0f    // ... and its thickness, a whole number (Settings > Appearance > Focus thickness) ...
+#define FOCUS_RING_MAX          4.0f    // ... up to this one, no more than 4: the file has room for 4 of them
 #define FOCUS_RING_TIME         5.0f    // Passing light (Settings > Focus style): seconds from one light to the next ...
 #define FOCUS_RING_PASS         3.5f    // ... and how long it takes to pass (the rest is a pause)
 #define DETAILS_SHADE_FULL      1       // Game details: 1 = the whole art is equally dark, 0 = only behind the text (fades in behind the cover)
@@ -160,7 +163,7 @@
 #define CENTER_ICON_SIZE        48.0f   // Control center (screens/control_center.cpp): circles of its icons (UI px, a multiple of 4 = whole pixels in 1600x900) ...
 #define CENTER_ICON_GAP         24.0f   // ... the space between them ...
 #define CENTER_ICON_TOP         600.0f  // ... and their top
-#define CENTER_NAME_GAP         26.0f   // Name of the selected icon: from its middle down to the top of the circle
+#define CENTER_NAME_GAP         22.0f   // Name of the selected icon: from its middle down to the top of the circle
 #define CENTER_SHADE_STEP       10.0f   // Shadow at the bottom behind the icons (Settings > Top bar > Shadow strength): one step of the slider in %
 #define CENTER_SHADE_COLOR      0.2f    // ... in the color of the game: how much of it is mixed into black
 #define CENTER_PANEL_GAP        20.0f   // Space between the icons and the window above them

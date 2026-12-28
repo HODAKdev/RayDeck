@@ -437,7 +437,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
             if (lineA[t] < 0.01f) continue;
             Rectangle tr = GetMenuTabRect(t);
             float l = roundf(tr.x + UiInkLeft(Tr(kMenuTabs[t]), 22)), r = roundf(tr.x + UiMeasure(Tr(kMenuTabs[t]), 22));
-            DrawSoftRoundedRect(Rectangle{ l, y, r - l, 3.0f }, 1.5f, Fade(FocusRingTint(), (0.6f + 0.4f * pulse) * lineA[t]));
+            DrawSoftRoundedRect(Rectangle{ l, y, r - l, 3.0f }, 1.5f, Fade(app.settings.whiteTabLine ? WHITE : FocusRingTint(), (0.6f + 0.4f * pulse) * lineA[t]));
         }
     }
 

@@ -240,6 +240,7 @@ int main(void)
         SetNavRepeatEnabled(!app.settings.noNavRepeat);
         SetBottomHintsVisible(!app.settings.hideHints, !app.settings.noHintStrip, f.dt);
         SetFocusRingPulse(app.settings.focusPulse);
+        SetFocusRingThick(GetRingThick(app.settings));
         SetButtonStyle(app.settings.buttonStyle);
         SetSettingsRowH(GetSettingsRowH(app.settings));
 
