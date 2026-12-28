@@ -101,8 +101,8 @@ inline float MenuIconDistance(int icon, float x, float y)
     case MI_RESTART:    // Round arrow
         return fminf(IconArc(x, y, 0.0f, 0.0f, 8.5f, 178.5f, 153.5f),
             fminf(IconSegment(x, y, 8.5f, -9.0f, 8.5f, -4.0f), IconSegment(x, y, 8.5f, -4.0f, 3.5f, -4.0f)));
-    case MI_SHUTDOWN:   // Power sign
-        return fminf(IconArc(x, y, 0.0f, 1.0f, 8.5f, 90.0f, 138.0f), IconSegment(x, y, 0.0f, -9.5f, 0.0f, -0.5f));
+    case MI_SHUTDOWN:   // Power sign, its round part in the exact middle (of the circle under it)
+        return fminf(IconArc(x, y, 0.0f, 0.0f, 8.5f, 90.0f, 138.0f), IconSegment(x, y, 0.0f, -10.5f, 0.0f, -1.5f));
     case MI_VOLUME:     // Speaker with two waves
     {
         static const float p[6][2] = { { -1.0f, -7.0f }, { -5.5f, -3.0f }, { -9.5f, -3.0f }, { -9.5f, 3.0f }, { -5.5f, 3.0f }, { -1.0f, 7.0f } };
