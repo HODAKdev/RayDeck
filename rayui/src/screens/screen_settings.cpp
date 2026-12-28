@@ -107,7 +107,7 @@ static float MaxScroll(int section) { return ScrollFor(LastRow(section), 0.0f); 
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
 static float Visibility(Rectangle r) { return ListRowFade(r.y, r.y + r.height); }
 
-// Slider of the volume, dim background, window border and row height rows: x = left end, width = length (the value has its place right of it, as wide as "100%")
+// Slider of the volume, dim background, window border and row height rows: x = left end, width = length (the value has its place right of it)
 static bool IsSlider(int i)
 {
     int opt = i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1;
@@ -121,10 +121,22 @@ static int BorderStep(const Settings& s) { return (int)((GetPopupBorder(s) - 1.0
 static const int kRowSteps = (int)((SETTINGS_ROW_H_MAX - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 0.5f);
 static int RowStep(const Settings& s) { return (int)((GetSettingsRowH(s) - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 0.5f); }
 
-static Rectangle SliderRect(Rectangle row)
+// The widest value of the option keeps its place on the right, so the slider does not move when the value changes
+static Rectangle SliderRect(Rectangle row, int opt)
 {
     const float w = 220.0f, gap = 18.0f;
-    float right = row.x + row.width - SETTINGS_ROW_PAD - UiMeasure("100%", 24) - gap;
+    const int   size = GetRowStyle(row.height).value;
+    float valueW = 0.0f;
+    if (opt == 24)      // Row height: two digits
+    {
+        for (int i = 0; i <= kRowSteps; i++)
+        {
+            const char* text = TextFormat("%g", SETTINGS_ROW_H_MIN + i * SETTINGS_ROW_H_STEP);
+            valueW = fmaxf(valueW, UiInkRight(text, size) - UiInkLeft(text, size));
+        }
+    }
+    else valueW = UiInkRight("100%", size) - UiInkLeft("100%", size);       // The others: the same place in the whole section
+    float right = roundf(row.x + row.width - SETTINGS_ROW_PAD - valueW - gap);
     return Rectangle{ right - w, row.y, w, row.height };
 }
 
@@ -134,7 +146,7 @@ static int SliderValue(const App& app, const Frame& f, int value, int max, int d
     int v = value + dir;
     if (MouseClicked())
     {
-        Rectangle s = SliderRect(GetSettingsRowRect(app.settingsSel, app.settingsScroll));
+        Rectangle s = SliderRect(GetSettingsRowRect(app.settingsSel, app.settingsScroll), OptionOf(app.settingsSel));
         if (f.mouse.x < s.x) return -1;
         v = (int)roundf((f.mouse.x - s.x - 8.0f) / (s.width - 16.0f) * max);
     }
@@ -826,7 +838,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         const RowStyle st = GetRowStyle(rr.height);
         int valueW = UiMeasure(value, st.value);
         // The second line never runs into a long value (name of an account)
-        const int subEnd = slider >= 0.0f ? (int)SliderRect(rr).x : (int)(rr.x + rr.width - SETTINGS_ROW_PAD) - valueW;
+        const int subEnd = slider >= 0.0f ? (int)SliderRect(rr, OptionOf(i)).x : (int)(rr.x + rr.width - SETTINGS_ROW_PAD) - valueW;
         DrawRow(rr, i, sel, vis, f.dt, IconOf(i), label, sub, subEnd);
         if (choices > 0 || link) DrawSelector(ControlRect(rr), value, choice, link ? -1 : choices, sel, vis, i, (float)st.value);
         else
@@ -834,7 +846,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         if (toggle >= 0) DrawToggle(ControlRect(rr), toggle == 1, sel, vis, i, UiTextInk(), st.scale);      // White like the texts
         if (slider >= 0.0f)
         {
-            Rectangle s = SliderRect(rr);
+            Rectangle s = SliderRect(rr, OptionOf(i));
             DrawSlider(s.x, s.x + s.width, rr.y + rr.height / 2.0f, slider, OptionOf(i) == 10 && app.settings.muted, vis, i, UiTextInk());
         }
     }
