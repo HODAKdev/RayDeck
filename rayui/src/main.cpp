@@ -240,6 +240,7 @@ int main(void)
         SetNavRepeatEnabled(!app.settings.noNavRepeat);
         SetBottomHintsVisible(!app.settings.hideHints, !app.settings.noHintStrip, f.dt);
         SetFocusRingPulse(app.settings.focusPulse);
+        SetButtonStyle(app.settings.buttonStyle);
         SetSettingsRowH(GetSettingsRowH(app.settings));
 
         // --- Update timers -------------------------------------------------------------
@@ -277,7 +278,7 @@ int main(void)
         // ================================================================================
         // Input + logic, depends on the current screen (none while the screen saver is on)
         // ================================================================================
-        if (!saverShown && !startupShown)
+        if (!saverShown && !startupShown && !UpdateControlCenter(app, f))     // The open control center gets the input instead of the screen
         switch (app.screen)
         {
         case SCREEN_PROFILES:    UpdateProfilesScreen(app, f);   break;
@@ -308,6 +309,7 @@ int main(void)
 
         BeginMode2D(cam);
 
+        SetBottomHintsFade(1.0f - app.centerAnim);
         switch (app.screen)
         {
         case SCREEN_PROFILES:    DrawProfilesScreen(app, f);   break;
@@ -325,6 +327,9 @@ int main(void)
         case SCREEN_SYSINFO:     DrawSysInfoScreen(app, f);    break;
         case SCREEN_RENAME:      DrawRenameScreen(app, f);     break;
         }
+
+        SetBottomHintsFade(1.0f);
+        DrawControlCenter(app, f);
 
         // Black overlay used for fade-in transitions between screens
         if (app.fade > 0.0f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, app.fade));

@@ -14,6 +14,7 @@ void SaveSettings(const Settings* s);
 int  GetPopupDim(const Settings& s);        // 0 .. 100 %
 float GetPopupBorder(const Settings& s);    // 1 .. POPUP_BORDER_MAX px
 float GetSettingsRowH(const Settings& s);   // SETTINGS_ROW_H_MIN .. SETTINGS_ROW_H_MAX px
+float GetCenterShade(const Settings& s);    // Shadow of the control center, 0 .. 100 %
 float GetTopBarIconSize(const Settings& s); // TOPBAR_ICON_MIN .. TOPBAR_ICON_MAX %
 
 // ------------------------------------------------------------------------------------

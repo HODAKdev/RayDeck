@@ -48,7 +48,7 @@ void OpenPowerMenu(App& app)
 static void ClosePowerMenu(App& app)
 {
     app.powerOpen = false;
-    app.quickOpen = false;      // Or the window of the avatar
+    CloseControlCenter(app);    // Or the window of the avatar
     app.powerConfirm = -1;
 }
 
@@ -83,7 +83,7 @@ void PressPowerItem(App& app, int item)
     {
     case PW_SWITCH_PROFILE:
         ClosePowerMenu(app);
-        app.powerAnim = app.quickAnim = 0.0f;
+        app.powerAnim = app.quickAnim = app.centerAnim = 0.0f;
         app.statusFocus = -1;
         AppLogout(app);         // A locked profile needs its PIN again
         break;

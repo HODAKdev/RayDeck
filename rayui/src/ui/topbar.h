@@ -6,13 +6,17 @@
 // Items on the right of the top bar, left to right
 // STATUS_PROFILE: the avatar of the logged-in profile (main menu only), ENTER opens its window (switch profile, power).
 // Nobody logged in ("Who's playing?"): a power icon in the same place, its window has only the power items
-enum StatusItem { STATUS_PROFILE, STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STATUS_CLOCK, STATUS_COUNT };
+enum StatusItem { STATUS_PROFILE, STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STATUS_CLOCK, STATUS_COUNT,
+    STATUS_POWER = STATUS_COUNT };      // Only in the control center (screens/control_center.cpp), the last one there
 
 // Draws the sound, Wi-Fi and battery icons, the clock and the date on the right of the top bar.
 // "focus" (StatusItem, -1 = none) gets the white highlight (profile select: up arrow).
 // Returns the left edge of what was drawn (the main menu puts the profile left of it).
 // "profile": its avatar is drawn left of the icons, in a slot like theirs (main menu)
 int DrawTopBarStatus(const App& app, const Frame& f, int focus = -1, const Profile* profile = nullptr);
+
+// The Wi-Fi icon of the top bar with its signal, "c" = its middle, "h" = its height. The control center has the same one
+void DrawTopBarWifi(double time, Vector2 c, float h, Color col);
 
 // An icon (MenuIcon) with the focus look of the top bar items: circle, dark icon, ring and its name under it, all white (not in the color of the game). "c" = its middle,
 // "anim" keeps the fade (one per button, 0 at the start). Settings: the back arrow
@@ -22,6 +26,7 @@ void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float
 // the mouse (-1 = none)
 bool StatusItemShown(int item);
 int  StatusItemAt(Vector2 p);
+bool TopBarClockAt(Vector2 p);                  // With the control center there is only the clock (the functions above find nothing): a click on it opens the center
 Rectangle StatusItemRect(int item);             // Its highlight (circle / box) on the screen
 
 // The same state the top bar shows (read every few seconds): false = no battery

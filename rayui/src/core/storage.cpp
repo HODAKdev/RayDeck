@@ -63,6 +63,13 @@ float GetSettingsRowH(const Settings& s)
     return h > SETTINGS_ROW_H_MAX ? SETTINGS_ROW_H_MAX : h;
 }
 
+float GetCenterShade(const Settings& s)
+{
+    if (s.centerShade == 0) return 100.0f;
+    float p = (s.centerShade - 1) * CENTER_SHADE_STEP;
+    return p > 100.0f ? 100.0f : p;
+}
+
 float GetTopBarIconSize(const Settings& s)
 {
     if (s.topBarIcons == 0) return 100.0f;

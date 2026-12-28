@@ -117,16 +117,6 @@ static bool ToggleRow(const char* label, const char* sub, int icon, bool* value,
 bool Toggle(const char* label, const char* sub, int icon, bool* on) { return ToggleRow(label, sub, icon, on, true); }
 bool ToggleInv(const char* label, const char* sub, int icon, bool* off) { return ToggleRow(label, sub, icon, off, false); }
 
-bool Flip(const char* label, const char* sub, int icon, bool* value, const char* whenFalse, const char* whenTrue)
-{
-    const Row row = NextRow();
-    if (row.draw) DrawValueRow(row, icon, label, sub, Tr(*value ? whenTrue : whenFalse));
-    if (!Pressed(row)) return false;
-    *value = !*value;
-    RowChanged();
-    return true;
-}
-
 int Selector(const char* label, const char* sub, int icon, const char* value, int index, int count)
 {
     const Row row = NextRow();

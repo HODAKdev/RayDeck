@@ -151,6 +151,7 @@
     <ClCompile Include="src\platform\platform_win.cpp" />
     <ClCompile Include="src\screens\power_menu.cpp" />
     <ClCompile Include="src\screens\quick_panel.cpp" />
+    <ClCompile Include="src\screens\control_center.cpp" />
     <ClCompile Include="src\screens\screen_details.cpp" />
     <ClCompile Include="src\screens\details_pages.cpp" />
     <ClCompile Include="src\screens\screen_game.cpp" />

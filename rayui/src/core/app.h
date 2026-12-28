@@ -101,6 +101,11 @@ struct App
     int         quickSel = 0;            // Highlighted row (index in the rows of that item)
     float       quickAnim = 0.0f;        // 0 = hidden, 1 = fully in
 
+    // Control center: the row of icons at the bottom, its windows are the quick panel (control_center.cpp)
+    bool        centerOpen = false;
+    int         centerItem = 0;          // Highlighted icon (StatusItem), stays for the next time
+    float       centerAnim = 0.0f;       // 0 = hidden, 1 = fully in
+
     int         choiceSel = 0;           // Highlighted button on the "PIN or no PIN" screen
 
     // Profile being created: its look, chosen on SCREEN_NEW_AVATAR

@@ -231,7 +231,7 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
         DrawButtonShape(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, focus);
         const int size = UiFitSize(choiceLabels[i], 22, (int)br.width - 40, 14);
         float inkL = UiInkLeft(choiceLabels[i], size), inkW = UiMeasure(choiceLabels[i], size) - inkL;     // The visible letters are centered
-        UiTextMiddle(choiceLabels[i], (int)(roundf(br.x + (br.width - inkW) / 2.0f) - inkL), br.y + br.height / 2.0f, size, ButtonInk(focus));
+        UiTextMiddle(choiceLabels[i], (int)(roundf(br.x + (br.width - inkW) / 2.0f) - inkL), br.y + br.height / 2.0f, size, ButtonFillInk(focus));
     }
 
     DrawBottomHints("[<][>] Move    [ENTER] Select    [ESC] Back");

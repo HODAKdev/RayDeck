@@ -53,6 +53,7 @@ void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color 
 void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color);
 // Same hints in the bottom-right corner over a dark strip (black fading up into the picture)
 void DrawBottomHints(const char* text, float alpha = 1.0f);
+void SetBottomHintsFade(float alpha);        // All hints drawn after it: 0 = hidden .. 1 (the control center hides those of the screen behind it)
 void SetBottomHintsVisible(bool on, bool strip, float dt);     // Every frame: Settings > Controls > Button hints, Developer > Hints background (they fade in and out)
 void UpdateInputDevice(void);      // Every frame: notices whether keyboard or gamepad is used
 bool GamepadUsed(void);
@@ -131,7 +132,11 @@ void  SetWhiteTexts(bool white, float dt);         // Every frame, changes smoot
 Color UiTextInk();
 Color UiTextInkSmall();
 Color UiInkDark();                                 // Dark ink on a light part (switch, white circle): a dark shade of the color of the game
-void  DrawButtonShape(Rectangle r, float radius, float focus);
+void  SetButtonStyle(int style);                   // Every frame: ButtonStyle (Settings > Appearance > Selected button)
+int   GetButtonStyle();
+Color ButtonFillInk(float focus);                  // Text / icon on DrawButtonShape
+void  DrawButtonRing(Rectangle r, float radius, float focus);      // Only its line (profile picture)
+void  DrawButtonShape(Rectangle r, float radius, float focus, float alpha = 1.0f);
 
 // Draws "rating" filled stars out of 5, starting at x (left aligned)
 void DrawRating(int rating, float x, float y);

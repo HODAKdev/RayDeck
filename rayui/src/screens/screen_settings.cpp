@@ -51,10 +51,12 @@ static void AppearanceRows(App& app)
         s.whiteMenuTexts = (texts == 2);
     }
 
-    Flip("Background", "Behind the menu and game details", MI_IMAGE, &s.plainBackground, "Game art", "Colors only");
-    if (Select("Game tiles", "Shape of the games in the main menu", MI_TILES, &s.wideTiles, { "Portrait", "Wide 16:9" })) LibrarySetWideTiles(app, s.wideTiles);
+    Select("Background", "Behind the menu and game details", MI_IMAGE, &s.plainBackground, { "Game art", "Colors only" });
+    if (Select("Game tiles", "Shape of the games in the main menu", MI_TILES, &s.wideTiles, { "Portrait", "Wide" })) LibrarySetWideTiles(app, s.wideTiles);
     ToggleInv("Info cards", "Play time, status and favorite under the game in the main menu", MI_CARD, &s.hideInfoCards);
     Select("Focus style", "The line around the selected thing", MI_FOCUS, &s.focusPulse, { "Moving light", "Pulsing" });
+    unsigned char button = s.buttonStyle;
+    if (Select("Selected button", "Play and the other round buttons", MI_CONTRAST, &button, { "Outline", "Game color", "White" })) s.buttonStyle = button;
     Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
@@ -63,14 +65,27 @@ static void TopBarRows(App& app)
 {
     Settings& s = app.settings;
 
+    bool noCenter = s.noControlCenter;
+    if (ToggleInv("Control center", "Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar", MI_SLIDERS, &noCenter)) s.noControlCenter = noCenter;
+    if (ControlCenterOn(app))       // The shadow at the bottom of it
+    {
+        unsigned char color = s.centerShadeColor;
+        if (Select("Shadow color", "Behind the icons of the control center", MI_DROP, &color, { "Black", "Game color" })) s.centerShadeColor = color;
+        float shade = GetCenterShade(s);
+        if (Slider("Shadow strength", "How much it covers the bottom of the screen", MI_CONTRAST, &shade, 0.0f, 100.0f, CENTER_SHADE_STEP, "%g%%"))
+            s.centerShade = (unsigned char)(shade / CENTER_SHADE_STEP + 1.5f);
+    }
+
     struct tm now = GetLocalTime();
     char nowText[48];
     snprintf(nowText, sizeof(nowText), Tr("Now: %s"), FormatClock(&now, s.use24h));       // The current time as a preview
-    Flip("Time format", nowText, MI_CLOCK, &s.use24h, "12-hour (AM/PM)", "24-hour");
+    Select("Time format", nowText, MI_CLOCK, &s.use24h, { "12-hour (AM/PM)", "24-hour" });
     if (TOPBAR_DATE)    Toggle("Show date", "Date under the clock in the top bar", MI_CALENDAR, &s.showDate);
-    if (TOPBAR_PERCENT) ToggleInv("Battery percentage", "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
+    if (TOPBAR_PERCENT || ControlCenterOn(app))
+        ToggleInv("Battery percentage", ControlCenterOn(app) ? "Next to the date in the control center (laptops only)" : "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
     ToggleInv("Colored top bar", "Icons and clock in the color of the game, off = white", MI_DROP, &s.whiteTopBar);
-    Toggle("Icon background", "Circle in the color of the game under every top bar icon", MI_DISC, &s.topBarDiscs);
+    if (!ControlCenterOn(app))      // With it there are no icons in the top bar
+        Toggle("Icon background", "Circle in the color of the game under every top bar icon", MI_DISC, &s.topBarDiscs);
 }
 
 static void SoundRows(App& app)
@@ -231,8 +246,8 @@ static void DeveloperRows(App& app)
 {
     Settings& s = app.settings;
 
-    float icons = GetTopBarIconSize(s);
-    if (Slider("Top bar icons", "Size of the icons next to the clock", MI_VOLUME, &icons, TOPBAR_ICON_MIN, TOPBAR_ICON_MAX, TOPBAR_ICON_STEP, "%g%%", "100%"))
+    float icons = GetTopBarIconSize(s);         // With the control center there are no icons
+    if (!ControlCenterOn(app) && Slider("Top bar icons", "Size of the icons next to the clock", MI_VOLUME, &icons, TOPBAR_ICON_MIN, TOPBAR_ICON_MAX, TOPBAR_ICON_STEP, "%g%%", "100%"))
         s.topBarIcons = (unsigned char)((icons - TOPBAR_ICON_MIN) / TOPBAR_ICON_STEP + 1.5f);
 
     bool whiteRing = s.whiteTileRing;

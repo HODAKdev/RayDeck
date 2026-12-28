@@ -1,6 +1,6 @@
 # How to add a language to RayDeck
 #
-# 1. Copy this file in the same folder and name it after the language, for example german.txt (15 letters at most, no accents).
+# 1. Copy this file in the same folder and name it after the language, for example german.txt (14 letters at most, no accents).
 # 2. Write the translations after the | sign. "Language name" is the name shown in the settings, in the language itself.
 # 3. Start RayDeck again and choose it in Settings > Appearance > Language.
 #
@@ -112,6 +112,13 @@ Wed |
 Thu |
 Fri |
 Sat |
+Sunday |
+Monday |
+Tuesday |
+Wednesday |
+Thursday |
+Friday |
+Saturday |
 %dm |
 %dh %dm |
 %dd %dh %dm |
@@ -211,13 +218,17 @@ Colors only |
 Game tiles |
 Shape of the games in the main menu |
 Portrait |
-Wide 16:9 |
+Wide |
 Info cards |
 Play time, status and favorite under the game in the main menu |
 Focus style |
 The line around the selected thing |
 Moving light |
 Pulsing |
+Selected button |
+Play and the other round buttons |
+Outline |
+Game color |
 Particles |
 Little things moving over the background |
 Bubbles |
@@ -235,9 +246,17 @@ Now: %s |
 Show date |
 Date under the clock in the top bar |
 Battery percentage |
+Next to the date in the control center (laptops only) |
 Percent next to the battery icon (laptops only) |
 Colored top bar |
 Icons and clock in the color of the game, off = white |
+Control center |
+Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar |
+Shadow color |
+Behind the icons of the control center |
+Black |
+Shadow strength |
+How much it covers the bottom of the screen |
 Icon background |
 Circle in the color of the game under every top bar icon |
 

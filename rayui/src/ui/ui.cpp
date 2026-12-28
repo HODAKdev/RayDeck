@@ -1208,7 +1208,32 @@ Color UiTextInkSmall() { return MixColor(UiInkSmall(), WHITE, gWhiteTexts); }
 Color UiInkDark() { return UiPanel(Color{ 20, 20, 40, 255 }); }
 Color ButtonInk(float focus) { return MixColor(UiTextInk(), UiInkDark(), FOCUS_WHITE ? focus : 0.0f); }
 
-void DrawButtonShape(Rectangle r, float radius, float focus) { DrawFocusBox(r, radius, 0.16f, focus, 1.0f); }
+static int gButtonStyle = BUTTON_OUTLINE;
+void  SetButtonStyle(int style) { gButtonStyle = style; }
+int   GetButtonStyle() { return gButtonStyle; }
+Color ButtonFillInk(float focus)
+{
+    if (gButtonStyle == BUTTON_OUTLINE) return ButtonInk(focus);
+    // Dark on white and on light colors, white on the darker ones
+    const Color c = gRingTint;
+    const bool  light = gButtonStyle == BUTTON_WHITE || 0.299f * c.r + 0.587f * c.g + 0.114f * c.b > 130.0f;
+    return MixColor(UiTextInk(), light ? Color{ 20, 20, 20, 255 } : WHITE, focus);
+}
+
+void DrawButtonRing(Rectangle r, float radius, float focus)
+{
+    if (gButtonStyle == BUTTON_OUTLINE) DrawFocusEdge(r, radius, focus);
+    else DrawFocusRing(r, radius, focus, gButtonStyle == BUTTON_WHITE ? WHITE : BLANK);
+}
+
+void DrawButtonShape(Rectangle r, float radius, float focus, float alpha)
+{
+    if (gButtonStyle == BUTTON_OUTLINE) { DrawFocusBox(r, radius, 0.16f, focus, alpha); return; }
+    DrawSoftRoundedRect(r, radius, UiFill(0.16f * alpha));
+    if (focus <= 0.0f) return;
+    DrawSoftRoundedRect(r, radius, Fade(gButtonStyle == BUTTON_WHITE ? WHITE : gRingTint, focus * alpha));
+    DrawButtonRing(r, radius, focus * alpha);
+}
 
 static bool  gSolidRows = false, gClearRows = false;
 static Color gRowTop = BLACK, gRowBottom = BLACK;

@@ -36,6 +36,12 @@ const char* FormatDate(const struct tm* t)
     return TextFormat("%s %s", Tr(days[t->tm_wday]), FormatDay(t));
 }
 
+const char* FormatWeekday(const struct tm* t)
+{
+    static const char* days[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    return Tr(days[t->tm_wday]);
+}
+
 const char* FormatPlaytime(float seconds)
 {
     int total = (int)seconds;

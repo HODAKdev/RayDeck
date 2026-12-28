@@ -104,6 +104,13 @@ Wed | St
 Thu | Št
 Fri | Pi
 Sat | So
+Sunday | Nedeľa
+Monday | Pondelok
+Tuesday | Utorok
+Wednesday | Streda
+Thursday | Štvrtok
+Friday | Piatok
+Saturday | Sobota
 %dm | %d min
 %dh %dm | %d h %d min
 %dd %dh %dm | %d d %d h %d min
@@ -203,13 +210,17 @@ Colors only | Len farby
 Game tiles | Dlaždice hier
 Shape of the games in the main menu | Tvar hier v hlavnom menu
 Portrait | Na výšku
-Wide 16:9 | Široké 16:9
+Wide | Široké
 Info cards | Karty s informáciami
 Play time, status and favorite under the game in the main menu | Odohraný čas, stav a obľúbené pod hrou v hlavnom menu
 Focus style | Štýl výberu
 The line around the selected thing | Čiara okolo vybranej veci
 Moving light | Bežiace svetlo
 Pulsing | Pulzovanie
+Selected button | Vybrané tlačidlo
+Play and the other round buttons | Hrať a ostatné okrúhle tlačidlá
+Outline | Obrys
+Game color | Farba hry
 Particles | Častice
 Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
 Bubbles | Bubliny
@@ -227,9 +238,17 @@ Now: %s | Teraz: %s
 Show date | Zobraziť dátum
 Date under the clock in the top bar | Dátum pod hodinami v hornej lište
 Battery percentage | Percentá batérie
+Next to the date in the control center (laptops only) | Vedľa dátumu v ovládacom centre (len notebooky)
 Percent next to the battery icon (laptops only) | Percentá vedľa ikony batérie (len notebooky)
 Colored top bar | Farebná horná lišta
 Icons and clock in the color of the game, off = white | Ikony a hodiny vo farbe hry, vypnuté = biele
+Control center | Ovládacie centrum
+Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar | Zvuk, Wi-Fi, batéria a vypnutie v rade dole, vypnuté = v hornej lište
+Shadow color | Farba tieňa
+Behind the icons of the control center | Za ikonami ovládacieho centra
+Black | Čierna
+Shadow strength | Sila tieňa
+How much it covers the bottom of the screen | Ako veľmi zakryje spodok obrazovky
 Icon background | Pozadie ikon
 Circle in the color of the game under every top bar icon | Kruh vo farbe hry pod každou ikonou hornej lišty
 

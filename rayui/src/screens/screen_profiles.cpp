@@ -20,7 +20,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     // Power menu (ESC while nobody is logged in) and the quick panel (top bar items): they fade
     // in / out and get all input while open
     app.powerAnim += ((app.powerOpen ? 1.0f : 0.0f) - app.powerAnim) * (1.0f - expf(-f.dt * 14.0f));
-    app.quickAnim += ((app.quickOpen ? 1.0f : 0.0f) - app.quickAnim) * (1.0f - expf(-f.dt * 14.0f));
+    if (!ControlCenterOn(app)) app.quickAnim += ((app.quickOpen ? 1.0f : 0.0f) - app.quickAnim) * (1.0f - expf(-f.dt * 14.0f));
     if (app.powerOpen)
     {
         UpdatePowerMenu(app, f);
@@ -153,6 +153,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
         // Somebody still logged in: back to the menu. Nobody: the power menu (sleep, shut
         // down, close the launcher); the locked profile stays locked
         if (app.activeProfile >= 0) { PlayUiSound(SND_BACK); app.screen = SCREEN_MENU; app.fade = 1.0f; }
+        else if (ControlCenterOn(app)) OpenControlCenter(app);
         else if (POWER_IN_PROFILE)          // The window of the power icon
         {
             app.statusFocus = STATUS_PROFILE;
@@ -222,12 +223,14 @@ void DrawProfilesScreen(const App& app, const Frame& f)
 
     if (app.statusFocus >= 0)
         DrawBottomHints("[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
+    else if (ControlCenterOn(app))
+        DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [ENTER] Choose    [ESC] Back" : "[<][>] Select    [ENTER] Choose    [ESC|guide] Control center");
     else
         DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Back"
             : "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Power", 1.0f - app.quickAnim);
-    DrawQuickPanelDim(app);
+    if (!ControlCenterOn(app)) DrawQuickPanelDim(app);
     DrawTopBarStatus(app, f, app.statusFocus);     // Same place as in the main menu; UP focuses its items
-    DrawQuickPanel(app, f);                         // Small window under the focused item
+    if (!ControlCenterOn(app)) DrawQuickPanel(app, f);                         // Small window under the focused item
     DrawPowerMenu(app, f);                          // Over everything when open
     DrawToast(app.toastText, app.toastTimer);      // "Profile ... deleted"
 }

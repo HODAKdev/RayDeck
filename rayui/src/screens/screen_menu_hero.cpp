@@ -143,7 +143,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
 
     // Power menu / quick panel: fade in / out; while one is open it gets all the input
     app.powerAnim += ((app.powerOpen ? 1.0f : 0.0f) - app.powerAnim) * (1.0f - expf(-f.dt * 14.0f));
-    app.quickAnim += ((app.quickOpen ? 1.0f : 0.0f) - app.quickAnim) * (1.0f - expf(-f.dt * 14.0f));
+    if (!ControlCenterOn(app)) app.quickAnim += ((app.quickOpen ? 1.0f : 0.0f) - app.quickAnim) * (1.0f - expf(-f.dt * 14.0f));
     if (app.powerOpen)
     {
         UpdatePowerMenu(app, f);
@@ -390,7 +390,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
     else if (IsKeyPressed(KEY_ESCAPE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE)))
     {
-        if (POWER_IN_PROFILE)               // The window of the avatar
+        if (ControlCenterOn(app)) OpenControlCenter(app);
+        else if (POWER_IN_PROFILE)          // The window of the avatar
         {
             app.statusFocus = STATUS_PROFILE;
             quickByEsc = true;
@@ -401,14 +402,14 @@ void UpdateMenuScreen(App& app, const Frame& f)
 }
 
 // One info card: small label on top, big value, dim line under it
-static void DrawInfoCard(Rectangle r, const char* label, const char* value, const char* sub)
+static void DrawInfoCard(Rectangle r, const char* label, const char* value, const char* sub, float alpha)
 {
-    DrawRectangleRounded(r, 0.16f, 8, Fade(BLACK, 0.45f));
-    DrawRectangleRoundedLinesEx(r, 0.16f, 8, 1.0f, Fade(WHITE, 0.14f));
-    UiText(label, (int)r.x + 16, (int)r.y + 12, 15, Fade(UiTextInk(), 0.65f));
+    DrawRectangleRounded(r, 0.16f, 8, Fade(BLACK, 0.45f * alpha));
+    DrawRectangleRoundedLinesEx(r, 0.16f, 8, 1.0f, Fade(WHITE, 0.14f * alpha));
+    UiText(label, (int)r.x + 16, (int)r.y + 12, 15, Fade(UiTextInk(), 0.65f * alpha));
     int valueSize = UiFitSize(value, 26, (int)r.width - 32, 16);
-    UiText(value, (int)r.x + 16, (int)r.y + 32, valueSize, UiTextInk());
-    UiText(sub, (int)r.x + 16, (int)r.y + 62, UiFitSize(sub, 14, (int)r.width - 28, 10), Fade(UiTextInk(), 0.55f));
+    UiText(value, (int)r.x + 16, (int)r.y + 32, valueSize, Fade(UiTextInk(), alpha));
+    UiText(sub, (int)r.x + 16, (int)r.y + 62, UiFitSize(sub, 14, (int)r.width - 28, 10), Fade(UiTextInk(), 0.55f * alpha));
 }
 
 void DrawMenuScreen(const App& app, const Frame& f)
@@ -503,7 +504,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // ----- Cover row ------------------------------------------------------
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-    bool  rowFocused = (app.menuRow == 0 && app.statusFocus < 0 && app.tabFocus < 0);
+    bool  rowFocused = (app.menuRow == 0 && app.statusFocus < 0 && app.tabFocus < 0 && !app.centerOpen);
     static float ringAnim = 0.0f;                       // The ring fades when the row gets / loses the focus
     ringAnim += ((rowFocused ? 1.0f : 0.0f) - ringAnim) * (1.0f - expf(-f.dt * 18.0f));
     for (int slot = 0; slot < f.visibleCount; slot++)
@@ -574,7 +575,9 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Selected game: title, info, buttons, cards -------------------------
-    if (f.visibleCount > 0)
+    // They fade out while the control center is open: its icons are in the same place
+    const float show = 1.0f - app.centerAnim * app.centerAnim * (3.0f - 2.0f * app.centerAnim);
+    if (f.visibleCount > 0 && show > 0.002f)
     {
         const Game* g = &app.games[f.visible[app.selected]];
 
@@ -592,22 +595,22 @@ void DrawMenuScreen(const App& app, const Frame& f)
         char lines[kMaxLines][256];
         int  count = UiWrapSentences(info, 19, maxW, lines, kMaxLines);
         float lift = (count > 1 ? count - 1 : 0) * lineH;  // The last line stays where the one line was
-        UiTextMiddle(UiCutText(g->title, titleSize, SCREEN_W - 60 - (int)kRowX).c_str(), (int)kRowX, kTitleY - lift, titleSize, UiTextInk());
+        UiTextMiddle(UiCutText(g->title, titleSize, SCREEN_W - 60 - (int)kRowX).c_str(), (int)kRowX, kTitleY - lift, titleSize, Fade(UiTextInk(), show));
         for (int i = 0; i < count; i++)
-            UiTextMiddle(lines[i], (int)kRowX, kInfoY - lift + i * lineH, 19, Fade(UiTextInkSmall(), 0.8f));
+            UiTextMiddle(lines[i], (int)kRowX, kInfoY - lift + i * lineH, 19, Fade(UiTextInkSmall(), 0.8f * show));
 
         // Buttons: Play and "..." (details)
         bool playable = !(g->store >= 0 && !g->installed);
         for (int b = 0; b < kButtons; b++)
         {
             Rectangle br = HeroButtonRect(b);
-            bool      sel = (app.menuRow == 1 && app.menuButton == b);
+            bool      sel = (app.menuRow == 1 && app.menuButton == b && !app.centerOpen);
             // Corner radius 8 or fully round (BUTTON_PILL; the "..." button always)
             float     radius = (b == 0 && !BUTTON_PILL) ? 8.0f : br.height / 2.0f;
             static float focusAnim[kButtons] = { 0 };
             float     focus = ButtonFocus(focusAnim[b], sel, f.dt);
-            DrawButtonShape(br, radius, focus);
-            Color     ink = ButtonInk(focus);
+            DrawButtonShape(br, radius, focus, show);
+            Color     ink = Fade(ButtonFillInk(focus), show);
 
             if (b == 0)
             {
@@ -633,16 +636,16 @@ void DrawMenuScreen(const App& app, const Frame& f)
         const char* storeName = (g->store >= 0) ? GetStore(g->store)->Name() : Tr("Demo game");
         if (!app.settings.hideInfoCards)
         {
-            DrawInfoCard(HeroCardRect(0), Tr("Your time"), FormatPlaytime(g->playSeconds), Tr("Played on this profile"));
+            DrawInfoCard(HeroCardRect(0), Tr("Your time"), FormatPlaytime(g->playSeconds), Tr("Played on this profile"), show);
             DrawInfoCard(HeroCardRect(1), Tr("Status"), g->installed || g->store < 0 ? Tr("Installed") : Tr("Not installed"),
-                TextFormat(Tr("Library: %s"), storeName));
-            DrawInfoCard(HeroCardRect(2), Tr("Favorite"), g->favorite ? Tr("Yes") : Tr("No"), Tr("F to change"));
+                TextFormat(Tr("Library: %s"), storeName), show);
+            DrawInfoCard(HeroCardRect(2), Tr("Favorite"), g->favorite ? Tr("Yes") : Tr("No"), Tr("F to change"), show);
             DrawInfoCard(HeroCardRect(3), Tr(kMenuTabs[app.filter]), TextFormat("%d / %d", app.selected + 1, f.visibleCount),
-                Tr("Games in this list"));
+                Tr("Games in this list"), show);
             if (g->favorite)
             {
                 Rectangle c = HeroCardRect(2);
-                DrawStarShape(Vector2{ c.x + 16 + UiMeasure(Tr("Yes"), 26) + 18.0f, c.y + 46 }, 10.0f, Color{ 255, 200, 40, 255 });
+                DrawStarShape(Vector2{ c.x + 16 + UiMeasure(Tr("Yes"), 26) + 18.0f, c.y + 46 }, 10.0f, Fade(Color{ 255, 200, 40, 255 }, show));
             }
         }
     }
@@ -654,16 +657,21 @@ void DrawMenuScreen(const App& app, const Frame& f)
         DrawBottomHints(app.statusFocus == STATUS_PROFILE && !POWER_IN_PROFILE ? "[<][>] Select    [ENTER] Switch profile    [ESC] Back"
                                                           : "[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
     else
+    {
+        const bool center = ControlCenterOn(app);
         DrawBottomHints(app.menuRow == 0
-            ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power"
-            : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Power", 1.0f - app.quickAnim);
+            ? center ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Control center"
+                     : "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power"
+            : center ? "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Control center"
+                     : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Power", 1.0f - app.quickAnim);
+    }
 
     // ----- Quick panel (under the top bar icon), power menu (dims everything above), toast -----
     // Before it the avatar, sound, Wi-Fi, battery and clock on the right (ui/topbar.cpp, the same as on the profile
     // select; UP from the covers focuses them): over the dimmed menu, so they stay bright
-    DrawQuickPanelDim(app);
+    if (!ControlCenterOn(app)) DrawQuickPanelDim(app);
     DrawTopBarStatus(app, f, app.statusFocus, &app.profiles[app.activeProfile]);
-    DrawQuickPanel(app, f);
+    if (!ControlCenterOn(app)) DrawQuickPanel(app, f);      // The control center draws it itself
     DrawPowerMenu(app, f);
     DrawToast(app.toastText, app.toastTimer);
 }

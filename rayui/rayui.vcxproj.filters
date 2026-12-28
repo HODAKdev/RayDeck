@@ -48,6 +48,9 @@
     <ClCompile Include="src\screens\power_menu.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\control_center.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\quick_panel.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>

@@ -259,8 +259,12 @@ void SetBottomHintsVisible(bool on, bool strip, float dt)
     FadeTo(gStripShown, strip, dt);
 }
 
+static float gHintsFade = 1.0f;
+void SetBottomHintsFade(float alpha) { gHintsFade = alpha; }
+
 void DrawBottomHints(const char* text, float alpha)
 {
+    alpha *= gHintsFade;
     if (gHintsShown >= 0.0f) alpha *= gHintsShown;
     if (alpha <= 0.0f) return;
 

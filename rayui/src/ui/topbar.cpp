@@ -179,6 +179,7 @@ const char* kBatteryLevelPaths[5] = { BATTERY_0_ICON_PATH, BATTERY_1_ICON_PATH, 
 
 // Where the status items were drawn last frame (for the mouse and the profile screen)
 bool      gShown[STATUS_COUNT];
+bool      gOnlyState = false;           // Control center on: only the clock is shown, nothing can be focused
 Rectangle gItem[STATUS_COUNT];          // Visible part (icon / digits)
 
 float     gMid = 0.0f;                  // Vertical middle of the items
@@ -255,6 +256,19 @@ float WidestClock(bool use24h)
 
 int BatteryLevel(int percent) { return percent <= 10 ? 0 : percent <= 35 ? 1 : percent <= 60 ? 2 : percent <= 85 ? 3 : 4; }
 
+// No network: X; Wi-Fi: arcs by the signal (75+ / 50+ / 25+ / less %); cable: the full icon
+void DrawTopBarWifi(double time, Vector2 c, float h, Color col)
+{
+    const NetInfo net = GetNet(time);
+    const float   right = c.x + CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h) / 2.0f;
+    int v = -1;                                             // -1 = the normal icon
+    if (net.state == NET_NONE) v = 3;
+    else if (net.state == NET_WIFI && net.signal >= 0)
+        v = net.signal >= 75 ? -1 : net.signal >= 50 ? 2 : net.signal >= 25 ? 1 : 0;
+    if (v < 0) DrawCroppedIcon(gWifiIcon, WIFI_ICON_PATH, right, c.y, h, col);
+    else       DrawIconVariant(gWifiIcon, WIFI_ICON_PATH, gWifiVariantIcon[v], kWifiVariantPaths[v], right, c.y, h, col);
+}
+
 int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
     // Settings > Top bar > Colored top bar: the color of the game, or everything white with a dark icon in the focus
@@ -290,6 +304,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
 
     // ----- Layout, right to left: clock far right (on the margin), then battery, Wi-Fi, sound -----
     for (int i = 0; i < STATUS_COUNT; i++) gShown[i] = false;
+    gOnlyState = !app.settings.noControlCenter;     // Then only the clock is here, everything else is in the control center
     gMid = iconMid;
     int   clockRight = SCREEN_W - 60;
     int   clockX = clockRight - UiMeasure(clockText, 28);
@@ -322,7 +337,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     float batH = iconH * PNG_BATTERY_SIZE * iconK, h = iconH * PNG_ICON_SIZE * iconK;
     char  percentText[8] = "";
     bool  showPercent = TOPBAR_PERCENT && !app.settings.hideBatteryPercent;
-    if (battery.present)
+    if (battery.present && !gOnlyState)
     {
         // The battery item is the icon + "85%" left of it (when shown)
         float w = CroppedIconWidth(gBatteryIcon, BATTERY_ICON_PATH, batH);
@@ -334,14 +349,14 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         place(STATUS_BATTERY, w, batH);
     }
 #if TOPBAR_STATUS_ICONS
-    place(STATUS_WIFI, CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h), h);
-    place(STATUS_SOUND, CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h), h);
+    if (!gOnlyState) place(STATUS_WIFI, CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h), h);
+    if (!gOnlyState) place(STATUS_SOUND, CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h), h);
 #endif
     // The profile avatar: as big as the highlight disc of the icons (TOPBAR_AVATAR_SIZE), so the focus rings match.
     // Its focus is only the ring around it, no white disc
     const float avatarR = (discs ? TOPBAR_DISC_SIZE : TOPBAR_AVATAR_SIZE) / 2.0f;
-    const bool power = POWER_IN_PROFILE && profile == nullptr && app.activeProfile < 0;     // Nobody logged in: a power icon there
-    if (profile || power) place(STATUS_PROFILE, 2.0f * avatarR, 2.0f * avatarR);
+    const bool power = POWER_IN_PROFILE && !gOnlyState && profile == nullptr && app.activeProfile < 0;     // Nobody logged in: a power icon there
+    if ((profile && !gOnlyState) || power) place(STATUS_PROFILE, 2.0f * avatarR, 2.0f * avatarR);
     for (int i = 0; i < STATUS_COUNT; i++)
         if (gShown[i] && gItem[i].x < left) left = gItem[i].x;
 
@@ -377,7 +392,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             if (!gShown[i] || i == STATUS_CLOCK || (i == STATUS_PROFILE && !power)) continue;       // The avatar is a circle already
             Rectangle hr = HighlightRect(i);
             if (hr.width > gCircle) { hr.x -= 5.0f; hr.width += 10.0f; }                             // Battery with its percentage: longer
-            DrawButtonShape(hr, gCircle / 2.0f, slide ? fadeIn[i] : isFocus(i) ? 1.0f : 0.0f);
+            DrawFocusBox(hr, gCircle / 2.0f, 0.16f, slide ? fadeIn[i] : isFocus(i) ? 1.0f : 0.0f, 1.0f);
         }
     }
     else if (slide)
@@ -455,16 +470,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     }
     if (gShown[STATUS_WIFI])
     {
-        // No network: X; Wi-Fi: arcs by the signal (75+ / 50+ / 25+ / less %); cable: the full icon
         Rectangle r = gItem[STATUS_WIFI];
-        NetInfo   net = GetNet(f.time);
-        int       v = -1;                                   // -1 = the normal icon
-        if (net.state == NET_NONE) v = 3;
-        else if (net.state == NET_WIFI && net.signal >= 0)
-            v = net.signal >= 75 ? -1 : net.signal >= 50 ? 2 : net.signal >= 25 ? 1 : 0;
-        if (v < 0) DrawCroppedIcon(gWifiIcon, WIFI_ICON_PATH, r.x + r.width, iconMid, h, tint(STATUS_WIFI, true, bar));
-        else DrawIconVariant(gWifiIcon, WIFI_ICON_PATH, gWifiVariantIcon[v], kWifiVariantPaths[v], r.x + r.width, iconMid, h,
-            tint(STATUS_WIFI, true, bar));
+        DrawTopBarWifi(f.time, Vector2{ r.x + r.width / 2.0f, iconMid }, h, tint(STATUS_WIFI, true, bar));
     }
     if (gShown[STATUS_SOUND])
     {
@@ -559,7 +566,7 @@ void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float
 // Items that can be focused and clicked (the clock only with TOPBAR_CLOCK_SELECT)
 bool StatusItemShown(int item)
 {
-    if (item == STATUS_CLOCK && !TOPBAR_CLOCK_SELECT) return false;
+    if (gOnlyState || (item == STATUS_CLOCK && !TOPBAR_CLOCK_SELECT)) return false;
     return item >= 0 && item < STATUS_COUNT && gShown[item];
 }
 
@@ -570,6 +577,8 @@ int StatusItemAt(Vector2 p)
             return i;
     return -1;
 }
+
+bool TopBarClockAt(Vector2 p) { return gShown[STATUS_CLOCK] && CheckCollisionPointRec(p, HighlightRect(STATUS_CLOCK)); }
 
 bool TopBarBattery(double time, int& percent, bool& charging)
 {

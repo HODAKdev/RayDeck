@@ -37,9 +37,6 @@ void      RowChanged(UiSound sound = SND_TOGGLE, float pitch = 1.0f);   // Only 
 bool Toggle(const char* label, const char* sub, int icon, bool* on);
 bool ToggleInv(const char* label, const char* sub, int icon, bool* off);
 
-// Two choices as a plain text, without the arrows and dots
-bool Flip(const char* label, const char* sub, int icon, bool* value, const char* whenFalse, const char* whenTrue);
-
 // Several choices with arrows and dots. The value is the number of the choice
 bool SelectIndex(const char* label, const char* sub, int icon, int* index, std::initializer_list<const char*> names);
 template <typename T> bool Select(const char* label, const char* sub, int icon, T* value, std::initializer_list<const char*> names)

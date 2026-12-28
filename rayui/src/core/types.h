@@ -101,6 +101,13 @@ typedef struct {
     int          structSize;
 } SaveHeader;
 
+// The focused button (Settings > Appearance > Selected button)
+typedef enum {
+    BUTTON_OUTLINE,             // See-through with a line around it
+    BUTTON_COLOR,               // Full, in the color of the game
+    BUTTON_WHITE                // Full and white with dark text, like the icons of the top bar
+} ButtonStyle;
+
 // How many pictures per second are drawn (Settings > Display > Frame rate)
 typedef enum {
     FRAME_VSYNC,                // As many as the monitor shows
@@ -134,8 +141,13 @@ typedef struct {
     bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)
     char         soundPack[16]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
-    char         language[16];  // Name of the file in data/languages without .txt, empty = English. These 16 bytes were the unused end of soundPack
-    unsigned char popupBorder;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
+    char         language[15];  // Name of the file in data/languages without .txt, empty = English. These 15 bytes and the next one were the unused end of soundPack
+    unsigned char centerShade : 7;      // Control center, shadow at the bottom: steps above 0 % + 1, 0 = not set, 100 % (GetCenterShade)
+    unsigned char centerShadeColor : 1; // ... 1 = in a dark shade of the color of the game, 0 = black
+    unsigned char popupBorder : 5;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
+    unsigned char buttonStyle : 2;     // ButtonStyle: look of the focused buttons (Play, "...")
+    unsigned char noControlCenter : 1; // 1 = no control center at the bottom, the icons of the top bar open their windows. One byte with popupBorder,
+                                       // so the file keeps its length
     unsigned char frameRate;    // FrameRateMode: V-Sync, 60 FPS, unlocked
     bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)
     bool         noHintStrip;   // true = no dark strip behind the button hints

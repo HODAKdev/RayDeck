@@ -522,7 +522,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         Vector2 mid = { br.x + br.width / 2.0f, br.y + br.height / 2.0f };
         static float focusAnim[DETAIL_BUTTONS] = { 0 };
         float   focus = ButtonFocus(focusAnim[b], sel, f.dt);
-        Color   ink = ButtonInk(focus);
+        Color   ink = ButtonFillInk(focus);
         DrawButtonShape(br, radius, focus);
 
         if (b == 0)
@@ -531,7 +531,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             float inkL = UiInkLeft(labels[b], size);        // The visible letters centered
             UiTextMiddle(labels[b], (int)roundf(mid.x - (UiMeasure(labels[b], size) + inkL) / 2.0f), mid.y, size, ink);
         }
-        else if (b == 1) DrawStarShape(mid, 12.0f, !g->favorite ? ink : sel && FOCUS_WHITE ? Color{ 235, 165, 0, 255 } : Color{ 255, 200, 40, 255 });
+        else if (b == 1) DrawStarShape(mid, 12.0f, !g->favorite || (sel && GetButtonStyle() == BUTTON_COLOR) ? ink : sel && (FOCUS_WHITE || GetButtonStyle() == BUTTON_WHITE) ? Color{ 235, 165, 0, 255 } : Color{ 255, 200, 40, 255 });
         else if (b == 2)
             for (int i = -1; i <= 1; i++) DrawSmoothDot(Vector2{ mid.x + i * 9.0f, mid.y }, 2.6f, ink);
         else             DrawBackArrow(Rectangle{ mid.x - 10.0f, mid.y - 10.0f, 20.0f, 20.0f }, ink);

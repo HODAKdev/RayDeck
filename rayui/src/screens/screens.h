@@ -58,6 +58,14 @@ void UpdateQuickPanel(App& app, const Frame& f);
 void DrawQuickPanel(const App& app, const Frame& f);
 void DrawQuickPanelDim(const App& app);         // Darkens the screen behind it: call before the top bar icons, they stay bright
 
+// Control center: row of icons at the bottom over the screen, with the same windows above them (control_center.cpp)
+bool  ControlCenterOn(const App& app);                      // Settings > Top bar > Control center
+void  OpenControlCenter(App& app);
+void  CloseControlCenter(App& app);
+bool  UpdateControlCenter(App& app, const Frame& f);        // Every frame before the screen, true = it took the input
+void  DrawControlCenter(const App& app, const Frame& f);    // After the screen
+float ControlCenterItemX(const App& app, double time, int item);     // Middle of an icon
+
 // Game details                                      (screen_details.cpp)
 void UpdateDetailsScreen(App& app, const Frame& f);
 void DrawDetailsScreen(const App& app, const Frame& f);

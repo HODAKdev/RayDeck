@@ -157,6 +157,12 @@
 #define POWER_RADIUS            12.0f   // Size of the power icon (left of the gear)
 #define POWER_IN_PROFILE        1       // 1 = the avatar in the top bar (and ESC) opens a small window with the power items, on "Who's playing?" a power icon in its place,
                                         // 0 = the avatar logs out, ESC opens the big power menu
+#define CENTER_ICON_SIZE        48.0f   // Control center (screens/control_center.cpp): circles of its icons (UI px, a multiple of 4 = whole pixels in 1600x900) ...
+#define CENTER_ICON_GAP         24.0f   // ... the space between them ...
+#define CENTER_ICON_TOP         600.0f  // ... and their top
+#define CENTER_SHADE_STEP       10.0f   // Shadow at the bottom behind the icons (Settings > Top bar > Shadow strength): one step of the slider in %
+#define CENTER_SHADE_COLOR      0.2f    // ... in the color of the game: how much of it is mixed into black
+#define CENTER_PANEL_GAP        20.0f   // Space between the icons and the window above them
 #define POWER_ITEM_COUNT        5       // Power menu: Switch profile, Sleep, Restart, Shut down, Close launcher
 #define DETAIL_BUTTONS          4       // Buttons on the details screen: PLAY, Favorite, "..." (more), Back
 

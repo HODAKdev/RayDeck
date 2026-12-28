@@ -47,6 +47,8 @@ static const float kRowGap = 4.0f;
 static const float kLineGap = POPUP_LINE ? 8.0f : 0.0f;     // Line below the texts to the first row
 static const float kMarginRight = 60.0f;    // The window never goes closer to the right edge of the screen
 
+static bool  gCenter = false;       // In the control center: above its icon, and the power items are under their own icon
+static float gCenterX = 0.0f;       // Middle of that icon
 static bool gLoggedIn = true;       // Nobody logged in: only the power items under the power icon
 
 // Rows of the window of a top bar item
@@ -54,7 +56,11 @@ static int PanelRows(int item, int* rows)
 {
     switch (item)
     {
+    case STATUS_POWER:          // Control center: everything but "Switch profile"
+        for (int i = 1; i < POWER_ITEM_COUNT; i++) rows[i - 1] = QR_POWER + i;
+        return POWER_ITEM_COUNT - 1;
     case STATUS_PROFILE:
+        if (gCenter) { rows[0] = QR_POWER; rows[1] = QR_SETTINGS; return 2; }
         if (!gLoggedIn)         // Without "Switch profile" and the settings
         {
             for (int i = 1; i < POWER_ITEM_COUNT; i++) rows[i - 1] = QR_POWER + i;
@@ -88,7 +94,7 @@ static bool IsLink(int row) { return row == QR_NETWORK || row == QR_BATTERY || r
 // The texts above the rows (volume, state of the connection, charge, date); the name of the profile is already under the avatar
 static float HeaderH(int item)
 {
-    return item == STATUS_PROFILE ? 0.0f : (item == STATUS_CLOCK ? 46.0f : 62.0f) + kLineGap;
+    return item == STATUS_PROFILE || item == STATUS_POWER ? 0.0f : (item == STATUS_CLOCK ? 46.0f : 62.0f) + kLineGap;
 }
 
 static float gBorder = POPUP_BORDER;       // Line around the window (settings)
@@ -113,10 +119,18 @@ static Rectangle PopupRect(int item, int index)
     h += count * kRowH;
     for (int i = 0; i < count; i++) if (LineBefore(rows, i)) h += kLineGap;
 
-    Rectangle icon = StatusItemRect(item);
     float x = SCREEN_W - kMarginRight - gBorder - w;
-    if (!POPUP_ALIGN_RIGHT) x = roundf(fminf(icon.x + icon.width / 2.0f - w / 2.0f, x));
     float y = HERO_TILES_TOP + gBorder;    // Its border starts level with the game tiles, below the name of the icon
+    if (gCenter)
+    {
+        x = roundf(gCenterX - w / 2.0f);
+        y = roundf(CENTER_ICON_TOP - CENTER_PANEL_GAP - h);
+    }
+    else if (!POPUP_ALIGN_RIGHT)
+    {
+        Rectangle icon = StatusItemRect(item);
+        x = roundf(fminf(icon.x + icon.width / 2.0f - w / 2.0f, x));
+    }
     if (index < 0) return Rectangle{ x, y, w, h };
 
     float ry = y + kPad + HeaderH(item);
@@ -125,10 +139,19 @@ static Rectangle PopupRect(int item, int index)
     return Rectangle{ x + kPad, ry, w - 2.0f * kPad, kRowH };
 }
 
+// Every frame, before anything asks for the rows or their place
+static void SetPanelPlace(const App& app, double time)
+{
+    gLoggedIn = app.activeProfile >= 0;
+    gBorder = GetPopupBorder(app.settings);
+    gCenter = ControlCenterOn(app);
+    if (gCenter) gCenterX = ControlCenterItemX(app, time, app.quickItem);
+}
+
 void OpenQuickPanel(App& app, int statusItem)
 {
     app.quickOpen = true;
-    app.quickItem = (statusItem >= 0 && statusItem < STATUS_COUNT) ? statusItem : STATUS_SOUND;
+    app.quickItem = (statusItem >= 0 && statusItem <= STATUS_POWER) ? statusItem : STATUS_SOUND;
     app.quickSel = 0;
     app.powerConfirm = -1;
     PlayUiSound(SND_OPEN);
@@ -176,8 +199,8 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
 
     case QR_SETTINGS:       // The settings of the launcher
         if (arrow) return;
-        app.quickOpen = false;
-        app.quickAnim = 0.0f;
+        CloseControlCenter(app);        // Closes the window too
+        app.quickAnim = app.centerAnim = 0.0f;
         app.statusFocus = -1;
         OpenSettings(app);
         break;
@@ -231,10 +254,9 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
 
 void UpdateQuickPanel(App& app, const Frame& f)
 {
-    gLoggedIn = app.activeProfile >= 0;
+    SetPanelPlace(app, f.time);
     bool gamepad = IsGamepadAvailable(0);
     int  rows[kMaxRows];
-    gBorder = GetPopupBorder(app.settings);
     if (app.quickItem == STATUS_WIFI) ReadWifi(f.time);
     int  count = PanelRows(app.quickItem, rows);
     UpdatePowerConfirm(app, f.dt);
@@ -317,13 +339,12 @@ void DrawQuickPanel(const App& app, const Frame& f)
     const float a = PanelAlpha(app);
     if (a <= 0.002f) return;
     const int item = app.quickItem;
-    gLoggedIn = app.activeProfile >= 0;
-    gBorder = GetPopupBorder(app.settings);
+    SetPanelPlace(app, f.time);
     int   rows[kMaxRows];
     if (item == STATUS_WIFI) ReadWifi(f.time);
     int   count = PanelRows(item, rows);
 
-    const float drop = roundf((1.0f - a) * -10.0f);             // Comes down a little while it fades in
+    const float drop = roundf((1.0f - a) * (gCenter ? 10.0f : -10.0f));     // Comes down (control center: up) a little while it fades in
     Rectangle all = PopupRect(item, -1);
     all.y += drop;
     DrawPopupWindow(all, a, gBorder);
