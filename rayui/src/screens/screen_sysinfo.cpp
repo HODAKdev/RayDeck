@@ -193,20 +193,18 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
         const RowStyle st = GetRowStyle(rr.height);
-        int textX = (int)rr.x + 30;
+        const int textX = (int)rr.x + st.textX;
         if (SETTINGS_ICONS)                             // Same place and size as in the settings
         {
-            DrawMenuIcon(row.icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, st.icon, mainColor);
-            textX += 44;
+            DrawMenuIcon(row.icon, Vector2{ rr.x + st.iconX, rr.y + rr.height / 2.0f }, st.icon, mainColor);
         }
-        UiText(row.label.c_str(), textX, (int)rr.y + st.labelY, st.label, mainColor);
-        UiText(row.sub.c_str(), textX, (int)rr.y + st.subY, st.sub, dimColor);
+        UiTextEdge(row.label.c_str(), (float)textX, (int)rr.y + st.labelY, st.label, mainColor);
+        UiTextEdge(row.sub.c_str(), (float)textX, (int)rr.y + st.subY, st.sub, dimColor);
 
         // Value on the right; long ones (CPU / GPU names) get a smaller font
         int labelRight = textX + UiMeasure(row.label.c_str(), st.label) + 40;
-        int size = UiFitSize(row.value.c_str(), st.value, (int)(rr.x + rr.width - 30) - labelRight, 14);
-        int valueW = UiMeasure(row.value.c_str(), size);
-        UiText(row.value.c_str(), (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - size) / 2.0f), size, mainColor);
+        int size = UiFitSize(row.value.c_str(), st.value, (int)(rr.x + rr.width - SETTINGS_ROW_PAD) - labelRight, 14);
+        UiTextRight(row.value.c_str(), rr.x + rr.width - SETTINGS_ROW_PAD, rr.y + rr.height / 2.0f, size, mainColor);
     }
 
     DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,

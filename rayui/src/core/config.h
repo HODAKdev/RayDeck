@@ -176,6 +176,7 @@
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
 #define SETTINGS_ICONS          1       // 1 = an icon in front of every row of the settings, 0 = only texts
+#define SETTINGS_ROW_PAD        20.0f   // Empty space at both ends of the rows in px: the widest icon starts there and the values, arrows and switches end there
 #define SETTINGS_BASE_COUNT     (23 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options, in the order of kOrder in screen_settings.cpp
                                                                      // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS       7       // Every section is a screen of its own, opened from a list: Appearance, Top bar, Sound, Display, Controls,

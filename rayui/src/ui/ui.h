@@ -41,6 +41,8 @@ float UiCapMiddle(int fontSize);
 float UiCapTop(int fontSize);       // From the top of a text line to the top of its capital letters
 float UiCapHeight(int fontSize);    // Height of the capital letters
 float UiInkLeft(const char* text, int fontSize);   // From the text x to where its first letter really starts (its empty side)
+float UiInkRight(const char* text, int fontSize);  // From the text x to where its last letter really ends
+void  UiTextRight(const char* text, float right, float middleY, int fontSize, Color color);     // The last letter ends exactly at right, capitals centered on middleY
 
 // Draws text horizontally centered around centerX
 void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color color);
@@ -67,6 +69,8 @@ struct RowStyle
     int   label, sub, value;        // Font sizes: name, second line, value on the right
     int   labelY, subY;             // Top of the two lines from the top of the row: together they are in its middle
     float icon;                     // Size of the icon
+    float iconX;                    // Its middle from the left edge of the row: the widest icon starts SETTINGS_ROW_PAD px in
+    int   textX;                    // Start of the texts, from the left edge of the row
     float scale;                    // The switch
 };
 RowStyle GetRowStyle(float rowH);

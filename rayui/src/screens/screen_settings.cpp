@@ -124,7 +124,7 @@ static int RowStep(const Settings& s) { return (int)((GetSettingsRowH(s) - SETTI
 static Rectangle SliderRect(Rectangle row)
 {
     const float w = 220.0f, gap = 18.0f;
-    float right = row.x + row.width - 30.0f - UiMeasure("100%", 24) - gap;
+    float right = row.x + row.width - SETTINGS_ROW_PAD - UiMeasure("100%", 24) - gap;
     return Rectangle{ right - w, row.y, w, row.height };
 }
 
@@ -537,6 +537,9 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     }
 }
 
+// DrawSelector and DrawToggle end 30 px before the right edge of a row, here it is SETTINGS_ROW_PAD
+static Rectangle ControlRect(Rectangle row) { row.width += 30.0f - SETTINGS_ROW_PAD; return row; }
+
 // Texts of a row: dark on a white highlight
 static Color RowInk(bool sel, float vis) { return Fade(sel && FOCUS_WHITE ? Color{ 20, 20, 40, 255 } : UiTextInk(), vis); }
 
@@ -551,15 +554,14 @@ static void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int ico
     DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
     const RowStyle st = GetRowStyle(rr.height);
-    int textX = (int)rr.x + 30;
+    const int textX = (int)rr.x + st.textX;
     if (SETTINGS_ICONS)                             // Like the texts: white or in the color of the background
     {
-        DrawMenuIcon(icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, st.icon, RowInk(sel, vis));
-        textX += 44;
+        DrawMenuIcon(icon, Vector2{ rr.x + st.iconX, rr.y + rr.height / 2.0f }, st.icon, RowInk(sel, vis));
     }
-    UiText(label, textX, (int)rr.y + st.labelY, st.label, RowInk(sel, vis));
+    UiTextEdge(label, (float)textX, (int)rr.y + st.labelY, st.label, RowInk(sel, vis));
     Color dimColor = sel && FOCUS_WHITE ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
-    UiText(UiCutText(sub, st.sub, subEnd - 20 - textX).c_str(), textX, (int)rr.y + st.subY, st.sub, dimColor);
+    UiTextEdge(UiCutText(sub, st.sub, subEnd - 20 - textX).c_str(), (float)textX, (int)rr.y + st.subY, st.sub, dimColor);
 }
 
 // Title above the rows: the only one of the screen
@@ -583,7 +585,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             bool      sel = (s == app.settingsSection && !BackSelected());
             const int id = 200 + s;                 // Its own fades, not those of the options
             DrawRow(rr, id, sel, 1.0f, f.dt, kSectionIcons[s], kSectionNames[s], kSectionSubs[s], (int)(rr.x + rr.width) - 50);
-            DrawSelector(rr, "", -1, -1, sel, 1.0f, id, (float)GetRowStyle(rr.height).value);
+            DrawSelector(ControlRect(rr), "", -1, -1, sel, 1.0f, id, (float)GetRowStyle(rr.height).value);
         }
         DrawBottomHints(BackHints("[^][v] Move    [ENTER] Open    [ESC] Back"));
         DrawToast(app.toastText, app.toastTimer);
@@ -824,12 +826,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         const RowStyle st = GetRowStyle(rr.height);
         int valueW = UiMeasure(value, st.value);
         // The second line never runs into a long value (name of an account)
-        const int subEnd = slider >= 0.0f ? (int)SliderRect(rr).x : (int)(rr.x + rr.width) - 30 - valueW;
+        const int subEnd = slider >= 0.0f ? (int)SliderRect(rr).x : (int)(rr.x + rr.width - SETTINGS_ROW_PAD) - valueW;
         DrawRow(rr, i, sel, vis, f.dt, IconOf(i), label, sub, subEnd);
-        if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i, (float)st.value);
+        if (choices > 0 || link) DrawSelector(ControlRect(rr), value, choice, link ? -1 : choices, sel, vis, i, (float)st.value);
         else
-            UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - st.value) / 2.0f), st.value, mainColor);
-        if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i, UiTextInk(), st.scale);      // White like the texts
+            UiTextRight(value, rr.x + rr.width - SETTINGS_ROW_PAD, rr.y + rr.height / 2.0f, st.value, mainColor);
+        if (toggle >= 0) DrawToggle(ControlRect(rr), toggle == 1, sel, vis, i, UiTextInk(), st.scale);      // White like the texts
         if (slider >= 0.0f)
         {
             Rectangle s = SliderRect(rr);

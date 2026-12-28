@@ -591,6 +591,19 @@ float UiInkLeft(const char* text, int fontSize)
     return gFont.glyphs[idx].offsetX * (float)fontSize / (float)gFont.baseSize;
 }
 
+float UiInkRight(const char* text, int fontSize)
+{
+    if (text == NULL || text[0] == 0) return 0.0f;
+    int size = 0, idx = GetGlyphIndex(gFont, GetCodepointPrevious(text + strlen(text), &size));
+    float empty = gFont.glyphs[idx].advanceX - gFont.glyphs[idx].offsetX - gFont.recs[idx].width;      // Behind the last letter
+    return MeasureTextEx(gFont, text, (float)fontSize, FONT_SPACING).x - empty * (float)fontSize / (float)gFont.baseSize;
+}
+
+void UiTextRight(const char* text, float right, float middleY, int fontSize, Color color)
+{
+    DrawTextEx(gFont, text, Vector2{ right - UiInkRight(text, fontSize), roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);
+}
+
 // The first letter itself starts at x, without the small space the font leaves before it
 void UiTextEdge(const char* text, float x, int y, int fontSize, Color color)
 {
@@ -1197,6 +1210,9 @@ RowStyle GetRowStyle(float rowH)
     s.sub = (int)roundf(size(14.0f, 16.0f));
     s.value = (int)roundf(size(21.0f, 24.0f));
     s.icon = roundf(size(20.0f, 24.0f));
+    const float ink = 23.0f * s.icon / 24.0f;                       // Width of the widest icons (gamepad, graphics card) without the empty edge
+    s.iconX = SETTINGS_ROW_PAD + ink / 2.0f;
+    s.textX = (int)roundf(SETTINGS_ROW_PAD + (SETTINGS_ICONS ? ink + 20.0f * s.icon / 24.0f : 0.0f));
     s.scale = size(0.84f, 1.0f);
     // From the top of the capitals of the name to the bottom of those of the second line
     const float gap = size(9.0f, 12.0f), labelH = UiCapHeight(s.label), subH = UiCapHeight(s.sub);
@@ -1308,13 +1324,12 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     if (link) s = 1.0f;                                           // Its arrow is always there, nothing moves
     bool  dots = count > 1 && count <= 8;
     float right = row.x + row.width - 30.0f;
-    float tw = (float)UiMeasure(text, (int)fs);
     // Not highlighted: the value ends on the row margin like the switches and the other texts.
     // Highlighted: it slides left to make room for the right arrow, whose point ends on the margin.
     float textRight = right - s * (arrowW - arrowPad + gap);
-    float textX = roundf(textRight - tw);
-    float textY = roundf(row.y + (row.height - fs) / 2.0f - (dots ? 5.0f : 0.0f));
-    UiText(text, (int)textX, (int)textY, (int)fs, main);
+    float textX = textRight - UiInkRight(text, (int)fs);         // The last letter ends there, without its empty side
+    float textY = roundf(row.y + row.height / 2.0f - (dots ? (UiCapTop((int)fs) + fs + 8.5f) / 2.0f : UiCapMiddle((int)fs)));     // With the dots: both together are in the middle
+    DrawTextEx(gFont, text, Vector2{ textX, textY }, fs, FONT_SPACING, main);
 
     if (s > 0.01f)
     {
