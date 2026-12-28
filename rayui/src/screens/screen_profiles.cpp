@@ -25,14 +25,17 @@ void UpdateProfilesScreen(App& app, const Frame& f)
         UpdatePowerMenu(app, f);
         return;
     }
+    static bool quickByEsc = false;         // The window of the power icon was opened with ESC / Guide: closing it goes back to the profiles
     if (app.quickOpen)
     {
         UpdateQuickPanel(app, f);
+        if (!app.quickOpen && quickByEsc) app.statusFocus = -1;
         return;
     }
+    quickByEsc = false;
 
     // Arrows (held ones keep moving): LEFT / RIGHT in the focused row, UP to the top bar items
-    // (sound, Wi-Fi, battery, clock), DOWN back to the profiles
+    // (power, sound, Wi-Fi, battery, clock), DOWN back to the profiles
     bool left = NavLeft();
     bool right = NavRight();
     bool up = NavUp();
@@ -144,11 +147,17 @@ void UpdateProfilesScreen(App& app, const Frame& f)
             else AppLogin(app, app.profileSel);     // No PIN: log in directly
         }
     }
-    else if (back)
+    else if (back || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE)))
     {
         // Somebody still logged in: back to the menu. Nobody: the power menu (sleep, shut
         // down, close the launcher); the locked profile stays locked
         if (app.activeProfile >= 0) { PlayUiSound(SND_BACK); app.screen = SCREEN_MENU; app.fade = 1.0f; }
+        else if (POWER_IN_PROFILE)          // The window of the power icon
+        {
+            app.statusFocus = STATUS_PROFILE;
+            quickByEsc = true;
+            OpenQuickPanel(app, STATUS_PROFILE);
+        }
         else OpenPowerMenu(app);
     }
 }

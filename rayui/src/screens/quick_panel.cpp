@@ -46,12 +46,19 @@ static const float kRowGap = 4.0f;
 static const float kLineGap = POPUP_LINE ? 8.0f : 0.0f;     // Line below the texts to the first row
 static const float kMarginRight = 60.0f;    // The window never goes closer to the right edge of the screen
 
+static bool gLoggedIn = true;       // Nobody logged in: only the power items under the power icon
+
 // Rows of the window of a top bar item
 static int PanelRows(int item, int* rows)
 {
     switch (item)
     {
     case STATUS_PROFILE:
+        if (!gLoggedIn)         // Without "Switch profile" and the settings
+        {
+            for (int i = 1; i < POWER_ITEM_COUNT; i++) rows[i - 1] = QR_POWER + i;
+            return POWER_ITEM_COUNT - 1;
+        }
         rows[0] = QR_POWER; rows[1] = QR_SETTINGS;      // Switch profile, settings, then the rest of the power menu
         for (int i = 1; i < POWER_ITEM_COUNT; i++) rows[i + 1] = QR_POWER + i;
         return POWER_ITEM_COUNT + 1;
@@ -223,6 +230,7 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
 
 void UpdateQuickPanel(App& app, const Frame& f)
 {
+    gLoggedIn = app.activeProfile >= 0;
     bool gamepad = IsGamepadAvailable(0);
     int  rows[kMaxRows];
     gBorder = GetPopupBorder(app.settings);
@@ -308,6 +316,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
     const float a = PanelAlpha(app);
     if (a <= 0.002f) return;
     const int item = app.quickItem;
+    gLoggedIn = app.activeProfile >= 0;
     gBorder = GetPopupBorder(app.settings);
     int   rows[kMaxRows];
     if (item == STATUS_WIFI) ReadWifi(f.time);

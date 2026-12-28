@@ -4,6 +4,7 @@
 #include "ui/topbar.h"
 #include "platform/platform.h"
 #include "util/timeutil.h"
+#include "ui/menu_icons.h"
 #include "ui/ui.h"
 #include "ui/avatars.h"
 
@@ -330,7 +331,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     // The profile avatar: as big as the highlight disc of the icons (TOPBAR_AVATAR_SIZE), so the focus rings match.
     // Its focus is only the ring around it, no white disc
     const float avatarR = TOPBAR_AVATAR_SIZE / 2.0f;
-    if (profile) place(STATUS_PROFILE, 2.0f * avatarR, 2.0f * avatarR);
+    const bool power = POWER_IN_PROFILE && profile == nullptr && app.activeProfile < 0;     // Nobody logged in: a power icon there
+    if (profile || power) place(STATUS_PROFILE, 2.0f * avatarR, 2.0f * avatarR);
     for (int i = 0; i < STATUS_COUNT; i++)
         if (gShown[i] && gItem[i].x < left) left = gItem[i].x;
 
@@ -366,7 +368,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             if (fadeIn[i] < 0.01f || i == STATUS_CLOCK) continue;
             Rectangle hr = HighlightRect(i);
             Vector2   c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
-            if (i == STATUS_PROFILE) continue;          // Only a ring, drawn over the avatar below
+            if (i == STATUS_PROFILE && !power) continue;          // Only a ring, drawn over the avatar below
             float r = HL_SIZE / 2.0f;
             DrawSoftCircle(disc, c, r, Fade(bar, discA * fadeIn[i]));
             DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, fadeIn[i], barRing);
@@ -460,7 +462,12 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             DrawCroppedIcon(gSoundIcon, SOUND_ICON_PATH, r.x + r.width, iconMid, h, c);
     }
 
-    if (gShown[STATUS_PROFILE])
+    if (power)
+    {
+        Rectangle r = HighlightRect(STATUS_PROFILE);
+        DrawMenuIcon(MI_SHUTDOWN, Vector2{ r.x + r.width / 2.0f, r.y + r.height / 2.0f }, 24.0f, tint(STATUS_PROFILE, true, bar));
+    }
+    else if (gShown[STATUS_PROFILE])
     {
         Rectangle r = HighlightRect(STATUS_PROFILE);        // The same middle as the focus ring, so the gap is even
         Vector2   c = { r.x + r.width / 2.0f, r.y + r.height / 2.0f };
@@ -498,7 +505,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         if (!gShown[i] || a < 0.01f) continue;
         static const char* kNames[STATUS_COUNT] = { "Profile", "Volume", "Wi-Fi", "Battery", "Time" };
         const char* name = (i == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : kNames[i];
-        if (i == STATUS_PROFILE && profile) name = profile->name;
+        if (i == STATUS_PROFILE) name = profile ? profile->name : "Power";
         Rectangle hr = HighlightRect(i);
         int w = UiMeasure(name, 16);
         UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? FOCUS_RING_GAP + FOCUS_RING_THICK : 0) + 3), 16, Fade(bar, 0.85f * a));

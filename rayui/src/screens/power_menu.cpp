@@ -1,8 +1,7 @@
-// Power menu: opened from the power icon in the top bar of the main menu (or ESC; with POWER_IN_PROFILE
-// the main menu shows the same items in the window of the avatar instead, quick_panel.cpp), and with
-// ESC on "Who's playing?" when nobody is logged in (then without "Switch profile").
-// The menu behind it is dimmed; the user picks switch profile, sleep, restart,
-// shut down or close launcher. Restart and shut down need a second press.
+// Power items: switch profile, sleep, restart, shut down or close launcher. Restart and shut down need a second press.
+// With POWER_IN_PROFILE they are rows of the small window under the avatar, or under the power icon on "Who's playing?"
+// (quick_panel.cpp). Without it this big menu shows them (ESC, or the power icon of the old main menu): everything behind
+// it is dimmed. "Switch profile" is there only when somebody is logged in.
 #include "screens/screens.h"
 #include "ui/layout.h"
 #include "audio/sound.h"

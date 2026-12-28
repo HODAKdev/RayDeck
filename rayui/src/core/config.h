@@ -150,7 +150,8 @@
 #define TOPBAR_CY               57.0f   // Vertical middle of the top bar row (tabs, avatar, icons)
 #define GEAR_RADIUS             14.0f   // Size of the settings gear in the top bar
 #define POWER_RADIUS            12.0f   // Size of the power icon (left of the gear)
-#define POWER_IN_PROFILE        1       // Main menu: 1 = the avatar (and ESC) opens a small window with the power items, 0 = the avatar logs out, ESC opens the big power menu
+#define POWER_IN_PROFILE        1       // 1 = the avatar in the top bar (and ESC) opens a small window with the power items, on "Who's playing?" a power icon in its place,
+                                        // 0 = the avatar logs out, ESC opens the big power menu
 #define POWER_ITEM_COUNT        5       // Power menu: Switch profile, Sleep, Restart, Shut down, Close launcher
 #define DETAIL_BUTTONS          4       // Buttons on the details screen: PLAY, Favorite, "..." (more), Back
 
