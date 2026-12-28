@@ -82,6 +82,7 @@
 //              storage.h/.cpp    settings and profiles saving/loading, PIN hashing
 //   ui/        ui.h/.cpp         font + drawing helpers (text, stars, gear, avatar, background, covers, toast)
 //              layout.h/.cpp     positions/rectangles of tiles, buttons and keys
+//              rows.h/.cpp       rows of the settings, one call per row (Toggle, Slider, Select, ...)
 //              keyboard.h/.cpp   on-screen keyboard + text box (profile name, store login)
 //   screens/   screens.h         Update/Draw functions of every screen
 //              screen_*.cpp      one file per screen (or a pair of related screens)

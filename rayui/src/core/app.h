@@ -80,7 +80,7 @@ struct App
     TextInput   input = {};              // On-screen keyboard text (new profile name, store login)
     bool        settingsOpen = false;    // Settings: false = list of the sections, true = the options of settingsSection
     int         settingsSection = 0;     // Highlighted or open section
-    int         settingsSel = 0;         // Highlighted option of the open section (row number over all sections)
+    int         settingsSel = 0;         // Highlighted option of the open section (0 = its first row)
     float       settingsScroll = 0.0f;   // First visible settings row (animated, for long lists)
     int         topFocus = TOP_NONE;     // Focused icon of the top bar (power / settings), TOP_NONE = tiles
     int         menuRow = 0;             // Console-style menu (MENU_STYLE 1): 0 = cover row, 1 = buttons under the title

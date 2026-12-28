@@ -38,12 +38,7 @@ Vector2 GetPowerCenter(void);
 // Rows of the power menu (centered panel)
 Rectangle GetPowerItemRect(int index, int count = POWER_ITEM_COUNT);   // Row "index" of "count" items, centered
 
-// Returns the rectangle of an option row on the settings screen
-// Every section has its own list with its title above it.
-// "scroll" is in pixels (0 = top of the list).
-int       SettingsSectionOf(int index);                 // Section of an option row
-int       SettingsSectionFirst(int section);            // First option row of a section
+// Rows of the settings and of the list of its sections, under the title. "scroll" is in pixels (0 = top of the list)
 void  SetSettingsRowH(float h);                         // Every frame: height of the rows (Settings > Appearance > Row height)
 float SettingsRowH(void);
 Rectangle GetSettingsRowRect(int index, float scroll);
-Rectangle GetSettingsSectionRect(int section);          // Row of a section in the list of the sections

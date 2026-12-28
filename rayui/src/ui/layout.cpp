@@ -97,41 +97,15 @@ Vector2 GetGearCenter(void)
     return Vector2{ SCREEN_W - 60.0f - GEAR_RADIUS, TOPBAR_CY };    // Right edge on the margin
 }
 
-// First option of every section: Appearance, Top bar, Sound, Display, Controls, Profile and accounts
-// (one row per store + name, picture, delete), About (system info, licenses)
-static int SectionFirst(int section)
-{
-    const int d = TOPBAR_DATE + TOPBAR_PERCENT;     // Rows switched off in config.h (date, battery percent): the rest moves up
-    const int first[SETTINGS_SECTIONS] = { 0, 13, 17 + d, 20 + d, 23 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount() + 3 };
-    return first[section];
-}
 static const float kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;
 static float gRowH = SETTINGS_ROW_H;
 void  SetSettingsRowH(float h) { gRowH = h; }
 float SettingsRowH(void) { return gRowH; }
 
-int SettingsSectionOf(int index)
-{
-    int s = 0;
-    while (s + 1 < SETTINGS_SECTIONS && index >= SectionFirst(s + 1)) s++;
-    return s;
-}
-
-int SettingsSectionFirst(int section) { return SectionFirst(section); }
-
-// Top of a row inside the list of its section, under the title
-static float RowY(int index) { return (index - SectionFirst(SettingsSectionOf(index))) * (gRowH + kRowGap) + kHeaderH; }
-
 Rectangle GetSettingsRowRect(int index, float scroll)
 {
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(index) - scroll, 760.0f, gRowH };
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + kHeaderH + index * (gRowH + kRowGap) - scroll, 760.0f, gRowH };
 }
-
-Rectangle GetSettingsSectionRect(int section)
-{
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + kHeaderH + section * (gRowH + kRowGap), 760.0f, gRowH };
-}
-
 
 Vector2 GetPowerCenter(void)
 {
