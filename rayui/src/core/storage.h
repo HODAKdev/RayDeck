@@ -16,6 +16,8 @@ float GetPopupBorder(const Settings& s);    // 1 .. POPUP_BORDER_MAX px
 float GetSettingsRowH(const Settings& s);   // SETTINGS_ROW_H_MIN .. SETTINGS_ROW_H_MAX px
 float GetRingThick(const Settings& s);      // 1 .. FOCUS_RING_MAX px
 void  SetRingThick(Settings& s, float px);
+float GetTabLineThick(const Settings& s);   // The same for the line under the focused tab
+void  SetTabLineThick(Settings& s, float px);
 float GetCenterShade(const Settings& s);    // Shadow of the control center, 0 .. 100 %
 float GetTopBarIconSize(const Settings& s); // TOPBAR_ICON_MIN .. TOPBAR_ICON_MAX %
 

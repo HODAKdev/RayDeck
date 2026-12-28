@@ -61,6 +61,8 @@ static void AppearanceRows(App& app)
     if (Select("Selected button", "Play and the other round buttons", MI_CONTRAST, &button, { "Outline", "Game color", "White", "White, others gray" })) s.buttonStyle = button;
     unsigned char tabLine = s.whiteTabLine;
     if (Select("Tab line", "Under the selected tab, like All Games", MI_TEXT, &tabLine, { "Game color", "White" })) s.whiteTabLine = tabLine;
+    float lineThick = GetTabLineThick(s);
+    if (Slider("Tab line thickness", "In pixels, the same number = as thick as the focus", MI_BORDER, &lineThick, 1.0f, FOCUS_RING_MAX, 1.0f, "%g", "100%")) SetTabLineThick(s, lineThick);
     Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
@@ -271,6 +273,8 @@ static void DeveloperRows(App& app)
         s.settingsRow = (unsigned char)((rowH - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 1.5f);
     ToggleInv("Transparent rows", "Particles show through the rows in the settings", MI_GLASS, &s.solidRows);
     ToggleInv("Row background", "Off = only the selected row has a color", MI_ROWS, &s.clearRows);
+    unsigned char rowColor = s.whiteRows;
+    if (Select("Row color", "Boxes of the rows in the settings", MI_DROP, &rowColor, { "Background color", "White" })) s.whiteRows = rowColor;
     Toggle("Colored texts in settings", "In the color of the background, off = white", MI_TEXT, &s.coloredTexts);
     ToggleInv("Hints background", s.hideHints ? "Button hints are off" : "Dark strip behind the button hints", MI_KEYBOARD, &s.noHintStrip);
 }
@@ -321,7 +325,7 @@ void UnselectBack(void)
 }
 const char* BackHints(const char* hints) { return gBackSel ? "[v] Down    [ENTER] / [ESC] Back" : hints; }
 
-static void SelectBack(void)
+void SelectBack(void)
 {
     if (!gBackSel) PlayUiSound(SND_MOVE);
     gBackSel = true;

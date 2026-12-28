@@ -64,17 +64,19 @@ float GetSettingsRowH(const Settings& s)
 }
 
 // Only 2 bits in the file: the px that are not the normal ones get 1, 2, 3 in order (with 2 px as normal: 1, 3 and 4 px)
-float GetRingThick(const Settings& s)
+static float UnpackThick(int bits, float normal)
 {
-    if (s.ringThick == 0) return FOCUS_RING_THICK;
-    return s.ringThick < FOCUS_RING_THICK ? s.ringThick : s.ringThick + 1.0f;
+    return bits == 0 ? normal : bits < normal ? (float)bits : bits + 1.0f;
 }
-
-void SetRingThick(Settings& s, float px)
+static unsigned char PackThick(float px, float normal)
 {
-    const int p = (int)(px + 0.5f), normal = (int)FOCUS_RING_THICK;
-    s.ringThick = p == normal ? 0 : p < normal ? p : p - 1;
+    const int p = (int)(px + 0.5f), n = (int)normal;
+    return (unsigned char)(p == n ? 0 : p < n ? p : p - 1);
 }
+float GetRingThick(const Settings& s) { return UnpackThick(s.ringThick, FOCUS_RING_THICK); }
+void  SetRingThick(Settings& s, float px) { s.ringThick = PackThick(px, FOCUS_RING_THICK); }
+float GetTabLineThick(const Settings& s) { return UnpackThick(s.tabLineThick, TAB_LINE_THICK); }
+void  SetTabLineThick(Settings& s, float px) { s.tabLineThick = PackThick(px, TAB_LINE_THICK); }
 
 float GetCenterShade(const Settings& s)
 {

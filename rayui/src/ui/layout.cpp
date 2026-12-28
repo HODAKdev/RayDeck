@@ -33,7 +33,7 @@ Rectangle GetTileRect(int slot, float scroll)
 
 Rectangle GetDetailButtonRect(int index)
 {
-    // The same as in the main menu: wide Play / Install, then round ones (favorite, "...", back)
+    // The same as in the main menu: wide Play / Install, then round ones (favorite, "...")
     const float w = 220.0f, h = 52.0f, gap = 16.0f;
     if (index == 0) return Rectangle{ 520.0f, 556.0f, w, h };
     return Rectangle{ 520.0f + w + gap + (index - 1) * (h + gap), 556.0f, h, h };

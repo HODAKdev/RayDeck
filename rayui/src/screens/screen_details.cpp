@@ -1,4 +1,5 @@
 #include "screens/screens.h"
+#include "core/storage.h"
 #include "screens/details_pages.h"
 #include "ui/layout.h"
 #include "stores/library.h"
@@ -20,7 +21,7 @@ namespace {
 
 const int   kTextX = 520;                               // Left edge of the right side
 const float kTextW = SCREEN_W - 60.0f - kTextX;         // Up to the right margin (700 px)
-const float kTabsY = TOPBAR_CY - 4.0f;                  // Middle of the page tabs: level with "GAME DETAILS"
+const float kTabsY = TOPBAR_CY;                         // Middle of the page tabs: level with the back arrow, like the tabs of the main menu
 
 // Screenshots: a row of 4 above the buttons, the row shifts when the selection goes past its end
 const int   kShotsShown = 4;
@@ -35,6 +36,7 @@ const char* const kPages[PAGE_COUNT] = { "Overview", "Requirements", "Reviews" }
 int   gPage = PAGE_OVERVIEW;    // Shown page, the tabs are in the header row
 int   gTab = PAGE_OVERVIEW;     // Focused tab, ENTER shows its page
 int   gRow = ROW_BUTTONS;
+int   ShownRow() { return BackSelected() ? -1 : gRow; }    // The row with the highlight, none while the back arrow has it
 float gTabLine[PAGE_COUNT] = { 0 };     // Line under the focused tab, fades like in the main menu
 int   gShot = 0;                // Selected screenshot
 int   gFirst = 0;               // First one shown in the row
@@ -209,6 +211,14 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     }
     DetailsPageUpdate(gPage, f.dt);
 
+    // ----- Back arrow in the corner: UP from the highest row, or LEFT from the first tab; RIGHT / DOWN leave it -----
+    const bool hadBack = BackSelected();
+    const bool atTop = gRow == ROW_TABS || (!tabs && (gRow == ROW_CONTENT || shots == 0));
+    back = UpdateBackButton(f, up, down, atTop);
+    if (!back && hadBack && BackSelected() && right) UnselectBack();
+    else if (!back && !hadBack && gRow == ROW_TABS && gTab == 0 && left) SelectBack();
+    if (hadBack || BackSelected()) left = right = up = down = confirm = false;
+
     // ----- Move the highlight: UP / DOWN between the rows, a long text scrolls first -----
     const bool overview = (gPage == PAGE_OVERVIEW);
     const bool content = overview ? shots > 0 : DetailsPageCanScroll();
@@ -250,7 +260,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     {
         if (CheckCollisionPointRec(f.mouse, GetDetailButtonRect(b)))
         {
-            if (moved) { app.detailButton = b; gRow = ROW_BUTTONS; }
+            if (moved) { app.detailButton = b; gRow = ROW_BUTTONS; UnselectBack(); }
             if (MouseClicked()) { app.detailButton = b; gRow = ROW_BUTTONS; confirm = true; }
         }
     }
@@ -258,7 +268,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     {
         if (CheckCollisionPointRec(f.mouse, ShotRect(i)))
         {
-            if (moved) { gShot = i; gRow = ROW_CONTENT; }
+            if (moved) { gShot = i; gRow = ROW_CONTENT; UnselectBack(); }
             if (MouseClicked()) { gShot = i; gRow = ROW_CONTENT; confirm = true; }
         }
     }
@@ -323,13 +333,6 @@ void UpdateDetailsScreen(App& app, const Frame& f)
             PlayUiSound(SND_OPEN);
             gMoreOpen = true;
             gMoreItem = 0;
-            break;
-
-        case 3:     // Back to the menu
-            PlayUiSound(SND_BACK);
-            ShotsClear();
-            app.screen = SCREEN_MENU;
-            app.fade = 1.0f;
             break;
         }
     }
@@ -422,7 +425,7 @@ static void DrawOverview(const Game& game, float pulse, bool whiteRing)
     for (int i = gFirst; i < shots && i < gFirst + kShotsShown; i++)
     {
         Rectangle r = ShotRect(i);
-        bool      sel = (gRow == ROW_CONTENT && i == gShot);
+        bool      sel = (ShownRow() == ROW_CONTENT && i == gShot);
         if (sel && !TILE_FOCUS_RING)
             DrawRectangleRec(Rectangle{ r.x - 7, r.y - 7, r.width + 14, r.height + 14 }, Fade(WHITE, 0.15f + 0.15f * pulse));
         DrawSoftRoundedGradient(r, TILE_RADIUS, Fade(BLACK, 0.45f), Fade(BLACK, 0.45f));
@@ -460,16 +463,16 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     }
 
     // Header
-    UiText(TrUpper("Game details").c_str(), 60, 40, 28, Fade(UiTextInk(), 0.8f));
+    DrawBackButton();
     if (g->store >= 0)
         for (int t = 0; t < PAGE_COUNT; t++)
         {
             Rectangle r = TabRect(t);
-            UiTextMiddle(Tr(kPages[t]), (int)r.x, kTabsY, 22, t == gPage || (gRow == ROW_TABS && t == gTab) ? UiTextInk() : Fade(UiTextInk(), 0.45f));
-            gTabLine[t] += ((gRow == ROW_TABS && t == gTab ? 1.0f : 0.0f) - gTabLine[t]) * (1.0f - expf(-f.dt * 18.0f));
+            UiTextMiddle(Tr(kPages[t]), (int)r.x, kTabsY, 22, t == gPage || (ShownRow() == ROW_TABS && t == gTab) ? UiTextInk() : Fade(UiTextInk(), 0.45f));
+            gTabLine[t] += ((ShownRow() == ROW_TABS && t == gTab ? 1.0f : 0.0f) - gTabLine[t]) * (1.0f - expf(-f.dt * 18.0f));
             if (gTabLine[t] < 0.01f) continue;
             float x = roundf(r.x + UiInkLeft(Tr(kPages[t]), 22));
-            DrawSoftRoundedRect(Rectangle{ x, roundf(kTabsY + UiCapHeight(22) / 2.0f + 12.0f), roundf(r.x + r.width) - x, 3.0f }, 1.5f,
+            DrawTabLine(x, roundf(r.x + r.width), roundf(kTabsY + UiCapHeight(22) / 2.0f + 12.0f), GetTabLineThick(app.settings),
                 Fade(app.settings.whiteTabLine ? WHITE : FocusRingTint(), (0.6f + 0.4f * pulse) * gTabLine[t]));
         }
 #if TOPBAR_LINE
@@ -506,16 +509,16 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     UiTextMiddle(UiCutText(g->title, titleSize, (int)kTextW).c_str(), textX, 150.0f, titleSize, UiTextInk());
 
     if (gPage == PAGE_OVERVIEW) DrawOverview(*g, pulse, app.settings.whiteTileRing);
-    else DrawDetailsPage(gPage, gRow == ROW_CONTENT);
+    else DrawDetailsPage(gPage, ShownRow() == ROW_CONTENT);
 
     // ----- Buttons ----------------------------------------------------------
     const char* playLabel = (g->store >= 0 && !g->installed) ? Tr("Install") : Tr("Play Game");
-    const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? Tr("Remove favorite") : Tr("Add favorite"), Tr("More"), Tr("Back") };
+    const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? Tr("Remove favorite") : Tr("Add favorite"), Tr("More") };
 
     for (int b = 0; b < DETAIL_BUTTONS; b++)
     {
         Rectangle br = GetDetailButtonRect(b);
-        bool      sel = (gRow == ROW_BUTTONS && b == app.detailButton);     // Not while a screenshot is selected
+        bool      sel = (ShownRow() == ROW_BUTTONS && b == app.detailButton);     // Not while a screenshot is selected
 
         // The same look as in the main menu
         float   radius = (b == 0 && !BUTTON_PILL) ? 8.0f : br.height / 2.0f;
@@ -532,9 +535,8 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             UiTextMiddle(labels[b], (int)roundf(mid.x - (UiMeasure(labels[b], size) + inkL) / 2.0f), mid.y, size, ink);
         }
         else if (b == 1) DrawStarShape(mid, 12.0f, !g->favorite || (sel && GetButtonStyle() == BUTTON_COLOR) ? ink : sel && (FOCUS_WHITE || GetButtonStyle() >= BUTTON_WHITE) ? Color{ 235, 165, 0, 255 } : Color{ 255, 200, 40, 255 });
-        else if (b == 2)
+        else
             for (int i = -1; i <= 1; i++) DrawSmoothDot(Vector2{ mid.x + i * 9.0f, mid.y }, 2.6f, ink);
-        else             DrawBackArrow(Rectangle{ mid.x - 10.0f, mid.y - 10.0f, 20.0f, 20.0f }, ink);
 
         if (focus > 0.0f && b > 0)                                  // Only an icon: its name under it
             UiTextMiddle(labels[b], (int)roundf(mid.x - UiMeasure(labels[b], 15) / 2.0f), br.y + br.height + 20.0f, 15, Fade(UiTextInk(), 0.8f * focus));
@@ -567,7 +569,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             : gRow == ROW_CONTENT ? "[^][v] Scroll    [TAB] Page    [ESC] Back"
             : g->store >= 0 ? "[<][>] Move    [TAB] Page    [ENTER] Select    [ESC] Back"
             : "[<][>] Move    [ENTER] Select    [ESC] Back";
-        DrawBottomHints(hints, 1.0f - gViewAnim);
+        DrawBottomHints(gMoreOpen ? hints : BackHints(hints), 1.0f - gViewAnim);
     }
 
     // ----- The selected screenshot over the whole screen ----------------------

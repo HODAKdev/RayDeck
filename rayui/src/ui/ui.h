@@ -77,7 +77,7 @@ struct RowStyle
 RowStyle GetRowStyle(float rowH);
 // Background and focus of a row. "solid" (Transparent rows off) = a piece of the background under it covers the particles, so only they
 // disappear; "clear" (Row background off) = only the highlighted row has a background
-void SetRowLook(bool solid, bool clear, Color top, Color bottom);     // Every frame, with the colors of the background
+void SetRowLook(bool solid, bool clear, bool white, Color top, Color bottom);     // Every frame, with the colors of the background
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha);
 // "color" (also below): BLANK = the color of the icons (UiInk)
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Color color = BLANK, float scale = 1.0f);
@@ -98,7 +98,6 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
 
 // Draws a filled 5-point star (used for favorites and ratings)
 void DrawStarShape(Vector2 c, float outerR, Color col);
-void DrawBackArrow(Rectangle box, Color col);     // Soft-edged arrow to the left
 void DrawPlayTriangle(Rectangle box, Color col);     // Soft-edged "play" triangle pointing right, filling box
 void DrawSmoothDot(Vector2 c, float r, Color col);   // Soft-edged round dot
 void DrawCheckMark(Vector2 c, float size, Color col);           // Soft edges, c = middle
@@ -118,10 +117,11 @@ Color UiPanel(Color dark);                                       // Dark panels:
 Color UiInkSmall(void);                                          // The same for small text (UI_GAME_COLOR_SMALL)
 Color UiFill(float alpha);                                       // See-through background of buttons and labels (BUTTON_GAME_COLOR)
 void SetFocusRingPulse(bool on);                                  // Every frame: Settings > Appearance > Focus style
+void DrawTabLine(float x0, float x1, float y, float thick, Color c);       // Line under a focused tab, y = its top, on whole pixels of the window
 void  SetFocusRingThick(float px);        // Settings > Appearance > Focus thickness
 float FocusRingThick(void);
 void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint = BLANK);     // The ring around a focused thing (FOCUS_RING_*), r = the thing itself; BLANK = SetFocusRingTint()
-void DrawFocusEdge(Rectangle r, float radius, float alpha);      // The same ring right on its edge, for see-through things
+void DrawFocusEdge(Rectangle r, float radius, float alpha, Color tint = BLANK);      // The same ring right on its edge, for see-through things
 void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alpha);   // Row / key / button + its focus look; base = whiteness without the focus
 
 // Buttons of the main menu and the game details (BUTTON_FOCUS_RING). focus 0..1 comes from ButtonFocus(),

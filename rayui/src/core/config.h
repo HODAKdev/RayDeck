@@ -120,8 +120,9 @@
                                         // 1 = white with dark text, the ring 2 px out
 #define TOPBAR_FOCUS_WHITE      1       // Focused top bar icon: 1 = white circle with a dark icon, 0 = faint see-through circle with a white icon
 #define FOCUS_RING_GAP          2.0f    // The thin ring around focused pictures (games, avatars, screenshots) and top bar icons: distance from it in px ...
-#define FOCUS_RING_THICK        2.0f    // ... and its thickness, a whole number (Settings > Appearance > Focus thickness) ...
-#define FOCUS_RING_MAX          4.0f    // ... up to this one, no more than 4: the file has room for 4 of them
+#define FOCUS_RING_THICK        2.0f    // ... and its thickness, a whole number (Settings > Appearance > Focus thickness)
+#define TAB_LINE_THICK          2.0f    // Line under the focused tab (Settings > Appearance > Tab line thickness), the same px and steps as the ring
+#define FOCUS_RING_MAX          4.0f    // Both go up to this one, no more than 4: the file has room for 4 of them
 #define FOCUS_RING_TIME         5.0f    // Passing light (Settings > Focus style): seconds from one light to the next ...
 #define FOCUS_RING_PASS         3.5f    // ... and how long it takes to pass (the rest is a pause)
 #define DETAILS_SHADE_FULL      1       // Game details: 1 = the whole art is equally dark, 0 = only behind the text (fades in behind the cover)
@@ -168,7 +169,7 @@
 #define CENTER_SHADE_COLOR      0.2f    // ... in the color of the game: how much of it is mixed into black
 #define CENTER_PANEL_GAP        20.0f   // Space between the icons and the window above them
 #define POWER_ITEM_COUNT        5       // Power menu: Switch profile, Sleep, Restart, Shut down, Close launcher
-#define DETAIL_BUTTONS          4       // Buttons on the details screen: PLAY, Favorite, "..." (more), Back
+#define DETAIL_BUTTONS          3       // Buttons on the details screen: PLAY, Favorite, "..." (more)
 
 // ------------------------------------------------------------------------------------
 // Background

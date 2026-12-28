@@ -39,7 +39,6 @@ Connect Steam or Epic Games in Settings (S) to see your games here. | Pripoj Ste
 Rating: | Hodnotenie:
 
 # ----- Game details -----
-Game details | Detail hry
 Overview | Prehľad
 Requirements | Požiadavky
 Reviews | Recenzie
@@ -223,6 +222,8 @@ Selected button | Vybrané tlačidlo
 Play and the other round buttons | Hrať a ostatné okrúhle tlačidlá
 Tab line | Čiara záložky
 Under the selected tab, like All Games | Pod vybranou záložkou, napríklad Všetky hry
+Tab line thickness | Hrúbka čiary záložky
+In pixels, the same number = as thick as the focus | V pixeloch, rovnaké číslo = rovnaká hrúbka ako výber
 Outline | Obrys
 Game color | Farba hry
 White, others gray | Biele, ostatné sivé
@@ -351,6 +352,9 @@ Transparent rows | Priehľadné riadky
 Particles show through the rows in the settings | Cez riadky v nastaveniach vidno častice
 Row background | Pozadie riadkov
 Off = only the selected row has a color | Vypnuté = farbu má len vybraný riadok
+Row color | Farba riadkov
+Boxes of the rows in the settings | Obdĺžniky riadkov v nastaveniach
+Background color | Farba pozadia
 Colored texts in settings | Farebné texty v nastaveniach
 In the color of the background, off = white | Vo farbe pozadia, vypnuté = biele
 Hints background | Pozadie nápovedy

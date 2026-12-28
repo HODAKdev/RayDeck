@@ -89,15 +89,6 @@ void DrawStarShape(Vector2 c, float outerR, Color col)
         Rectangle{ c.x - half, c.y - half, 2.0f * half, 2.0f * half }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
-// "Back" arrow pointing left, soft edges, filling the square "box"
-void DrawBackArrow(Rectangle box, Color col)
-{
-    static const Vector2 pts[7] = { { 6.0f, 128.0f }, { 122.0f, 18.0f }, { 122.0f, 98.0f }, { 250.0f, 98.0f },
-                                    { 250.0f, 158.0f }, { 122.0f, 158.0f }, { 122.0f, 238.0f } };
-    static Texture2D tex = SoftPolygon(pts, 7);
-    DrawTexturePro(tex, Rectangle{ 0, 0, (float)tex.width, (float)tex.height }, box, Vector2{ 0, 0 }, 0.0f, col);
-}
-
 // "Play" triangle pointing right, soft edges, filling "box" (4 px of the 256 px texture left free
 // around it, so the edge pixels are not cut)
 void DrawPlayTriangle(Rectangle box, Color col)
@@ -1065,6 +1056,14 @@ Color UiFill(float alpha)
 
 // The ring around a focused thing: "r" = the thing itself, "radius" of its corners (half its height = round).
 // Built from small colored quads, so its brightness can change along the way; the edges are soft
+void DrawTabLine(float x0, float x1, float y, float thick, Color c)
+{
+    const float scale = fminf((float)GetScreenWidth() / SCREEN_W, (float)GetScreenHeight() / SCREEN_H);
+    const float offY = (GetScreenHeight() - SCREEN_H * scale) / 2.0f;
+    const float h = fmaxf(1.0f, roundf(thick * scale)) / scale;
+    DrawSoftRoundedRect(Rectangle{ x0, (roundf(offY + y * scale) - offY) / scale, x1 - x0, h }, h / 2.0f, c);
+}
+
 static float gRingThick = FOCUS_RING_THICK;
 void  SetFocusRingThick(float px) { gRingThick = px; }
 float FocusRingThick(void) { return gRingThick; }
@@ -1148,10 +1147,10 @@ void DrawFocusRing(Rectangle r, float radius, float alpha, Color tint)
 
 // The same ring right on the edge of "r", without the gap: for see-through things, where the gap would
 // look like a second frame. It ends 1 px outside and covers the edge, so no seam shows between them; a thicker one grows inwards
-void DrawFocusEdge(Rectangle r, float radius, float alpha)
+void DrawFocusEdge(Rectangle r, float radius, float alpha, Color tint)
 {
     const float in = FOCUS_RING_GAP + gRingThick - 1.0f;
-    DrawFocusRing(Rectangle{ r.x + in, r.y + in, r.width - 2.0f * in, r.height - 2.0f * in }, fmaxf(radius, FOCUS_RING_GAP + 1.0f) - in, alpha);
+    DrawFocusRing(Rectangle{ r.x + in, r.y + in, r.width - 2.0f * in, r.height - 2.0f * in }, fmaxf(radius, FOCUS_RING_GAP + 1.0f) - in, alpha, tint);
 }
 
 // Row, key or button with the focus look: "base" = how white it is without the focus (0..1), "focus" 0..1 makes
@@ -1240,9 +1239,9 @@ void DrawButtonShape(Rectangle r, float radius, float focus, float alpha)
     DrawButtonRing(r, radius, focus * alpha);
 }
 
-static bool  gSolidRows = false, gClearRows = false;
+static bool  gSolidRows = false, gClearRows = false, gWhiteRows = false;
 static Color gRowTop = BLACK, gRowBottom = BLACK;
-void SetRowLook(bool solid, bool clear, Color top, Color bottom) { gSolidRows = solid; gClearRows = clear; gRowTop = top; gRowBottom = bottom; }
+void SetRowLook(bool solid, bool clear, bool white, Color top, Color bottom) { gSolidRows = solid; gClearRows = clear; gWhiteRows = white; gRowTop = top; gRowBottom = bottom; }
 
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
 {
@@ -1251,6 +1250,12 @@ void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
     {
         auto at = [=](float y) { return Fade(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE), shown * alpha); };
         DrawSoftRoundedGradient(r, radius, at(r.y), at(r.y + r.height));
+    }
+    if (gWhiteRows)     // White like the gray buttons of the main menu, the ring too
+    {
+        DrawSoftRoundedRect(r, radius, Fade(WHITE, (0.12f * shown + 0.1f * focus) * alpha));
+        DrawFocusEdge(r, radius, focus * alpha, WHITE);
+        return;
     }
     DrawFocusBox(r, radius, 0.12f * shown, focus, alpha);
 }

@@ -147,7 +147,8 @@ typedef struct {
     unsigned char ringThick : 2;        // Thickness of the ring around the focused thing: 0 = not set, FOCUS_RING_THICK (GetRingThick)
     unsigned char whiteTabLine : 1;     // Line under the focused tab (main menu, game details): 1 = white, 0 = in the color of the game
     unsigned char centerShadeColor : 1; // ... 1 = in a dark shade of the color of the game, 0 = black
-    unsigned char popupBorder : 5;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
+    unsigned char popupBorder : 4;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
+    unsigned char whiteRows : 1;       // Rows of the settings: 1 = white (gray, see-through), 0 = in the color of the background
     unsigned char buttonStyle : 2;     // ButtonStyle: look of the focused buttons (Play, "...")
     unsigned char noControlCenter : 1; // 1 = no control center at the bottom, the icons of the top bar open their windows. One byte with popupBorder,
                                        // so the file keeps its length
@@ -160,7 +161,8 @@ typedef struct {
     bool         whiteTopBar;   // true = the icons and the clock of the top bar are always white, false = in the color of the game
     bool         topBarDiscs;   // true = a circle in the color of the game under every icon of the top bar, false = only a white one under the focused icon
     bool         reserved;      // Used by the branch golden-dust-intro (tightRings), so both can read the same file
-    unsigned char topBarIcons : 7;   // Size of the top bar icons: steps above TOPBAR_ICON_MIN + 1, 0 = not set, 100 % (GetTopBarIconSize)
+    unsigned char topBarIcons : 5;   // Size of the top bar icons: steps above TOPBAR_ICON_MIN + 1, 0 = not set, 100 % (GetTopBarIconSize)
+    unsigned char tabLineThick : 2;  // Thickness of the line under the focused tab: 0 = not set, TAB_LINE_THICK (GetTabLineThick)
     unsigned char whiteTileRing : 1; // Ring of the selected game in the main menu and of the pictures in its details: 1 = always white, 0 = in the color of the game. One byte with
                                      // topBarIcons, so the file keeps its length and older versions can still read it
 } Settings;

@@ -47,7 +47,6 @@ Connect Steam or Epic Games in Settings (S) to see your games here. |
 Rating: |
 
 # ----- Game details -----
-Game details |
 Overview |
 Requirements |
 Reviews |
@@ -231,6 +230,8 @@ Selected button |
 Play and the other round buttons |
 Tab line |
 Under the selected tab, like All Games |
+Tab line thickness |
+In pixels, the same number = as thick as the focus |
 Outline |
 Game color |
 White, others gray |
@@ -359,6 +360,9 @@ Transparent rows |
 Particles show through the rows in the settings |
 Row background |
 Off = only the selected row has a color |
+Row color |
+Boxes of the rows in the settings |
+Background color |
 Colored texts in settings |
 In the color of the background, off = white |
 Hints background |
