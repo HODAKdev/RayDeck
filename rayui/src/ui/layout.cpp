@@ -3,15 +3,6 @@
 
 #include <math.h>
 
-const int kbCount[KB_ROWS] = { 10, 10, 9, 9, 4 };
-const char* kbLabels[KB_ROWS][10] = {
-    { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" },
-    { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P" },
-    { "A", "S", "D", "F", "G", "H", "J", "K", "L" },
-    { "SHIFT", "Z", "X", "C", "V", "B", "N", "M", "DEL" },
-    { "SPACE", "CLEAR", "CANCEL", "OK" }
-};
-
 Rectangle GetTileRect(int slot, float scroll)
 {
     float offset = slot - scroll;                 // Distance from the selection in tiles
@@ -63,33 +54,6 @@ Rectangle GetPinKeyRect(int index)
     const float w = 110.0f, h = 70.0f, gap = 16.0f;
     float x0 = SCREEN_W / 2.0f - (3 * w + 2 * gap) / 2.0f;
     return Rectangle{ x0 + (index % 3) * (w + gap), 311.0f + (index / 3) * (h + gap), w, h };
-}
-
-Rectangle GetKbKeyRect(int row, int col)
-{
-    // Every row is 890 px wide (10 keys of 80 px + 9 gaps), so both sides of the keyboard are straight
-    const float w = 80.0f, h = 60.0f, gap = 10.0f, rowW = 10 * w + 9 * gap;
-    const float left = (SCREEN_W - rowW) / 2.0f;
-    const float y = KB_SCREEN_Y + 230.0f + row * (h + gap);
-
-    if (row == 2)       // A - L: 9 keys, each a bit wider
-    {
-        const float wide = (rowW - 8 * gap) / 9.0f;             // 90 px
-        return Rectangle{ left + col * (wide + gap), y, wide, h };
-    }
-    if (row == 3)       // SHIFT and DEL fill the sides, the letters are as wide as in the upper rows
-    {
-        const float side = (rowW - 7 * w - 8 * gap) / 2.0f;     // 125 px
-        if (col == 0) return Rectangle{ left, y, side, h };
-        return Rectangle{ left + side + gap + (col - 1) * (w + gap), y, col == 8 ? side : w, h };
-    }
-    if (row == 4)       // SPACE is as wide as 4 keys, CLEAR, CANCEL and OK as 2: their edges match the upper rows
-    {
-        const float two = 2 * w + gap, four = 4 * w + 3 * gap;  // 170 and 350 px
-        if (col == 0) return Rectangle{ left, y, four, h };
-        return Rectangle{ left + four + gap + (col - 1) * (two + gap), y, two, h };
-    }
-    return Rectangle{ left + col * (w + gap), y, w, h };
 }
 
 Vector2 GetGearCenter(void)

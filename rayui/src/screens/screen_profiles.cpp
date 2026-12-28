@@ -1,5 +1,4 @@
 #include "screens/screens.h"
-#include "ui/keyboard.h"
 #include "ui/layout.h"
 #include "audio/sound.h"
 #include "core/storage.h"
@@ -116,10 +115,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
         if (app.profileSel == app.profileCount)     // The "+" tile: create a new profile
         {
             PlayUiSound(SND_SELECT);
-            TextInputBegin(app.input, "", NAME_MAX_LEN, true, false);
-            while (GetCharPressed() > 0) {}         // Drop keys typed before this screen
-            app.screen = SCREEN_NEW_NAME;
-            app.fade = 1.0f;
+            OpenNewProfile(app);
         }
         else
         {

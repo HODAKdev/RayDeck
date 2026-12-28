@@ -283,7 +283,6 @@ int main(void)
         switch (app.screen)
         {
         case SCREEN_PROFILES:    UpdateProfilesScreen(app, f);   break;
-        case SCREEN_NEW_NAME:    UpdateNewNameScreen(app, f);    break;
         case SCREEN_NEW_AVATAR:  UpdateNewAvatarScreen(app, f);  break;
         case SCREEN_NEW_PINASK:  UpdateNewPinAskScreen(app, f);  break;
         case SCREEN_PIN:         UpdatePinScreen(app, f);        break;
@@ -296,7 +295,6 @@ int main(void)
         case SCREEN_LICENSES:    UpdateLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     UpdateSysInfoScreen(app, f);    break;
         case SCREEN_RENAME:      UpdateRenameScreen(app, f);     break;
-        case SCREEN_SEARCH:      UpdateSearchScreen(app, f);     break;
         }
 
         // The update may have replaced the games (other profile logged in, library synced,
@@ -315,7 +313,6 @@ int main(void)
         switch (app.screen)
         {
         case SCREEN_PROFILES:    DrawProfilesScreen(app, f);   break;
-        case SCREEN_NEW_NAME:    DrawNewNameScreen(app, f);    break;
         case SCREEN_NEW_AVATAR:  DrawNewAvatarScreen(app, f);  break;
         case SCREEN_NEW_PINASK:  DrawNewPinAskScreen(app, f);  break;
         case SCREEN_PIN:         DrawPinScreen(app, f);        break;
@@ -328,7 +325,6 @@ int main(void)
         case SCREEN_LICENSES:    DrawLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     DrawSysInfoScreen(app, f);    break;
         case SCREEN_RENAME:      DrawRenameScreen(app, f);     break;
-        case SCREEN_SEARCH:      DrawSearchScreen(app, f);     break;
         }
 
         SetBottomHintsFade(1.0f);

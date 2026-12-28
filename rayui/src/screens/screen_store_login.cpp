@@ -1,10 +1,11 @@
 // Connecting a game store: asks for every login field of the store, one after another,
-// with the same on-screen keyboard as the profile name.
+// in a text box with the small keyboard, like the profile name.
 
 #include "screens/screens.h"
 #include "ui/keyboard.h"
 #include "stores/library.h"
 #include "platform/platform.h"
+#include "core/storage.h"
 #include "audio/sound.h"
 #include "ui/ui.h"
 #include "ui/language.h"
@@ -12,12 +13,15 @@
 #include <math.h>
 #include <stdio.h>
 
+// Text box and keyboard
+static const Rectangle kBox = { SCREEN_W / 2.0f - 260.0f, 180.0f, 520.0f, 58.0f };
+static const float     kKeysY = 330.0f;
+
 // Shows the keyboard for the current login field (with the value typed before, if any)
 static void BeginField(App& app)
 {
     const StoreField& field = GetStore(app.loginStore)->Field(app.loginStep);
     TextInputBegin(app.input, app.loginAccount.values[app.loginStep].c_str(), field.maxLen, false, field.masked);
-    while (GetCharPressed() > 0) {}         // Drop keys typed before this field
 }
 
 void OpenStoreLogin(App& app, int store)
@@ -75,7 +79,7 @@ void UpdateStoreLoginScreen(App& app, const Frame& f)
         return;
     }
 
-    TextInputResult result = TextInputUpdate(app.input, f);
+    TextInputResult result = TextInputUpdate(app.input, kKeysY, f);
 
     if (result == TEXT_INPUT_OK)
     {
@@ -121,12 +125,12 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered(TextFormat(Tr("Connect %s"), store->Name()), SCREEN_W / 2, KB_SCREEN_Y + 26, 34, WHITE);
+    DrawTextCentered(TextFormat(Tr("Connect %s"), store->Name()), SCREEN_W / 2, 88, 34, WHITE);
     DrawTextCentered(TextFormat(Tr("Step %d/%d:  %s"), app.loginStep + 1, store->FieldCount(), Tr(field.label)),
-        SCREEN_W / 2, KB_SCREEN_Y + 72, 20, Fade(WHITE, 0.75f));
+        SCREEN_W / 2, 136, 20, Fade(WHITE, 0.75f));
 
-    TextInputDraw(app.input, f, Tr(field.label));
-    DrawTextCentered(Tr(field.help), SCREEN_W / 2, KB_SCREEN_Y + 205, 16, Fade(WHITE, 0.55f));
+    TextInputDraw(app.input, kBox, kKeysY, f, Tr(field.label), 1.0f, GetPopupBorder(app.settings));
+    DrawTextCentered(Tr(field.help), SCREEN_W / 2, 284, 16, Fade(WHITE, 0.55f));
 
     // Waiting for the store
     if (app.stores[app.loginStore].connecting)
@@ -138,4 +142,5 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
         DrawTextCentered(Tr("Downloading your game library"), SCREEN_W / 2, 415, 20, Fade(WHITE, 0.6f));
         DrawBottomHints("[ESC] Cancel");
     }
+    else TextInputHints(app.input);
 }

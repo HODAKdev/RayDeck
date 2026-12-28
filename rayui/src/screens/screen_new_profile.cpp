@@ -11,75 +11,13 @@
 #include <stdio.h>
 #include <string.h>
 
-// Finishes the name: checks it and moves on to the "PIN or no PIN" question
-static void ConfirmName(App& app)
-{
-    TextInputTrim(app.input);
-
-    if (app.input.len == 0)
-    {
-        PlayUiSound(SND_ERROR);
-        snprintf(app.input.message, sizeof(app.input.message), Tr("Type a name first"));
-        return;
-    }
-
-    for (int i = 0; i < app.profileCount; i++)
-    {
-        if (NamesEqualIgnoreCase(app.profiles[i].name, app.input.text))
-        {
-            PlayUiSound(SND_ERROR);
-            snprintf(app.input.message, sizeof(app.input.message), Tr("This name is already used"));
-            return;
-        }
-    }
-
-    // Next: the look of the profile. Starts on the color it would get anyway, with a fresh
-    // set of generated pictures
-    PlayUiSound(SND_SELECT);
-    app.newColor = app.profileCount % 8;
-    app.newStyle[0] = '\0';
-    app.newSeed[0] = '\0';
-    app.avatarRow = 0;
-    app.avatarEdit = false;
-    app.avatarCol = app.newColor;
-    MakeAvatarSeed(app.avatarSeed, sizeof(app.avatarSeed));
-    app.screen = SCREEN_NEW_AVATAR;
-    app.fade = 1.0f;
-}
-
 // ------------------------------------------------------------------------------------
-// SCREEN_NEW_NAME
-// ------------------------------------------------------------------------------------
-void UpdateNewNameScreen(App& app, const Frame& f)
-{
-    TextInputResult result = TextInputUpdate(app.input, f);
-
-    if (result == TEXT_INPUT_OK) ConfirmName(app);
-    else if (result == TEXT_INPUT_CANCEL)
-    {
-        app.screen = SCREEN_PROFILES;
-        app.fade = 1.0f;
-    }
-}
-
-void DrawNewNameScreen(const App& app, const Frame& f)
-{
-    DrawGameBackground(app, f);
-    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
-
-    DrawTextCentered(Tr("Create a profile"), SCREEN_W / 2, KB_SCREEN_Y + 40, 36, WHITE);
-
-    TextInputDraw(app.input, f, Tr("Name"));
-}
-
-// ------------------------------------------------------------------------------------
-// SCREEN_RENAME (from the settings): same keyboard, starts with the current name
+// SCREEN_RENAME (from the settings): the profile with its name in the text box, small keyboard under it
 // ------------------------------------------------------------------------------------
 void OpenRenameProfile(App& app)
 {
     if (app.activeProfile < 0) return;
     TextInputBegin(app.input, app.profiles[app.activeProfile].name, NAME_MAX_LEN, true, false);
-    while (GetCharPressed() > 0) {}
     app.screen = SCREEN_RENAME;
     app.fade = 1.0f;
 }
@@ -130,7 +68,7 @@ static void ConfirmRename(App& app)
 
 void UpdateRenameScreen(App& app, const Frame& f)
 {
-    TextInputResult result = TextInputUpdate(app.input, f);
+    TextInputResult result = TextInputUpdate(app.input, NAME_KEYS_Y, f);
 
     if (result == TEXT_INPUT_OK) ConfirmRename(app);
     else if (result == TEXT_INPUT_CANCEL)
@@ -145,9 +83,11 @@ void DrawRenameScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered(Tr("Rename profile"), SCREEN_W / 2, KB_SCREEN_Y + 40, 36, WHITE);
-
-    TextInputDraw(app.input, f, Tr("Name"));
+    const Profile& me = app.profiles[app.activeProfile];
+    DrawTextCentered(Tr("Rename profile"), SCREEN_W / 2, 40, 36, WHITE);
+    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, NAME_AVATAR_Y }, NAME_AVATAR_R, me.color, app.input.text, me.avatarStyle, me.avatarSeed);
+    TextInputDraw(app.input, NAME_BOX, NAME_KEYS_Y, f, Tr("Name"), 1.0f, GetPopupBorder(app.settings));
+    TextInputHints(app.input);
 }
 
 // ------------------------------------------------------------------------------------

@@ -26,8 +26,8 @@
 static const char* kMenuTabs[MENU_TAB_COUNT] = { "All Games", "Favorites", "Installed", "Search" };
 
 // The search behind them: only a magnifying glass, with the searched text while the found games are shown
-const float kSearchIcon = SEARCH_CIRCLE * 2.0f / 3.0f;      // Grid of the icon, its strokes fill about 80 % of it
-const float kSearchGap  = 18.0f;            // Icon - text: room for the focus circle and its ring
+static float kSearchIcon = 24.0f;           // Grid of the icon: its strokes (19.5 / 24 of it) are as high as the icons on the right, set every frame
+const float kSearchGap  = 20.0f;            // Icon - text: room for the focus circle and its ring
 static char gSearch[SEARCH_MAX_LEN + 1] = "";
 
 // Cover row: small portrait tiles (2:3 like the store covers), the selected one is bigger and
@@ -44,6 +44,7 @@ static float kTileH   = 138.0f;
 static void  SetTileShape(const App& app)
 {
     snprintf(gSearch, sizeof(gSearch), "%s", app.search);       // For the width of its tab
+    kSearchIcon = TopBarIconHeight(app) * 24.0f / 19.5f;
     kTileW = app.settings.wideTiles ? 196.0f : 92.0f;
     kTileH = app.settings.wideTiles ? 110.0f : 138.0f;
     // No info cards: the buttons end where the cards ended (566 + 86 = 652, buttons 486 + 52 = 538)
@@ -178,6 +179,12 @@ void UpdateMenuScreen(App& app, const Frame& f)
         return;
     }
     quickByEsc = false;
+    app.searchAnim += ((app.searchOpen ? 1.0f : 0.0f) - app.searchAnim) * (1.0f - expf(-f.dt * 14.0f));
+    if (app.searchOpen)
+    {
+        UpdateSearch(app, f);
+        return;
+    }
     app.topFocus = TOP_NONE;        // No top bar icons in this menu (ESC = power, S = settings)
     if (f.visibleCount == 0) app.menuRow = 0;
 
@@ -474,7 +481,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     for (int t = 0; t < MENU_TAB_COUNT; t++)
     {
         Rectangle tr = GetMenuTabRect(t);
-        bool      active = (t == app.filter);
+        bool      active = app.searchOpen ? t == FILTER_SEARCH : t == app.filter;
         bool      focused = (t == app.tabFocus);              // UP from the covers: the top bar focus look
         Color     col = active ? UiTextInk() : Fade(UiTextInk(), 0.45f);
         if (t == FILTER_SEARCH)
@@ -482,8 +489,15 @@ void DrawMenuScreen(const App& app, const Frame& f)
             static float anim = 0.0f;
             // The middle of the letters as they are drawn (UiTextMiddle rounds them to whole pixels), so the icon is level with them
             const float mid = roundf(TOPBAR_CY - UiCapMiddle(22)) + UiCapMiddle(22);
-            DrawTopBarButton(MI_SEARCH, Vector2{ roundf(tr.x + kSearchIcon / 2.0f), mid }, Tr(kMenuTabs[t]), focused, anim, &app, col, SEARCH_CIRCLE);
-            if (gSearch[0]) UiTextMiddle(gSearch, (int)(tr.x + kSearchIcon + kSearchGap), TOPBAR_CY, 22, col);
+            DrawTopBarButton(MI_SEARCH, Vector2{ roundf(tr.x + kSearchIcon / 2.0f), mid }, Tr(kMenuTabs[t]), focused, anim, &app, col, kSearchIcon);
+            const int textX = (int)(tr.x + kSearchIcon + kSearchGap);
+            if (gSearch[0]) UiTextMiddle(gSearch, textX, TOPBAR_CY, 22, col);
+            if (app.searchOpen)
+            {
+                if (!gSearch[0]) UiTextMiddle(Tr("Name of the game"), textX + 6, TOPBAR_CY, 22, Fade(UiTextInk(), 0.35f));
+                if (((int)(f.time * 2.0)) % 2 == 0)             // Cursor
+                    DrawRectangleRec(Rectangle{ (float)textX + (gSearch[0] ? UiMeasure(gSearch, 22) + 4 : 0), roundf(mid - 12.0f), 2.0f, 24.0f }, UiTextInk());
+            }
             continue;
         }
         if (focused && TAB_FOCUS_STYLE == 0)
@@ -510,7 +524,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // ----- Empty state ----------------------------------------------------
     if (f.visibleCount == 0)
     {
-        if (app.filter == FILTER_SEARCH) DrawTextCentered(Tr("No game found"), SCREEN_W / 2, 300, 36, WHITE);
+        if (app.filter == FILTER_SEARCH) UiTextMiddle(Tr("No game found"), (int)kRowX, kRowY + kTileH / 2.0f, 28, Fade(UiTextInk(), 0.7f));     // In the place of the games
         else if (app.filter == FILTER_FAVORITES)
         {
             DrawTextCentered(Tr("No favorites yet"), SCREEN_W / 2, 300, 36, WHITE);
@@ -604,19 +618,19 @@ void DrawMenuScreen(const App& app, const Frame& f)
         }
     }
 
-    // Title of the selected game next to its tile, under the small covers: in the middle between their bottom and the bottom of the big tile
+    // Title of the selected game next to its tile, under the small covers. A bit below the middle of the space there (14.5), it looked stuck to the covers
     if (f.visibleCount > 0)
     {
         const Game* g = &app.games[f.visible[app.selected]];
-        const Rectangle big = HeroTileRect(0, 0.0f);
         float x = kRowX + kTileW * (1.0f + kTileZoom) + kTileGap;
         int   size = UiFitSize(g->title, 24, (int)(SCREEN_W - 60 - x), 16);
-        UiTextMiddle(UiCutText(g->title, size, (int)(SCREEN_W - 60 - x)).c_str(), (int)x, (kRowY + kTileH + big.y + big.height) / 2.0f, size, Fade(UiTextInk(), rowFocused ? 1.0f : 0.7f));
+        UiTextMiddle(UiCutText(g->title, size, (int)(SCREEN_W - 60 - x)).c_str(), (int)x, kRowY + kTileH + 18.0f, size, Fade(UiTextInk(), rowFocused ? 1.0f : 0.7f));
     }
 
     // ----- Selected game: title, info, buttons, cards -------------------------
-    // They fade out while the control center is open: its icons are in the same place
-    const float show = 1.0f - app.centerAnim * app.centerAnim * (3.0f - 2.0f * app.centerAnim);
+    // They fade out while the control center or the keyboard of the search is open: these are in the same place
+    const float over = fmaxf(app.centerAnim, app.searchAnim);
+    const float show = 1.0f - over * over * (3.0f - 2.0f * over);
     if (f.visibleCount > 0 && show > 0.002f)
     {
         const Game* g = &app.games[f.visible[app.selected]];
@@ -691,7 +705,10 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Controls hint ----------------------------------------------------
-    if (app.tabFocus == FILTER_SEARCH)
+    if (app.searchOpen)
+        DrawBottomHints(app.searchKeys.pad ? "[ARROWS] Move    [ENTER] Press key    [BACKSPACE|button_x] Delete    [TAB|rb] Complete    [ESC] End search"
+                                      : "[Type] Text    [ENTER] OK    [BACKSPACE|button_x] Delete    [TAB|rb] Complete    [ESC] End search");
+    else if (app.tabFocus == FILTER_SEARCH)
         DrawBottomHints("[<][>] Select    [ENTER] Search    [ESC] Back", 1.0f - app.quickAnim);
     else if (app.tabFocus >= 0)
         DrawBottomHints("[<][>] Select    [ENTER] Show    [ESC] Back", 1.0f - app.quickAnim);
@@ -714,6 +731,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // ----- Quick panel (under the top bar icon), power menu (dims everything above), toast -----
     // Before it the avatar, sound, Wi-Fi, battery and clock on the right (ui/topbar.cpp, the same as on the profile
     // select; UP from the covers focuses them): over the dimmed menu, so they stay bright
+    DrawSearch(app, f);
     if (!ControlCenterOn(app)) DrawQuickPanelDim(app);
     DrawTopBarStatus(app, f, app.statusFocus, &app.profiles[app.activeProfile]);
     if (!ControlCenterOn(app)) DrawQuickPanel(app, f);      // The control center draws it itself

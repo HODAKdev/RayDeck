@@ -41,19 +41,25 @@ typedef struct {
     Color       accentFocus;    // Most striking color, bright enough for the focus ring (white = grey cover)
 } Game;
 
-// Text being edited with the on-screen keyboard (profile name, store login...)
-typedef struct {
-    char  text[TEXT_INPUT_MAX + 1];
-    int   len;
-    int   maxLen;
-    int   row, col;             // Highlighted key on the on-screen keyboard
-    bool  padMode;              // true: ENTER presses the highlighted key, false (after typing): ENTER confirms
-    int   shift;                // On-screen SHIFT: 0 = off, 1 = next letter only, 2 = CAPS until the word ends
-    bool  autoCaps;             // Capital letter at the start and after a space (names)
-    bool  noAutoCap;            // SHIFT pressed on an automatic capital: the next letter is small
-    bool  masked;               // Show **** instead of the text (passwords)
-    char  message[96];          // Error shown under the text box
-} TextInput;
+// Small full keyboard over a screen (ui/small_keyboard.h)
+struct SmallKeys {
+    int  row = 1, col = 1;      // Highlighted key, starts on Q
+    bool pad = true;            // false = typing on the real keyboard: no highlight, ENTER is OK
+    bool shift = false;         // For the next character
+    bool caps = false;          // Capital letters until it is pressed again
+    bool autoCaps = false;      // Names: capital letter at the start and after a space (SHIFT makes it small)
+    bool capital = false;       // The next letter is such a capital
+};
+
+// Text being edited in a text box with the small keyboard (ui/keyboard.h: profile name, store login)
+struct TextInput {
+    char      text[TEXT_INPUT_MAX + 1] = "";
+    int       len = 0;
+    int       maxLen = 0;
+    bool      masked = false;       // Show **** instead of the text (passwords)
+    char      message[96] = "";     // Error shown under the text box
+    SmallKeys keys;
+};
 
 // Background color theme (vertical gradient)
 typedef struct {
@@ -172,8 +178,7 @@ typedef struct {
 // Which screen is currently shown
 typedef enum {
     SCREEN_PROFILES,    // "Who's playing?"
-    SCREEN_NEW_NAME,    // Creating a profile: type the name
-    SCREEN_NEW_AVATAR,  // Creating a profile: pick a color or a generated picture
+    SCREEN_NEW_AVATAR,  // Creating a profile: its name (small keyboard) and a color or a generated picture
     SCREEN_NEW_PINASK,  // Creating a profile: set a PIN or not
     SCREEN_PIN,         // PIN pad (unlock a profile / choose a PIN)
     SCREEN_MENU,
@@ -184,8 +189,7 @@ typedef enum {
     SCREEN_STORE_LOGIN, // Connecting a game store (Steam...) from the settings
     SCREEN_LICENSES,    // Licenses of the libraries and assets (from the settings)
     SCREEN_SYSINFO,     // Hardware / software of the computer (from the settings)
-    SCREEN_RENAME,      // New name for the logged in profile (from the settings)
-    SCREEN_SEARCH       // Search in the games (from the main menu)
+    SCREEN_RENAME       // New name for the logged in profile (from the settings)
 } ScreenState;
 
 // What the PIN screen is currently used for

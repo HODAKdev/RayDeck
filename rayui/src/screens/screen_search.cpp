@@ -1,26 +1,36 @@
-// Search of the main menu (the magnifying glass behind the tabs): the same keyboard as for the name of a profile.
-// OK shows the found games in the row of the menu (FILTER_SEARCH), until another tab is chosen or ESC is pressed.
+// Search of the main menu: the magnifying glass behind the tabs opens the small keyboard over the lower part of the menu.
+// The text is written next to the magnifying glass and the row of games shows only the found ones while typing
+// (FILTER_SEARCH). OK or UP from the keys leaves them there, until another tab is chosen or ESC is pressed.
 #include "screens/screens.h"
 #include "audio/sound.h"
-#include "ui/keyboard.h"
-#include "ui/language.h"
+#include "core/storage.h"
+#include "ui/small_keyboard.h"
 #include "ui/ui.h"
 #include "util/search.h"
 
+#include <math.h>
 #include <stdio.h>
-#include <string>
+#include <string.h>
+
+// Level with the left margin of the menu, its bottom where the info cards end
+static Vector2 KeysPos(void) { return Vector2{ 60.0f, 652.0f - SmallKeysRect(Vector2{ 0, 0 }).height }; }
 
 void OpenSearch(App& app)
 {
-    TextInputBegin(app.input, app.search, SEARCH_MAX_LEN, false, false);     // Starts with the last search while it is shown
-    while (GetCharPressed() > 0) {}
-    PlayUiSound(SND_PAGE);
-    app.screen = SCREEN_SEARCH;
-    app.fade = 1.0f;
+    if (app.filter != FILTER_SEARCH)            // Otherwise the last text can be changed
+    {
+        app.filterSelected[app.filter] = app.selected;
+        app.searchFrom = app.filter;
+        app.search[0] = '\0';
+    }
+    app.searchOpen = true;
+    SmallKeysBegin(app.searchKeys, app.search, false);
+    PlayUiSound(SND_OPEN);
 }
 
 void EndSearch(App& app)
 {
+    app.searchOpen = false;
     app.search[0] = '\0';
     if (app.filter != FILTER_SEARCH) return;
     app.filter = app.searchFrom;
@@ -29,89 +39,93 @@ void EndSearch(App& app)
     app.menuRow = 0;
 }
 
-static int CountFound(const App& app, const char* text)
+// Shows the games of the changed text, or the tab from before while there is none
+static void TextChanged(App& app)
 {
-    char query[SEARCH_TEXT_MAX];
-    SearchText(text, query, sizeof(query));
-    int found = 0;
-    for (const Game& g : app.games) if (TitleMatches(g.title, query)) found++;
-    return found;
-}
-
-static void ConfirmSearch(App& app)
-{
-    TextInputTrim(app.input);
-    if (app.input.len > 0 && CountFound(app, app.input.text) == 0)
+    if (app.search[0] == '\0')
     {
-        PlayUiSound(SND_ERROR);
-        snprintf(app.input.message, sizeof(app.input.message), "%s", Tr("No game found"));
+        EndSearch(app);
+        app.searchOpen = true;
         return;
     }
-
-    PlayUiSound(SND_SELECT);
-    if (app.input.len == 0) EndSearch(app);             // Nothing typed: back to the tab
-    else
-    {
-        if (app.filter != FILTER_SEARCH)
-        {
-            app.filterSelected[app.filter] = app.selected;
-            app.searchFrom = app.filter;
-        }
-        snprintf(app.search, sizeof(app.search), "%s", app.input.text);
-        app.filter = FILTER_SEARCH;
-        app.selected = 0;
-        app.scroll = 0.0f;
-        app.menuRow = 0;
-    }
-    app.tabFocus = -1;                                  // On the found games
-    app.screen = SCREEN_MENU;
-    app.fade = 1.0f;
+    app.filter = FILTER_SEARCH;
+    app.selected = 0;
+    app.scroll = 0.0f;
 }
 
-void UpdateSearchScreen(App& app, const Frame& f)
-{
-    TextInputResult result = TextInputUpdate(app.input, f);
-
-    if (result == TEXT_INPUT_OK) ConfirmSearch(app);
-    else if (result == TEXT_INPUT_CANCEL)
-    {
-        app.screen = SCREEN_MENU;
-        app.fade = 1.0f;
-    }
-}
-
-// "Found: 3   XCOM 2, XCOM: Chimera Squad, ..." under the text box, while typing
-static void DrawFound(const App& app)
+static const Game* FirstFound(const App& app)
 {
     char query[SEARCH_TEXT_MAX];
-    SearchText(app.input.text, query, sizeof(query));
-    if (query[0] == '\0' || app.input.message[0] != '\0') return;
-
-    const int   size = 18, maxW = 860;
-    std::string names;
-    int         found = 0;
-    bool        full = false;
-    for (const Game& g : app.games)
-    {
-        if (!TitleMatches(g.title, query)) continue;
-        found++;
-        if (full) continue;
-        std::string longer = names + (names.empty() ? "" : ", ") + g.title;
-        if (UiMeasure(longer.c_str(), size) > maxW - 160) { full = true; names += names.empty() ? "" : ", ..."; }
-        else names = longer;
-    }
-    std::string line = TextFormat(Tr("Found: %d"), found);
-    if (!names.empty()) line += "    " + names;
-    DrawTextCentered(line.c_str(), SCREEN_W / 2, KB_SCREEN_Y + 192, size, Fade(WHITE, 0.6f));
+    SearchText(app.search, query, sizeof(query));
+    for (const Game& g : app.games) if (TitleMatches(g.title, query)) return &g;
+    return NULL;
 }
 
-void DrawSearchScreen(const App& app, const Frame& f)
+// OK: the found games stay in the row and get the focus
+static void Confirm(App& app)
 {
-    DrawGameBackground(app, f);
-    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+    if (app.search[0] != '\0' && FirstFound(app) == NULL) { PlayUiSound(SND_ERROR); return; }
+    PlayUiSound(SND_SELECT);
+    if (app.search[0] == '\0') EndSearch(app);
+    app.searchOpen = false;
+    app.tabFocus = -1;
+    app.menuRow = 0;
+}
 
-    DrawTextCentered(Tr("Search games"), SCREEN_W / 2, KB_SCREEN_Y + 40, 36, WHITE);
+// TAB: the name of the first found game, as many whole words of it as fit
+static void Complete(App& app)
+{
+    const Game* g = FirstFound(app);
+    if (g == NULL) { PlayUiSound(SND_ERROR); return; }
 
-    TextInputDraw(app.input, f, Tr("Name of the game"));
-    DrawFound(app);
+    char name[SEARCH_TEXT_MAX];
+    int  n = 0;
+    for (const char* c = g->title; *c && n < (int)sizeof(name) - 8; )
+    {
+        if ((unsigned char)*c < 128) { name[n++] = *c++; continue; }
+        // Only plain letters can be typed and deleted: accents go away, signs like TM too
+        char      letter[8] = { 0 }, plain[8] = { 0 };
+        int       size = 0;
+        GetCodepointNext(c, &size);
+        if (size < 1 || size > 4) size = 1;
+        memcpy(letter, c, size);
+        SearchText(letter, plain, sizeof(plain));
+        const bool first = n == 0 || name[n - 1] == ' ';
+        for (int i = 0; plain[i]; i++) name[n++] = first && i == 0 && plain[i] >= 'a' && plain[i] <= 'z' ? (char)(plain[i] - 'a' + 'A') : plain[i];
+        c += size;
+    }
+    name[n] = '\0';
+    if (n > SEARCH_MAX_LEN)
+    {
+        n = SEARCH_MAX_LEN;
+        while (n > 0 && name[n] != ' ') n--;
+        if (n == 0) n = SEARCH_MAX_LEN;                 // One very long word
+    }
+    while (n > 0 && name[n - 1] == ' ') n--;
+    name[n] = '\0';
+    if (n == 0 || strcmp(name, app.search) == 0) return;
+    snprintf(app.search, sizeof(app.search), "%s", name);
+    TextChanged(app);
+    PlayUiSound(SND_KEY);
+}
+
+void UpdateSearch(App& app, const Frame& f)
+{
+    switch (SmallKeysUpdate(app.searchKeys, app.search, SEARCH_MAX_LEN, KeysPos(), f))
+    {
+    case SMALL_KEYS_CHANGED: TextChanged(app); break;
+    case SMALL_KEYS_OK:      Confirm(app); break;
+    case SMALL_KEYS_UP:      if (app.search[0] != '\0') Confirm(app); break;
+    case SMALL_KEYS_TAB:     Complete(app); break;
+    case SMALL_KEYS_CANCEL:  EndSearch(app); PlayUiSound(SND_CLOSE); break;
+    default: break;
+    }
+}
+
+void DrawSearch(const App& app, const Frame& f)
+{
+    const float a = app.searchAnim * app.searchAnim * (3.0f - 2.0f * app.searchAnim);
+    Vector2     pos = KeysPos();
+    pos.y += roundf((1.0f - a) * 10.0f);                // Comes up a little while it fades in
+    SmallKeysDraw(app.searchKeys, pos, a, GetPopupBorder(app.settings), app.searchOpen, f.dt);
 }

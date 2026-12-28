@@ -22,8 +22,11 @@ void DrawDateBlock(const App& app, double time, float right, float mid, Color in
 void DrawTopBarWifi(double time, Vector2 c, float h, Color col);
 
 // An icon (MenuIcon) with the focus look of the top bar items: circle, dark icon, ring and its name under it. "c" = its middle, "anim" keeps the fade (one per button,
-// 0 at the start), "idle" = the icon without the focus, "circle" = its size, the icon is 2/3 of it. Settings: the back arrow, all white; with "app" (the search in the main menu) it follows the settings of the top bar
-void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float& anim, const App* app = nullptr, Color idle = WHITE, float circle = 36.0f);
+// 0 at the start), "idle" = the icon without the focus, "size" = grid of the icon (UI px). Settings: the back arrow, all white; with "app" (the search in the main menu) it follows the settings of the top bar
+void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float& anim, const App* app = nullptr, Color idle = WHITE, float size = 24.0f);
+
+// Height of the sound and Wi-Fi icons in the top bar, with the setting Top bar icons (Settings > Developer): others can be as big as they are
+float TopBarIconHeight(const App& app);
 
 // From the last drawn frame: is the item there (no battery on a desktop PC), which one is under
 // the mouse (-1 = none)

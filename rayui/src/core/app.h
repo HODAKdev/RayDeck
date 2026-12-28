@@ -59,6 +59,9 @@ struct App
     int         filterSelected[MENU_TAB_COUNT] = {};  // Selection of every tab, so switching back returns to it
     char        search[SEARCH_MAX_LEN + 1] = "";    // Searched text while FILTER_SEARCH is shown
     int         searchFrom = FILTER_ALL;    // Tab the search was started from (it comes back)
+    bool        searchOpen = false;         // The small keyboard is there (screen_search.cpp)
+    float       searchAnim = 0.0f;          // 0 = hidden, 1 = fully in
+    SmallKeys   searchKeys;
     int         currentGame = -1;       // Index in the games array of the running game
     float       loadProgress = 0.0f;     // 0..1
     float       sessionTime = 0.0f;     // Seconds since the game was started
@@ -81,7 +84,7 @@ struct App
     float       pinShake = 0.0f;         // 1..0, shakes the dots after a wrong PIN
     char        pinMessage[96] = "";
 
-    TextInput   input = {};              // On-screen keyboard text (new profile name, store login)
+    TextInput   input;                   // On-screen keyboard text (new profile name, store login)
     bool        settingsOpen = false;    // Settings: false = list of the sections, true = the options of settingsSection
     int         settingsSection = 0;     // Highlighted or open section
     int         settingsSel = 0;         // Highlighted option of the open section (0 = its first row)
@@ -119,6 +122,10 @@ struct App
     int         avatarRow = 0;           // Avatar screen: 0 = colors, 1 = pictures
     int         avatarCol = 0;
     char        avatarSeed[16] = "";     // Seed of the pictures offered (new one = new pictures)
+    bool        nameFocus = false;       // Avatar screen: the name has the focus, not the colors and pictures
+    bool        nameOpen = false;        // Its keyboard is open (the colors and pictures are hidden)
+    float       nameAnim = 0.0f;         // 0 = closed, 1 = open
+    char        nameBefore[NAME_MAX_LEN + 1] = "";  // Name to go back to with ESC, "" = the profile has none yet
     bool        avatarEdit = false;      // Avatar screen opened from the settings (change the picture of the logged in profile)
 
     int          loginStore = 0;         // Store being connected on SCREEN_STORE_LOGIN

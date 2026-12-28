@@ -2,9 +2,6 @@
 
 #include "core/types.h"
 
-// On-screen keyboard layout (letters are shown in uppercase, the case is chosen automatically)
-extern const int   kbCount[KB_ROWS];
-extern const char* kbLabels[KB_ROWS][10];
 
 // Returns the rectangle of a tile in a given slot.
 // "scroll" is the animated (floating point) position of the selection.
@@ -25,9 +22,6 @@ Vector2 GetProfileCenter(int index, int tileCount);
 // Returns the rectangle of a key on the PIN pad.
 // Layout: 1 2 3 / 4 5 6 / 7 8 9 / DEL 0 BACK  (index 0..11)
 Rectangle GetPinKeyRect(int index);
-
-// Returns the rectangle of a key on the on-screen keyboard (see kbLabels)
-Rectangle GetKbKeyRect(int row, int col);
 
 // Center of the settings gear in the top bar (far right)
 Vector2 GetGearCenter(void);

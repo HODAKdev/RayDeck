@@ -566,8 +566,14 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     return (int)left;
 }
 
+float TopBarIconHeight(const App& app)
+{
+    const bool discs = app.settings.topBarDiscs && TOPBAR_SELECT_STYLE == 2;
+    return UiCapHeight(28) * PNG_ICON_SIZE * GetTopBarIconSize(app.settings) / 100.0f * (discs ? TOPBAR_DISC_ICONS : 1.0f);
+}
+
 // The same steps as for the icons in DrawTopBarStatus (style 2)
-void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float& anim, const App* app, Color idle, float circle)
+void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float& anim, const App* app, Color idle, float size)
 {
     static Texture2D disc = SoftCircleTexture(0.0f);
     anim += ((focused ? 1.0f : 0.0f) - anim) * (1.0f - expf(-GetFrameTime() * 18.0f));
@@ -576,7 +582,7 @@ void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float
     const bool  white = app == nullptr || app->settings.whiteTopBar;
     const bool  discs = app != nullptr && app->settings.topBarDiscs;
     const Color bar = white ? WHITE : UiInk();
-    const float r = circle / 2.0f;
+    const float r = (discs ? TOPBAR_DISC_SIZE : HL_SIZE) / 2.0f;
     const bool  seeThrough = !TOPBAR_FOCUS_WHITE || discs;
     const Rectangle box = { c.x - r, c.y - r, 2.0f * r, 2.0f * r };
     if (discs) DrawFocusBox(box, r, 0.16f, a, 1.0f);
@@ -589,7 +595,7 @@ void DrawTopBarButton(int icon, Vector2 c, const char* name, bool focused, float
     if (a > 0.0f) UiText(name, (int)roundf(c.x - UiMeasure(name, 16) / 2.0f), (int)(c.y + r + FOCUS_RING_GAP + FocusRingThick() + 3), 16, Fade(bar, 0.85f * a));
 #endif
     const Color ink = seeThrough ? bar : white ? Color{ 20, 20, 20, 255 } : UiInkDark();
-    DrawMenuIcon(icon, c, circle * 2.0f / 3.0f * (discs ? TOPBAR_DISC_ICONS : 1.0f), ColorLerp(idle, ink, a));
+    DrawMenuIcon(icon, c, size, ColorLerp(idle, ink, a));
 }
 
 // Items that can be focused and clicked (the clock only with TOPBAR_CLOCK_SELECT)

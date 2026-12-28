@@ -57,8 +57,8 @@ inline float MenuIconDistance(int icon, float x, float y)
 {
     switch (icon)
     {
-    case MI_SEARCH:     // Magnifying glass
-        return fminf(IconCircle(x, y, -1.5f, -1.5f, 7.0f), IconSegment(x, y, 3.6f, 3.6f, 9.0f, 9.0f));
+    case MI_SEARCH:     // Magnifying glass. Strokes 2.7 wide, not 2: next to the PNG icons of the top bar it is then as thick as they are
+        return fminf(IconCircle(x, y, -1.6f, -1.6f, 6.6f), IconSegment(x, y, 3.1f, 3.1f, 8.6f, 8.6f)) - 0.35f;
     case MI_CPU:        // Chip with two pins on every side
     {
         float ax = fabsf(x), ay = fabsf(y);

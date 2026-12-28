@@ -90,6 +90,7 @@ bool UpdateControlCenter(App& app, const Frame& f)
     const bool guide = IsKeyPressed(KEY_F1) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE));
     if (!app.centerOpen)
     {
+        if (app.searchOpen) return false;       // Typing in the search
         if (guide && CanOpenHere(app.screen)) { OpenControlCenter(app); return true; }
         // With the mouse: a click on the clock
         if (MouseClicked() && (app.screen == SCREEN_MENU || app.screen == SCREEN_PROFILES) && TopBarClockAt(f.mouse)) { OpenControlCenter(app); return true; }

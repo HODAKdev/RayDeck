@@ -181,6 +181,7 @@
     <ClCompile Include="src\ui\language.cpp" />
     <ClCompile Include="src\ui\layout.cpp" />
     <ClCompile Include="src\ui\rows.cpp" />
+    <ClCompile Include="src\ui\small_keyboard.cpp" />
     <ClCompile Include="src\ui\topbar.cpp" />
     <ClCompile Include="src\ui\ui.cpp" />
     <ClCompile Include="src\util\search.cpp" />
@@ -207,6 +208,7 @@
     <ClInclude Include="src\ui\layout.h" />
     <ClInclude Include="src\ui\menu_icons.h" />
     <ClInclude Include="src\ui\rows.h" />
+    <ClInclude Include="src\ui\small_keyboard.h" />
     <ClInclude Include="src\ui\topbar.h" />
     <ClInclude Include="src\ui\ui.h" />
     <ClInclude Include="src\util\search.h" />

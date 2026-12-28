@@ -56,6 +56,8 @@ void AppLogin(App& app, int idx)
     app.filter = (p.lastFilter >= 0 && p.lastFilter < FILTER_COUNT) ? p.lastFilter : FILTER_ALL;
     for (int t = 0; t < FILTER_COUNT; t++) app.filterSelected[t] = p.lastSelected[t] > 0 ? p.lastSelected[t] : 0;
     app.search[0] = '\0';
+    app.searchOpen = false;
+    app.searchAnim = 0.0f;
     app.selected = app.filterSelected[app.filter];
     app.scroll = (float)app.selected;
     LibraryLoadProfile(app);        // Store logins + cached libraries

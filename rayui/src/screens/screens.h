@@ -10,22 +10,27 @@
 void UpdateProfilesScreen(App& app, const Frame& f);
 void DrawProfilesScreen(const App& app, const Frame& f);
 
-// New profile: name keyboard + "PIN or no PIN?"     (screen_new_profile.cpp)
-void UpdateNewNameScreen(App& app, const Frame& f);
-void DrawNewNameScreen(const App& app, const Frame& f);
+// Renaming a profile + "PIN or no PIN?"              (screen_new_profile.cpp)
 void UpdateRenameScreen(App& app, const Frame& f);     // Rename the logged in profile (from the settings)
 void DrawRenameScreen(const App& app, const Frame& f);
 void OpenRenameProfile(App& app);
 
-// Search in the games, with the same keyboard        (screen_search.cpp)
+// The picture of a profile, its name in a text box and the keyboard: the same places when it is created and renamed
+#define NAME_AVATAR_Y   160.0f
+#define NAME_AVATAR_R   58.0f
+#define NAME_BOX        Rectangle{ SCREEN_W / 2.0f - 210.0f, 234.0f, 420.0f, 52.0f }
+#define NAME_KEYS_Y     336.0f
+
+// Search in the main menu: small keyboard over it   (screen_search.cpp)
 void OpenSearch(App& app);
 void EndSearch(App& app);                               // Back to the tab it was started from
-void UpdateSearchScreen(App& app, const Frame& f);
-void DrawSearchScreen(const App& app, const Frame& f);
+void UpdateSearch(App& app, const Frame& f);            // While App::searchOpen: gets all the input
+void DrawSearch(const App& app, const Frame& f);
 
 void UpdateNewPinAskScreen(App& app, const Frame& f);
 void DrawNewPinAskScreen(const App& app, const Frame& f);
 void UpdateNewAvatarScreen(App& app, const Frame& f);   // Color or generated picture (screen_new_avatar.cpp)
+void OpenNewProfile(App& app);                          // New profile: starts with typing its name
 void OpenChangeAvatar(App& app);                        // Same screen from the settings: new picture for the logged in profile
 void DrawNewAvatarScreen(const App& app, const Frame& f);
 
