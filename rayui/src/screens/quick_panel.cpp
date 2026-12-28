@@ -21,10 +21,10 @@
 #include <stdio.h>
 
 enum QuickRow { QR_VOLUME, QR_SOUNDS, QR_NETWORK, QR_BATTERY, QR_POWER_MODE, QR_BATTERY_SAVER, QR_CHARGE_LIMIT, QR_DATETIME,
-    QR_WIFI_ON, QR_DISCONNECT, QR_NET,                      // QR_NET + index in gNets
+    QR_SETTINGS, QR_WIFI_ON, QR_DISCONNECT, QR_NET,                      // QR_NET + index in gNets
     QR_POWER = QR_NET + 4, QR_COUNT = QR_POWER + POWER_ITEM_COUNT };     // QR_POWER + item of the power menu
 static const int kMaxNets = QR_POWER - QR_NET;
-static const int kMaxRows = 3 + kMaxNets > POWER_ITEM_COUNT ? 3 + kMaxNets : POWER_ITEM_COUNT;
+static const int kMaxRows = 3 + kMaxNets > POWER_ITEM_COUNT + 1 ? 3 + kMaxNets : POWER_ITEM_COUNT + 1;
 
 // Wi-Fi window: the connection and the other networks, read once per frame (ReadWifi)
 static NetState                 gNet = NET_NONE;
@@ -52,8 +52,9 @@ static int PanelRows(int item, int* rows)
     switch (item)
     {
     case STATUS_PROFILE:
-        for (int i = 0; i < POWER_ITEM_COUNT; i++) rows[i] = QR_POWER + i;
-        return POWER_ITEM_COUNT;
+        rows[0] = QR_POWER; rows[1] = QR_SETTINGS;      // Switch profile, settings, then the rest of the power menu
+        for (int i = 1; i < POWER_ITEM_COUNT; i++) rows[i + 1] = QR_POWER + i;
+        return POWER_ITEM_COUNT + 1;
     case STATUS_SOUND:   rows[0] = QR_VOLUME; rows[1] = QR_SOUNDS; return 2;
     case STATUS_WIFI:
     {
@@ -163,6 +164,14 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
     case QR_SOUNDS:
         app.settings.muted = !app.settings.muted;
         SettingChanged(app, SND_ON);
+        break;
+
+    case QR_SETTINGS:       // The settings of the launcher
+        if (arrow) return;
+        app.quickOpen = false;
+        app.quickAnim = 0.0f;
+        app.statusFocus = -1;
+        OpenSettings(app);
         break;
 
     // Windows decides about these: open its settings page
@@ -399,6 +408,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_CHARGE_LIMIT:  icon = MI_BOLT; break;
         case QR_WIFI_ON:       icon = MI_SHUTDOWN; break;
         case QR_DISCONNECT:    icon = MI_CLOSE; break;
+        case QR_SETTINGS:
         case QR_NETWORK:
         case QR_BATTERY:       icon = MI_GEAR; break;
         default:
@@ -419,6 +429,9 @@ void DrawQuickPanel(const App& app, const Frame& f)
         std::string netName;
         switch (row)
         {
+        case QR_SETTINGS:
+            label = "Settings";
+            break;
         case QR_VOLUME:
             label = "Volume";
             DrawSlider(right - kSliderW, right, mid, app.settings.volume / 10.0f, app.settings.muted, a, row);
@@ -462,7 +475,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         : row == QR_VOLUME     ? "[^][v] Move    [<][>] Volume    [ESC] Close"
         : row == QR_POWER_MODE ? "[^][v] Move    [<][>] Change    [ESC] Close"
         : row >= QR_NET && row < QR_POWER ? "[^][v] Move    [ENTER] Connect    [ESC] Close"
-        : row >= QR_POWER || row == QR_DISCONNECT ? "[^][v] Move    [ENTER] Select    [ESC] Close"
+        : row >= QR_POWER || row == QR_SETTINGS || row == QR_DISCONNECT ? "[^][v] Move    [ENTER] Select    [ESC] Close"
         : IsLink(row)          ? "[^][v] Move    [ENTER] Open    [ESC] Close"
                                : "[^][v] Move    [ENTER] On / off    [ESC] Close", a);
 }

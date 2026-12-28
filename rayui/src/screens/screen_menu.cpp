@@ -148,12 +148,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     // Open the settings screen
     else if (openSettings)
     {
-        PlayUiSound(SND_PAGE);
-        SoundScanPacks();           // For the "Sound pack" row
-        app.settingsOpen = false;   // Starts with the list of the sections
-        app.settingsSection = 0;
-        app.screen = SCREEN_SETTINGS;
-        app.fade = 1.0f;
+        OpenSettings(app);
     }
     // Open the details screen of the selected game (the game is started from there)
     else if (confirm && app.topFocus == TOP_NONE && f.visibleCount > 0)

@@ -309,6 +309,16 @@ static void UpdateSectionList(App& app, const Frame& f)
     else if (app.settingsSection != oldSel) PlayUiSound(SND_MOVE);
 }
 
+void OpenSettings(App& app)
+{
+    PlayUiSound(SND_PAGE);
+    SoundScanPacks();           // For the "Sound pack" row
+    app.settingsOpen = false;   // Starts with the list of the sections
+    app.settingsSection = 0;
+    app.screen = SCREEN_SETTINGS;
+    app.fade = 1.0f;
+}
+
 void UpdateSettingsScreen(App& app, const Frame& f)
 {
     if (!app.settingsOpen) { UpdateSectionList(app, f); return; }

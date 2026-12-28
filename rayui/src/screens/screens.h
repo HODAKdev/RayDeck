@@ -41,6 +41,7 @@ void UpdateMenuScreen(App& app, const Frame& f);
 void DrawMenuScreen(const App& app, const Frame& f);
 
 // Power menu over the main menu (power_menu.cpp)
+void OpenSettings(App& app);            // From the main menu (key S, or the window of the avatar)
 void OpenPowerMenu(App& app);
 void UpdatePowerMenu(App& app, const Frame& f);
 void DrawPowerMenu(const App& app, const Frame& f);
