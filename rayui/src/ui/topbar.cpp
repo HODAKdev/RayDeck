@@ -219,6 +219,8 @@ const float HL_SIZE = 36.0f;            // Highlight height (icons: a square)
 const float HL_PAD_X = 9.0f;            // Clock highlight: space left and right of the digits (+1 on the left:
                                         // the first digit starts with a soft, almost invisible pixel column)
 
+float gCircle = HL_SIZE;                // The circles of the icons now: bigger with Icon background (TOPBAR_DISC_SIZE)
+
 Rectangle HighlightRect(int item)
 {
     Rectangle r = gItem[item];
@@ -228,8 +230,8 @@ Rectangle HighlightRect(int item)
         float x0 = roundf(r.x - HL_PAD_X) + 1.0f, x1 = roundf(r.x + r.width + HL_PAD_X);
         return Rectangle{ x0, top, x1 - x0, HL_SIZE };
     }
-    float w = fmaxf(HL_SIZE, r.width);
-    return Rectangle{ roundf(r.x + r.width / 2.0f - w / 2.0f), top, w, HL_SIZE };
+    float w = fmaxf(gCircle, r.width);
+    return Rectangle{ roundf(r.x + r.width / 2.0f - w / 2.0f), roundf(gMid - gCircle / 2.0f), w, gCircle };
 }
 
 // Width of the visible digits of the widest time of the day, measured once per format (12 / 24 hour)
@@ -258,7 +260,10 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     const bool  white = app.settings.whiteTopBar;
     const Color bar = white ? WHITE : UiInk();
     const Color barDark = white ? Color{ 20, 20, 20, 255 } : UiInkDark();
-    const Color barRing = white ? WHITE : BLANK;        // BLANK = the color of the game
+    // Settings > Top bar > Icon background: every icon is a round button like Install, with the same focus
+    const bool  discs = app.settings.topBarDiscs && TOPBAR_SELECT_STYLE == 2;
+    gCircle = discs ? TOPBAR_DISC_SIZE : HL_SIZE;
+    const Color barRing = white && !discs ? WHITE : BLANK;        // BLANK = the color of the game
 
     // Clock block width: the wider of the clock and the date, and at least a full time
     struct tm tmInfo = GetLocalTime();
@@ -303,7 +308,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     float left = (float)(clockRight - blockW);
     auto place = [&](int item, float w, float ih)
     {
-        float slot = fmaxf(HL_SIZE, w);
+        float slot = fmaxf(gCircle, w);
         gShown[item] = true;
         gItem[item] = Rectangle{ x - slot / 2.0f - w / 2.0f, iconMid - ih / 2.0f, w, ih };
         x -= slot + TOPBAR_SLOT_GAP;
@@ -311,7 +316,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
 
     BatteryInfo battery = GetBattery(f.time);
     bool  low = battery.present && battery.percent <= 20 && !battery.charging;
-    const float iconK = GetTopBarIconSize(app.settings) / 100.0f;           // Settings > Developer > Top bar icons
+    // Settings > Developer > Top bar icons, and some air around them in the circles
+    const float iconK = GetTopBarIconSize(app.settings) / 100.0f * (discs ? TOPBAR_DISC_ICONS : 1.0f);
     float batH = iconH * PNG_BATTERY_SIZE * iconK, h = iconH * PNG_ICON_SIZE * iconK;
     char  percentText[8] = "";
     bool  showPercent = TOPBAR_PERCENT && !app.settings.hideBatteryPercent;
@@ -332,7 +338,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
 #endif
     // The profile avatar: as big as the highlight disc of the icons (TOPBAR_AVATAR_SIZE), so the focus rings match.
     // Its focus is only the ring around it, no white disc
-    const float avatarR = TOPBAR_AVATAR_SIZE / 2.0f;
+    const float avatarR = (discs ? TOPBAR_DISC_SIZE : TOPBAR_AVATAR_SIZE) / 2.0f;
     const bool power = POWER_IN_PROFILE && profile == nullptr && app.activeProfile < 0;     // Nobody logged in: a power icon there
     if (profile || power) place(STATUS_PROFILE, 2.0f * avatarR, 2.0f * avatarR);
     for (int i = 0; i < STATUS_COUNT; i++)
@@ -344,7 +350,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     // TOPBAR_SELECT_STYLE 2: white circle with dark ink and the focus ring around it, a few px out
     //                        (the clock: a rounded box and ring)
     // TOPBAR_FOCUS_WHITE 0: the circle is only a faint light and the ink stays white
-    const bool  seeThrough = TOPBAR_SELECT_STYLE == 1 || (TOPBAR_SELECT_STYLE == 2 && !TOPBAR_FOCUS_WHITE);
+    const bool  seeThrough = TOPBAR_SELECT_STYLE == 1 || (TOPBAR_SELECT_STYLE == 2 && (!TOPBAR_FOCUS_WHITE || discs));
     const float discA = seeThrough ? 0.2f : 1.0f;
     const Color ink = seeThrough ? WHITE : barDark;
     // TOPBAR_DEBUG_HIGHLIGHT: all of them highlighted at once (no glow), to check the spacing
@@ -363,7 +369,17 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         }
     }
     static Texture2D disc = SoftCircleTexture(0.0f);
-    if (slide)
+    if (discs)
+    {
+        for (int i = 0; i < STATUS_COUNT; i++)
+        {
+            if (!gShown[i] || i == STATUS_CLOCK || (i == STATUS_PROFILE && !power)) continue;       // The avatar is a circle already
+            Rectangle hr = HighlightRect(i);
+            if (hr.width > gCircle) { hr.x -= 5.0f; hr.width += 10.0f; }                             // Battery with its percentage: longer
+            DrawButtonShape(hr, gCircle / 2.0f, slide ? fadeIn[i] : isFocus(i) ? 1.0f : 0.0f);
+        }
+    }
+    else if (slide)
     {
         for (int i = 0; i < STATUS_COUNT; i++)
         {
@@ -379,7 +395,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     for (int i = 0; i < STATUS_COUNT; i++)
     {
         if (!gShown[i] || !isFocus(i)) continue;
-        if (slide && i != STATUS_CLOCK) continue;           // Drawn above (sliding)
+        if ((slide || discs) && i != STATUS_CLOCK) continue;           // Drawn above (sliding)
         float     pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
         Rectangle hr = HighlightRect(i);
         if (TOPBAR_SELECT_STYLE == 1)
@@ -473,13 +489,16 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     {
         Rectangle r = HighlightRect(STATUS_PROFILE);        // The same middle as the focus ring, so the gap is even
         Vector2   c = { r.x + r.width / 2.0f, r.y + r.height / 2.0f };
-        // Without its background over a circle in the color of the game; the normal picture until that one is downloaded
+        const Rectangle ar = { c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR };
+        const float     af = slide ? fadeIn[STATUS_PROFILE] : isFocus(STATUS_PROFILE) ? 1.0f : 0.0f;
+        // Without its background over a circle in the color of the game (Icon background: the same as under the icons); the normal picture until that one is downloaded
         const Texture2D* clear = TOPBAR_AVATAR_BG != 1 ? AvatarTexture(profile->avatarStyle, profile->avatarSeed, true) : NULL;
         if (clear != NULL)
         {
-            if (TOPBAR_AVATAR_BG == 2) DrawSoftCircle(disc, c, avatarR, bar);
+            if (discs)                      DrawSoftRoundedRect(ar, avatarR, UiFill(0.16f + 0.1f * af));     // DrawButtonShape, its ring comes over the picture
+            else if (TOPBAR_AVATAR_BG == 2) DrawSoftCircle(disc, c, avatarR, bar);
             DrawTexturePro(*clear, Rectangle{ 0, 0, (float)clear->width, (float)clear->height },
-                Rectangle{ c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR }, Vector2{ 0, 0 }, 0.0f, WHITE);
+                ar, Vector2{ 0, 0 }, 0.0f, WHITE);
         }
         else if (AvatarTexture(profile->avatarStyle, profile->avatarSeed) != NULL) DrawProfileAvatar(c, avatarR, *profile);
         else
@@ -488,7 +507,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             char letter[2] = { (char)toupper((unsigned char)profile->name[0]), '\0' };
             UiTextMiddle(letter, (int)roundf(c.x - UiMeasure(letter, 20) / 2.0f), c.y, 20, WHITE);
         }
-        if (slide) DrawFocusRing(Rectangle{ c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR }, avatarR, fadeIn[STATUS_PROFILE], barRing);
+        if (discs)      DrawFocusEdge(ar, avatarR, af);
+        else if (slide) DrawFocusRing(ar, avatarR, af, barRing);
     }
 
     UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : bar);

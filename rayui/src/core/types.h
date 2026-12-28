@@ -141,7 +141,8 @@ typedef struct {
     bool         solidRows;     // true = the particles do not show through the rows of the settings (Transparent rows off)
     bool         clearRows;     // true = only the highlighted row of the settings has a background (Row background off)
     bool         whiteTopBar;   // true = the icons and the clock of the top bar are always white, false = in the color of the game
-    unsigned char reserved[2];  // Used by the branch golden-dust-intro (topBarDiscs, tightRings), so both can read the same file
+    bool         topBarDiscs;   // true = a circle in the color of the game under every icon of the top bar, false = only a white one under the focused icon
+    bool         reserved;      // Used by the branch golden-dust-intro (tightRings), so both can read the same file
     unsigned char topBarIcons : 7;   // Size of the top bar icons: steps above TOPBAR_ICON_MIN + 1, 0 = not set, 100 % (GetTopBarIconSize)
     unsigned char whiteTileRing : 1; // Ring of the selected game in the main menu: 1 = always white, 0 = in the color of the game. One byte with
                                      // topBarIcons, so the file keeps its length and older versions can still read it

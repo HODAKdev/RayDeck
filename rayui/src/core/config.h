@@ -75,6 +75,8 @@
                                         // icon is centered in a 36 px slot (the size of its highlight square)
 #define TOPBAR_AVATAR_BG        2       // Its background: 2 = the color of the game (like the icons), 1 = the pastel one of the picture, 0 = none (black hair is lost on a dark menu)
 #define TOPBAR_AVATAR_SIZE      36.0f   // Profile picture in the top bar (UI px, even number); 36 = as big as the white circle of the icons, so all focus rings are the same
+#define TOPBAR_DISC_SIZE        36.0f   // Settings > Top bar > Icon background: size of the circles under the icons and of the profile picture (UI px, even number)
+#define TOPBAR_DISC_ICONS       0.9f    // ... and how much smaller the icons in them are than without the circles
 #define TOPBAR_SELECT_STYLE     2       // Top bar highlight: 0 = white pill with dark ink + glow, 1 = see-through light square,
                                         // 2 = white circle with dark ink + a thin ring around it
 #define TOPBAR_SELECT_LABEL     1       // 1 = name of the focused top bar item under it ("Volume", "Wi-Fi", ...)

@@ -60,6 +60,7 @@ static void TopBarRows(App& app)
     if (TOPBAR_DATE)    Toggle("Show date", "Date under the clock in the top bar", MI_CALENDAR, &s.showDate);
     if (TOPBAR_PERCENT) ToggleInv("Battery percentage", "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
     ToggleInv("Colored top bar", "Icons and clock in the color of the game, off = white", MI_DROP, &s.whiteTopBar);
+    Toggle("Icon background", "Circle in the color of the game under every top bar icon", MI_DISC, &s.topBarDiscs);
 }
 
 static void SoundRows(App& app)
@@ -247,7 +248,7 @@ static void DeveloperRows(App& app)
 // The sections. Every one is a screen of its own, opened from a list
 static const struct { const char* name; const char* sub; int icon; void (*rows)(App&); } kSections[] = {
     { "Appearance",           "Colors, texts, background, game tiles and particles", MI_DROP,    AppearanceRows },
-    { "Top bar",              "Time format, battery percentage and color",           MI_CLOCK,   TopBarRows },
+    { "Top bar",              "Time format, battery percentage and icons",          MI_CLOCK,   TopBarRows },
     { "Sound",                "Volume and sound packs",                              MI_VOLUME,  SoundRows },
     { "Display",              "Resolution, frame rate and screen saver",             MI_MONITOR, DisplayRows },
     { "Controls",             "Hold to repeat and button hints",                     MI_GAMEPAD, ControlsRows },
