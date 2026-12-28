@@ -922,8 +922,8 @@ float ScrollFade(float top, float bottom, float scroll, float maxScroll)
 // are made once on the CPU 8x bigger with soft edges, mipmapped, and drawn scaled down.
 // ------------------------------------------------------------------------------------
 
-// Capsule w x h (UI px): filled, or only an outline "stroke" thick
-static Texture2D SoftCapsule(float w, float h, float stroke)
+// Capsule w x h (UI px): filled, or only an outline "stroke" thick. "hole": radius of a round hole in its right end
+static Texture2D SoftCapsule(float w, float h, float stroke, float hole = 0.0f)
 {
     const float k = 8.0f;
     int W = (int)(w * k), H = (int)(h * k);
@@ -937,6 +937,7 @@ static Texture2D SoftCapsule(float w, float h, float stroke)
             float d = sqrtf((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - r) * (y + 0.5f - r)) - r;   // < 0 inside
             float a = fminf(fmaxf(0.5f - d, 0.0f), 1.0f);
             if (st > 0.0f) a *= fminf(fmaxf(d + st + 0.5f, 0.0f), 1.0f);
+            if (hole > 0.0f) a *= fminf(fmaxf(hypotf(x + 0.5f - (W - r), y + 0.5f - r) - hole * k + 0.5f, 0.0f), 1.0f);
             px[y * W + x].a = (unsigned char)(a * 255.0f + 0.5f);
         }
     Texture2D t = LoadTextureFromImage(img);
@@ -1251,6 +1252,7 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Colo
     const float w = roundf(TOGGLE_W * scale), h = roundf(TOGGLE_H * scale);
     selected = selected && FOCUS_WHITE;                                 // Dark only on a white row
     static Texture2D fill = SoftCapsule(TOGGLE_W, TOGGLE_H, 0.0f);
+    static Texture2D fillHole = SoftCapsule(TOGGLE_W, TOGGLE_H, 0.0f, 9.5f);        // Without the place under the knob (10 px)
     static Texture2D outline = SoftCapsule(TOGGLE_W, TOGGLE_H, 2.0f);
     static Texture2D knob = SoftCapsule(64.0f, 64.0f, 0.0f);          // A circle
     static float     anim[256];                                         // 0 = off .. 1 = on, per switch
@@ -1271,7 +1273,8 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Colo
     Color knobOn = selected ? WHITE : ink;
 
     DrawSoft(outline, tr, Fade(main, (selected ? 0.4f : 0.5f) * (1.0f - t) * alpha));
-    DrawSoft(fill, tr, Fade(main, t * alpha));
+    // While it fades in or out the knob is see-through too: the light track must not show under it
+    DrawSoft(alpha < 1.0f && t > 0.99f ? fillHole : fill, tr, Fade(main, t * alpha));
 
     float rOff = 8.0f * scale, rOn = 10.0f * scale, r = rOff + (rOn - rOff) * t;
     float cxOff = tr.x + h / 2.0f, cxOn = tr.x + w - h / 2.0f;
