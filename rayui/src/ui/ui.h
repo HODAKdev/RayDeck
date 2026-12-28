@@ -74,6 +74,10 @@ struct RowStyle
     float scale;                    // The switch
 };
 RowStyle GetRowStyle(float rowH);
+// Background and focus of a row. "solid" (Transparent rows off) = a piece of the background under it covers the particles, so only they
+// disappear; "clear" (Row background off) = only the highlighted row has a background
+void SetRowLook(bool solid, bool clear, Color top, Color bottom);     // Every frame, with the colors of the background
+void DrawRowBox(Rectangle r, float radius, float focus, float alpha);
 // "color" (also below): BLANK = the color of the icons (UiInk)
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Color color = BLANK, float scale = 1.0f);
 

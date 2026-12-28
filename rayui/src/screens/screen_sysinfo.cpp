@@ -160,7 +160,7 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
 void DrawSysInfoScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
-    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, SETTINGS_SHADE));
     DrawBackButton();
 
     for (int i = 0; i < (int)gRows.size(); i++)
@@ -190,7 +190,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text
         float focus = ButtonFocus(focusAnim[i % 256], sel, f.dt);
         if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
-        DrawFocusBox(rr, radius, 0.12f, focus, vis);
+        DrawRowBox(rr, radius, focus, vis);
 
         const RowStyle st = GetRowStyle(rr.height);
         const int textX = (int)rr.x + st.textX;

@@ -29,8 +29,8 @@ static int OptionOf(int i)
 {
     // Display order of the options, by sections (SectionFirst in layout.cpp knows how many each one has)
     static const int kOrder[] = {
-        3, 4, 19, 18, 24, 5, 13, 14, 16, 6, 7,      // Appearance: theme, animated colors, menu texts, settings texts, row height, background, game tiles, info cards, focus style, particles, parallax
-        0, 1, 2, 17, 21,                        // Top bar: time, date, battery percentage, dim background, window border
+        3, 4, 19, 18, 24, 25, 26, 5, 13, 14, 16, 6, 7,      // Appearance: theme, animated colors, menu texts, settings texts, row height, transparent rows, row background, background, game tiles, info cards, focus style, particles, parallax
+        0, 1, 2, 27, 17, 21,                      // Top bar: time, date, battery percentage, colored top bar, dim background, window border
         9, 10, 20,                              // Sound: sounds, volume, sound pack
         11, 22, 8,                              // Display: resolution, frame rate, screen saver
         12, 15, 23 };                           // Controls: hold to repeat, button hints, hints background
@@ -51,7 +51,7 @@ static int IconOf(int i)
     case 0:  return MI_CLOCK;
     case 1:  return MI_CALENDAR;
     case 2:  return MI_BATTERY;
-    case 3:  return MI_DROP;
+    case 3: case 27: return MI_DROP;
     case 4:  return MI_SPARKLE;
     case 5:  return MI_IMAGE;
     case 6:  return MI_BUBBLES;
@@ -69,6 +69,8 @@ static int IconOf(int i)
     case 21: return MI_BORDER;
     case 22: return MI_SYNC;
     case 24: return MI_HEIGHT;
+    case 25: return MI_GLASS;
+    case 26: return MI_ROWS;
     case 18: case 19: return MI_TEXT;
     case 20: return MI_SLIDERS;
     }
@@ -199,6 +201,9 @@ static int ToggleOf(const Settings& s, int opt)
     case 15: return s.hideHints ? 0 : 1;
     case 23: return s.noHintStrip ? 0 : 1;
     case 18: return s.coloredTexts ? 1 : 0;
+    case 25: return s.solidRows ? 0 : 1;
+    case 26: return s.clearRows ? 0 : 1;
+    case 27: return s.whiteTopBar ? 0 : 1;
     }
     return -1;
 }
@@ -521,6 +526,18 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             break;
         }
 
+        case 25:     // Particles show through the rows of the settings: on / off
+            app.settings.solidRows = !app.settings.solidRows;
+            break;
+
+        case 26:     // Background of the rows that are not highlighted: on / off
+            app.settings.clearRows = !app.settings.clearRows;
+            break;
+
+        case 27:     // Top bar in the color of the game <-> white
+            app.settings.whiteTopBar = !app.settings.whiteTopBar;
+            break;
+
         case 24:     // Height of the rows of the settings and system info
         {
             int v = SliderValue(app, f, RowStep(app.settings), kRowSteps, dir);
@@ -563,7 +580,7 @@ static void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int ico
     static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text
     float focus = ButtonFocus(focusAnim[id % 256], sel, dt);
     if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
-    DrawFocusBox(rr, radius, 0.12f, focus, vis);
+    DrawRowBox(rr, radius, focus, vis);
 
     const RowStyle st = GetRowStyle(rr.height);
     const int textX = (int)rr.x + st.textX;
@@ -585,7 +602,7 @@ static void DrawListTitle(const char* title)
 void DrawSettingsScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
-    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, SETTINGS_SHADE));
     DrawBackButton();
 
     if (!app.settingsOpen)
@@ -766,6 +783,21 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(sub, sizeof(sub), "Line around top bar windows, in pixels");
             snprintf(value, sizeof(value), "%g", GetPopupBorder(app.settings));
             slider = BorderStep(app.settings) / (float)kBorderSteps;
+            break;
+        case 25:
+            snprintf(label, sizeof(label), "Transparent rows");
+            snprintf(sub, sizeof(sub), "Particles show through the rows in the settings");
+            value[0] = 0;
+            break;
+        case 26:
+            snprintf(label, sizeof(label), "Row background");
+            snprintf(sub, sizeof(sub), "Off = only the selected row has a color");
+            value[0] = 0;
+            break;
+        case 27:
+            snprintf(label, sizeof(label), "Colored top bar");
+            snprintf(sub, sizeof(sub), "Icons and clock in the color of the game, off = white");
+            value[0] = 0;
             break;
         case 24:
             snprintf(label, sizeof(label), "Row height");

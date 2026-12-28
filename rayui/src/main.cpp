@@ -264,6 +264,7 @@ int main(void)
 
         // Background colors follow the selected game (smooth fade)
         AppUpdateBackground(app, f);
+        SetRowLook(app.settings.solidRows, app.settings.clearRows, app.background.top, app.background.bottom);
         LibraryUpdateBackdrop(app, f);
 
         // ================================================================================

@@ -138,6 +138,9 @@ typedef struct {
     bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)
     bool         noHintStrip;   // true = no dark strip behind the button hints
     unsigned char settingsRow;  // Height of the rows of the settings: steps above SETTINGS_ROW_H_MIN + 1, 0 = not set, SETTINGS_ROW_H (GetSettingsRowH)
+    bool         solidRows;     // true = the particles do not show through the rows of the settings (Transparent rows off)
+    bool         clearRows;     // true = only the highlighted row of the settings has a background (Row background off)
+    bool         whiteTopBar;   // true = the icons and the clock of the top bar are always white, false = in the color of the game
 } Settings;
 
 // Which screen is currently shown

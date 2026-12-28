@@ -252,6 +252,12 @@ int BatteryLevel(int percent) { return percent <= 10 ? 0 : percent <= 35 ? 1 : p
 
 int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
+    // Settings > Top bar > Colored top bar: the color of the game, or everything white with a dark icon in the focus
+    const bool  white = app.settings.whiteTopBar;
+    const Color bar = white ? WHITE : UiInk();
+    const Color barDark = white ? Color{ 20, 20, 20, 255 } : UiInkDark();
+    const Color barRing = white ? WHITE : BLANK;        // BLANK = the color of the game
+
     // Clock block width: the wider of the clock and the date, and at least a full time
     struct tm tmInfo = GetLocalTime();
     const float widestClock = WidestClock(app.settings.use24h);     // Before clockText: both use the same text buffers
@@ -336,7 +342,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     // TOPBAR_FOCUS_WHITE 0: the circle is only a faint light and the ink stays white
     const bool  seeThrough = TOPBAR_SELECT_STYLE == 1 || (TOPBAR_SELECT_STYLE == 2 && !TOPBAR_FOCUS_WHITE);
     const float discA = seeThrough ? 0.2f : 1.0f;
-    const Color ink = seeThrough ? WHITE : UiInkDark();
+    const Color ink = seeThrough ? WHITE : barDark;
     // TOPBAR_DEBUG_HIGHLIGHT: all of them highlighted at once (no glow), to check the spacing
     auto isFocus = [&](int item) { return TOPBAR_DEBUG_HIGHLIGHT ? true : item == focus; };
     // TOPBAR_SLIDE (style 2): no jump and no movement: the white circle, its ring and the name under it
@@ -362,8 +368,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             Vector2   c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
             if (i == STATUS_PROFILE) continue;          // Only a ring, drawn over the avatar below
             float r = HL_SIZE / 2.0f;
-            DrawSoftCircle(disc, c, r, Fade(UiInk(), discA * fadeIn[i]));
-            DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, fadeIn[i]);
+            DrawSoftCircle(disc, c, r, Fade(bar, discA * fadeIn[i]));
+            DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, fadeIn[i], barRing);
         }
     }
     for (int i = 0; i < STATUS_COUNT; i++)
@@ -386,12 +392,12 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
                 Vector2 c = { hr.x + hr.width / 2.0f, hr.y + hr.height / 2.0f };
                 float   r = hr.height / 2.0f;
                 static Texture2D disc = SoftCircleTexture(0.0f);
-                DrawSoftCircle(disc, c, r, Fade(UiInk(), discA));
-                DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, 1.0f);
+                DrawSoftCircle(disc, c, r, Fade(bar, discA));
+                DrawFocusRing(Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, r, 1.0f, barRing);
                 continue;
             }
-            DrawSoftRoundedRect(hr, radius, Fade(UiInk(), discA));
-            DrawFocusRing(hr, radius, 1.0f);
+            DrawSoftRoundedRect(hr, radius, Fade(bar, discA));
+            DrawFocusRing(hr, radius, 1.0f, barRing);
             continue;
         }
         if (!TOPBAR_DEBUG_HIGHLIGHT)
@@ -420,7 +426,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     if (gShown[STATUS_BATTERY])
     {
         Rectangle r = gItem[STATUS_BATTERY];
-        Color c = tint(STATUS_BATTERY, true, low ? Color{ 235, 70, 70, 255 } : UiInk());
+        Color c = tint(STATUS_BATTERY, true, low ? Color{ 235, 70, 70, 255 } : bar);
         int level = BatteryLevel(battery.percent);              // The bar shows the charge
         float iconLeft = DrawIconVariant(gBatteryIcon, BATTERY_ICON_PATH, gBatteryLevelIcon[level], kBatteryLevelPaths[level],
             r.x + r.width, iconMid, batH, c);
@@ -435,15 +441,15 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         if (net.state == NET_NONE) v = 3;
         else if (net.state == NET_WIFI && net.signal >= 0)
             v = net.signal >= 75 ? -1 : net.signal >= 50 ? 2 : net.signal >= 25 ? 1 : 0;
-        if (v < 0) DrawCroppedIcon(gWifiIcon, WIFI_ICON_PATH, r.x + r.width, iconMid, h, tint(STATUS_WIFI, true, UiInk()));
+        if (v < 0) DrawCroppedIcon(gWifiIcon, WIFI_ICON_PATH, r.x + r.width, iconMid, h, tint(STATUS_WIFI, true, bar));
         else DrawIconVariant(gWifiIcon, WIFI_ICON_PATH, gWifiVariantIcon[v], kWifiVariantPaths[v], r.x + r.width, iconMid, h,
-            tint(STATUS_WIFI, true, UiInk()));
+            tint(STATUS_WIFI, true, bar));
     }
     if (gShown[STATUS_SOUND])
     {
         // Off: X; volume 0: no arcs; 10-40 %: one arc; more: both
         Rectangle r = gItem[STATUS_SOUND];
-        Color c = tint(STATUS_SOUND, true, UiInk());
+        Color c = tint(STATUS_SOUND, true, bar);
         if (app.settings.muted)
             DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundMutedIcon, SOUND_MUTED_ICON_PATH, r.x + r.width, iconMid, h, c);
         else if (app.settings.volume == 0)
@@ -462,7 +468,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         const Texture2D* clear = TOPBAR_AVATAR_BG != 1 ? AvatarTexture(profile->avatarStyle, profile->avatarSeed, true) : NULL;
         if (clear != NULL)
         {
-            if (TOPBAR_AVATAR_BG == 2) DrawSoftCircle(disc, c, avatarR, UiInk());
+            if (TOPBAR_AVATAR_BG == 2) DrawSoftCircle(disc, c, avatarR, bar);
             DrawTexturePro(*clear, Rectangle{ 0, 0, (float)clear->width, (float)clear->height },
                 Rectangle{ c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR }, Vector2{ 0, 0 }, 0.0f, WHITE);
         }
@@ -473,14 +479,14 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
             char letter[2] = { (char)toupper((unsigned char)profile->name[0]), '\0' };
             UiTextMiddle(letter, (int)roundf(c.x - UiMeasure(letter, 20) / 2.0f), c.y, 20, WHITE);
         }
-        if (slide) DrawFocusRing(Rectangle{ c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR }, avatarR, fadeIn[STATUS_PROFILE]);
+        if (slide) DrawFocusRing(Rectangle{ c.x - avatarR, c.y - avatarR, 2.0f * avatarR, 2.0f * avatarR }, avatarR, fadeIn[STATUS_PROFILE], barRing);
     }
 
-    UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : UiInk());
+    UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : bar);
     if (TOPBAR_DATE && app.settings.showDate)
     {
         const char* dateText = FormatDate(&tmInfo);
-        UiText(dateText, clockRight - UiMeasure(dateText, 16), 63, 16, Fade(isFocus(STATUS_CLOCK) ? ink : UiInk(), 0.6f));
+        UiText(dateText, clockRight - UiMeasure(dateText, 16), 63, 16, Fade(isFocus(STATUS_CLOCK) ? ink : bar, 0.6f));
     }
 
 #if TOPBAR_SELECT_LABEL
@@ -495,7 +501,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         if (i == STATUS_PROFILE && profile) name = profile->name;
         Rectangle hr = HighlightRect(i);
         int w = UiMeasure(name, 16);
-        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? FOCUS_RING_GAP + FOCUS_RING_THICK : 0) + 3), 16, Fade(UiInk(), 0.85f * a));
+        UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? FOCUS_RING_GAP + FOCUS_RING_THICK : 0) + 3), 16, Fade(bar, 0.85f * a));
     }
 #endif
     return (int)left;

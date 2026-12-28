@@ -1201,6 +1201,21 @@ Color ButtonInk(float focus) { return MixColor(UiTextInk(), UiInkDark(), FOCUS_W
 
 void DrawButtonShape(Rectangle r, float radius, float focus) { DrawFocusBox(r, radius, 0.16f, focus, 1.0f); }
 
+static bool  gSolidRows = false, gClearRows = false;
+static Color gRowTop = BLACK, gRowBottom = BLACK;
+void SetRowLook(bool solid, bool clear, Color top, Color bottom) { gSolidRows = solid; gClearRows = clear; gRowTop = top; gRowBottom = bottom; }
+
+void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
+{
+    const float shown = gClearRows ? focus : 1.0f;      // How much of the background there is
+    if (gSolidRows && shown * alpha > 0.0f)
+    {
+        auto at = [=](float y) { return Fade(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE), shown * alpha); };
+        DrawSoftRoundedGradient(r, radius, at(r.y), at(r.y + r.height));
+    }
+    DrawFocusBox(r, radius, 0.12f * shown, focus, alpha);
+}
+
 RowStyle GetRowStyle(float rowH)
 {
     const float t = fminf(fmaxf((rowH - SETTINGS_ROW_H_MIN) / (SETTINGS_ROW_H_MAX - SETTINGS_ROW_H_MIN), 0.0f), 1.0f);     // 0 = smallest row .. 1 = largest
