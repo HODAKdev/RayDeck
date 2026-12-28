@@ -429,9 +429,13 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     // Change the highlighted option (the direction only matters where there are more choices)
     int dir = 0;
     if (IsKeyPressed(KEY_LEFT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_LEFT))) dir = -1;
-    if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
-        (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) ||
-            IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)))) dir = 1;
+    if (IsKeyPressed(KEY_RIGHT) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT))) dir = 1;
+    bool arrow = dir != 0;      // The switches go to the side of the arrow, ENTER flips them
+    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)))
+    {
+        dir = 1;
+        arrow = false;
+    }
 
     // Sliders: only the arrows move them (held ones keep moving)
     const bool left = NavLeft(), right = NavRight();
@@ -445,7 +449,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
         if (ListRowFade(rr.y, rr.y + rr.height) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.settingsSel = i; UnselectBack(); }
-            if (MouseClicked()) { app.settingsSel = i; UnselectBack(); dir = slide = 1; }
+            if (MouseClicked()) { app.settingsSel = i; UnselectBack(); dir = slide = 1; arrow = false; }
         }
     }
     if (app.settingsSel != oldSel) PlayUiSound(SND_MOVE);
@@ -471,7 +475,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     // The highlighted row changes its value or opens something
     if (dir == 0 && slide == 0) return;
     BeginRows(ROWS_UPDATE, RowId(app.settingsSection), app.settingsSel, app.settingsScroll, f);
-    PressRow(dir, slide);
+    PressRow(dir, slide, arrow);
     kSections[app.settingsSection].rows(app);
     EndRows();
     const RowChange change = GetRowChange();

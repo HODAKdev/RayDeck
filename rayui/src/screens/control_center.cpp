@@ -224,7 +224,7 @@ void DrawControlCenter(const App& app, const Frame& f)
         const float nameA = focus * a * (1.0f - app.quickAnim);
         if (nameA < 0.01f) continue;
         const char* name = ItemName(app, f.time, item);
-        UiTextMiddle(name, (int)roundf(c.x - UiMeasure(name, 18) / 2.0f), r.y - 18.0f, 18, Fade(UiTextInk(), nameA));
+        UiTextMiddle(name, (int)roundf(c.x - UiMeasure(name, 18) / 2.0f), r.y - CENTER_NAME_GAP, 18, Fade(UiTextInk(), nameA));
     }
     // What day it is: on the right, level with the icons and with the right end of the clock
     const struct tm now = GetLocalTime();

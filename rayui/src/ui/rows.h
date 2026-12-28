@@ -25,7 +25,9 @@ enum RowPass { ROWS_COUNT, ROWS_UPDATE, ROWS_DRAW };
 
 // "id" = number of the first row, for the fades (every list has its own, 0 .. 255)
 void BeginRows(RowPass pass, int id, int sel, float scroll, const Frame& f);
-void PressRow(int press, int slide);        // After BeginRows(ROWS_UPDATE): -1 left, +1 right / ENTER, 0 nothing. "slide" is for the sliders (held arrows repeat)
+// After BeginRows(ROWS_UPDATE): -1 left, +1 right / ENTER, 0 nothing. "slide" is for the sliders (held arrows repeat).
+// "arrow" = LEFT / RIGHT was pressed, not ENTER or a click: a switch then goes to that side (left = off, right = on)
+void PressRow(int press, int slide, bool arrow);
 int  EndRows(void);                         // Number of the rows
 
 // A value was changed since BeginRows: save the settings, then play this sound

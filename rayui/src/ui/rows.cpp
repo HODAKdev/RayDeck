@@ -12,6 +12,7 @@ static struct
 {
     RowPass   pass;
     int       id, sel, count, press, slide;
+    bool      arrow;
     float     scroll, dt;
     Vector2   mouse;
     RowChange change;
@@ -19,10 +20,10 @@ static struct
 
 void BeginRows(RowPass pass, int id, int sel, float scroll, const Frame& f)
 {
-    gRows = { pass, id, sel, 0, 0, 0, scroll, f.dt, f.mouse, { false, SND_TOGGLE, 1.0f } };
+    gRows = { pass, id, sel, 0, 0, 0, false, scroll, f.dt, f.mouse, { false, SND_TOGGLE, 1.0f } };
 }
 
-void      PressRow(int press, int slide) { gRows.press = press; gRows.slide = slide; }
+void      PressRow(int press, int slide, bool arrow) { gRows.press = press; gRows.slide = slide; gRows.arrow = arrow; }
 int       EndRows(void) { return gRows.count; }
 RowChange GetRowChange(void) { return gRows.change; }
 void      RowChanged(UiSound sound, float pitch) { gRows.change = { true, sound, pitch }; }
@@ -109,7 +110,9 @@ static bool ToggleRow(const char* label, const char* sub, int icon, bool* value,
         DrawRow(row.r, row.id, row.sel, row.vis, gRows.dt, icon, label, sub, (int)RowRight(row));
         DrawToggle(RowControlRect(row.r), *value == whenOn, row.sel, row.vis, row.id, UiTextInk(), GetRowStyle(row.r.height).scale);     // White like the texts
     }
-    if (!Pressed(row)) return false;
+    const int press = Pressed(row);
+    if (press == 0) return false;
+    if (gRows.arrow && (press > 0) == (*value == whenOn)) return false;     // Already on that side
     *value = !*value;
     RowChanged(*value == whenOn ? SND_ON : SND_OFF);
     return true;

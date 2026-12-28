@@ -164,6 +164,9 @@ static void SettingChanged(App& app, UiSound sound, float pitch = 1.0f)
     PlayUiSound(sound, pitch);
 }
 
+// A switch: LEFT = off, RIGHT = on, ENTER / click flips it. False = it is already on that side
+static bool SwitchMoves(bool on, int dir, bool arrow) { return !arrow || (dir > 0) != on; }
+
 // ENTER / click (dir = +1) or LEFT / RIGHT (dir = -1 / +1, "arrow" = true) on a row
 static void ChangeRow(App& app, int row, int dir, bool arrow)
 {
@@ -193,6 +196,7 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
         break;
     }
     case QR_SOUNDS:
+        if (!SwitchMoves(!app.settings.muted, dir, arrow)) return;
         app.settings.muted = !app.settings.muted;
         SettingChanged(app, SND_ON);
         break;
@@ -207,6 +211,7 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
 
     // Windows decides about these: open its settings page
     case QR_WIFI_ON:
+        if (!SwitchMoves(GetWifiOn(), dir, arrow)) return;
         SetWifiOn(!GetWifiOn());
         PlayUiSound(GetWifiOn() ? SND_ON : SND_OFF);
         break;
@@ -237,10 +242,12 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
         break;
     }
     case QR_BATTERY_SAVER:
+        if (!SwitchMoves(GetBatterySaver(), dir, arrow)) return;
         SetBatterySaver(!GetBatterySaver());
         PlayUiSound(GetBatterySaver() ? SND_ON : SND_OFF);
         break;
     case QR_CHARGE_LIMIT:   // 80 % (keeps the battery healthy) or 100 %
+        if (!SwitchMoves(GetChargeLimit() < 100, dir, arrow)) return;
         SetChargeLimit(GetChargeLimit() == 100 ? 80 : 100);
         PlayUiSound(GetChargeLimit() < 100 ? SND_ON : SND_OFF);
         break;
