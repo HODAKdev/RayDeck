@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 
+static_assert(sizeof(Settings) == 68, "The settings file has to keep its length");
+
 void LoadSettings(Settings* s)
 {
     memset(s, 0, sizeof(Settings));

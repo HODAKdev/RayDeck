@@ -167,7 +167,7 @@ void ParticlesParallax(float dx, float dy);
 void SetParallaxEnabled(bool on);       // Settings > Appearance > Parallax
 
 // Draws a round avatar with the first letter of the name
-void DrawAvatar(Vector2 center, float radius, Color color, const char* name);
+void DrawAvatar(Vector2 center, float radius, Color color, const char* name, float alpha = 1.0f);
 
 // Largest font size (from "size" down to "minSize") at which the text fits into maxWidth
 int UiFitSize(const char* text, int size, int maxWidth, int minSize);

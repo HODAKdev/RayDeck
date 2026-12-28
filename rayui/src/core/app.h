@@ -122,7 +122,8 @@ struct App
     int         avatarRow = 0;           // Avatar screen: 0 = colors, 1 = pictures
     int         avatarCol = 0;
     char        avatarSeed[16] = "";     // Seed of the pictures offered (new one = new pictures)
-    bool        nameFocus = false;       // Avatar screen: the name has the focus, not the colors and pictures
+    bool        nameFocus = false;       // Avatar screen: a button under the pictures has the focus, not the colors and pictures
+    int         lookButton = 0;          // ... which one: 0 = "Rename", 1 = "New pictures"
     bool        nameOpen = false;        // Its keyboard is open (the colors and pictures are hidden)
     float       nameAnim = 0.0f;         // 0 = closed, 1 = open
     char        nameBefore[NAME_MAX_LEN + 1] = "";  // Name to go back to with ESC, "" = the profile has none yet

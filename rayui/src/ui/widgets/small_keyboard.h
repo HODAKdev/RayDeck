@@ -27,3 +27,4 @@ SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 po
 
 // "alpha" = fading in / out, "border" = the line around the window (GetPopupBorder), "active" = false: no highlighted key
 void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, bool active, float dt);
+void SetSmallKeysColor(Color c);             // Every frame: white, or the color of the game / background (Settings > Appearance)

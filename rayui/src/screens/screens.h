@@ -15,11 +15,17 @@ void UpdateRenameScreen(App& app, const Frame& f);     // Rename the logged in p
 void DrawRenameScreen(const App& app, const Frame& f);
 void OpenRenameProfile(App& app);
 
-// The picture of a profile, its name in a text box and the keyboard: the same places when it is created and renamed
-#define NAME_AVATAR_Y   160.0f
-#define NAME_AVATAR_R   58.0f
-#define NAME_BOX        Rectangle{ SCREEN_W / 2.0f - 210.0f, 234.0f, 420.0f, 52.0f }
-#define NAME_KEYS_Y     336.0f
+// Creating, changing and renaming a profile share one layout (UI px). On the left the picture with the name, on the right the
+// colors and pictures, or the keyboard in their place. The picture starts where the keyboard does and the name ends where it ends
+#define PROFILE_X       60.0f           // Left edge: title, left column
+#define PROFILE_RIGHT_X 448.0f          // Right column: as wide as the keyboard (772), so it ends 60 px before the right edge, like the hints and the top bar
+#define PROFILE_RIGHT_W 772.0f
+#define PROFILE_TITLE_Y 80.0f           // Middle of the title
+#define NAME_AVATAR     Vector2{ 210.0f, 328.0f }
+#define NAME_AVATAR_R   88.0f
+#define NAME_BOX        Rectangle{ PROFILE_X, 454.0f, 300.0f, 48.0f }
+#define NAME_KEYS       Vector2{ PROFILE_RIGHT_X, 240.0f }
+void DrawProfileTitle(const char* title);
 
 // Search in the main menu: small keyboard over it   (screen_search.cpp)
 void OpenSearch(App& app);

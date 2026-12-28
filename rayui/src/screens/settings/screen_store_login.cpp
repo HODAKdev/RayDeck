@@ -79,7 +79,7 @@ void UpdateStoreLoginScreen(App& app, const Frame& f)
         return;
     }
 
-    TextInputResult result = TextInputUpdate(app.input, kKeysY, f);
+    TextInputResult result = TextInputUpdate(app.input, TextInputKeysMiddle(kKeysY), f);
 
     if (result == TEXT_INPUT_OK)
     {
@@ -129,7 +129,7 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
     DrawTextCentered(TextFormat(Tr("Step %d/%d:  %s"), app.loginStep + 1, store->FieldCount(), Tr(field.label)),
         SCREEN_W / 2, 136, 20, Fade(WHITE, 0.75f));
 
-    TextInputDraw(app.input, kBox, kKeysY, f, Tr(field.label), 1.0f, GetPopupBorder(app.settings));
+    TextInputDraw(app.input, kBox, TextInputKeysMiddle(kKeysY), f, Tr(field.label), 1.0f, GetPopupBorder(app.settings));
     DrawTextCentered(Tr(field.help), SCREEN_W / 2, 284, 16, Fade(WHITE, 0.55f));
 
     // Waiting for the store

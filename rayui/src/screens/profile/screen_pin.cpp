@@ -105,7 +105,11 @@ void UpdatePinScreen(App& app, const Frame& f)
         else if (app.pinMode == PIN_RENAME)         // Renaming: check the PIN against the old name, then rename
         {
             bool ok = (HashPin(app.profiles[app.pinTarget].name, app.pinText) == app.profiles[app.pinTarget].pinHash);
-            if (ok) AppRenameActiveProfile(app, app.pinText);
+            if (ok)
+            {
+                AppRenameActiveProfile(app, app.pinText);
+                if (app.avatarEdit) OpenChangeAvatar(app);      // Renamed with the button on "Edit profile": back there
+            }
             else
             {
                 app.pinShake = 1.0f;

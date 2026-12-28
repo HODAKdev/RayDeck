@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static Vector2 KeysPos(float y)
+Vector2 TextInputKeysMiddle(float y)
 {
     return Vector2{ roundf((SCREEN_W - SmallKeysRect(Vector2{ 0, 0 }).width) / 2.0f), y };
 }
@@ -28,9 +28,9 @@ void TextInputTrim(TextInput& in)
     while (in.len > 0 && in.text[in.len - 1] == ' ') in.text[--in.len] = '\0';
 }
 
-TextInputResult TextInputUpdate(TextInput& in, float keysY, const Frame& f)
+TextInputResult TextInputUpdate(TextInput& in, Vector2 keys, const Frame& f)
 {
-    const SmallKeysResult result = SmallKeysUpdate(in.keys, in.text, in.maxLen, KeysPos(keysY), f);
+    const SmallKeysResult result = SmallKeysUpdate(in.keys, in.text, in.maxLen, keys, f);
     in.len = (int)strlen(in.text);
     switch (result)
     {
@@ -43,7 +43,7 @@ TextInputResult TextInputUpdate(TextInput& in, float keysY, const Frame& f)
     return TEXT_INPUT_NONE;
 }
 
-void TextInputDraw(const TextInput& in, Rectangle box, float keysY, const Frame& f, const char* placeholder, float open, float border)
+void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame& f, const char* placeholder, float open, float border)
 {
     DrawSoftRoundedRect(box, 10.0f, Fade(WHITE, 0.15f * open));
 
@@ -53,20 +53,22 @@ void TextInputDraw(const TextInput& in, Rectangle box, float keysY, const Frame&
 
     const float mid = box.y + box.height / 2.0f;
     const int   size = UiFitSize(shown, 26, (int)box.width - 40, 14);       // Long texts get smaller
-    const int   textW = UiMeasure(shown, size), textX = SCREEN_W / 2 - textW / 2;
+    const int   textW = UiMeasure(shown, size), middle = (int)(box.x + box.width / 2.0f), textX = middle - textW / 2;
     if (in.len > 0) UiTextMiddle(shown, textX, mid, size, WHITE);
-    else            UiTextMiddle(placeholder, SCREEN_W / 2 - UiMeasure(placeholder, 26) / 2, mid, 26, Fade(WHITE, 0.35f * open));
+    else            UiTextMiddle(placeholder, middle - UiMeasure(placeholder, 26) / 2, mid, 26, Fade(WHITE, 0.35f * open));
     if (((int)(f.time * 2.0)) % 2 == 0)                                     // Cursor
-        DrawRectangleRec(Rectangle{ in.len > 0 ? (float)textX + textW + 3 : SCREEN_W / 2.0f - UiMeasure(placeholder, 26) / 2 - 5, roundf(mid) - 15.0f, 2.0f, 30.0f }, Fade(WHITE, open));
+        DrawRectangleRec(Rectangle{ in.len > 0 ? (float)textX + textW + 3 : (float)(middle - UiMeasure(placeholder, 26) / 2 - 5), roundf(mid) - 15.0f, 2.0f, 30.0f }, Fade(WHITE, open));
 
-    // Letters counter: ends exactly at the right edge of the box. The message is in the middle
+    // Letters counter: ends exactly at the right edge of the box. The message is in the middle, instead of the counter when both do not fit
     char counter[16];
     snprintf(counter, sizeof(counter), "%d/%d", in.len, in.maxLen);
-    UiText(counter, (int)(box.x + box.width) - UiMeasure(counter, 15), (int)(box.y + box.height + 7), 15, Fade(WHITE, 0.5f * open));
+    const int messageW = in.message[0] != '\0' ? UiMeasure(in.message, 18) : 0;
+    if (messageW == 0 || messageW / 2 + UiMeasure(counter, 15) + 12 < box.width / 2.0f)
+        UiText(counter, (int)(box.x + box.width) - UiMeasure(counter, 15), (int)(box.y + box.height + 7), 15, Fade(WHITE, 0.5f * open));
     if (in.message[0] != '\0')
-        DrawTextCentered(in.message, SCREEN_W / 2, (int)(box.y + box.height + 9), 18, Fade(Color{ 255, 120, 120, 255 }, open));
+        DrawTextCentered(in.message, middle, (int)(box.y + box.height + 9), 18, Fade(Color{ 255, 120, 120, 255 }, open));
 
-    SmallKeysDraw(in.keys, KeysPos(keysY + roundf((1.0f - open) * 10.0f)), open, border, true, f.dt);
+    SmallKeysDraw(in.keys, Vector2{ keys.x, keys.y + roundf((1.0f - open) * 10.0f) }, open, border, true, f.dt);
 }
 
 void TextInputHints(const TextInput& in)

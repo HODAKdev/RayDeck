@@ -172,10 +172,17 @@ SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 po
     return changed ? SMALL_KEYS_CHANGED : SMALL_KEYS_NONE;
 }
 
+static Color gKeysColor = WHITE;
+void SetSmallKeysColor(Color c) { gKeysColor = c; }
+
 void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, bool active, float dt)
 {
     static float fade[kRows][kMaxKeys] = { 0 };         // Focus of every key
     if (alpha <= 0.002f) { memset(fade, 0, sizeof(fade)); return; }
+
+    // Everything here takes its color from the tint of the focus: changed for the keyboard only, then back
+    const Color tint = FocusRingTint();
+    SetFocusRingTint(gKeysColor);
 
     DrawPopupWindow(SmallKeysRect(pos), alpha, border);
     for (int r = 0; r < kRows; r++)
@@ -197,4 +204,5 @@ void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, b
             const float inkL = UiInkLeft(label, size);
             UiTextMiddle(label, (int)roundf(mid.x - (UiMeasure(label, size) + inkL) / 2.0f), mid.y, size, ink);
         }
+    SetFocusRingTint(tint);
 }

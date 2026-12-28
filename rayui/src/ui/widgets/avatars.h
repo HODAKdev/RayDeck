@@ -26,5 +26,5 @@ void MakeAvatarSeed(char* out, int size);
 
 // Avatar: the picture when "style" is set and loaded, otherwise the colored circle with
 // the first letter of the name
-void DrawAvatarEx(Vector2 center, float radius, Color color, const char* name, const char* style, const char* seed);
+void DrawAvatarEx(Vector2 center, float radius, Color color, const char* name, const char* style, const char* seed, float alpha = 1.0f);
 void DrawProfileAvatar(Vector2 center, float radius, const Profile& p);

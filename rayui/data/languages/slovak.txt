@@ -232,6 +232,8 @@ In pixels, the same number = as thick as the focus | V pixeloch, rovnaké čísl
 Outline | Obrys
 Game color | Farba hry
 White, others gray | Biele, ostatné sivé
+Keyboard color | Farba klávesnice
+In the color of the game or background | Vo farbe hry alebo pozadia
 Particles | Častice
 Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
 Bubbles | Bubliny
@@ -379,8 +381,8 @@ Rename profile | Premenovať profil
 Name | Meno
 Type a name first | Najprv napíš meno
 This name is already used | Toto meno sa už používa
-Choose a picture | Vyber si obrázok
-Change picture | Zmeniť obrázok
+Edit profile | Upraviť profil
+Rename | Premenovať
 Picture | Obrázok
 Picture changed | Obrázok je zmenený
 Could not load the pictures - check the internet connection | Obrázky sa nepodarilo načítať, skontroluj internet

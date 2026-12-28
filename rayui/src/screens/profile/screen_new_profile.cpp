@@ -12,13 +12,21 @@
 #include <string.h>
 
 // ------------------------------------------------------------------------------------
-// SCREEN_RENAME (from the settings): the profile with its name in the text box, small keyboard under it
+// SCREEN_RENAME: the picture and the name in the text box on the left, small keyboard on the right
 // ------------------------------------------------------------------------------------
 void OpenRenameProfile(App& app)
 {
     if (app.activeProfile < 0) return;
+    app.avatarEdit = false;                 // Back to the settings (the button on "Edit profile" sets it again: back there)
     TextInputBegin(app.input, app.profiles[app.activeProfile].name, NAME_MAX_LEN, true, false);
     app.screen = SCREEN_RENAME;
+    app.fade = 1.0f;
+}
+
+static void LeaveRename(App& app)
+{
+    if (app.avatarEdit) { OpenChangeAvatar(app); return; }
+    app.screen = SCREEN_SETTINGS;
     app.fade = 1.0f;
 }
 
@@ -36,8 +44,7 @@ static void ConfirmRename(App& app)
     if (strcmp(app.input.text, me.name) == 0)          // Nothing changed
     {
         PlayUiSound(SND_BACK);
-        app.screen = SCREEN_SETTINGS;
-        app.fade = 1.0f;
+        LeaveRename(app);
         return;
     }
     for (int i = 0; i < app.profileCount; i++)
@@ -50,7 +57,12 @@ static void ConfirmRename(App& app)
         }
     }
 
-    if (me.pinHash == 0) { AppRenameActiveProfile(app, NULL); return; }
+    if (me.pinHash == 0)
+    {
+        AppRenameActiveProfile(app, NULL);
+        LeaveRename(app);
+        return;
+    }
 
     // The PIN is stored together with the name: ask for it, then rename (screen_pin.cpp)
     PlayUiSound(SND_SELECT);
@@ -68,14 +80,15 @@ static void ConfirmRename(App& app)
 
 void UpdateRenameScreen(App& app, const Frame& f)
 {
-    TextInputResult result = TextInputUpdate(app.input, NAME_KEYS_Y, f);
+    TextInputResult result = TextInputUpdate(app.input, NAME_KEYS, f);
 
     if (result == TEXT_INPUT_OK) ConfirmRename(app);
-    else if (result == TEXT_INPUT_CANCEL)
-    {
-        app.screen = SCREEN_SETTINGS;
-        app.fade = 1.0f;
-    }
+    else if (result == TEXT_INPUT_CANCEL) LeaveRename(app);
+}
+
+void DrawProfileTitle(const char* title)
+{
+    UiTextMiddle(title, (int)roundf(PROFILE_X - UiInkLeft(title, 36)), PROFILE_TITLE_Y, 36, WHITE);
 }
 
 void DrawRenameScreen(const App& app, const Frame& f)
@@ -84,9 +97,9 @@ void DrawRenameScreen(const App& app, const Frame& f)
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
     const Profile& me = app.profiles[app.activeProfile];
-    DrawTextCentered(Tr("Rename profile"), SCREEN_W / 2, 40, 36, WHITE);
-    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, NAME_AVATAR_Y }, NAME_AVATAR_R, me.color, app.input.text, me.avatarStyle, me.avatarSeed);
-    TextInputDraw(app.input, NAME_BOX, NAME_KEYS_Y, f, Tr("Name"), 1.0f, GetPopupBorder(app.settings));
+    DrawProfileTitle(Tr("Rename profile"));
+    DrawAvatarEx(NAME_AVATAR, NAME_AVATAR_R, me.color, app.input.text, me.avatarStyle, me.avatarSeed);
+    TextInputDraw(app.input, NAME_BOX, NAME_KEYS, f, Tr("Name"), 1.0f, GetPopupBorder(app.settings));
     TextInputHints(app.input);
 }
 

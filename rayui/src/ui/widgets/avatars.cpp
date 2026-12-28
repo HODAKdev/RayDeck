@@ -145,16 +145,16 @@ void MakeAvatarSeed(char* out, int size)
     out[len] = '\0';
 }
 
-void DrawAvatarEx(Vector2 center, float radius, Color color, const char* name, const char* style, const char* seed)
+void DrawAvatarEx(Vector2 center, float radius, Color color, const char* name, const char* style, const char* seed, float alpha)
 {
     const Texture2D* tex = AvatarTexture(style, seed);
     if (tex == NULL)
     {
-        DrawAvatar(center, radius, color, name);
+        DrawAvatar(center, radius, color, name, alpha);
         return;
     }
     DrawTexturePro(*tex, Rectangle{ 0, 0, (float)tex->width, (float)tex->height },
-        Rectangle{ center.x - radius, center.y - radius, radius * 2.0f, radius * 2.0f }, Vector2{ 0, 0 }, 0.0f, WHITE);
+        Rectangle{ center.x - radius, center.y - radius, radius * 2.0f, radius * 2.0f }, Vector2{ 0, 0 }, 0.0f, Fade(WHITE, alpha));
 }
 
 void DrawProfileAvatar(Vector2 center, float radius, const Profile& p)

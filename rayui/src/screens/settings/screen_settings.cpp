@@ -63,6 +63,8 @@ static void AppearanceRows(App& app)
     if (Select("Tab line", "Under the selected tab, like All Games", MI_TEXT, &tabLine, { "Game color", "White" })) s.whiteTabLine = tabLine;
     float lineThick = GetTabLineThick(s);
     if (Slider("Tab line thickness", "In pixels, the same number = as thick as the focus", MI_BORDER, &lineThick, 1.0f, FOCUS_RING_MAX, 1.0f, "%g", "100%")) SetTabLineThick(s, lineThick);
+    unsigned char keys = s.whiteKeys;
+    if (Select("Keyboard color", keys ? "Always white" : "In the color of the game or background", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
     Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }

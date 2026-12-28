@@ -143,7 +143,9 @@ typedef struct {
     unsigned char lastProfile;  // Profile used last: highlighted on "Who's playing?" at the next start
     bool         hideHints;     // true = no button hints at the bottom of the screens (and no dark strip behind them)
     bool         focusPulse;    // Ring around the focused thing: true = the whole ring pulses, false = a light passes over it
-    bool         noPopupDim;    // Older on / off switch of popupDim, only read while that is not set: true = 0 %
+    unsigned char noPopupDim : 1; // Older on / off switch of popupDim, only read while that is not set: 1 = 0 %
+    unsigned char whiteKeys : 1;  // Small keyboard: 1 = white, 0 = in the color of the game or background. One byte with noPopupDim,
+                                  // so the file keeps its length
     bool         coloredTexts;  // Texts in the settings: true = in the color of the background, false = white
     bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)

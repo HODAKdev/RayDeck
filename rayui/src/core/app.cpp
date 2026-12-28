@@ -3,6 +3,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/draw/ui.h"
+#include "ui/widgets/small_keyboard.h"
 #include "util/search.h"
 
 #include <math.h>
@@ -165,7 +166,8 @@ void AppUpdateBackground(App& app, const Frame& f)
         Color to = WHITE;
         const bool inSettings = app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES;
         const bool inMenu = app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS;
-        if (inSettings)  SetWhiteTexts(!app.settings.coloredTexts, textDt);
+        const bool inTyping = app.screen == SCREEN_NEW_AVATAR || app.screen == SCREEN_STORE_LOGIN;      // Only the keyboard has a color there
+        if (inSettings || inTyping) SetWhiteTexts(!app.settings.coloredTexts, textDt);
         else if (inMenu)                                                        // The other screens are white anyway
         {
             static bool blends = false;             // Auto: kept until the art of the next game is known
@@ -190,6 +192,9 @@ void AppUpdateBackground(App& app, const Frame& f)
         tint.y += (to.g - tint.y) * k;
         tint.z += (to.b - tint.z) * k;
         SetFocusRingTint(Color{ (unsigned char)(tint.x + 0.5f), (unsigned char)(tint.y + 0.5f), (unsigned char)(tint.z + 0.5f), 255 });
+
+        // Small keyboard: the same color in the main menu, on the other screens the color of the background like in the settings
+        SetSmallKeysColor(app.settings.whiteKeys ? WHITE : inMenu ? FocusRingTint() : BrightColor(app.background.top));
     }
 
     // Smooth fade: covers about 70% of the way in 0.3 s, independent of the frame rate

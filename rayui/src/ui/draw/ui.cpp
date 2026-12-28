@@ -18,13 +18,9 @@ Color PaletteColor(int i)
     return palette[i % 8];
 }
 
-void DrawAvatar(Vector2 center, float radius, Color color, const char* name)
+void DrawAvatar(Vector2 center, float radius, Color color, const char* name, float alpha)
 {
-    // The gradient has a hard edge: a soft disc in its outer color sticks out 1 px from under it
-    const Color edge = ColorBrightness(color, -0.15f);
-    DrawSmoothDot(center, radius, edge);
-    // Newer raylib versions take the center as a Vector2 (older ones take two ints)
-    DrawCircleGradient(center, radius - 1.0f, ColorBrightness(color, 0.25f), edge);
+    DrawSmoothDot(center, radius, Fade(color, alpha));          // One flat color
 
     char letter[2] = { name[0] != '\0' ? (char)toupper((unsigned char)name[0]) : '?', '\0' };
     // Centered by the visible letter, not by its text line. No rounding: it stays in the middle also while
@@ -34,7 +30,7 @@ void DrawAvatar(Vector2 center, float radius, Color color, const char* name)
     float inkMidX = (gFont.glyphs[glyph].offsetX + gFont.recs[glyph].width / 2.0f) * scale;
     int   capIdx = GetGlyphIndex(gFont, 'H');
     float inkMidY = (gFont.glyphs[capIdx].offsetY + gFont.recs[capIdx].height / 2.0f) * scale;
-    DrawTextEx(gFont, letter, Vector2{ center.x - inkMidX, center.y - inkMidY }, radius, 0.0f, WHITE);
+    DrawTextEx(gFont, letter, Vector2{ center.x - inkMidX, center.y - inkMidY }, radius, 0.0f, Fade(WHITE, alpha));
 }
 
 // Strong blur in one pass: 9 x 9 samples of a small mipmap (about 48 px wide), so the picture has to have mipmaps

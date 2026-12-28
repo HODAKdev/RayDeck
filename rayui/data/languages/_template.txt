@@ -240,6 +240,8 @@ In pixels, the same number = as thick as the focus |
 Outline |
 Game color |
 White, others gray |
+Keyboard color |
+In the color of the game or background |
 Particles |
 Little things moving over the background |
 Bubbles |
@@ -387,8 +389,8 @@ Rename profile |
 Name |
 Type a name first |
 This name is already used |
-Choose a picture |
-Change picture |
+Edit profile |
+Rename |
 Picture |
 Picture changed |
 Could not load the pictures - check the internet connection |
