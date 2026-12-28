@@ -169,6 +169,11 @@
     <ClCompile Include="src\screens\screen_startup.cpp" />
     <ClCompile Include="src\screens\screen_store_login.cpp" />
     <ClCompile Include="src\stores\library.cpp" />
+    <ClCompile Include="src\stores\library_files.cpp" />
+    <ClCompile Include="src\stores\library_workers.cpp" />
+    <ClCompile Include="src\stores\library_backdrop.cpp" />
+    <ClCompile Include="src\stores\library_info.cpp" />
+    <ClCompile Include="src\stores\art_colors.cpp" />
     <ClCompile Include="src\stores\pc_check.cpp" />
     <ClCompile Include="src\stores\shots.cpp" />
     <ClCompile Include="src\stores\store.cpp" />
@@ -184,6 +189,12 @@
     <ClCompile Include="src\ui\small_keyboard.cpp" />
     <ClCompile Include="src\ui\topbar.cpp" />
     <ClCompile Include="src\ui\ui.cpp" />
+    <ClCompile Include="src\ui\ui_text.cpp" />
+    <ClCompile Include="src\ui\ui_shapes.cpp" />
+    <ClCompile Include="src\ui\ui_look.cpp" />
+    <ClCompile Include="src\ui\ui_controls.cpp" />
+    <ClCompile Include="src\ui\ui_background.cpp" />
+    <ClCompile Include="src\ui\ui_input.cpp" />
     <ClCompile Include="src\util\search.cpp" />
     <ClCompile Include="src\util\timeutil.cpp" />
   </ItemGroup>
@@ -198,6 +209,8 @@
     <ClInclude Include="src\screens\screens.h" />
     <ClInclude Include="src\screens\details_pages.h" />
     <ClInclude Include="src\stores\library.h" />
+    <ClInclude Include="src\stores\library_parts.h" />
+    <ClInclude Include="src\stores\art_colors.h" />
     <ClInclude Include="src\stores\pc_check.h" />
     <ClInclude Include="src\stores\shots.h" />
     <ClInclude Include="src\stores\store.h" />
@@ -211,6 +224,7 @@
     <ClInclude Include="src\ui\small_keyboard.h" />
     <ClInclude Include="src\ui\topbar.h" />
     <ClInclude Include="src\ui\ui.h" />
+    <ClInclude Include="src\ui\ui_parts.h" />
     <ClInclude Include="src\util\search.h" />
     <ClInclude Include="src\util\timeutil.h" />
   </ItemGroup>

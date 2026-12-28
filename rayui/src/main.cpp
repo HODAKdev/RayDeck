@@ -80,15 +80,22 @@
 //              app.h/.cpp        App state struct + login / save / create profile
 //              log.h/.cpp        console log (spdlog)
 //              storage.h/.cpp    settings and profiles saving/loading, PIN hashing
-//   ui/        ui.h/.cpp         font + drawing helpers (text, stars, gear, avatar, background, covers, toast)
+//   ui/        ui.h              font, drawing helpers and input for all screens. Its files:
+//              ui_text.cpp       font, measuring, wrapping     ui_shapes.cpp      stars, icons, round rectangles
+//              ui_look.cpp       focus ring, buttons, rows     ui_controls.cpp    switch, slider, scroll bar
+//              ui_background.cpp gradient, particles           ui_input.cpp       mouse, held arrows
+//              ui.cpp            avatars, covers, toast
 //              layout.h/.cpp     positions/rectangles of tiles, buttons and keys
 //              rows.h/.cpp       rows of the settings, one call per row (Toggle, Slider, Select, ...)
-//              keyboard.h/.cpp   on-screen keyboard + text box (profile name, store login)
+//              keyboard.h/.cpp   text box for the profile name and store login
+//              small_keyboard.*  small full keyboard (search and the text boxes)
 //   screens/   screens.h         Update/Draw functions of every screen
 //              screen_*.cpp      one file per screen (or a pair of related screens)
 //   stores/    store.h/.cpp      game store interface (Steam, later Epic) + list of the stores
 //              store_steam.cpp   Steam library through the Steam Web API
-//              library.h/.cpp    store logins per profile, background sync, cover + art cache
+//              library.h/.cpp    store logins per profile, list of the games, covers
+//              library_*.cpp     its parts: files, worker threads, background art, game info (see library_parts.h)
+//              art_colors.h/.cpp colors taken from the pictures
 //              shots.h/.cpp      screenshots for the game details
 //   audio/     sound.h/.cpp      UI sounds (data/sounds/<pack>)
 //   platform/  platform.h        OS services: HTTP, image decoding, encryption, battery, URLs

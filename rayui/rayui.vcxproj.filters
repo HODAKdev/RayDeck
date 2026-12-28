@@ -105,6 +105,21 @@
     <ClCompile Include="src\stores\library.cpp">
       <Filter>src\stores</Filter>
     </ClCompile>
+    <ClCompile Include="src\stores\library_files.cpp">
+      <Filter>src\stores</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stores\library_workers.cpp">
+      <Filter>src\stores</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stores\library_backdrop.cpp">
+      <Filter>src\stores</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stores\library_info.cpp">
+      <Filter>src\stores</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stores\art_colors.cpp">
+      <Filter>src\stores</Filter>
+    </ClCompile>
     <ClCompile Include="src\stores\pc_check.cpp">
       <Filter>src\stores</Filter>
     </ClCompile>
@@ -150,6 +165,24 @@
     <ClCompile Include="src\ui\ui.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\ui_text.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\ui_shapes.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\ui_look.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\ui_controls.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\ui_background.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\ui_input.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
     <ClCompile Include="src\util\search.cpp">
       <Filter>src\util</Filter>
     </ClCompile>
@@ -186,6 +219,12 @@
       <Filter>src\screens</Filter>
     </ClInclude>
     <ClInclude Include="src\stores\library.h">
+      <Filter>src\stores</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stores\library_parts.h">
+      <Filter>src\stores</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stores\art_colors.h">
       <Filter>src\stores</Filter>
     </ClInclude>
     <ClInclude Include="src\stores\pc_check.h">
@@ -225,6 +264,9 @@
       <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\ui.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\ui_parts.h">
       <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="src\util\search.h">
