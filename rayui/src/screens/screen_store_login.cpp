@@ -121,12 +121,12 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered(TextFormat(Tr("Connect %s"), store->Name()), SCREEN_W / 2, 26, 34, WHITE);
+    DrawTextCentered(TextFormat(Tr("Connect %s"), store->Name()), SCREEN_W / 2, KB_SCREEN_Y + 26, 34, WHITE);
     DrawTextCentered(TextFormat(Tr("Step %d/%d:  %s"), app.loginStep + 1, store->FieldCount(), Tr(field.label)),
-        SCREEN_W / 2, 72, 20, Fade(WHITE, 0.75f));
+        SCREEN_W / 2, KB_SCREEN_Y + 72, 20, Fade(WHITE, 0.75f));
 
     TextInputDraw(app.input, f, Tr(field.label));
-    DrawTextCentered(Tr(field.help), SCREEN_W / 2, 205, 16, Fade(WHITE, 0.55f));
+    DrawTextCentered(Tr(field.help), SCREEN_W / 2, KB_SCREEN_Y + 205, 16, Fade(WHITE, 0.55f));
 
     // Waiting for the store
     if (app.stores[app.loginStore].connecting)

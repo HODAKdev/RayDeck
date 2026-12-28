@@ -16,6 +16,13 @@ void DrawNewNameScreen(const App& app, const Frame& f);
 void UpdateRenameScreen(App& app, const Frame& f);     // Rename the logged in profile (from the settings)
 void DrawRenameScreen(const App& app, const Frame& f);
 void OpenRenameProfile(App& app);
+
+// Search in the games, with the same keyboard        (screen_search.cpp)
+void OpenSearch(App& app);
+void EndSearch(App& app);                               // Back to the tab it was started from
+void UpdateSearchScreen(App& app, const Frame& f);
+void DrawSearchScreen(const App& app, const Frame& f);
+
 void UpdateNewPinAskScreen(App& app, const Frame& f);
 void DrawNewPinAskScreen(const App& app, const Frame& f);
 void UpdateNewAvatarScreen(App& app, const Frame& f);   // Color or generated picture (screen_new_avatar.cpp)

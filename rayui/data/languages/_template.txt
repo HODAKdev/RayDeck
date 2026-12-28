@@ -38,6 +38,12 @@ Installing %s in %s |
 Syncing library... |
 No favorites yet |
 Press F on a game to add it, or TAB to switch the list. |
+Search |
+Search games |
+Name of the game |
+No game found |
+Found: %d |
+End search |
 No installed games |
 Games installed in Steam or Epic Games show up here. Press TAB to switch the list. |
 Loading your game library... |

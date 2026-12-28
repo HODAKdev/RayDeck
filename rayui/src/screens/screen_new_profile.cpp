@@ -67,7 +67,7 @@ void DrawNewNameScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered(Tr("Create a profile"), SCREEN_W / 2, 40, 36, WHITE);
+    DrawTextCentered(Tr("Create a profile"), SCREEN_W / 2, KB_SCREEN_Y + 40, 36, WHITE);
 
     TextInputDraw(app.input, f, Tr("Name"));
 }
@@ -145,7 +145,7 @@ void DrawRenameScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered(Tr("Rename profile"), SCREEN_W / 2, 40, 36, WHITE);
+    DrawTextCentered(Tr("Rename profile"), SCREEN_W / 2, KB_SCREEN_Y + 40, 36, WHITE);
 
     TextInputDraw(app.input, f, Tr("Name"));
 }

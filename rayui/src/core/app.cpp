@@ -3,6 +3,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/ui.h"
+#include "util/search.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -54,6 +55,7 @@ void AppLogin(App& app, int idx)
     const Profile& p = app.profiles[idx];
     app.filter = (p.lastFilter >= 0 && p.lastFilter < FILTER_COUNT) ? p.lastFilter : FILTER_ALL;
     for (int t = 0; t < FILTER_COUNT; t++) app.filterSelected[t] = p.lastSelected[t] > 0 ? p.lastSelected[t] : 0;
+    app.search[0] = '\0';
     app.selected = app.filterSelected[app.filter];
     app.scroll = (float)app.selected;
     LibraryLoadProfile(app);        // Store logins + cached libraries
@@ -72,7 +74,7 @@ void AppSaveActive(App& app)
     p.themeIndex = app.themeIndex;
     // Where the menu was, so the next start opens on the same tab and game
     app.filterSelected[app.filter] = app.selected;
-    p.lastFilter = app.filter;
+    p.lastFilter = app.filter == FILTER_SEARCH ? app.searchFrom : app.filter;
     for (int t = 0; t < FILTER_COUNT; t++) p.lastSelected[t] = app.filterSelected[t];
     SaveProfiles(app.profiles, app.profileCount);
 
@@ -205,6 +207,12 @@ void AppUpdateBackground(App& app, const Frame& f)
 
 bool GameInFilter(const App& app, const Game& g)
 {
+    if (app.filter == FILTER_SEARCH)
+    {
+        static char last[SEARCH_MAX_LEN + 1] = "", query[SEARCH_TEXT_MAX] = "";
+        if (strcmp(last, app.search) != 0) { snprintf(last, sizeof(last), "%s", app.search); SearchText(last, query, sizeof(query)); }
+        return TitleMatches(g.title, query);
+    }
     switch (app.filter)
     {
     case FILTER_FAVORITES: return g.favorite;

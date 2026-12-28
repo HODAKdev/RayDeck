@@ -296,6 +296,7 @@ int main(void)
         case SCREEN_LICENSES:    UpdateLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     UpdateSysInfoScreen(app, f);    break;
         case SCREEN_RENAME:      UpdateRenameScreen(app, f);     break;
+        case SCREEN_SEARCH:      UpdateSearchScreen(app, f);     break;
         }
 
         // The update may have replaced the games (other profile logged in, library synced,
@@ -327,6 +328,7 @@ int main(void)
         case SCREEN_LICENSES:    DrawLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     DrawSysInfoScreen(app, f);    break;
         case SCREEN_RENAME:      DrawRenameScreen(app, f);     break;
+        case SCREEN_SEARCH:      DrawSearchScreen(app, f);     break;
         }
 
         SetBottomHintsFade(1.0f);

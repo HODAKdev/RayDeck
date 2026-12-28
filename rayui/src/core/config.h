@@ -188,7 +188,10 @@
 #define NAME_MAX_LEN            12      // Maximum length of a profile name
 #define PIN_LENGTH              4       // Number of digits in a PIN
 #define KB_ROWS                 5       // Rows of the on-screen keyboard
+#define KB_SCREEN_Y             51      // Screens with the keyboard: everything (title, text box, keys) is moved down by this, so it is in the middle of the height
 #define KB_FOCUS_FADE           1       // On-screen keyboard: 1 = the highlight fades between the keys (like the top bar icons), 0 = it jumps
+#define SEARCH_CIRCLE           30.0f   // Search in the main menu: focus circle of the magnifying glass (UI px, even; the top bar icons have 36), the icon is 2/3 of it
+#define SEARCH_MAX_LEN          24      // Longest text of the search in the main menu (it is shown next to the tabs)
 #define TEXT_INPUT_MAX          128     // Longest text the on-screen keyboard can edit
 
 // ------------------------------------------------------------------------------------

@@ -87,6 +87,9 @@
     <ClCompile Include="src\screens\screen_saver.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
+    <ClCompile Include="src\screens\screen_search.cpp">
+      <Filter>src\screens</Filter>
+    </ClCompile>
     <ClCompile Include="src\screens\screen_settings.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
@@ -143,6 +146,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\ui.cpp">
       <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\util\search.cpp">
+      <Filter>src\util</Filter>
     </ClCompile>
     <ClCompile Include="src\util\timeutil.cpp">
       <Filter>src\util</Filter>
@@ -214,6 +220,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\ui.h">
       <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\search.h">
+      <Filter>src\util</Filter>
     </ClInclude>
     <ClInclude Include="src\util\timeutil.h">
       <Filter>src\util</Filter>

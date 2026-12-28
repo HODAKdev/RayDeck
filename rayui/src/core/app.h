@@ -11,7 +11,9 @@
 enum TopFocus { TOP_NONE, TOP_POWER, TOP_GEAR };
 
 // Tabs of the main menu (which games are shown)
-enum GameFilter { FILTER_ALL, FILTER_FAVORITES, FILTER_INSTALLED, FILTER_COUNT };
+enum GameFilter { FILTER_ALL, FILTER_FAVORITES, FILTER_INSTALLED, FILTER_COUNT,
+    FILTER_SEARCH = FILTER_COUNT,           // Behind the tabs: the games found by the search (App::search), never saved
+    MENU_TAB_COUNT };
 
 // State of one game store (Steam, Epic...) for the logged in profile
 struct StoreState
@@ -54,7 +56,9 @@ struct App
     int         selected = 0;        // Index in the *visible* list
     float       scroll = 0.0f;     // Smoothly animated version of "selected"
     int         filter = FILTER_ALL;        // Tab of the menu: All Games / Favorites / Installed
-    int         filterSelected[FILTER_COUNT] = {};  // Selection of every tab, so switching back returns to it
+    int         filterSelected[MENU_TAB_COUNT] = {};  // Selection of every tab, so switching back returns to it
+    char        search[SEARCH_MAX_LEN + 1] = "";    // Searched text while FILTER_SEARCH is shown
+    int         searchFrom = FILTER_ALL;    // Tab the search was started from (it comes back)
     int         currentGame = -1;       // Index in the games array of the running game
     float       loadProgress = 0.0f;     // 0..1
     float       sessionTime = 0.0f;     // Seconds since the game was started

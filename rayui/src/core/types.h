@@ -184,7 +184,8 @@ typedef enum {
     SCREEN_STORE_LOGIN, // Connecting a game store (Steam...) from the settings
     SCREEN_LICENSES,    // Licenses of the libraries and assets (from the settings)
     SCREEN_SYSINFO,     // Hardware / software of the computer (from the settings)
-    SCREEN_RENAME       // New name for the logged in profile (from the settings)
+    SCREEN_RENAME,      // New name for the logged in profile (from the settings)
+    SCREEN_SEARCH       // Search in the games (from the main menu)
 } ScreenState;
 
 // What the PIN screen is currently used for

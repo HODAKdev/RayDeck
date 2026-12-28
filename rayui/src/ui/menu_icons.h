@@ -12,7 +12,9 @@ enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLU
     MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BORDER, MI_BUBBLES, MI_LAYERS,
     MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT, MI_BACK, MI_HEIGHT, MI_GLASS, MI_ROWS, MI_DISC, MI_GLOBE,
     // System info
-    MI_CPU, MI_GPU, MI_MEMORY, MI_DISK, MI_PANES, MI_CUBE, MI_CODE, MI_GAMEPAD, MI_WINDOW, MI_SYNC, MI_COUNT };
+    MI_CPU, MI_GPU, MI_MEMORY, MI_DISK, MI_PANES, MI_CUBE, MI_CODE, MI_GAMEPAD, MI_WINDOW, MI_SYNC,
+    MI_SEARCH,          // Main menu
+    MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
 {
@@ -55,6 +57,8 @@ inline float MenuIconDistance(int icon, float x, float y)
 {
     switch (icon)
     {
+    case MI_SEARCH:     // Magnifying glass
+        return fminf(IconCircle(x, y, -1.5f, -1.5f, 7.0f), IconSegment(x, y, 3.6f, 3.6f, 9.0f, 9.0f));
     case MI_CPU:        // Chip with two pins on every side
     {
         float ax = fabsf(x), ay = fabsf(y);

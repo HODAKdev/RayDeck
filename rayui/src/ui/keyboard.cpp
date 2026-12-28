@@ -206,7 +206,7 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
 
     // Text box with a blinking cursor
-    Rectangle box = { SCREEN_W / 2.0f - 260.0f, 105.0f, 520.0f, 64.0f };
+    Rectangle box = { SCREEN_W / 2.0f - 260.0f, KB_SCREEN_Y + 105.0f, 520.0f, 64.0f };
     DrawRectangleRounded(box, 0.3f, 8, Fade(WHITE, 0.15f));
 
     char shown[TEXT_INPUT_MAX + 1];
@@ -227,7 +227,7 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
     snprintf(counter, sizeof(counter), "%d/%d", in.len, in.maxLen);        // Ends exactly at the right edge of the box
     UiText(counter, (int)(box.x + box.width) - UiMeasure(counter, 16), (int)(box.y + box.height + 6), 16, Fade(WHITE, 0.5f));
     if (in.message[0] != '\0')
-        DrawTextCentered(in.message, SCREEN_W / 2, 182, 18, Color{ 255, 120, 120, 255 });
+        DrawTextCentered(in.message, SCREEN_W / 2, KB_SCREEN_Y + 182, 18, Color{ 255, 120, 120, 255 });
 
     // The highlight fades out on the key that is left and fades in on the new one, in place, like the
     // top bar icons (KB_FOCUS_FADE). A keyboard that was just opened starts without a fade.

@@ -70,7 +70,7 @@ Rectangle GetKbKeyRect(int row, int col)
     // Every row is 890 px wide (10 keys of 80 px + 9 gaps), so both sides of the keyboard are straight
     const float w = 80.0f, h = 60.0f, gap = 10.0f, rowW = 10 * w + 9 * gap;
     const float left = (SCREEN_W - rowW) / 2.0f;
-    const float y = 230.0f + row * (h + gap);
+    const float y = KB_SCREEN_Y + 230.0f + row * (h + gap);
 
     if (row == 2)       // A - L: 9 keys, each a bit wider
     {

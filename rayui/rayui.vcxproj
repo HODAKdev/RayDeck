@@ -163,6 +163,7 @@
     <ClCompile Include="src\screens\screen_pin.cpp" />
     <ClCompile Include="src\screens\screen_profiles.cpp" />
     <ClCompile Include="src\screens\screen_saver.cpp" />
+    <ClCompile Include="src\screens\screen_search.cpp" />
     <ClCompile Include="src\screens\screen_settings.cpp" />
     <ClCompile Include="src\screens\screen_sysinfo.cpp" />
     <ClCompile Include="src\screens\screen_startup.cpp" />
@@ -182,6 +183,7 @@
     <ClCompile Include="src\ui\rows.cpp" />
     <ClCompile Include="src\ui\topbar.cpp" />
     <ClCompile Include="src\ui\ui.cpp" />
+    <ClCompile Include="src\util\search.cpp" />
     <ClCompile Include="src\util\timeutil.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -207,6 +209,7 @@
     <ClInclude Include="src\ui\rows.h" />
     <ClInclude Include="src\ui\topbar.h" />
     <ClInclude Include="src\ui\ui.h" />
+    <ClInclude Include="src\util\search.h" />
     <ClInclude Include="src\util\timeutil.h" />
   </ItemGroup>
   <ItemGroup>

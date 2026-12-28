@@ -11,6 +11,7 @@
 #include "util/timeutil.h"
 #include "ui/ui.h"
 #include "ui/language.h"
+#include "ui/menu_icons.h"
 #include "ui/avatars.h"
 #include "ui/topbar.h"
 
@@ -22,7 +23,12 @@
 #if MENU_STYLE == 1
 
 // Names of the menu tabs (order = GameFilter)
-static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Installed" };
+static const char* kMenuTabs[MENU_TAB_COUNT] = { "All Games", "Favorites", "Installed", "Search" };
+
+// The search behind them: only a magnifying glass, with the searched text while the found games are shown
+const float kSearchIcon = SEARCH_CIRCLE * 2.0f / 3.0f;      // Grid of the icon, its strokes fill about 80 % of it
+const float kSearchGap  = 18.0f;            // Icon - text: room for the focus circle and its ring
+static char gSearch[SEARCH_MAX_LEN + 1] = "";
 
 // Cover row: small portrait tiles (2:3 like the store covers), the selected one is bigger and
 // always sits on the left margin; the row slides left as the selection moves right
@@ -37,6 +43,7 @@ static float kTileW   = 92.0f;
 static float kTileH   = 138.0f;
 static void  SetTileShape(const App& app)
 {
+    snprintf(gSearch, sizeof(gSearch), "%s", app.search);       // For the width of its tab
     kTileW = app.settings.wideTiles ? 196.0f : 92.0f;
     kTileH = app.settings.wideTiles ? 110.0f : 138.0f;
     // No info cards: the buttons end where the cards ended (566 + 86 = 652, buttons 486 + 52 = 538)
@@ -62,7 +69,17 @@ static Rectangle GetMenuTabRect(int tab)
 {
     float x = 60.0f;                // Left margin
     for (int t = 0; t < tab; t++) x += UiMeasure(Tr(kMenuTabs[t]), 22) + 36.0f;
+    if (tab == FILTER_SEARCH) return Rectangle{ x, 40.0f, kSearchIcon + (gSearch[0] ? kSearchGap + UiMeasure(gSearch, 22) : 0.0f), 42.0f };
     return Rectangle{ x, 40.0f, (float)UiMeasure(Tr(kMenuTabs[tab]), 22), 42.0f };
+}
+
+// Left and right edge of what is drawn there: the letters, or the strokes of the icon
+static void GetMenuTabInk(int tab, float* left, float* right)
+{
+    Rectangle r = GetMenuTabRect(tab);
+    const bool icon = tab == FILTER_SEARCH;
+    *left = r.x + (icon ? kSearchIcon * 2.5f / 24.0f : UiInkLeft(Tr(kMenuTabs[tab]), 22));
+    *right = r.x + r.width - (icon && !gSearch[0] ? kSearchIcon * 2.0f / 24.0f : 0.0f);
 }
 
 // Tile of a slot in the cover row; "scroll" is the animated selection (app.scroll)
@@ -119,6 +136,7 @@ static void PlayGame(App& app, int gameIndex)
 static void SwitchFilter(App& app, int newFilter)
 {
     if (newFilter == app.filter) return;
+    if (app.filter == FILTER_SEARCH) app.search[0] = '\0';      // Another tab ends the search
     app.filterSelected[app.filter] = app.selected;     // Remembered for when this tab comes back
     app.filter = newFilter;
     app.selected = app.filterSelected[newFilter];      // Kept in the list by main.cpp if it got shorter
@@ -131,8 +149,8 @@ static void SwitchFilter(App& app, int newFilter)
 // as the top bar highlights, centered on the row
 static Rectangle TabFocusRect(int t)
 {
-    Rectangle tr = GetMenuTabRect(t);
-    float inkL = tr.x + UiInkLeft(Tr(kMenuTabs[t]), 22), inkR = tr.x + UiMeasure(Tr(kMenuTabs[t]), 22);
+    float inkL, inkR;
+    GetMenuTabInk(t, &inkL, &inkR);
     float x0 = roundf(inkL - 9.0f), x1 = roundf(inkR + 9.0f), top = roundf(TOPBAR_CY - 18.0f);
     return Rectangle{ x0, top, x1 - x0, 36.0f };
 }
@@ -192,7 +210,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         int  oldTab = app.tabFocus;
         bool moved = (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f);
         int  hoverTab = -1;
-        for (int t = 0; t < FILTER_COUNT; t++)
+        for (int t = 0; t < MENU_TAB_COUNT; t++)
             if (CheckCollisionPointRec(f.mouse, TabFocusRect(t))) hoverTab = t;
         bool toStatus = false;                              // RIGHT from the last tab
         if (hoverTab >= 0 && (moved || MouseClicked())) { app.tabFocus = hoverTab; app.statusFocus = -1; }
@@ -203,7 +221,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         else if (app.tabFocus >= 0)
         {
             if (left && app.tabFocus > 0) app.tabFocus--;
-            else if (right && app.tabFocus < FILTER_COUNT - 1) app.tabFocus++;
+            else if (right && app.tabFocus < MENU_TAB_COUNT - 1) app.tabFocus++;
             else if (right)                                     // On to the top bar items
                 for (int i = 0; i < STATUS_COUNT; i++) if (StatusItemShown(i)) { app.statusFocus = i; app.tabFocus = -1; toStatus = true; break; }
             if (down) app.tabFocus = -1;
@@ -218,7 +236,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) || (hoverTab >= 0 && MouseClicked());
             bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
                 (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
-            if (open) SwitchFilter(app, app.tabFocus);
+            if (open && app.tabFocus == FILTER_SEARCH) OpenSearch(app);
+            else if (open) SwitchFilter(app, app.tabFocus);
             else if (back) { app.tabFocus = -1; PlayUiSound(SND_BACK); }
             lastTabFilter = app.filter;
             return;
@@ -245,7 +264,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
         {
             int first = 0;
             while (first < STATUS_COUNT && !StatusItemShown(first)) first++;
-            if (left && app.statusFocus == first) { app.statusFocus = -1; app.tabFocus = FILTER_COUNT - 1; PlayUiSound(SND_MOVE); return; }   // Back to the tabs
+            if (left && app.statusFocus == first) { app.statusFocus = -1; app.tabFocus = MENU_TAB_COUNT - 1; PlayUiSound(SND_MOVE); return; }   // Back to the tabs
             if (left)
                 for (int i = app.statusFocus - 1; i >= 0; i--) if (StatusItemShown(i)) { app.statusFocus = i; break; }
             if (right)
@@ -343,13 +362,14 @@ void UpdateMenuScreen(App& app, const Frame& f)
     // Switch tab: All Games / Favorites / Installed.
     // TAB = next, SHIFT+TAB = previous, gamepad RB / LB, or a click on the tab name.
     int newFilter = app.filter;
+    const int tab = app.filter == FILTER_SEARCH ? app.searchFrom : app.filter;       // From the search: next to the tab before it
     if (IsKeyPressed(KEY_TAB))
     {
         bool shift = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
-        newFilter = (app.filter + (shift ? FILTER_COUNT - 1 : 1)) % FILTER_COUNT;
+        newFilter = (tab + (shift ? FILTER_COUNT - 1 : 1)) % FILTER_COUNT;
     }
-    if (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1)) newFilter = (app.filter + 1) % FILTER_COUNT;
-    if (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_TRIGGER_1))  newFilter = (app.filter + FILTER_COUNT - 1) % FILTER_COUNT;
+    if (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1)) newFilter = (tab + 1) % FILTER_COUNT;
+    if (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_TRIGGER_1))  newFilter = (tab + FILTER_COUNT - 1) % FILTER_COUNT;
     if (MouseClicked())
     {
         for (int t = 0; t < FILTER_COUNT; t++)
@@ -382,6 +402,14 @@ void UpdateMenuScreen(App& app, const Frame& f)
     else if (confirm && f.visibleCount > 0)
     {
         PlayGame(app, f.visible[app.selected]);
+    }
+    // Found games: ESC / B on the buttons goes up, on the covers it ends the search
+    else if (app.filter == FILTER_SEARCH && (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
+        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT))))
+    {
+        if (app.menuRow == 1) app.menuRow = 0;
+        else EndSearch(app);
+        PlayUiSound(SND_BACK);
     }
     // Power menu: ESC or the gamepad Guide button (B / BACKSPACE on the buttons goes up first)
     else if (app.menuRow == 1 && (IsKeyPressed(KEY_BACKSPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT))))
@@ -432,23 +460,32 @@ void DrawMenuScreen(const App& app, const Frame& f)
         float k = 1.0f - expf(-f.dt * 18.0f);
         float y = roundf(TOPBAR_CY + UiCapHeight(22) / 2.0f + 12.0f);     // 12 px below the letters
         float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);
-        for (int t = 0; t < FILTER_COUNT; t++)
+        for (int t = 0; t < FILTER_COUNT; t++)          // Not the search: it has the circle of the top bar icons
         {
             lineA[t] += ((t == app.tabFocus ? 1.0f : 0.0f) - lineA[t]) * k;
             if (lineA[t] < 0.01f) continue;
-            Rectangle tr = GetMenuTabRect(t);
-            float l = roundf(tr.x + UiInkLeft(Tr(kMenuTabs[t]), 22)), r = roundf(tr.x + UiMeasure(Tr(kMenuTabs[t]), 22));
-            DrawTabLine(l, r, y, GetTabLineThick(app.settings), Fade(app.settings.whiteTabLine ? WHITE : FocusRingTint(), (0.6f + 0.4f * pulse) * lineA[t]));
+            float l, r;
+            GetMenuTabInk(t, &l, &r);
+            DrawTabLine(roundf(l), roundf(r), y, GetTabLineThick(app.settings), Fade(app.settings.whiteTabLine ? WHITE : FocusRingTint(), (0.6f + 0.4f * pulse) * lineA[t]));
         }
     }
 
     // Category tabs: the active one is white, the others dimmed
-    for (int t = 0; t < FILTER_COUNT; t++)
+    for (int t = 0; t < MENU_TAB_COUNT; t++)
     {
         Rectangle tr = GetMenuTabRect(t);
         bool      active = (t == app.filter);
         bool      focused = (t == app.tabFocus);              // UP from the covers: the top bar focus look
         Color     col = active ? UiTextInk() : Fade(UiTextInk(), 0.45f);
+        if (t == FILTER_SEARCH)
+        {
+            static float anim = 0.0f;
+            // The middle of the letters as they are drawn (UiTextMiddle rounds them to whole pixels), so the icon is level with them
+            const float mid = roundf(TOPBAR_CY - UiCapMiddle(22)) + UiCapMiddle(22);
+            DrawTopBarButton(MI_SEARCH, Vector2{ roundf(tr.x + kSearchIcon / 2.0f), mid }, Tr(kMenuTabs[t]), focused, anim, &app, col, SEARCH_CIRCLE);
+            if (gSearch[0]) UiTextMiddle(gSearch, (int)(tr.x + kSearchIcon + kSearchGap), TOPBAR_CY, 22, col);
+            continue;
+        }
         if (focused && TAB_FOCUS_STYLE == 0)
         {
             DrawTopBarFocusBox(TabFocusRect(t));
@@ -465,7 +502,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // Small "syncing" note while a store library is being downloaded (next to the tabs)
     if (SYNC_NOTE_FORCE || LibraryAnySyncing(app))
     {
-        Rectangle last = GetMenuTabRect(FILTER_COUNT - 1);
+        Rectangle last = GetMenuTabRect(MENU_TAB_COUNT - 1);
         UiTextMiddle(Tr("Syncing library..."), (int)(last.x + last.width + 36), TOPBAR_CY, 14,
             Fade(UiTextInk(), 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
     }
@@ -473,7 +510,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // ----- Empty state ----------------------------------------------------
     if (f.visibleCount == 0)
     {
-        if (app.filter == FILTER_FAVORITES)
+        if (app.filter == FILTER_SEARCH) DrawTextCentered(Tr("No game found"), SCREEN_W / 2, 300, 36, WHITE);
+        else if (app.filter == FILTER_FAVORITES)
         {
             DrawTextCentered(Tr("No favorites yet"), SCREEN_W / 2, 300, 36, WHITE);
             DrawTextCentered(Tr("Press F on a game to add it, or TAB to switch the list."),
@@ -566,13 +604,14 @@ void DrawMenuScreen(const App& app, const Frame& f)
         }
     }
 
-    // Title of the selected game next to its tile, under the small covers
+    // Title of the selected game next to its tile, under the small covers: in the middle between their bottom and the bottom of the big tile
     if (f.visibleCount > 0)
     {
         const Game* g = &app.games[f.visible[app.selected]];
+        const Rectangle big = HeroTileRect(0, 0.0f);
         float x = kRowX + kTileW * (1.0f + kTileZoom) + kTileGap;
         int   size = UiFitSize(g->title, 24, (int)(SCREEN_W - 60 - x), 16);
-        UiTextMiddle(UiCutText(g->title, size, (int)(SCREEN_W - 60 - x)).c_str(), (int)x, kRowY + kTileH + 22.0f, size, Fade(UiTextInk(), rowFocused ? 1.0f : 0.7f));
+        UiTextMiddle(UiCutText(g->title, size, (int)(SCREEN_W - 60 - x)).c_str(), (int)x, (kRowY + kTileH + big.y + big.height) / 2.0f, size, Fade(UiTextInk(), rowFocused ? 1.0f : 0.7f));
     }
 
     // ----- Selected game: title, info, buttons, cards -------------------------
@@ -652,11 +691,16 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // ----- Controls hint ----------------------------------------------------
-    if (app.tabFocus >= 0)
+    if (app.tabFocus == FILTER_SEARCH)
+        DrawBottomHints("[<][>] Select    [ENTER] Search    [ESC] Back", 1.0f - app.quickAnim);
+    else if (app.tabFocus >= 0)
         DrawBottomHints("[<][>] Select    [ENTER] Show    [ESC] Back", 1.0f - app.quickAnim);
     else if (app.statusFocus >= 0)
         DrawBottomHints(app.statusFocus == STATUS_PROFILE && !POWER_IN_PROFILE ? "[<][>] Select    [ENTER] Switch profile    [ESC] Back"
                                                           : "[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);
+    else if (app.filter == FILTER_SEARCH)
+        DrawBottomHints(app.menuRow == 0 ? "[<][>] Select    [v] Buttons    [ENTER] Play    [F|button_y] Favorite    [ESC] End search"
+                                         : "[<][>] Move    [^] Games    [ENTER] Select    [F|button_y] Favorite    [ESC] Back", 1.0f - app.quickAnim);
     else
     {
         const bool center = ControlCenterOn(app);

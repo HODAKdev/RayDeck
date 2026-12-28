@@ -30,6 +30,12 @@ Installing %s in %s | Inštalujem %s cez %s
 Syncing library... | Aktualizujem knižnicu...
 No favorites yet | Zatiaľ žiadne obľúbené
 Press F on a game to add it, or TAB to switch the list. | Hru pridáš klávesom F, zoznam prepneš klávesom TAB.
+Search | Hľadať
+Search games | Hľadať hry
+Name of the game | Názov hry
+No game found | Žiadna hra sa nenašla
+Found: %d | Nájdené: %d
+End search | Ukončiť hľadanie
 No installed games | Žiadne nainštalované hry
 Games installed in Steam or Epic Games show up here. Press TAB to switch the list. | Tu sa ukážu hry nainštalované v Steam alebo Epic Games. Zoznam prepneš klávesom TAB.
 Loading your game library... | Načítavam knižnicu hier...
