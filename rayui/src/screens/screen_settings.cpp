@@ -40,14 +40,6 @@ static void AppearanceRows(App& app)
         s.autoMenuTexts = (texts == 0);
         s.whiteMenuTexts = (texts == 2);
     }
-    Toggle("Colored texts in settings", "In the color of the background, off = white", MI_TEXT, &s.coloredTexts);
-
-    // Rows of the settings and system info
-    float rowH = GetSettingsRowH(s);
-    if (Slider("Row height", "Height of the rows in the settings, in pixels", MI_HEIGHT, &rowH, SETTINGS_ROW_H_MIN, SETTINGS_ROW_H_MAX, SETTINGS_ROW_H_STEP))
-        s.settingsRow = (unsigned char)((rowH - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 1.5f);
-    ToggleInv("Transparent rows", "Particles show through the rows in the settings", MI_GLASS, &s.solidRows);
-    ToggleInv("Row background", "Off = only the selected row has a color", MI_ROWS, &s.clearRows);
 
     Flip("Background", "Behind the menu and game details", MI_IMAGE, &s.plainBackground, "Game art", "Colors only");
     if (Select("Game tiles", "Shape of the games in the main menu", MI_TILES, &s.wideTiles, { "Portrait", "Wide 16:9" })) LibrarySetWideTiles(app, s.wideTiles);
@@ -68,14 +60,6 @@ static void TopBarRows(App& app)
     if (TOPBAR_DATE)    Toggle("Show date", "Date under the clock in the top bar", MI_CALENDAR, &s.showDate);
     if (TOPBAR_PERCENT) ToggleInv("Battery percentage", "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
     ToggleInv("Colored top bar", "Icons and clock in the color of the game, off = white", MI_DROP, &s.whiteTopBar);
-
-    // Windows of the icons
-    float dim = (float)GetPopupDim(s);
-    if (Slider("Dim background", "Darker screen behind the top bar windows", MI_CONTRAST, &dim, 0.0f, 100.0f, POPUP_DIM_STEP, "%g%%"))
-        s.popupDim = (unsigned char)(dim + 1.5f);
-    float border = GetPopupBorder(s);
-    if (Slider("Window border", "Line around top bar windows, in pixels", MI_BORDER, &border, 1.0f, POPUP_BORDER_MAX, POPUP_BORDER_STEP, "%g", "100%"))
-        s.popupBorder = (unsigned char)((border - 1.0f) / POPUP_BORDER_STEP + 1.5f);
 }
 
 static void SoundRows(App& app)
@@ -138,7 +122,6 @@ static void ControlsRows(App& app)
 
     ToggleInv("Hold to repeat", "Holding an arrow keeps moving through games, settings and menus", MI_FORWARD, &s.noNavRepeat);
     ToggleInv("Button hints", "Keys and buttons at the bottom of the screens", MI_KEYBOARD, &s.hideHints);
-    ToggleInv("Hints background", s.hideHints ? "Button hints are off" : "Dark strip behind the button hints", MI_CONTRAST, &s.noHintStrip);
 }
 
 // ENTER on a store row: connect, or (pressed twice) disconnect
@@ -231,15 +214,46 @@ static void AboutRows(App& app)
     }
 }
 
+// Fine tuning of the look that a normal user does not need
+static void DeveloperRows(App& app)
+{
+    Settings& s = app.settings;
+
+    float icons = GetTopBarIconSize(s);
+    if (Slider("Top bar icons", "Size of the icons next to the clock", MI_VOLUME, &icons, TOPBAR_ICON_MIN, TOPBAR_ICON_MAX, TOPBAR_ICON_STEP, "%g%%", "100%"))
+        s.topBarIcons = (unsigned char)((icons - TOPBAR_ICON_MIN) / TOPBAR_ICON_STEP + 1.5f);
+
+    bool whiteRing = s.whiteTileRing;
+    if (ToggleInv("Colored game ring", "Around the selected game in the main menu, off = white", MI_FOCUS, &whiteRing)) s.whiteTileRing = whiteRing;
+
+    // Windows of the top bar icons
+    float dim = (float)GetPopupDim(s);
+    if (Slider("Dim background", "Darker screen behind the top bar windows", MI_CONTRAST, &dim, 0.0f, 100.0f, POPUP_DIM_STEP, "%g%%"))
+        s.popupDim = (unsigned char)(dim + 1.5f);
+    float border = GetPopupBorder(s);
+    if (Slider("Window border", "Line around top bar windows, in pixels", MI_BORDER, &border, 1.0f, POPUP_BORDER_MAX, POPUP_BORDER_STEP, "%g", "100%"))
+        s.popupBorder = (unsigned char)((border - 1.0f) / POPUP_BORDER_STEP + 1.5f);
+
+    // Rows of the settings and system info
+    float rowH = GetSettingsRowH(s);
+    if (Slider("Row height", "Height of the rows in the settings, in pixels", MI_HEIGHT, &rowH, SETTINGS_ROW_H_MIN, SETTINGS_ROW_H_MAX, SETTINGS_ROW_H_STEP, "%g", "100%"))
+        s.settingsRow = (unsigned char)((rowH - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 1.5f);
+    ToggleInv("Transparent rows", "Particles show through the rows in the settings", MI_GLASS, &s.solidRows);
+    ToggleInv("Row background", "Off = only the selected row has a color", MI_ROWS, &s.clearRows);
+    Toggle("Colored texts in settings", "In the color of the background, off = white", MI_TEXT, &s.coloredTexts);
+    ToggleInv("Hints background", s.hideHints ? "Button hints are off" : "Dark strip behind the button hints", MI_KEYBOARD, &s.noHintStrip);
+}
+
 // The sections. Every one is a screen of its own, opened from a list
 static const struct { const char* name; const char* sub; int icon; void (*rows)(App&); } kSections[] = {
     { "Appearance",           "Colors, texts, background, game tiles and particles", MI_DROP,    AppearanceRows },
-    { "Top bar",              "Time format and the windows of the icons",            MI_CLOCK,   TopBarRows },
+    { "Top bar",              "Time format, battery percentage and color",           MI_CLOCK,   TopBarRows },
     { "Sound",                "Volume and sound packs",                              MI_VOLUME,  SoundRows },
     { "Display",              "Resolution, frame rate and screen saver",             MI_MONITOR, DisplayRows },
     { "Controls",             "Hold to repeat and button hints",                     MI_GAMEPAD, ControlsRows },
     { "Profile and accounts", "Name, picture, Steam and Epic Games",                 MI_PROFILE, ProfileRows },
     { "About",                "System info and licenses",                            MI_INFO,    AboutRows },
+    { "Developer",            "Fine tuning of the look: icons, windows and rows",    MI_CODE,    DeveloperRows },
 };
 static const int kSectionCount = (int)(sizeof(kSections) / sizeof(kSections[0]));
 
@@ -313,6 +327,9 @@ void DrawBackButton(void)
     DrawTopBarButton(MI_BACK, BackCenter(), "Back", gBackSel, anim);
 }
 
+// Position of the list of the sections: it only scrolls when the rows are high
+static float gSectionScroll = 0.0f;
+
 // List of the sections: ENTER opens one, ESC goes to the menu
 static void UpdateSectionList(App& app, const Frame& f)
 {
@@ -327,11 +344,17 @@ static void UpdateSectionList(App& app, const Frame& f)
         (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)));
     if (BackSelected()) open = false;
     for (int s = 0; s < kSectionCount; s++)
-        if (CheckCollisionPointRec(f.mouse, GetSettingsRowRect(s, 0.0f)))
+    {
+        const Rectangle rr = GetSettingsRowRect(s, gSectionScroll);
+        if (ListRowFade(rr.y, rr.y + rr.height) > 0.9f && CheckCollisionPointRec(f.mouse, rr))
         {
             if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.settingsSection = s; UnselectBack(); }
             if (MouseClicked()) { app.settingsSection = s; UnselectBack(); open = true; }
         }
+    }
+    const float target = ScrollFor(app.settingsSection, gSectionScroll);
+    gSectionScroll += (target - gSectionScroll) * (1.0f - expf(-f.dt * 14.0f));
+    if (fabsf(target - gSectionScroll) < 0.2f) gSectionScroll = target;
 
     if (back)
     {
@@ -356,6 +379,7 @@ void OpenSettings(App& app)
     SoundScanPacks();           // For the "Sound pack" row
     app.settingsOpen = false;   // Starts with the list of the sections
     app.settingsSection = 0;
+    gSectionScroll = 0.0f;
     app.screen = SCREEN_SETTINGS;
     app.fade = 1.0f;
 }
@@ -441,18 +465,22 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, SETTINGS_SHADE));
     DrawBackButton();
+    const float rowGap = GetSettingsRowRect(1, 0.0f).y - GetSettingsRowRect(0, 0.0f).y - SettingsRowH();
 
     if (!app.settingsOpen)
     {
         DrawListTitle("SETTINGS");
         for (int s = 0; s < kSectionCount; s++)
         {
-            Rectangle rr = GetSettingsRowRect(s, 0.0f);
+            Rectangle rr = GetSettingsRowRect(s, gSectionScroll);
+            const float vis = ListRowFade(rr.y, rr.y + rr.height);
+            if (vis <= 0.0f) continue;
             bool      sel = (s == app.settingsSection && !BackSelected());
             const int id = kSectionsId + s;                 // Its own fades, not those of the options
-            DrawRow(rr, id, sel, 1.0f, f.dt, kSections[s].icon, kSections[s].name, kSections[s].sub, (int)(rr.x + rr.width) - 50);
-            DrawSelector(RowControlRect(rr), "", -1, -1, sel, 1.0f, id, (float)GetRowStyle(rr.height).value);
+            DrawRow(rr, id, sel, vis, f.dt, kSections[s].icon, kSections[s].name, kSections[s].sub, (int)(rr.x + rr.width) - 50);
+            DrawSelector(RowControlRect(rr), "", -1, -1, sel, vis, id, (float)GetRowStyle(rr.height).value);
         }
+        DrawListScrollBar(SettingsRowH(), rowGap, gSectionScroll, ScrollFor(kSectionCount - 1, 0.0f));
         DrawBottomHints(BackHints("[^][v] Move    [ENTER] Open    [ESC] Back"));
         DrawToast(app.toastText, app.toastTimer);
         return;
@@ -470,7 +498,6 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     DrawListTitle(title);
 
     // Scroll bar next to the list when it is longer than the screen
-    const float rowGap = GetSettingsRowRect(1, 0.0f).y - GetSettingsRowRect(0, 0.0f).y - SettingsRowH();
     DrawListScrollBar(SettingsRowH(), rowGap, app.settingsScroll, ScrollFor(count - 1, 0.0f));
 
     DrawBottomHints(BackHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back"));

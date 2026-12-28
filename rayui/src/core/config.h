@@ -68,6 +68,9 @@
 #define SOUND_MUTED_ICON_PATH   "data/icons/ui/volume_x.png"   // Sounds off
 #define PNG_ICON_SIZE           1.12f   // Wi-Fi and sound icon height, as a part of the clock digit height
 #define PNG_BATTERY_SIZE        0.97f   // Battery icon height, the same way (lower than the others, it is wide)
+#define TOPBAR_ICON_MIN         70.0f   // All of them can be made smaller or bigger in the settings (Developer > Top bar icons): % from ...
+#define TOPBAR_ICON_MAX         120.0f  // ... to ...
+#define TOPBAR_ICON_STEP        5.0f    // ... and one step of the slider
 #define TOPBAR_SLOT_GAP         10.0f   // Space between the highlights of the sound, Wi-Fi, battery and clock (UI px); every
                                         // icon is centered in a 36 px slot (the size of its highlight square)
 #define TOPBAR_AVATAR_BG        2       // Its background: 2 = the color of the game (like the icons), 1 = the pastel one of the picture, 0 = none (black hair is lost on a dark menu)
@@ -182,9 +185,9 @@
 #define SCREEN_SAVER_OPTIONS    7       // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
 
 #define SETTINGS_ROW_H          56.0f   // Height of the rows in px (settings, system info) when it is not changed in the settings: 8 rows fit under a title
-#define SETTINGS_ROW_H_MAX      66.0f   // The largest one: all 7 sections just fit
+#define SETTINGS_ROW_H_MAX      66.0f   // The largest one: 7 rows just fit, longer lists scroll
 #define SETTINGS_ROW_H_MIN      52.0f   // The smallest one ...
-#define SETTINGS_ROW_H_STEP     2.0f    // ... and one step of the slider (Settings > Appearance > Row height)
+#define SETTINGS_ROW_H_STEP     2.0f    // ... and one step of the slider (Settings > Developer > Row height)
 #define SETTINGS_LIST_TOP       76.0f   // Visible area of the settings list and the licenses (they scroll):
                                         // below the title of the screen ...
 #define SETTINGS_LIST_BOTTOM    654.0f  // ... and above the hints at the bottom: 7 whole rows under a section title

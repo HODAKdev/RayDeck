@@ -62,6 +62,13 @@ float GetSettingsRowH(const Settings& s)
     return h > SETTINGS_ROW_H_MAX ? SETTINGS_ROW_H_MAX : h;
 }
 
+float GetTopBarIconSize(const Settings& s)
+{
+    if (s.topBarIcons == 0) return 100.0f;
+    float p = TOPBAR_ICON_MIN + (s.topBarIcons - 1) * TOPBAR_ICON_STEP;
+    return p > TOPBAR_ICON_MAX ? TOPBAR_ICON_MAX : p;
+}
+
 bool NamesEqualIgnoreCase(const char* a, const char* b)
 {
     while (*a && *b)

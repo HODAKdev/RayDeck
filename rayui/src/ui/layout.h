@@ -39,6 +39,6 @@ Vector2 GetPowerCenter(void);
 Rectangle GetPowerItemRect(int index, int count = POWER_ITEM_COUNT);   // Row "index" of "count" items, centered
 
 // Rows of the settings and of the list of its sections, under the title. "scroll" is in pixels (0 = top of the list)
-void  SetSettingsRowH(float h);                         // Every frame: height of the rows (Settings > Appearance > Row height)
+void  SetSettingsRowH(float h);                         // Every frame: height of the rows (Settings > Developer > Row height)
 float SettingsRowH(void);
 Rectangle GetSettingsRowRect(int index, float scroll);

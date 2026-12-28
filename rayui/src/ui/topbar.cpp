@@ -2,6 +2,7 @@
 // (MENU_STYLE 1) and the profile select, so the clock stays in the same place between them.
 
 #include "ui/topbar.h"
+#include "core/storage.h"
 #include "platform/platform.h"
 #include "util/timeutil.h"
 #include "ui/menu_icons.h"
@@ -310,7 +311,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
 
     BatteryInfo battery = GetBattery(f.time);
     bool  low = battery.present && battery.percent <= 20 && !battery.charging;
-    float batH = iconH * PNG_BATTERY_SIZE, h = iconH * PNG_ICON_SIZE;
+    const float iconK = GetTopBarIconSize(app.settings) / 100.0f;           // Settings > Developer > Top bar icons
+    float batH = iconH * PNG_BATTERY_SIZE * iconK, h = iconH * PNG_ICON_SIZE * iconK;
     char  percentText[8] = "";
     bool  showPercent = TOPBAR_PERCENT && !app.settings.hideBatteryPercent;
     if (battery.present)
@@ -465,7 +467,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     if (power)
     {
         Rectangle r = HighlightRect(STATUS_PROFILE);
-        DrawMenuIcon(MI_SHUTDOWN, Vector2{ r.x + r.width / 2.0f, r.y + r.height / 2.0f }, 24.0f, tint(STATUS_PROFILE, true, bar));
+        DrawMenuIcon(MI_SHUTDOWN, Vector2{ r.x + r.width / 2.0f, r.y + r.height / 2.0f }, 24.0f * iconK, tint(STATUS_PROFILE, true, bar));
     }
     else if (gShown[STATUS_PROFILE])
     {

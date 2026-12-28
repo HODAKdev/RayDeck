@@ -549,7 +549,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
         {
             if (TILE_FOCUS_RING)
             {
-                DrawFocusRing(r, TILE_RADIUS, ring, !TILE_FOCUS_COLOR ? WHITE : g->hasAccent ? g->accentFocus : BLANK);     // Fades while the row slides
+                DrawFocusRing(r, TILE_RADIUS, ring, (!TILE_FOCUS_COLOR || app.settings.whiteTileRing) ? WHITE : g->hasAccent ? g->accentFocus : BLANK);     // Fades while the row slides
             }
             else if (rowFocused)
             {
