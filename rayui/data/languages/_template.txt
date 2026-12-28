@@ -252,7 +252,12 @@ Now: %s |
 Show date |
 Date under the clock in the top bar |
 Battery percentage |
-Next to the date in the control center (laptops only) |
+Next to the date (laptops only) |
+Date and battery |
+Where the day, date and battery percentage are |
+Battery at the top |
+Next to the clock (laptops only) |
+Hidden |
 Percent next to the battery icon (laptops only) |
 Colored top bar |
 Icons and clock in the color of the game, off = white |

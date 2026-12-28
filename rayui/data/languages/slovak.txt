@@ -244,7 +244,12 @@ Now: %s | Teraz: %s
 Show date | Zobraziť dátum
 Date under the clock in the top bar | Dátum pod hodinami v hornej lište
 Battery percentage | Percentá batérie
-Next to the date in the control center (laptops only) | Vedľa dátumu v ovládacom centre (len notebooky)
+Next to the date (laptops only) | Vedľa dátumu (len notebooky)
+Date and battery | Dátum a batéria
+Where the day, date and battery percentage are | Kde je deň, dátum a percentá batérie
+Battery at the top | Batéria hore
+Next to the clock (laptops only) | Vedľa hodín (len notebooky)
+Hidden | Skryté
 Percent next to the battery icon (laptops only) | Percentá vedľa ikony batérie (len notebooky)
 Colored top bar | Farebná horná lišta
 Icons and clock in the color of the game, off = white | Ikony a hodiny vo farbe hry, vypnuté = biele

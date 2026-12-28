@@ -165,6 +165,8 @@
 #define CENTER_ICON_GAP         24.0f   // ... the space between them ...
 #define CENTER_ICON_TOP         600.0f  // ... and their top
 #define CENTER_NAME_GAP         22.0f   // Name of the selected icon: from its middle down to the top of the circle
+#define CENTER_BATTERY_GAP      16.0f   // Battery percentage next to the clock (Settings > Top bar > Date and battery): space before the time ...
+#define CENTER_BATTERY_SIZE     18      // ... and size of the text, smaller than the clock (28) and on its middle line
 #define CENTER_SHADE_STEP       10.0f   // Shadow at the bottom behind the icons (Settings > Top bar > Shadow strength): one step of the slider in %
 #define CENTER_SHADE_COLOR      0.2f    // ... in the color of the game: how much of it is mixed into black
 #define CENTER_PANEL_GAP        20.0f   // Space between the icons and the window above them

@@ -58,7 +58,7 @@ icons and windows take their color from the game you have selected.
 - Works with a keyboard, a mouse or an Xbox controller; the button hints at the bottom show
   keyboard keys or Xbox buttons depending on what you used last
 - Power menu: sleep, restart and shut down the PC, or switch the profile
-- Window sizes from 1280x720 up to 3840x2160 (always 16:9), or borderless fullscreen with **F11**
+- Window sizes from 1024x576 up to 3840x2160 (always 16:9), or borderless fullscreen with **F11**
 - Battery indicator on laptops
 
 **Settings > About**

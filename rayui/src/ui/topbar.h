@@ -15,6 +15,9 @@ enum StatusItem { STATUS_PROFILE, STATUS_SOUND, STATUS_WIFI, STATUS_BATTERY, STA
 // "profile": its avatar is drawn left of the icons, in a slot like theirs (main menu)
 int DrawTopBarStatus(const App& app, const Frame& f, int focus = -1, const Profile* profile = nullptr);
 
+// "Monday" and under it "85% * 28 Dec 2026", ending at "right", "mid" = the middle of both lines (control center)
+void DrawDateBlock(const App& app, double time, float right, float mid, Color ink, Color small, bool withBattery);
+
 // The Wi-Fi icon of the top bar with its signal, "c" = its middle, "h" = its height. The control center has the same one
 void DrawTopBarWifi(double time, Vector2 c, float h, Color col);
 

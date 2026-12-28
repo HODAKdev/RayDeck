@@ -87,8 +87,17 @@ static void TopBarRows(App& app)
     snprintf(nowText, sizeof(nowText), Tr("Now: %s"), FormatClock(&now, s.use24h));       // The current time as a preview
     Select("Time format", nowText, MI_CLOCK, &s.use24h, { "12-hour (AM/PM)", "24-hour" });
     if (TOPBAR_DATE)    Toggle("Show date", "Date under the clock in the top bar", MI_CALENDAR, &s.showDate);
-    if (TOPBAR_PERCENT || ControlCenterOn(app))
-        ToggleInv("Battery percentage", ControlCenterOn(app) ? "Next to the date in the control center (laptops only)" : "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
+    if (ControlCenterOn(app))
+    {
+        int place = s.hideDate ? 2 : s.batteryOnTop;
+        if (Select("Date and battery", "Where the day, date and battery percentage are", MI_CALENDAR, &place, { "Control center", "Battery at the top", "Hidden" }))
+        {
+            s.batteryOnTop = (place == 1);
+            s.hideDate = (place == 2);
+        }
+    }
+    if (ControlCenterOn(app) ? !s.hideDate : TOPBAR_PERCENT)
+        ToggleInv("Battery percentage", ControlCenterOn(app) ? s.batteryOnTop ? "Next to the clock (laptops only)" : "Next to the date (laptops only)" : "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
     ToggleInv("Colored top bar", "Icons and clock in the color of the game, off = white", MI_DROP, &s.whiteTopBar);
     if (!ControlCenterOn(app))      // With it there are no icons in the top bar
         Toggle("Icon background", "Circle in the color of the game under every top bar icon", MI_DISC, &s.topBarDiscs);
@@ -126,7 +135,9 @@ static void DisplayRows(App& app)
     // Window sizes that fit the monitor + fullscreen
     char res[48];
     ResolutionName(s.resolution, res, sizeof(res));
-    if (int dir = Selector("Resolution", "Size of the window, or fullscreen (also F11)", MI_MONITOR, res, s.resolution, RESOLUTION_COUNT))
+    int       place = 0;
+    const int options = ResolutionOptions(s.resolution, &place);
+    if (int dir = Selector("Resolution", "Size of the window, or fullscreen (also F11)", MI_MONITOR, res, place, options))
     {
         s.resolution = (unsigned char)NextResolution(s.resolution, dir);
         ApplyDisplay(s);

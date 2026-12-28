@@ -269,6 +269,23 @@ void DrawTopBarWifi(double time, Vector2 c, float h, Color col)
     else       DrawIconVariant(gWifiIcon, WIFI_ICON_PATH, gWifiVariantIcon[v], kWifiVariantPaths[v], right, c.y, h, col);
 }
 
+void DrawDateBlock(const App& app, double time, float right, float mid, Color ink, Color small, bool withBattery)
+{
+    const struct tm now = GetLocalTime();
+    const char*     day = FormatWeekday(&now);
+    UiTextMiddle(day, (int)right - UiMeasure(day, 24), mid - 12.0f, 24, ink);
+    const char*     date = FormatDay(&now);
+    const int       dateX = (int)right - UiMeasure(date, 17);
+    UiTextMiddle(date, dateX, mid + 14.0f, 17, small);
+    // Charge of the battery in front of the date, the same text on the same line (Settings > Top bar > Battery percentage)
+    int percent = 0; bool charging = false;
+    if (!withBattery || app.settings.hideBatteryPercent || !TopBarBattery(time, percent, charging)) return;
+    const char* charge = TextFormat("%d%%", percent);
+    DrawSmoothDot(Vector2{ dateX - 12.0f, mid + 14.0f }, 1.6f, small);
+    UiTextMiddle(charge, dateX - 24 - UiMeasure(charge, 17), mid + 14.0f, 17,
+        percent <= 20 && !charging ? Fade(Color{ 235, 70, 70, 255 }, ink.a / 255.0f) : small);
+}
+
 int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
     // Settings > Top bar > Colored top bar: the color of the game, or everything white with a dark icon in the focus
@@ -520,10 +537,15 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     }
 
     UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : bar);
-    if (TOPBAR_DATE && app.settings.showDate)
+    // Control center: only the battery percentage, on the middle line of the clock (Settings > Top bar > Date and battery)
+    if (gOnlyState && app.settings.batteryOnTop && !app.settings.hideDate && battery.present && !app.settings.hideBatteryPercent)
     {
-        const char* dateText = FormatDate(&tmInfo);
-        UiText(dateText, clockRight - UiMeasure(dateText, 16), 63, 16, Fade(isFocus(STATUS_CLOCK) ? ink : bar, 0.6f));
+        const char* charge = TextFormat("%d%%", battery.percent);       // From the first digit of the time, so the space is always the same
+        // The middle of the digits as they are drawn (the clock is rounded), rounded to pixels of the window: UiTextMiddle was up to 1 px off
+        const float scale = GetScreenHeight() / (float)SCREEN_H;
+        const float y = roundf((blockTop + UiCapHeight(28) / 2.0f - UiCapMiddle(CENTER_BATTERY_SIZE)) * scale) / scale;
+        const float x = roundf(clockInk - CENTER_BATTERY_GAP) - UiMeasure(charge, CENTER_BATTERY_SIZE);
+        DrawTextEx(gFont, charge, Vector2{ x, y }, (float)CENTER_BATTERY_SIZE, FONT_SPACING, low ? Color{ 235, 70, 70, 255 } : Fade(bar, 0.6f));
     }
 
 #if TOPBAR_SELECT_LABEL

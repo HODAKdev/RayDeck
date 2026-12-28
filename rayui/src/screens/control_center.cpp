@@ -1,5 +1,5 @@
 // Control center: a row of icons at the bottom that slides in over the screen (ESC in the main menu and on "Who's playing?",
-// Guide or F1 also in the game details and the settings). An icon opens its window above it (quick_panel.cpp).
+// Guide or F1 also in the game details, not in the settings). An icon opens its window above it (quick_panel.cpp).
 // Settings > Top bar > Control center turns it off: then the icons of the top bar open the same windows, like before.
 //
 // A new icon: its item in StatusItem (ui/topbar.h), here in CenterItems, ItemName and DrawItemIcon, its rows in quick_panel.cpp
@@ -68,11 +68,10 @@ void CloseControlCenter(App& app)
     app.powerConfirm = -1;
 }
 
-// Screens where Guide / F1 opens it: not while a text is typed or a game runs
+// Screens where Guide / F1 opens it: not in the settings and their pages, while a text is typed or a game runs
 static bool CanOpenHere(int screen)
 {
-    return screen == SCREEN_MENU || screen == SCREEN_PROFILES || screen == SCREEN_DETAILS || screen == SCREEN_SETTINGS ||
-        screen == SCREEN_LICENSES || screen == SCREEN_SYSINFO;
+    return screen == SCREEN_MENU || screen == SCREEN_PROFILES || screen == SCREEN_DETAILS;
 }
 
 bool UpdateControlCenter(App& app, const Frame& f)
@@ -226,23 +225,12 @@ void DrawControlCenter(const App& app, const Frame& f)
         const char* name = ItemName(app, f.time, item);
         UiTextMiddle(name, (int)roundf(c.x - UiMeasure(name, 18) / 2.0f), r.y - CENTER_NAME_GAP, 18, Fade(UiTextInk(), nameA));
     }
-    // What day it is: on the right, level with the icons and with the right end of the clock
-    const struct tm now = GetLocalTime();
-    const float     mid = CENTER_ICON_TOP + CENTER_ICON_SIZE / 2.0f + slide;
-    const char*     day = FormatWeekday(&now);
-    UiTextMiddle(day, SCREEN_W - 60 - UiMeasure(day, 24), mid - 12.0f, 24, Fade(UiTextInk(), a));
-    const char*     date = FormatDay(&now);
-    const int       dateX = SCREEN_W - 60 - UiMeasure(date, 17);
-    UiTextMiddle(date, dateX, mid + 14.0f, 17, Fade(UiTextInkSmall(), 0.7f * a));
-    // Charge of the battery in front of the date, the same text on the same line (Settings > Top bar > Battery percentage)
-    int percent = 0; bool charging = false;
-    if (TopBarBattery(f.time, percent, charging) && !app.settings.hideBatteryPercent)
-    {
-        const char* charge = TextFormat("%d%%", percent);
-        DrawSmoothDot(Vector2{ dateX - 12.0f, mid + 14.0f }, 1.6f, Fade(UiTextInkSmall(), 0.7f * a));
-        UiTextMiddle(charge, dateX - 24 - UiMeasure(charge, 17), mid + 14.0f, 17,
-            percent <= 20 && !charging ? Fade(Color{ 235, 70, 70, 255 }, a) : Fade(UiTextInkSmall(), 0.7f * a));
-    }
+    // What day it is: on the right, level with the icons and with the right end of the clock. The battery percentage is there too, unless it is
+    // next to the clock (Settings > Top bar > Date and battery); only these two screens have one
+    const bool clock = app.screen == SCREEN_MENU || app.screen == SCREEN_PROFILES;
+    if (!app.settings.hideDate)
+        DrawDateBlock(app, f.time, SCREEN_W - 60.0f, CENTER_ICON_TOP + CENTER_ICON_SIZE / 2.0f + slide, Fade(UiTextInk(), a), Fade(UiTextInkSmall(), 0.7f * a),
+            !app.settings.batteryOnTop || !clock);
 
     DrawBottomHints("[<][>] Move    [ENTER] Open    [ESC] Close", a * (1.0f - app.quickAnim));
     DrawQuickPanel(app, f);

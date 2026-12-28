@@ -8,9 +8,21 @@
 
 namespace {
 
-const int kSizes[RESOLUTION_COUNT - 1][2] = {
+// By the saved number. All are exactly 16:9, so there are no black bars
+const int kSizes[RESOLUTION_COUNT][2] = {
     { 1280, 720 }, { 1600, 900 }, { 1920, 1080 }, { 2560, 1440 }, { 3840, 2160 },
+    { 0, 0 },                                                                       // RESOLUTION_FULLSCREEN
+    { 1024, 576 }, { 1152, 648 }, { 1360, 765 }, { 1440, 810 }, { 1760, 990 }, { 2048, 1152 }, { 2880, 1620 }, { 3200, 1800 },
 };
+
+// Order in the settings: from the smallest window to the largest, then fullscreen
+const int kOrder[RESOLUTION_COUNT] = { 6, 7, 0, 8, 9, 1, 10, 2, 11, 3, 12, 13, 4, RESOLUTION_FULLSCREEN };
+
+int OrderOf(int index)
+{
+    for (int i = 0; i < RESOLUTION_COUNT; i++) if (kOrder[i] == index) return i;
+    return 0;
+}
 
 // A window size fits when it is smaller than the monitor (the title bar needs some room)
 bool Fits(int index)
@@ -34,12 +46,25 @@ void ResolutionName(int index, char* out, int outSize)
 
 int NextResolution(int index, int dir)
 {
+    int place = OrderOf(index);
     for (int step = 0; step < RESOLUTION_COUNT; step++)
     {
-        index = (index + dir + RESOLUTION_COUNT) % RESOLUTION_COUNT;
-        if (Fits(index)) return index;
+        place = (place + dir + RESOLUTION_COUNT) % RESOLUTION_COUNT;
+        if (Fits(kOrder[place])) return kOrder[place];
     }
     return 0;
+}
+
+int ResolutionOptions(int index, int* position)
+{
+    int count = 0;
+    *position = 0;
+    for (int i : kOrder)
+    {
+        if (i == index) *position = count;
+        if (Fits(i)) count++;
+    }
+    return count;
 }
 
 void ApplyFrameRate(const Settings& settings)
