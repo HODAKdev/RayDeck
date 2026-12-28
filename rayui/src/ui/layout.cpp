@@ -102,10 +102,13 @@ Vector2 GetGearCenter(void)
 static int SectionFirst(int section)
 {
     const int d = TOPBAR_DATE + TOPBAR_PERCENT;     // Rows switched off in config.h (date, battery percent): the rest moves up
-    const int first[SETTINGS_SECTIONS] = { 0, 10, 13 + d, 16 + d, 19 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount() + 3 };
+    const int first[SETTINGS_SECTIONS] = { 0, 11, 14 + d, 17 + d, 20 + d, SETTINGS_BASE_COUNT, SETTINGS_BASE_COUNT + StoreCount() + 3 };
     return first[section];
 }
-static const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;
+static const float kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;
+static float gRowH = SETTINGS_ROW_H;
+void  SetSettingsRowH(float h) { gRowH = h; }
+float SettingsRowH(void) { return gRowH; }
 
 int SettingsSectionOf(int index)
 {
@@ -117,16 +120,16 @@ int SettingsSectionOf(int index)
 int SettingsSectionFirst(int section) { return SectionFirst(section); }
 
 // Top of a row inside the list of its section, under the title
-static float RowY(int index) { return (index - SectionFirst(SettingsSectionOf(index))) * (kRowH + kRowGap) + kHeaderH; }
+static float RowY(int index) { return (index - SectionFirst(SettingsSectionOf(index))) * (gRowH + kRowGap) + kHeaderH; }
 
 Rectangle GetSettingsRowRect(int index, float scroll)
 {
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(index) - scroll, 760.0f, kRowH };
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(index) - scroll, 760.0f, gRowH };
 }
 
 Rectangle GetSettingsSectionRect(int section)
 {
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + kHeaderH + section * (kRowH + kRowGap), 760.0f, kRowH };
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + kHeaderH + section * (gRowH + kRowGap), 760.0f, gRowH };
 }
 
 

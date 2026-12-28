@@ -43,5 +43,7 @@ Rectangle GetPowerItemRect(int index, int count = POWER_ITEM_COUNT);   // Row "i
 // "scroll" is in pixels (0 = top of the list).
 int       SettingsSectionOf(int index);                 // Section of an option row
 int       SettingsSectionFirst(int section);            // First option row of a section
+void  SetSettingsRowH(float h);                         // Every frame: height of the rows (Settings > Appearance > Row height)
+float SettingsRowH(void);
 Rectangle GetSettingsRowRect(int index, float scroll);
 Rectangle GetSettingsSectionRect(int section);          // Row of a section in the list of the sections

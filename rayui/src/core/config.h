@@ -176,12 +176,16 @@
 // Settings screen (and the scrolling licenses list)
 // ------------------------------------------------------------------------------------
 #define SETTINGS_ICONS          1       // 1 = an icon in front of every row of the settings, 0 = only texts
-#define SETTINGS_BASE_COUNT     (22 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options, in the order of kOrder in screen_settings.cpp
+#define SETTINGS_BASE_COUNT     (23 + TOPBAR_DATE + TOPBAR_PERCENT)  // Fixed options, in the order of kOrder in screen_settings.cpp
                                                                      // (followed by one row per game store, then the profile and about rows)
 #define SETTINGS_SECTIONS       7       // Every section is a screen of its own, opened from a list: Appearance, Top bar, Sound, Display, Controls,
                                         // Profile and accounts, About
 #define SCREEN_SAVER_OPTIONS    7       // Off, 1, 2, 5, 10, 15, 30 minutes (kScreenSaverMinutes)
 
+#define SETTINGS_ROW_H          56.0f   // Height of the rows in px (settings, system info) when it is not changed in the settings: 8 rows fit under a title
+#define SETTINGS_ROW_H_MAX      66.0f   // The largest one: all 7 sections just fit
+#define SETTINGS_ROW_H_MIN      52.0f   // The smallest one ...
+#define SETTINGS_ROW_H_STEP     2.0f    // ... and one step of the slider (Settings > Appearance > Row height)
 #define SETTINGS_LIST_TOP       76.0f   // Visible area of the settings list and the licenses (they scroll):
                                         // below the title of the screen ...
 #define SETTINGS_LIST_BOTTOM    654.0f  // ... and above the hints at the bottom: 7 whole rows under a section title

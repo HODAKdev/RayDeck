@@ -6,6 +6,7 @@
 #include "screens/screens.h"
 #include "audio/sound.h"
 #include "platform/platform.h"
+#include "ui/layout.h"
 #include "ui/menu_icons.h"
 #include "ui/topbar.h"
 #include "ui/ui.h"
@@ -18,7 +19,7 @@
 
 namespace {
 
-const float kRowH = 66.0f, kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;   // Same as the settings list
+const float kRowGap = 12.0f, kHeaderH = SECTION_HEADER_H;   // Same as the settings list
 
 struct InfoRow
 {
@@ -94,18 +95,18 @@ float RowY(int i)
     for (int k = 0; k <= i; k++)
     {
         if (k == 0 || gRows[k].section != gRows[k - 1].section) y += kHeaderH;
-        if (k < i) y += kRowH + kRowGap;
+        if (k < i) y += SettingsRowH() + kRowGap;
     }
     return y;
 }
 
 float RowTop(int i) { return SETTINGS_LIST_TOP + RowY(i); }
-float ScrollFor(int sel, float scroll) { return ListScrollTarget(sel, scroll, kRowH, RowTop); }
+float ScrollFor(int sel, float scroll) { return ListScrollTarget(sel, scroll, SettingsRowH(), RowTop); }
 float MaxScroll(void) { return gRows.empty() ? 0.0f : ScrollFor((int)gRows.size() - 1, 0.0f); }
 
 Rectangle RowRect(int i)
 {
-    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(i) - gScroll, 760.0f, kRowH };
+    return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(i) - gScroll, 760.0f, SettingsRowH() };
 }
 
 bool FirstOfSection(int i) { return i == 0 || gRows[i].section != gRows[i - 1].section; }
@@ -174,7 +175,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
             while (last + 1 < (int)gRows.size() && gRows[last + 1].section == row.section) last++;
             float ty = rr.y - kHeaderH;
             float tvis = ListTitleFade(ty, rr.y + rr.height, RowRect(last).y);
-            if (tvis > 0.0f) UiText(kSections[row.section], (int)rr.x + 6, (int)(ty + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f * tvis));
+            if (tvis > 0.0f) UiTextEdge(kSections[row.section], rr.x, (int)(ty + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f * tvis));
         }
 
         float vis = ListRowFade(rr.y, rr.y + rr.height);
@@ -191,18 +192,19 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
         DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
+        const RowStyle st = GetRowStyle(rr.height);
         int textX = (int)rr.x + 30;
         if (SETTINGS_ICONS)                             // Same place and size as in the settings
         {
-            DrawMenuIcon(row.icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 24.0f, mainColor);
+            DrawMenuIcon(row.icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, st.icon, mainColor);
             textX += 44;
         }
-        UiText(row.label.c_str(), textX, (int)rr.y + 12, 26, mainColor);
-        UiText(row.sub.c_str(), textX, (int)rr.y + 42, 16, dimColor);
+        UiText(row.label.c_str(), textX, (int)rr.y + st.labelY, st.label, mainColor);
+        UiText(row.sub.c_str(), textX, (int)rr.y + st.subY, st.sub, dimColor);
 
         // Value on the right; long ones (CPU / GPU names) get a smaller font
-        int labelRight = textX + UiMeasure(row.label.c_str(), 26) + 40;
-        int size = UiFitSize(row.value.c_str(), 24, (int)(rr.x + rr.width - 30) - labelRight, 14);
+        int labelRight = textX + UiMeasure(row.label.c_str(), st.label) + 40;
+        int size = UiFitSize(row.value.c_str(), st.value, (int)(rr.x + rr.width - 30) - labelRight, 14);
         int valueW = UiMeasure(row.value.c_str(), size);
         UiText(row.value.c_str(), (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - size) / 2.0f), size, mainColor);
     }

@@ -591,6 +591,12 @@ float UiInkLeft(const char* text, int fontSize)
     return gFont.glyphs[idx].offsetX * (float)fontSize / (float)gFont.baseSize;
 }
 
+// The first letter itself starts at x, without the small space the font leaves before it
+void UiTextEdge(const char* text, float x, int y, int fontSize, Color color)
+{
+    DrawTextEx(gFont, text, Vector2{ x - UiInkLeft(text, fontSize), (float)y }, (float)fontSize, FONT_SPACING, color);
+}
+
 void UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color)
 {
     DrawTextEx(gFont, text, Vector2{ (float)x, roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);
@@ -1182,8 +1188,28 @@ Color ButtonInk(float focus) { return MixColor(UiTextInk(), UiInkDark(), FOCUS_W
 
 void DrawButtonShape(Rectangle r, float radius, float focus) { DrawFocusBox(r, radius, 0.16f, focus, 1.0f); }
 
-void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
+RowStyle GetRowStyle(float rowH)
 {
+    const float t = fminf(fmaxf((rowH - SETTINGS_ROW_H_MIN) / (SETTINGS_ROW_H_MAX - SETTINGS_ROW_H_MIN), 0.0f), 1.0f);     // 0 = smallest row .. 1 = largest
+    auto size = [t](float small, float large) { return small + (large - small) * t; };
+    RowStyle s;
+    s.label = (int)roundf(size(22.0f, 26.0f));
+    s.sub = (int)roundf(size(14.0f, 16.0f));
+    s.value = (int)roundf(size(21.0f, 24.0f));
+    s.icon = roundf(size(20.0f, 24.0f));
+    s.scale = size(0.84f, 1.0f);
+    // From the top of the capitals of the name to the bottom of those of the second line
+    const float gap = size(9.0f, 12.0f), labelH = UiCapHeight(s.label), subH = UiCapHeight(s.sub);
+    const float top = (rowH - labelH - gap - subH) / 2.0f;
+    s.labelY = (int)roundf(top - UiCapTop(s.label));
+    s.subY = (int)roundf(top + labelH + gap - UiCapTop(s.sub));
+    return s;
+}
+
+void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Color color, float scale)
+{
+    if (color.a == 0) color = UiInk();
+    const float w = roundf(TOGGLE_W * scale), h = roundf(TOGGLE_H * scale);
     selected = selected && FOCUS_WHITE;                                 // Dark only on a white row
     static Texture2D fill = SoftCapsule(TOGGLE_W, TOGGLE_H, 0.0f);
     static Texture2D outline = SoftCapsule(TOGGLE_W, TOGGLE_H, 2.0f);
@@ -1199,25 +1225,27 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id)
     float t = anim[slot];
 
     // Right end of the row, like the value text (30 px in), centered on the row
-    Rectangle tr = { roundf(row.x + row.width - 30.0f - TOGGLE_W), roundf(row.y + (row.height - TOGGLE_H) / 2.0f), TOGGLE_W, TOGGLE_H };
+    Rectangle tr = { roundf(row.x + row.width - 30.0f - w), roundf(row.y + (row.height - h) / 2.0f), w, h };
     const Color ink = UiInkDark();
-    Color main = selected ? ink : UiInk();                    // Filled track when on, outline when off
+    Color main = selected ? ink : color;                      // Filled track when on, outline when off
     Color knobOff = Fade(main, selected ? 0.45f : 0.6f);
     Color knobOn = selected ? WHITE : ink;
 
     DrawSoft(outline, tr, Fade(main, (selected ? 0.4f : 0.5f) * (1.0f - t) * alpha));
     DrawSoft(fill, tr, Fade(main, t * alpha));
 
-    float rOff = 8.0f, rOn = 10.0f, r = rOff + (rOn - rOff) * t;
-    float cxOff = tr.x + TOGGLE_H / 2.0f, cxOn = tr.x + TOGGLE_W - TOGGLE_H / 2.0f;
-    float cx = cxOff + (cxOn - cxOff) * t, cy = tr.y + TOGGLE_H / 2.0f;
+    float rOff = 8.0f * scale, rOn = 10.0f * scale, r = rOff + (rOn - rOff) * t;
+    float cxOff = tr.x + h / 2.0f, cxOn = tr.x + w - h / 2.0f;
+    float cx = cxOff + (cxOn - cxOff) * t, cy = tr.y + h / 2.0f;
     Color kc = MixColor(knobOff, knobOn, t);
     kc.a = (unsigned char)(kc.a * alpha);
     DrawSoft(knob, Rectangle{ cx - r, cy - r, 2.0f * r, 2.0f * r }, kc);
 }
 
-void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id)
+void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id, Color color)
 {
+    const Color track = color.a == 0 ? UiFill(0.25f * alpha) : Fade(color, 0.25f * alpha);
+    if (color.a == 0) color = UiInk();
     static float anim[256];
     static bool  started[256];
     int slot = ((id % 256) + 256) % 256;
@@ -1226,9 +1254,9 @@ void DrawSlider(float left, float right, float y, float value, bool dim, float a
 
     const float trackH = 6.0f, knobR = 8.0f;
     const float knobX = left + knobR + (right - left - 2.0f * knobR) * anim[slot];      // The knob stays inside the track
-    DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, right - left, trackH }, trackH / 2.0f, UiFill(0.25f * alpha));
+    DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, right - left, trackH }, trackH / 2.0f, track);
     // One solid color: a see-through bar would show under the knob
-    const Color bar = Fade(MixColor(UiPanel(Color{ 26, 26, 32, 255 }), UiInk(), dim ? 0.4f : 1.0f), alpha);
+    const Color bar = Fade(MixColor(UiPanel(Color{ 26, 26, 32, 255 }), color, dim ? 0.4f : 1.0f), alpha);
     DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, knobX - left, trackH }, trackH / 2.0f, bar);
     DrawSmoothDot(Vector2{ knobX, y }, knobR, bar);
 }

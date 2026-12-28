@@ -102,6 +102,7 @@
 #include "audio/sound.h"
 #include "platform/platform.h"
 #include "screens/screens.h"
+#include "ui/layout.h"
 #include "ui/ui.h"
 #include "ui/avatars.h"
 #include "ui/display.h"
@@ -232,6 +233,7 @@ int main(void)
         SetNavRepeatEnabled(!app.settings.noNavRepeat);
         SetBottomHintsVisible(!app.settings.hideHints, !app.settings.noHintStrip, f.dt);
         SetFocusRingPulse(app.settings.focusPulse);
+        SetSettingsRowH(GetSettingsRowH(app.settings));
 
         // --- Update timers -------------------------------------------------------------
         // Start of the program: the first frames are long (pictures still load), they would eat the whole

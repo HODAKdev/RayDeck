@@ -14,6 +14,7 @@ Font LoadUiFont(const char* path, int size, const int* codepoints, int count);
 
 // Draws text with the custom UI font (same arguments as raylib's DrawText)
 void UiText(const char* text, int x, int y, int fontSize, Color color);
+void UiTextEdge(const char* text, float x, int y, int fontSize, Color color);     // The first letter starts exactly at x
 
 // Returns the width of a text in pixels when drawn with the custom UI font
 int UiMeasure(const char* text, int fontSize);
@@ -60,11 +61,21 @@ Color PaletteColor(int i);
 // On / off switch at the right end of a settings row (like on a phone): an outline when off, filled
 // when on, the knob slides over. "selected" = the row is the white highlighted one (colors swap).
 // "id" keeps the slide animation of each switch apart (any number that is unique on the screen).
-void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id);
+// Sizes of the things in a row of the settings and system info: they shrink with the height of the row
+struct RowStyle
+{
+    int   label, sub, value;        // Font sizes: name, second line, value on the right
+    int   labelY, subY;             // Top of the two lines from the top of the row: together they are in its middle
+    float icon;                     // Size of the icon
+    float scale;                    // The switch
+};
+RowStyle GetRowStyle(float rowH);
+// "color" (also below): BLANK = the color of the icons (UiInk)
+void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Color color = BLANK, float scale = 1.0f);
 
 // Slider from "left" to "right" around the line "y": the filled part and the knob move smoothly to "value" (0..1).
 // "dim" = it has no effect now (sounds off). "id": as in DrawToggle
-void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id);
+void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id, Color color = BLANK);
 const float TOGGLE_W = 52.0f, TOGGLE_H = 28.0f;
 
 // Value with several choices at the right end of a settings row: the value with small arrows on both

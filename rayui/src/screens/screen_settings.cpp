@@ -29,7 +29,7 @@ static int OptionOf(int i)
 {
     // Display order of the options, by sections (SectionFirst in layout.cpp knows how many each one has)
     static const int kOrder[] = {
-        3, 4, 19, 18, 5, 13, 14, 16, 6, 7,      // Appearance: theme, animated colors, menu texts, settings texts, background, game tiles, info cards, focus style, particles, parallax
+        3, 4, 19, 18, 24, 5, 13, 14, 16, 6, 7,      // Appearance: theme, animated colors, menu texts, settings texts, row height, background, game tiles, info cards, focus style, particles, parallax
         0, 1, 2, 17, 21,                        // Top bar: time, date, battery percentage, dim background, window border
         9, 10, 20,                              // Sound: sounds, volume, sound pack
         11, 22, 8,                              // Display: resolution, frame rate, screen saver
@@ -68,6 +68,7 @@ static int IconOf(int i)
     case 17: case 23: return MI_CONTRAST;
     case 21: return MI_BORDER;
     case 22: return MI_SYNC;
+    case 24: return MI_HEIGHT;
     case 18: case 19: return MI_TEXT;
     case 20: return MI_SLIDERS;
     }
@@ -106,15 +107,19 @@ static float MaxScroll(int section) { return ScrollFor(LastRow(section), 0.0f); 
 // 1 = well inside the visible part of the list, fading to 0 before the ends of the scroll bar
 static float Visibility(Rectangle r) { return ListRowFade(r.y, r.y + r.height); }
 
-// Slider of the volume, dim background and window border rows: x = left end, width = length (the value has its place right of it, as wide as "100%")
+// Slider of the volume, dim background, window border and row height rows: x = left end, width = length (the value has its place right of it, as wide as "100%")
 static bool IsSlider(int i)
 {
     int opt = i < SETTINGS_BASE_COUNT ? OptionOf(i) : -1;
-    return opt == 10 || opt == 17 || opt == 21;
+    return opt == 10 || opt == 17 || opt == 21 || opt == 24;
 }
 // Place of the window border slider: 0 (1 px) .. kBorderSteps (POPUP_BORDER_MAX)
 static const int kBorderSteps = (int)((POPUP_BORDER_MAX - 1.0f) / POPUP_BORDER_STEP + 0.5f);
 static int BorderStep(const Settings& s) { return (int)((GetPopupBorder(s) - 1.0f) / POPUP_BORDER_STEP + 0.5f); }
+
+// Place of the row height slider: 0 (SETTINGS_ROW_H_MIN) .. kRowSteps (SETTINGS_ROW_H_MAX)
+static const int kRowSteps = (int)((SETTINGS_ROW_H_MAX - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 0.5f);
+static int RowStep(const Settings& s) { return (int)((GetSettingsRowH(s) - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 0.5f); }
 
 static Rectangle SliderRect(Rectangle row)
 {
@@ -193,6 +198,7 @@ static void PlayRowSound(const App& app, int opt)
     if (opt == 10)      PlayUiSound(SND_SLIDER, SliderPitch(app.settings.volume / 10.0f));
     else if (opt == 17) PlayUiSound(SND_SLIDER, SliderPitch(GetPopupDim(app.settings) / 100.0f));
     else if (opt == 21) PlayUiSound(SND_SLIDER, SliderPitch(BorderStep(app.settings) / (float)kBorderSteps));
+    else if (opt == 24) PlayUiSound(SND_SLIDER, SliderPitch(RowStep(app.settings) / (float)kRowSteps));
     else                PlayUiSound(on < 0 ? SND_TOGGLE : on ? SND_ON : SND_OFF);
 }
 
@@ -503,6 +509,14 @@ void UpdateSettingsScreen(App& app, const Frame& f)
             break;
         }
 
+        case 24:     // Height of the rows of the settings and system info
+        {
+            int v = SliderValue(app, f, RowStep(app.settings), kRowSteps, dir);
+            if (v < 0) return;
+            app.settings.settingsRow = (unsigned char)(v + 1);
+            break;
+        }
+
         case 20:     // Sound pack: the folders in data/sounds (LEFT goes back)
         {
             SoundScanPacks();
@@ -536,21 +550,22 @@ static void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int ico
     if (FOCUS_WHITE) focus = sel ? 1.0f : 0.0f;
     DrawFocusBox(rr, radius, 0.12f, focus, vis);
 
+    const RowStyle st = GetRowStyle(rr.height);
     int textX = (int)rr.x + 30;
     if (SETTINGS_ICONS)                             // Like the texts: white or in the color of the background
     {
-        DrawMenuIcon(icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, 24.0f, RowInk(sel, vis));
+        DrawMenuIcon(icon, Vector2{ rr.x + 42.0f, rr.y + rr.height / 2.0f }, st.icon, RowInk(sel, vis));
         textX += 44;
     }
-    UiText(label, textX, (int)rr.y + 12, 26, RowInk(sel, vis));
+    UiText(label, textX, (int)rr.y + st.labelY, st.label, RowInk(sel, vis));
     Color dimColor = sel && FOCUS_WHITE ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
-    UiText(UiCutText(sub, 16, subEnd - 20 - textX).c_str(), textX, (int)rr.y + 42, 16, dimColor);
+    UiText(UiCutText(sub, st.sub, subEnd - 20 - textX).c_str(), textX, (int)rr.y + st.subY, st.sub, dimColor);
 }
 
 // Title above the rows: the only one of the screen
 static void DrawListTitle(const char* title)
 {
-    UiText(title, (int)GetSettingsSectionRect(0).x + 6, (int)(SETTINGS_LIST_TOP + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f));
+    UiTextEdge(title, GetSettingsSectionRect(0).x, (int)(SETTINGS_LIST_TOP + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f));
 }
 
 void DrawSettingsScreen(const App& app, const Frame& f)
@@ -568,7 +583,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             bool      sel = (s == app.settingsSection && !BackSelected());
             const int id = 200 + s;                 // Its own fades, not those of the options
             DrawRow(rr, id, sel, 1.0f, f.dt, kSectionIcons[s], kSectionNames[s], kSectionSubs[s], (int)(rr.x + rr.width) - 50);
-            DrawSelector(rr, "", -1, -1, sel, 1.0f, id);
+            DrawSelector(rr, "", -1, -1, sel, 1.0f, id, (float)GetRowStyle(rr.height).value);
         }
         DrawBottomHints(BackHints("[^][v] Move    [ENTER] Open    [ESC] Back"));
         DrawToast(app.toastText, app.toastTimer);
@@ -738,6 +753,12 @@ void DrawSettingsScreen(const App& app, const Frame& f)
             snprintf(value, sizeof(value), "%g", GetPopupBorder(app.settings));
             slider = BorderStep(app.settings) / (float)kBorderSteps;
             break;
+        case 24:
+            snprintf(label, sizeof(label), "Row height");
+            snprintf(sub, sizeof(sub), "Height of the rows in the settings, in pixels");
+            snprintf(value, sizeof(value), "%g", GetSettingsRowH(app.settings));
+            slider = RowStep(app.settings) / (float)kRowSteps;
+            break;
         case 20:
             snprintf(label, sizeof(label), "Sound pack");
             snprintf(sub, sizeof(sub), "Folders with sounds in data/sounds");
@@ -800,18 +821,19 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         size_t valueLen = strlen(value);
         bool   link = valueLen >= 3 && strcmp(value + valueLen - 3, "  >") == 0;
         if (link) value[valueLen - 3] = 0;
-        int valueW = UiMeasure(value, 24);
+        const RowStyle st = GetRowStyle(rr.height);
+        int valueW = UiMeasure(value, st.value);
         // The second line never runs into a long value (name of an account)
         const int subEnd = slider >= 0.0f ? (int)SliderRect(rr).x : (int)(rr.x + rr.width) - 30 - valueW;
         DrawRow(rr, i, sel, vis, f.dt, IconOf(i), label, sub, subEnd);
-        if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i);
+        if (choices > 0 || link) DrawSelector(rr, value, choice, link ? -1 : choices, sel, vis, i, (float)st.value);
         else
-            UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - 24) / 2.0f), 24, mainColor);
-        if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i);
+            UiText(value, (int)(rr.x + rr.width - 30 - valueW), (int)(rr.y + (rr.height - st.value) / 2.0f), st.value, mainColor);
+        if (toggle >= 0) DrawToggle(rr, toggle == 1, sel, vis, i, UiTextInk(), st.scale);      // White like the texts
         if (slider >= 0.0f)
         {
             Rectangle s = SliderRect(rr);
-            DrawSlider(s.x, s.x + s.width, rr.y + rr.height / 2.0f, slider, OptionOf(i) == 10 && app.settings.muted, vis, i);
+            DrawSlider(s.x, s.x + s.width, rr.y + rr.height / 2.0f, slider, OptionOf(i) == 10 && app.settings.muted, vis, i, UiTextInk());
         }
     }
 

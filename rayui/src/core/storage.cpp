@@ -55,6 +55,13 @@ float GetPopupBorder(const Settings& s)
     return b > POPUP_BORDER_MAX ? POPUP_BORDER_MAX : b;
 }
 
+float GetSettingsRowH(const Settings& s)
+{
+    if (s.settingsRow == 0) return SETTINGS_ROW_H;
+    float h = SETTINGS_ROW_H_MIN + (s.settingsRow - 1) * SETTINGS_ROW_H_STEP;
+    return h > SETTINGS_ROW_H_MAX ? SETTINGS_ROW_H_MAX : h;
+}
+
 bool NamesEqualIgnoreCase(const char* a, const char* b)
 {
     while (*a && *b)
