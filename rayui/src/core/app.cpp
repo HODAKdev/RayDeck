@@ -1,8 +1,8 @@
 #include "core/app.h"
-#include "stores/library.h"
+#include "stores/library/library.h"
 #include "audio/sound.h"
 #include "core/storage.h"
-#include "ui/ui.h"
+#include "ui/draw/ui.h"
 #include "util/search.h"
 
 #include <math.h>

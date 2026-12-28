@@ -15,7 +15,7 @@
 // screen below gets no input while it runs. If a shader cannot be compiled, the intro is skipped.
 
 #include "screens/screens.h"
-#include "ui/ui.h"
+#include "ui/draw/ui.h"
 #include "rlgl.h"
 
 #include <math.h>

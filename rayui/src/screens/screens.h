@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/app.h"
-#include "stores/library.h"
+#include "stores/library/library.h"
 
 // Each screen has an Update (input + logic) and a Draw function.
 // Draw is called inside BeginMode2D() with the virtual SCREEN_W x SCREEN_H coordinates.

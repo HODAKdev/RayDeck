@@ -80,23 +80,32 @@
 //              app.h/.cpp        App state struct + login / save / create profile
 //              log.h/.cpp        console log (spdlog)
 //              storage.h/.cpp    settings and profiles saving/loading, PIN hashing
-//   ui/        ui.h              font, drawing helpers and input for all screens. Its files:
+//   ui/        layout.h/.cpp     positions/rectangles of tiles, buttons and keys
+//              language.h/.cpp   translations (data/languages)
+//              display.h/.cpp    window size, fullscreen
+//     draw/    ui.h              font, drawing helpers and input for all screens. Its files:
 //              ui_text.cpp       font, measuring, wrapping     ui_shapes.cpp      stars, icons, round rectangles
 //              ui_look.cpp       focus ring, buttons, rows     ui_controls.cpp    switch, slider, scroll bar
 //              ui_background.cpp gradient, particles           ui_input.cpp       mouse, held arrows
-//              ui.cpp            avatars, covers, toast
-//              layout.h/.cpp     positions/rectangles of tiles, buttons and keys
+//              ui.cpp            avatars, covers, toast        menu_icons.h       shapes of the icons
+//     widgets/ topbar.h/.cpp     top bar: avatar, sound, Wi-Fi, battery, clock
 //              rows.h/.cpp       rows of the settings, one call per row (Toggle, Slider, Select, ...)
+//              hints.cpp         button hints at the bottom
 //              keyboard.h/.cpp   text box for the profile name and store login
 //              small_keyboard.*  small full keyboard (search and the text boxes)
+//              avatars.h/.cpp    pictures of the profiles
 //   screens/   screens.h         Update/Draw functions of every screen
-//              screen_*.cpp      one file per screen (or a pair of related screens)
-//   stores/    store.h/.cpp      game store interface (Steam, later Epic) + list of the stores
-//              store_steam.cpp   Steam library through the Steam Web API
-//              library.h/.cpp    store logins per profile, list of the games, covers
+//              screen_*.cpp      start, game details, running game, screen saver
+//     menu/    main menu, search, control center, windows of the top bar, power menu
+//     profile/ "Who's playing?", new profile, picture, PIN
+//     settings/ settings, store login, system info, licenses
+//   stores/    store.h/.cpp      game store interface (Steam, Epic) + list of the stores
+//              store_*.cpp       one file per store
+//              shots.h/.cpp      screenshots for the game details
+//              pc_check.h/.cpp   compares the requirements of a game with this computer
+//     library/ library.h/.cpp    store logins per profile, list of the games, covers
 //              library_*.cpp     its parts: files, worker threads, background art, game info (see library_parts.h)
 //              art_colors.h/.cpp colors taken from the pictures
-//              shots.h/.cpp      screenshots for the game details
 //   audio/     sound.h/.cpp      UI sounds (data/sounds/<pack>)
 //   platform/  platform.h        OS services: HTTP, image decoding, encryption, battery, URLs
 //              platform_win.cpp  Windows implementation of platform.h
@@ -105,15 +114,15 @@
 #include "raylib.h"
 #include "core/app.h"
 #include "core/log.h"
-#include "stores/library.h"
+#include "stores/library/library.h"
 #include "stores/shots.h"
 #include "audio/sound.h"
 #include "platform/platform.h"
 #include "screens/screens.h"
 #include "ui/layout.h"
-#include "ui/ui.h"
+#include "ui/draw/ui.h"
 #include "ui/language.h"
-#include "ui/avatars.h"
+#include "ui/widgets/avatars.h"
 #include "ui/display.h"
 #include "core/storage.h"
 

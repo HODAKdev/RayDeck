@@ -1,6 +1,6 @@
 #include "core/storage.h"
 #include "ui/display.h"
-#include "ui/ui.h"
+#include "ui/draw/ui.h"
 
 #include <ctype.h>
 #include <stdio.h>

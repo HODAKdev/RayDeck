@@ -1,7 +1,7 @@
 #include "screens/details_pages.h"
 #include "stores/shots.h"
 #include "core/config.h"
-#include "ui/ui.h"
+#include "ui/draw/ui.h"
 #include "ui/language.h"
 
 #include <math.h>

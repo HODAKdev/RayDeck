@@ -41,7 +41,7 @@ typedef struct {
     Color       accentFocus;    // Most striking color, bright enough for the focus ring (white = grey cover)
 } Game;
 
-// Small full keyboard over a screen (ui/small_keyboard.h)
+// Small full keyboard over a screen (ui/widgets/small_keyboard.h)
 struct SmallKeys {
     int  row = 1, col = 1;      // Highlighted key, starts on Q
     bool pad = true;            // false = typing on the real keyboard: no highlight, ENTER is OK
@@ -51,7 +51,7 @@ struct SmallKeys {
     bool capital = false;       // The next letter is such a capital
 };
 
-// Text being edited in a text box with the small keyboard (ui/keyboard.h: profile name, store login)
+// Text being edited in a text box with the small keyboard (ui/widgets/keyboard.h: profile name, store login)
 struct TextInput {
     char      text[TEXT_INPUT_MAX + 1] = "";
     int       len = 0;

@@ -114,9 +114,9 @@ rayui/
   data/           fonts, sounds, icons, avatars, licenses.txt
   src/
     core/         app state, settings, saving and loading, log
-    screens/      one file per screen (profiles, menu, settings, ...)
-    stores/       game stores (Steam, Epic Games) and the merged library
-    ui/           drawing helpers, layout, keyboard on the screen, hints, display
+    screens/      one file per screen, grouped in menu, profile and settings
+    stores/       game stores (Steam, Epic Games), the merged library is in library
+    ui/           draw has the drawing helpers, widgets the top bar, keyboard and hints; layout, languages, display
     audio/        UI sounds
     platform/     code only for Windows (HTTP, images, power, system info)
     util/         time helpers

@@ -16,11 +16,29 @@
     <Filter Include="src\screens">
       <UniqueIdentifier>{7DD2D694-F683-4C61-94E5-B26BA66463B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\screens\settings">
+      <UniqueIdentifier>{B5F33D0A-EDE5-51A4-B66F-28055A8F4B96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\screens\profile">
+      <UniqueIdentifier>{929C13AD-5D8C-5BB3-9DE1-D0BCEBF608F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\screens\menu">
+      <UniqueIdentifier>{FBA9AFF7-1239-5A44-AE52-F5FC4B1DEEC4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stores">
       <UniqueIdentifier>{17A7F727-8F5B-4E31-B933-2C4F4B6D339E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stores\library">
+      <UniqueIdentifier>{1B0D5BC9-D544-588B-8C67-CA2751183F61}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui">
       <UniqueIdentifier>{7396CE98-E351-4D97-87B6-127A87B60052}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\widgets">
+      <UniqueIdentifier>{C069D3FD-35F3-5037-9609-97A06C8A624F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\draw">
+      <UniqueIdentifier>{866AB0C8-340D-5014-A196-BB54D3EF74A1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\util">
       <UniqueIdentifier>{FD367E8A-23B9-4903-A6FF-7ACAF4A5A87B}</UniqueIdentifier>
@@ -45,14 +63,14 @@
     <ClCompile Include="src\platform\platform_win.cpp">
       <Filter>src\platform</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\power_menu.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\menu\power_menu.cpp">
+      <Filter>src\screens\menu</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\control_center.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\menu\control_center.cpp">
+      <Filter>src\screens\menu</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\quick_panel.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\menu\quick_panel.cpp">
+      <Filter>src\screens\menu</Filter>
     </ClCompile>
     <ClCompile Include="src\screens\screen_details.cpp">
       <Filter>src\screens</Filter>
@@ -63,62 +81,62 @@
     <ClCompile Include="src\screens\screen_game.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_licenses.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\settings\screen_licenses.cpp">
+      <Filter>src\screens\settings</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_menu.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\menu\screen_menu.cpp">
+      <Filter>src\screens\menu</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_menu_hero.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\menu\screen_menu_hero.cpp">
+      <Filter>src\screens\menu</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_new_avatar.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\profile\screen_new_avatar.cpp">
+      <Filter>src\screens\profile</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_new_profile.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\profile\screen_new_profile.cpp">
+      <Filter>src\screens\profile</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_pin.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\profile\screen_pin.cpp">
+      <Filter>src\screens\profile</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_profiles.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\profile\screen_profiles.cpp">
+      <Filter>src\screens\profile</Filter>
     </ClCompile>
     <ClCompile Include="src\screens\screen_saver.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_search.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\menu\screen_search.cpp">
+      <Filter>src\screens\menu</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_settings.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\settings\screen_settings.cpp">
+      <Filter>src\screens\settings</Filter>
     </ClCompile>
     <ClCompile Include="src\screens\screen_startup.cpp">
       <Filter>src\screens</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_sysinfo.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\settings\screen_sysinfo.cpp">
+      <Filter>src\screens\settings</Filter>
     </ClCompile>
-    <ClCompile Include="src\screens\screen_store_login.cpp">
-      <Filter>src\screens</Filter>
+    <ClCompile Include="src\screens\settings\screen_store_login.cpp">
+      <Filter>src\screens\settings</Filter>
     </ClCompile>
-    <ClCompile Include="src\stores\library.cpp">
-      <Filter>src\stores</Filter>
+    <ClCompile Include="src\stores\library\library.cpp">
+      <Filter>src\stores\library</Filter>
     </ClCompile>
-    <ClCompile Include="src\stores\library_files.cpp">
-      <Filter>src\stores</Filter>
+    <ClCompile Include="src\stores\library\library_files.cpp">
+      <Filter>src\stores\library</Filter>
     </ClCompile>
-    <ClCompile Include="src\stores\library_workers.cpp">
-      <Filter>src\stores</Filter>
+    <ClCompile Include="src\stores\library\library_workers.cpp">
+      <Filter>src\stores\library</Filter>
     </ClCompile>
-    <ClCompile Include="src\stores\library_backdrop.cpp">
-      <Filter>src\stores</Filter>
+    <ClCompile Include="src\stores\library\library_backdrop.cpp">
+      <Filter>src\stores\library</Filter>
     </ClCompile>
-    <ClCompile Include="src\stores\library_info.cpp">
-      <Filter>src\stores</Filter>
+    <ClCompile Include="src\stores\library\library_info.cpp">
+      <Filter>src\stores\library</Filter>
     </ClCompile>
-    <ClCompile Include="src\stores\art_colors.cpp">
-      <Filter>src\stores</Filter>
+    <ClCompile Include="src\stores\library\art_colors.cpp">
+      <Filter>src\stores\library</Filter>
     </ClCompile>
     <ClCompile Include="src\stores\pc_check.cpp">
       <Filter>src\stores</Filter>
@@ -135,17 +153,17 @@
     <ClCompile Include="src\stores\store_epic.cpp">
       <Filter>src\stores</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\avatars.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\widgets\avatars.cpp">
+      <Filter>src\ui\widgets</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\display.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\hints.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\widgets\hints.cpp">
+      <Filter>src\ui\widgets</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\keyboard.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\widgets\keyboard.cpp">
+      <Filter>src\ui\widgets</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\language.cpp">
       <Filter>src\ui</Filter>
@@ -153,35 +171,35 @@
     <ClCompile Include="src\ui\layout.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\rows.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\widgets\rows.cpp">
+      <Filter>src\ui\widgets</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\small_keyboard.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\widgets\small_keyboard.cpp">
+      <Filter>src\ui\widgets</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\topbar.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\widgets\topbar.cpp">
+      <Filter>src\ui\widgets</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\ui.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\draw\ui.cpp">
+      <Filter>src\ui\draw</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\ui_text.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\draw\ui_text.cpp">
+      <Filter>src\ui\draw</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\ui_shapes.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\draw\ui_shapes.cpp">
+      <Filter>src\ui\draw</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\ui_look.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\draw\ui_look.cpp">
+      <Filter>src\ui\draw</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\ui_controls.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\draw\ui_controls.cpp">
+      <Filter>src\ui\draw</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\ui_background.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\draw\ui_background.cpp">
+      <Filter>src\ui\draw</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\ui_input.cpp">
-      <Filter>src\ui</Filter>
+    <ClCompile Include="src\ui\draw\ui_input.cpp">
+      <Filter>src\ui\draw</Filter>
     </ClCompile>
     <ClCompile Include="src\util\search.cpp">
       <Filter>src\util</Filter>
@@ -218,14 +236,14 @@
     <ClInclude Include="src\screens\details_pages.h">
       <Filter>src\screens</Filter>
     </ClInclude>
-    <ClInclude Include="src\stores\library.h">
-      <Filter>src\stores</Filter>
+    <ClInclude Include="src\stores\library\library.h">
+      <Filter>src\stores\library</Filter>
     </ClInclude>
-    <ClInclude Include="src\stores\library_parts.h">
-      <Filter>src\stores</Filter>
+    <ClInclude Include="src\stores\library\library_parts.h">
+      <Filter>src\stores\library</Filter>
     </ClInclude>
-    <ClInclude Include="src\stores\art_colors.h">
-      <Filter>src\stores</Filter>
+    <ClInclude Include="src\stores\library\art_colors.h">
+      <Filter>src\stores\library</Filter>
     </ClInclude>
     <ClInclude Include="src\stores\pc_check.h">
       <Filter>src\stores</Filter>
@@ -236,14 +254,14 @@
     <ClInclude Include="src\stores\store.h">
       <Filter>src\stores</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\avatars.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\widgets\avatars.h">
+      <Filter>src\ui\widgets</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\display.h">
       <Filter>src\ui</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\keyboard.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\widgets\keyboard.h">
+      <Filter>src\ui\widgets</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\language.h">
       <Filter>src\ui</Filter>
@@ -251,23 +269,23 @@
     <ClInclude Include="src\ui\layout.h">
       <Filter>src\ui</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\menu_icons.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\draw\menu_icons.h">
+      <Filter>src\ui\draw</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\rows.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\widgets\rows.h">
+      <Filter>src\ui\widgets</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\small_keyboard.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\widgets\small_keyboard.h">
+      <Filter>src\ui\widgets</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\topbar.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\widgets\topbar.h">
+      <Filter>src\ui\widgets</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\ui.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\draw\ui.h">
+      <Filter>src\ui\draw</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\ui_parts.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\draw\ui_parts.h">
+      <Filter>src\ui\draw</Filter>
     </ClInclude>
     <ClInclude Include="src\util\search.h">
       <Filter>src\util</Filter>

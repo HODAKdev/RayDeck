@@ -2,13 +2,13 @@
 #include "core/storage.h"
 #include "screens/details_pages.h"
 #include "ui/layout.h"
-#include "stores/library.h"
+#include "stores/library/library.h"
 #include "stores/shots.h"
 #include "stores/store.h"
 #include "platform/platform.h"
 #include "audio/sound.h"
 #include "util/timeutil.h"
-#include "ui/ui.h"
+#include "ui/draw/ui.h"
 #include "ui/language.h"
 
 #include <math.h>

@@ -4,7 +4,7 @@
 // that input is only used to wake up, it does not also press something on the screen.
 
 #include "screens/screens.h"
-#include "ui/ui.h"
+#include "ui/draw/ui.h"
 
 #include <math.h>
 
