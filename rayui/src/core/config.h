@@ -192,7 +192,7 @@
 #define ROW_FADE                20.0f   // The rows fade out over this many px when they get under that title ...
 #define ROW_FADE_BOTTOM         10.0f   // ... and when they get below SETTINGS_LIST_BOTTOM. The list always stops with a whole row under the title
 #define SCROLLBAR_X             (SCREEN_W / 2.0f + 380.0f + 20.0f)     // Scroll bar: 20 px right of the settings / licenses column
-#define SCROLLBAR_TOP           (SETTINGS_LIST_TOP + SECTION_TITLE_Y)  // Starts level with the first title
+#define SCROLLBAR_TOP           (SETTINGS_LIST_TOP + SECTION_TITLE_Y)  // Licenses: starts level with the first title (the lists of rows: DrawListScrollBar)
 #define SCROLL_FADE             40.0f   // Scrolling lists fade out over this many px before the ends of the scroll bar
 
 // ------------------------------------------------------------------------------------

@@ -193,3 +193,5 @@ float ScrollFade(float top, float bottom, float scroll, float maxScroll);
 float ListRowFade(float top, float bottom);
 float ListTitleFade(float& y, float firstRowBottom, float lastRowTop);
 float ListScrollTarget(int sel, float scroll, float rowH, const std::function<float(int)>& rowTop);
+// Scroll bar of such a list: from the top edge of the first row to the bottom edge of the last whole one, not from the title
+void  DrawListScrollBar(float rowH, float rowGap, float scroll, float maxScroll);

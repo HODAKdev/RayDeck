@@ -469,9 +469,9 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     for (char* c = title; *c; c++) if (*c >= 'a' && *c <= 'z') *c -= 'a' - 'A';
     DrawListTitle(title);
 
-    // Scroll bar next to the list when it is longer than the screen (like the licenses)
-    DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
-        ScrollFor(count - 1, 0.0f) + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, app.settingsScroll);
+    // Scroll bar next to the list when it is longer than the screen
+    const float rowGap = GetSettingsRowRect(1, 0.0f).y - GetSettingsRowRect(0, 0.0f).y - SettingsRowH();
+    DrawListScrollBar(SettingsRowH(), rowGap, app.settingsScroll, ScrollFor(count - 1, 0.0f));
 
     DrawBottomHints(BackHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back"));
 

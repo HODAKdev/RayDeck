@@ -207,8 +207,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
         UiTextRight(row.value.c_str(), rr.x + rr.width - SETTINGS_ROW_PAD, rr.y + rr.height / 2.0f, size, mainColor);
     }
 
-    DrawScrollBar(SCROLLBAR_X, SCROLLBAR_TOP, SETTINGS_LIST_BOTTOM, SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP,
-        MaxScroll() + SETTINGS_LIST_BOTTOM - SETTINGS_LIST_TOP, gScroll);
+    DrawListScrollBar(SettingsRowH(), kRowGap, gScroll, MaxScroll());
 
     DrawBottomHints(BackHints("[^][v] Move    [ESC] Back"));
 }

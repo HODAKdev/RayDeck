@@ -888,6 +888,14 @@ float ListTitleFade(float& y, float firstRowBottom, float lastRowTop)
     return ListRowFade(lastRowTop, firstRowBottom);
 }
 
+void DrawListScrollBar(float rowH, float rowGap, float scroll, float maxScroll)
+{
+    const float top = SETTINGS_LIST_TOP + SECTION_HEADER_H;
+    const float rows = floorf((SETTINGS_LIST_BOTTOM - top + rowGap) / (rowH + rowGap));       // Whole rows that fit
+    const float height = rows * (rowH + rowGap) - rowGap;
+    DrawScrollBar(SCROLLBAR_X, top, top + height, height, height + maxScroll, scroll);
+}
+
 float ListScrollTarget(int sel, float scroll, float rowH, const std::function<float(int)>& rowTop)
 {
     const float under = SETTINGS_LIST_TOP + SECTION_HEADER_H;       // Place of a row right under the title
