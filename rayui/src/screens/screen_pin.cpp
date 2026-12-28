@@ -3,6 +3,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "ui/avatars.h"
 
 #include <math.h>
@@ -98,7 +99,7 @@ void UpdatePinScreen(App& app, const Frame& f)
             {
                 app.pinShake = 1.0f;
                 PlayUiSound(SND_ERROR);
-                snprintf(app.pinMessage, sizeof(app.pinMessage), "Wrong PIN, try again");
+                snprintf(app.pinMessage, sizeof(app.pinMessage), Tr("Wrong PIN, try again"));
             }
         }
         else if (app.pinMode == PIN_RENAME)         // Renaming: check the PIN against the old name, then rename
@@ -109,7 +110,7 @@ void UpdatePinScreen(App& app, const Frame& f)
             {
                 app.pinShake = 1.0f;
                 PlayUiSound(SND_ERROR);
-                snprintf(app.pinMessage, sizeof(app.pinMessage), "Wrong PIN, try again");
+                snprintf(app.pinMessage, sizeof(app.pinMessage), Tr("Wrong PIN, try again"));
             }
             app.pinLen = 0;
             app.pinText[0] = '\0';
@@ -137,7 +138,7 @@ void UpdatePinScreen(App& app, const Frame& f)
                 app.pinShake = 1.0f;
                 PlayUiSound(SND_ERROR);
                 app.pinMode = PIN_SET;
-                snprintf(app.pinMessage, sizeof(app.pinMessage), "PINs do not match, start again");
+                snprintf(app.pinMessage, sizeof(app.pinMessage), Tr("PINs do not match, start again"));
             }
         }
     }
@@ -151,9 +152,9 @@ void DrawPinScreen(const App& app, const Frame& f)
     Color       pinColor = existing ? app.profiles[app.pinTarget].color : PaletteColor(app.newColor);
     const char* pinStyle = existing ? app.profiles[app.pinTarget].avatarStyle : app.newStyle;
     const char* pinSeed = existing ? app.profiles[app.pinTarget].avatarSeed : app.newSeed;
-    const char* pinTitle = (app.pinMode == PIN_UNLOCK) ? "Enter your PIN"
-        : (app.pinMode == PIN_RENAME) ? TextFormat("Enter your PIN to rename to %s", app.input.text)
-        : (app.pinMode == PIN_SET ? "Choose a 4-digit PIN" : "Repeat the PIN");
+    const char* pinTitle = (app.pinMode == PIN_UNLOCK) ? Tr("Enter your PIN")
+        : (app.pinMode == PIN_RENAME) ? TextFormat(Tr("Enter your PIN to rename to %s"), app.input.text)
+        : (app.pinMode == PIN_SET ? Tr("Choose a 4-digit PIN") : Tr("Repeat the PIN"));
 
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
@@ -175,12 +176,12 @@ void DrawPinScreen(const App& app, const Frame& f)
         DrawTextCentered(app.pinMessage, SCREEN_W / 2, 278, 18, Color{ 255, 120, 120, 255 });
 
     // Keypad
-    const char* keyLabels[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "DEL", "0", "BACK" };
+    const char* keyLabels[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", Tr("DEL"), "0", Tr("BACK") };
     for (int k = 0; k < 12; k++)
     {
         Rectangle kr = GetPinKeyRect(k);
         bool      sel = (k == app.pinKey);
-        int       size = (k == 9 || k == 11) ? 20 : 30;
+        int       size = (k == 9 || k == 11) ? UiFitSize(keyLabels[k], 20, (int)kr.width - 12, 12) : 30;
 
         // Like the keys of the on-screen keyboard: the highlight fades out / in in place
         static float focusAnim[12] = { 0 };

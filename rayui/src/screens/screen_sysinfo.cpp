@@ -10,6 +10,7 @@
 #include "ui/menu_icons.h"
 #include "ui/topbar.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -28,7 +29,7 @@ struct InfoRow
     std::string label, sub, value;
 };
 
-const char* kSections[] = { "HARDWARE", "SOFTWARE", "DISPLAY" };
+const char* kSections[] = { "Hardware", "Software", "Display" };
 
 std::vector<InfoRow> gRows;
 int    gSel = 0;
@@ -54,38 +55,38 @@ void ReadRows(void)
     gRows.clear();
 
     // --- Hardware ---------------------------------------------------------------
-    gRows.push_back({ 0, MI_CPU, "Processor", Format("%d threads", gThreads), gCpu });
-    gRows.push_back({ 0, MI_GPU, "Graphics", IsIntegratedGpu(gGpu) ? "Integrated graphics (iGPU)" : "Dedicated graphics card", gGpu });
+    gRows.push_back({ 0, MI_CPU, Tr("Processor"), Format(Tr("%d threads"), gThreads), gCpu });
+    gRows.push_back({ 0, MI_GPU, Tr("Graphics"), IsIntegratedGpu(gGpu) ? Tr("Integrated graphics (iGPU)") : Tr("Dedicated graphics card"), gGpu });
 
     double total = 0.0, freeGB = 0.0;
     if (GetMemoryInfo(total, freeGB))
-        gRows.push_back({ 0, MI_MEMORY, "Memory", Format("%.1f GB free", freeGB), Format("%.1f GB", total) });
+        gRows.push_back({ 0, MI_MEMORY, Tr("Memory"), Format(Tr("%.1f GB free"), freeGB), Format("%.1f GB", total) });
     if (GetDiskInfo(total, freeGB))
-        gRows.push_back({ 0, MI_DISK, "Storage", Format("%.0f GB free on the drive of the launcher", freeGB), Format("%.0f GB", total) });
+        gRows.push_back({ 0, MI_DISK, Tr("Storage"), Format(Tr("%.0f GB free on the drive of the launcher"), freeGB), Format("%.0f GB", total) });
 
     int  percent = 0;
     bool charging = false;
     if (GetBatteryStatus(percent, charging))
-        gRows.push_back({ 0, MI_BATTERY_0 + BatteryLevel(percent), "Battery", charging ? "Charging" : "On battery", Format("%d%%", percent) });
+        gRows.push_back({ 0, MI_BATTERY_0 + BatteryLevel(percent), Tr("Battery"), charging ? Tr("Charging") : Tr("On battery"), Format("%d%%", percent) });
 
     // --- Software ---------------------------------------------------------------
-    gRows.push_back({ 1, MI_PANES, "Operating system", "Windows version and build", gOs });
+    gRows.push_back({ 1, MI_PANES, Tr("Operating system"), Tr("Windows version and build"), gOs });
 
     int up = (int)GetUptimeSeconds();
-    gRows.push_back({ 1, MI_CLOCK, "Uptime", "Time since the computer started",
-        up >= 86400 ? Format("%dd %dh %dm", up / 86400, up / 3600 % 24, up / 60 % 60) : Format("%dh %dm", up / 3600, up / 60 % 60) });
+    gRows.push_back({ 1, MI_CLOCK, Tr("Uptime"), Tr("Time since the computer started"),
+        up >= 86400 ? Format(Tr("%dd %dh %dm"), up / 86400, up / 3600 % 24, up / 60 % 60) : Format(Tr("%dh %dm"), up / 3600, up / 60 % 60) });
 
-    gRows.push_back({ 1, MI_CUBE, "OpenGL", "Graphics driver used for drawing", gGl });
-    gRows.push_back({ 1, MI_CODE, "raylib", "Library for the graphics, input and sound", RAYLIB_VERSION });
-    gRows.push_back({ 1, MI_GAMEPAD, WINDOW_NAME, "Version of the launcher, built " __DATE__, "Version " APP_VERSION });
+    gRows.push_back({ 1, MI_CUBE, "OpenGL", Tr("Graphics driver used for drawing"), gGl });
+    gRows.push_back({ 1, MI_CODE, "raylib", Tr("Library for the graphics, input and sound"), RAYLIB_VERSION });
+    gRows.push_back({ 1, MI_GAMEPAD, WINDOW_NAME, Format(Tr("Version of the launcher, built %s"), __DATE__), Format(Tr("Version %s"), APP_VERSION) });
 
     // --- Display ----------------------------------------------------------------
     int monitor = GetCurrentMonitor();
-    gRows.push_back({ 2, MI_MONITOR, "Monitor", GetMonitorName(monitor),
+    gRows.push_back({ 2, MI_MONITOR, Tr("Monitor"), GetMonitorName(monitor),
         Format("%d x %d  %d Hz", GetMonitorWidth(monitor), GetMonitorHeight(monitor), GetMonitorRefreshRate(monitor)) });
-    gRows.push_back({ 2, MI_WINDOW, "Window", IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE) ? "Fullscreen" : "Size of the launcher window",
+    gRows.push_back({ 2, MI_WINDOW, Tr("Window"), IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE) ? Tr("Fullscreen") : Tr("Size of the launcher window"),
         Format("%d x %d", GetScreenWidth(), GetScreenHeight()) });
-    gRows.push_back({ 2, MI_GAUGE, "Frame rate", "Frames drawn per second", Format("%d FPS", GetFPS()) });
+    gRows.push_back({ 2, MI_GAUGE, Tr("Frame rate"), Tr("Frames drawn per second"), Format("%d FPS", GetFPS()) });
 }
 
 // Top of row i inside the list: every new section adds its title height
@@ -175,7 +176,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
             while (last + 1 < (int)gRows.size() && gRows[last + 1].section == row.section) last++;
             float ty = rr.y - kHeaderH;
             float tvis = ListTitleFade(ty, rr.y + rr.height, RowRect(last).y);
-            if (tvis > 0.0f) UiTextEdge(kSections[row.section], rr.x, (int)(ty + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f * tvis));
+            if (tvis > 0.0f) UiTextEdge(TrUpper(kSections[row.section]).c_str(), rr.x, (int)(ty + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f * tvis));
         }
 
         float vis = ListRowFade(rr.y, rr.y + rr.height);

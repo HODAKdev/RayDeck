@@ -8,6 +8,7 @@
 #include "audio/sound.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -57,8 +58,8 @@ std::string Thousands(int n)
 Rectangle TabRect(int t)
 {
     float x = (float)kTextX;
-    for (int i = 0; i < t; i++) x += UiMeasure(kPages[i], 22) + 36.0f;
-    return Rectangle{ x, kTabsY - 18.0f, (float)UiMeasure(kPages[t], 22), 36.0f };
+    for (int i = 0; i < t; i++) x += UiMeasure(Tr(kPages[i]), 22) + 36.0f;
+    return Rectangle{ x, kTabsY - 18.0f, (float)UiMeasure(Tr(kPages[t]), 22), 36.0f };
 }
 
 void OpenPage(int page)
@@ -84,9 +85,9 @@ std::vector<MoreItem> MoreItems(const Game& g)
     ShotsInfo(info);
     std::string id = (g.store >= 0 && strcmp(GetStore(g.store)->Id(), "steam") == 0) ? g.storeId : info.appId;
     if (id.empty())                                             // Not found by its title
-        return { { "Search on Steam", "https://store.steampowered.com/search/?term=" + UrlEncode(g.title) } };
-    return { { "Steam page", "https://store.steampowered.com/app/" + id + "/" },
-             { "Guides from players", "https://steamcommunity.com/app/" + id + "/guides/" } };
+        return { { Tr("Search on Steam"), "https://store.steampowered.com/search/?term=" + UrlEncode(g.title) } };
+    return { { Tr("Steam page"), "https://store.steampowered.com/app/" + id + "/" },
+             { Tr("Guides from players"), "https://steamcommunity.com/app/" + id + "/guides/" } };
 }
 
 // Above the "..." button; row -1 = the whole menu
@@ -185,7 +186,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         {
             PlayUiSound(SND_SELECT);
             OpenUrl(items[gMoreItem].url);
-            snprintf(app.toastText, sizeof(app.toastText), "Opening in the web browser");
+            snprintf(app.toastText, sizeof(app.toastText), Tr("Opening in the web browser"));
             app.toastTimer = 2.5f;
             gMoreOpen = false;
         }
@@ -292,13 +293,13 @@ void UpdateDetailsScreen(App& app, const Frame& f)
                 {
                     PlayUiSound(SND_LAUNCH);
                     store->Launch(g->storeId);
-                    snprintf(app.toastText, sizeof(app.toastText), "Starting %s in %s", g->title, store->Name());
+                    snprintf(app.toastText, sizeof(app.toastText), Tr("Starting %s in %s"), g->title, store->Name());
                 }
                 else
                 {
                     PlayUiSound(SND_SELECT);
                     store->Install(g->storeId);           // Opens the install in the store app
-                    snprintf(app.toastText, sizeof(app.toastText), "Installing %s in %s", g->title, store->Name());
+                    snprintf(app.toastText, sizeof(app.toastText), Tr("Installing %s in %s"), g->title, store->Name());
                 }
                 app.toastTimer = 2.5f;
             }
@@ -347,8 +348,8 @@ static void DrawOverview(const Game& game, float pulse)
     UiTextMiddle(g->genre, textX + 15, rowY, 20, UiTextInk());
     int infoX = textX + genreW + 20;
     char line[256];
-    if (g->store >= 0) snprintf(line, sizeof(line), "%s  -  Play time: %s", g->description, FormatPlaytime(g->playSeconds));
-    else               snprintf(line, sizeof(line), "Play time: %s", FormatPlaytime(g->playSeconds));
+    if (g->store >= 0) snprintf(line, sizeof(line), "%s  -  %s", LibraryGameState(*g).c_str(), TextFormat(Tr("Play time: %s"), FormatPlaytime(g->playSeconds)));
+    else               snprintf(line, sizeof(line), Tr("Play time: %s"), FormatPlaytime(g->playSeconds));
     int lineSize = UiFitSize(line, 19, SCREEN_W - 60 - infoX, 14);
     UiTextMiddle(line, infoX, rowY, lineSize, Fade(UiTextInkSmall(), 0.9f));
     if (g->rating > 0) DrawRating(g->rating, infoX + UiMeasure(line, lineSize) + 24.0f, rowY);
@@ -360,11 +361,11 @@ static void DrawOverview(const Game& game, float pulse)
     // Year, developer and publisher
     std::string made = info.year > 0 ? std::to_string(info.year) : "";
     auto add = [&made](const std::string& part) { made += (made.empty() ? "" : "  -  ") + part; };
-    if (!info.developer.empty() && info.developer == info.publisher) add("Developer and publisher: " + info.developer);
+    if (!info.developer.empty() && info.developer == info.publisher) add(TextFormat(Tr("Developer and publisher: %s"), info.developer.c_str()));
     else
     {
-        if (!info.developer.empty()) add("Developer: " + info.developer);
-        if (!info.publisher.empty()) add("Publisher: " + info.publisher);
+        if (!info.developer.empty()) add(TextFormat(Tr("Developer: %s"), info.developer.c_str()));
+        if (!info.publisher.empty()) add(TextFormat(Tr("Publisher: %s"), info.publisher.c_str()));
     }
     if (!made.empty())
     {
@@ -376,9 +377,9 @@ static void DrawOverview(const Game& game, float pulse)
     if (info.count > 0)
     {
         Color verdict = info.percent >= 70 ? Color{ 102, 192, 244, 255 } : info.percent >= 40 ? Color{ 214, 184, 120, 255 } : Color{ 224, 110, 80, 255 };
-        UiTextMiddle(info.label.c_str(), textX, y, 20, Fade(verdict, gInfoAnim));
-        std::string rest = std::to_string(info.percent) + "% of " + Thousands(info.count) + " Steam reviews are positive";
-        UiTextMiddle(rest.c_str(), textX + UiMeasure(info.label.c_str(), 20) + 14, y, 19, Fade(UiTextInkSmall(), 0.9f * gInfoAnim));
+        UiTextMiddle(Tr(info.label.c_str()), textX, y, 20, Fade(verdict, gInfoAnim));
+        std::string rest = TextFormat(Tr("%d%% of %s Steam reviews are positive"), info.percent, Thousands(info.count).c_str());
+        UiTextMiddle(rest.c_str(), textX + UiMeasure(Tr(info.label.c_str()), 20) + 14, y, 19, Fade(UiTextInkSmall(), 0.9f * gInfoAnim));
         y += 32.0f;
     }
 
@@ -415,7 +416,7 @@ static void DrawOverview(const Game& game, float pulse)
     gNoteAnim = nothing ? gNoteAnim + (1.0f - gNoteAnim) * (1.0f - expf(-GetFrameTime() * 10.0f)) : 0.0f;
     if (nothing)
     {
-        const char* note = "No information found on Steam";
+        const char* note = Tr("No information found on Steam");
         UiTextMiddle(note, (int)(textX + (kTextW - UiMeasure(note, 18)) / 2.0f), 353.5f, 18, Fade(UiTextInkSmall(), 0.6f * gNoteAnim));
     }
     for (int i = gFirst; i < shots && i < gFirst + kShotsShown; i++)
@@ -459,15 +460,15 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     }
 
     // Header
-    UiText("GAME DETAILS", 60, 40, 28, Fade(UiTextInk(), 0.8f));
+    UiText(TrUpper("Game details").c_str(), 60, 40, 28, Fade(UiTextInk(), 0.8f));
     if (g->store >= 0)
         for (int t = 0; t < PAGE_COUNT; t++)
         {
             Rectangle r = TabRect(t);
-            UiTextMiddle(kPages[t], (int)r.x, kTabsY, 22, t == gPage || (gRow == ROW_TABS && t == gTab) ? UiTextInk() : Fade(UiTextInk(), 0.45f));
+            UiTextMiddle(Tr(kPages[t]), (int)r.x, kTabsY, 22, t == gPage || (gRow == ROW_TABS && t == gTab) ? UiTextInk() : Fade(UiTextInk(), 0.45f));
             gTabLine[t] += ((gRow == ROW_TABS && t == gTab ? 1.0f : 0.0f) - gTabLine[t]) * (1.0f - expf(-f.dt * 18.0f));
             if (gTabLine[t] < 0.01f) continue;
-            float x = roundf(r.x + UiInkLeft(kPages[t], 22));
+            float x = roundf(r.x + UiInkLeft(Tr(kPages[t]), 22));
             DrawSoftRoundedRect(Rectangle{ x, roundf(kTabsY + UiCapHeight(22) / 2.0f + 12.0f), roundf(r.x + r.width) - x, 3.0f }, 1.5f,
                 Fade(FocusRingTint(), (0.6f + 0.4f * pulse) * gTabLine[t]));
         }
@@ -508,8 +509,8 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     else DrawDetailsPage(gPage, gRow == ROW_CONTENT);
 
     // ----- Buttons ----------------------------------------------------------
-    const char* playLabel = (g->store >= 0 && !g->installed) ? "Install" : "Play Game";
-    const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? "Remove favorite" : "Add favorite", "More", "Back" };
+    const char* playLabel = (g->store >= 0 && !g->installed) ? Tr("Install") : Tr("Play Game");
+    const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? Tr("Remove favorite") : Tr("Add favorite"), Tr("More"), Tr("Back") };
 
     for (int b = 0; b < DETAIL_BUTTONS; b++)
     {
@@ -526,8 +527,9 @@ void DrawDetailsScreen(const App& app, const Frame& f)
 
         if (b == 0)
         {
-            float inkL = UiInkLeft(labels[b], 22);          // The visible letters centered
-            UiTextMiddle(labels[b], (int)roundf(mid.x - (UiMeasure(labels[b], 22) + inkL) / 2.0f), mid.y, 22, ink);
+            const int size = UiFitSize(labels[b], 22, (int)br.width - 40, 14);
+            float inkL = UiInkLeft(labels[b], size);        // The visible letters centered
+            UiTextMiddle(labels[b], (int)roundf(mid.x - (UiMeasure(labels[b], size) + inkL) / 2.0f), mid.y, size, ink);
         }
         else if (b == 1) DrawStarShape(mid, 12.0f, !g->favorite ? ink : sel && FOCUS_WHITE ? Color{ 235, 165, 0, 255 } : Color{ 255, 200, 40, 255 });
         else if (b == 2)
@@ -553,7 +555,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             r.y += rise;
             bool sel = (i == gMoreItem);
             DrawFocusBox(r, POPUP_RADIUS - (r.x - all.x), 0.0f, sel ? 1.0f : 0.0f, gMoreAnim);
-            UiTextMiddle(items[i].label, (int)r.x + 16, r.y + r.height / 2.0f, 20, Fade(ButtonInk(sel ? 1.0f : 0.0f), gMoreAnim));
+            UiTextMiddle(items[i].label, (int)r.x + 16, r.y + r.height / 2.0f, UiFitSize(items[i].label, 20, (int)r.width - 32, 13), Fade(ButtonInk(sel ? 1.0f : 0.0f), gMoreAnim));
         }
     }
 

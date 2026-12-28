@@ -7,6 +7,7 @@
 #include "util/timeutil.h"
 #include "ui/topbar.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "ui/display.h"
 #include "ui/menu_icons.h"
 #include "ui/rows.h"
@@ -23,8 +24,17 @@ static void AppearanceRows(App& app)
 {
     Settings& s = app.settings;
 
+    // The files in data/languages. Their name is written in their own language, so it is found in any of them
+    if (int dir = Selector("Language", "More of them can be added in data/languages", MI_GLOBE, LanguageName(LanguageIndex()), LanguageIndex(), LanguageCount()))
+    {
+        const int n = LanguageCount();
+        snprintf(s.language, sizeof(s.language), "%s", LanguageId((LanguageIndex() + dir + n) % n));
+        SetLanguage(s.language);
+        RowChanged();
+    }
+
     // Color theme (saved in the profile)
-    if (int dir = Selector("Color theme", "Background of the launcher", MI_DROP, app.themes[app.themeIndex].name, app.themeIndex, app.themeCount))
+    if (int dir = Selector("Color theme", "Background of the launcher", MI_DROP, Tr(app.themes[app.themeIndex].name), app.themeIndex, app.themeCount))
     {
         app.themeIndex = (app.themeIndex + dir + app.themeCount) % app.themeCount;
         AppSaveActive(app);
@@ -55,7 +65,7 @@ static void TopBarRows(App& app)
 
     struct tm now = GetLocalTime();
     char nowText[48];
-    snprintf(nowText, sizeof(nowText), "Now: %s", FormatClock(&now, s.use24h));       // The current time as a preview
+    snprintf(nowText, sizeof(nowText), Tr("Now: %s"), FormatClock(&now, s.use24h));       // The current time as a preview
     Flip("Time format", nowText, MI_CLOCK, &s.use24h, "12-hour (AM/PM)", "24-hour");
     if (TOPBAR_DATE)    Toggle("Show date", "Date under the clock in the top bar", MI_CALENDAR, &s.showDate);
     if (TOPBAR_PERCENT) ToggleInv("Battery percentage", "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
@@ -74,7 +84,7 @@ static void SoundRows(App& app)
 
     // Sound pack: the folders in data/sounds
     char pack[128];
-    snprintf(pack, sizeof(pack), "%s", SoundPackCount() > 0 ? SoundPackName(SoundPackIndex()) : "None found");
+    snprintf(pack, sizeof(pack), "%s", SoundPackCount() > 0 ? SoundPackName(SoundPackIndex()) : Tr("None found"));
     if (pack[0] >= 'a' && pack[0] <= 'z') pack[0] -= 'a' - 'A';
     if (int dir = Selector("Sound pack", "Folders with sounds in data/sounds", MI_SLIDERS, pack, SoundPackIndex(), SoundPackCount()))
     {
@@ -103,13 +113,14 @@ static void DisplayRows(App& app)
     }
 
     char rate[96];
-    if (s.frameRate == FRAME_VSYNC)   snprintf(rate, sizeof(rate), "Smoothest, the same as the monitor (%d Hz)", GetMonitorRefreshRate(GetCurrentMonitor()));
+    if (s.frameRate == FRAME_VSYNC)   snprintf(rate, sizeof(rate), Tr("Smoothest, the same as the monitor (%d Hz)"), GetMonitorRefreshRate(GetCurrentMonitor()));
     else if (s.frameRate == FRAME_60) snprintf(rate, sizeof(rate), "Always 60 frames per second");
-    else                              snprintf(rate, sizeof(rate), "No limit, uses more power (now %d FPS)", GetFPS());
+    else                              snprintf(rate, sizeof(rate), Tr("No limit, uses more power (now %d FPS)"), GetFPS());
     Select("Frame rate", rate, MI_SYNC, &s.frameRate, { "V-Sync", "60 FPS", "Unlocked" });
 
-    char minutes[16] = "Off";
-    if (kScreenSaverMinutes[s.screenSaver] != 0) snprintf(minutes, sizeof(minutes), "%d min", kScreenSaverMinutes[s.screenSaver]);
+    char minutes[32];
+    snprintf(minutes, sizeof(minutes), "%s", Tr("Off"));
+    if (kScreenSaverMinutes[s.screenSaver] != 0) snprintf(minutes, sizeof(minutes), Tr("%d min"), kScreenSaverMinutes[s.screenSaver]);
     if (int dir = Selector("Screen saver", "Black screen when nothing is pressed, protects OLED screens", MI_SLEEP, minutes, s.screenSaver, SCREEN_SAVER_OPTIONS))
     {
         s.screenSaver = (unsigned char)((s.screenSaver + dir + SCREEN_SAVER_OPTIONS) % SCREEN_SAVER_OPTIONS);
@@ -141,7 +152,7 @@ static void PressStoreRow(App& app, int s)
         PlayUiSound(SND_DISCONNECT);
         LibraryDisconnect(app, s);
         app.disconnectTimer = 0.0f;
-        snprintf(app.toastText, sizeof(app.toastText), "%s disconnected", GetStore(s)->Name());
+        snprintf(app.toastText, sizeof(app.toastText), Tr("%s disconnected"), GetStore(s)->Name());
         app.toastTimer = 2.0f;
     }
     else
@@ -161,17 +172,17 @@ static void ProfileRows(App& app)
         const StoreState& st = app.stores[i];
 
         char label[64], sub[160], value[128];
-        snprintf(label, sizeof(label), "%s account", name);
+        snprintf(label, sizeof(label), Tr("%s account"), name);
 
         if (st.error[0] != '\0')       snprintf(sub, sizeof(sub), "%s", st.error);
-        else if (st.syncing)           snprintf(sub, sizeof(sub), "Updating your %s library...", name);
-        else if (st.account.connected) snprintf(sub, sizeof(sub), "Your %s library and covers are in the menu", name);
-        else                           snprintf(sub, sizeof(sub), "Show your %s library and covers in the menu", name);
+        else if (st.syncing)           snprintf(sub, sizeof(sub), Tr("Updating your %s library..."), name);
+        else if (st.account.connected) snprintf(sub, sizeof(sub), Tr("Your %s library and covers are in the menu"), name);
+        else                           snprintf(sub, sizeof(sub), Tr("Show your %s library and covers in the menu"), name);
 
-        if (st.connecting)              snprintf(value, sizeof(value), "Connecting...");
-        else if (!st.account.connected) snprintf(value, sizeof(value), "Connect");
-        else if (app.disconnectStore == i && app.disconnectTimer > 0.0f) snprintf(value, sizeof(value), "Press again to disconnect");
-        else snprintf(value, sizeof(value), "%s  -  %d games", st.account.displayName.c_str(), (int)st.games.size());
+        if (st.connecting)              snprintf(value, sizeof(value), Tr("Connecting..."));
+        else if (!st.account.connected) snprintf(value, sizeof(value), Tr("Connect"));
+        else if (app.disconnectStore == i && app.disconnectTimer > 0.0f) snprintf(value, sizeof(value), Tr("Press again to disconnect"));
+        else snprintf(value, sizeof(value), Tr("%s  -  %d games"), st.account.displayName.c_str(), (int)st.games.size());
 
         if (Link(label, sub, MI_BAG, value, !st.connecting && !st.account.connected)) PressStoreRow(app, i);
     }
@@ -183,7 +194,7 @@ static void ProfileRows(App& app)
         PlayUiSound(SND_PAGE);
         OpenRenameProfile(app);
     }
-    if (Link("Profile picture", "A color with the first letter, or a generated picture", MI_PROFILE, "Change"))
+    if (Link("Profile picture", "A color with the first letter, or a generated picture", MI_PROFILE, Tr("Change")))
     {
         PlayUiSound(SND_PAGE);
         OpenChangeAvatar(app);
@@ -191,9 +202,9 @@ static void ProfileRows(App& app)
 
     // Delete the profile: the first press asks, the second (within 3 s) deletes
     char sub[160];
-    snprintf(sub, sizeof(sub), "Removes %s with its store logins and favorites", name[0] != 0 ? name : "this profile");
+    snprintf(sub, sizeof(sub), Tr("Removes %s with its store logins and favorites"), name[0] != 0 ? name : Tr("this profile"));
     const bool asking = app.deleteProfileTimer > 0.0f;
-    if (Link("Delete profile", sub, MI_TRASH, asking ? "Press again to delete" : "Delete", !asking))
+    if (Link("Delete profile", sub, MI_TRASH, asking ? Tr("Press again to delete") : Tr("Delete"), !asking))
     {
         PlayUiSound(asking ? SND_BACK : SND_WARNING);
         app.deleteProfileTimer = asking ? 0.0f : 3.0f;
@@ -203,12 +214,12 @@ static void ProfileRows(App& app)
 
 static void AboutRows(App& app)
 {
-    if (Link("System info", "Processor, graphics, memory, Windows and display", MI_INFO, "Show"))
+    if (Link("System info", "Processor, graphics, memory, Windows and display", MI_INFO, Tr("Show")))
     {
         PlayUiSound(SND_PAGE);
         OpenSysInfoScreen(app);
     }
-    if (Link("Licenses", "Libraries, icons and pictures used by the launcher", MI_DOCUMENT, "Show"))
+    if (Link("Licenses", "Libraries, icons and pictures used by the launcher", MI_DOCUMENT, Tr("Show")))
     {
         PlayUiSound(SND_PAGE);
         OpenLicensesScreen(app);
@@ -247,7 +258,7 @@ static void DeveloperRows(App& app)
 
 // The sections. Every one is a screen of its own, opened from a list
 static const struct { const char* name; const char* sub; int icon; void (*rows)(App&); } kSections[] = {
-    { "Appearance",           "Colors, texts, background, game tiles and particles", MI_DROP,    AppearanceRows },
+    { "Appearance",           "Language, colors, texts, background and particles",   MI_DROP,    AppearanceRows },
     { "Top bar",              "Time format, battery percentage and icons",          MI_CLOCK,   TopBarRows },
     { "Sound",                "Volume and sound packs",                              MI_VOLUME,  SoundRows },
     { "Display",              "Resolution, frame rate and screen saver",             MI_MONITOR, DisplayRows },
@@ -470,7 +481,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
     if (!app.settingsOpen)
     {
-        DrawListTitle("SETTINGS");
+        DrawListTitle(TrUpper("Settings").c_str());
         for (int s = 0; s < kSectionCount; s++)
         {
             Rectangle rr = GetSettingsRowRect(s, gSectionScroll);
@@ -493,10 +504,7 @@ void DrawSettingsScreen(const App& app, const Frame& f)
     const int count = EndRows();
 
     // Title of the section: stays on top while its rows scroll
-    char title[48];
-    snprintf(title, sizeof(title), "%s", kSections[app.settingsSection].name);
-    for (char* c = title; *c; c++) if (*c >= 'a' && *c <= 'z') *c -= 'a' - 'A';
-    DrawListTitle(title);
+    DrawListTitle(TrUpper(kSections[app.settingsSection].name).c_str());
 
     // Scroll bar next to the list when it is longer than the screen
     DrawListScrollBar(SettingsRowH(), rowGap, app.settingsScroll, ScrollFor(count - 1, 0.0f));

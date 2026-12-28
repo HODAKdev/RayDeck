@@ -1,0 +1,430 @@
+# How to add a language to RayDeck
+#
+# 1. Copy this file in the same folder and name it after the language, for example german.txt (15 letters at most, no accents).
+# 2. Write the translations after the | sign. "Language name" is the name shown in the settings, in the language itself.
+# 3. Start RayDeck again and choose it in Settings > Appearance > Language.
+#
+# A line without a translation stays English, so you can translate it step by step.
+# Do not change the English text before the | sign: RayDeck finds the translation by it.
+# Keep %s, %d and similar parts, as many as there are and in the same order: a name or a number comes there. %% is a percent sign.
+# Lines that start with # are only notes. Save the file as UTF-8.
+# Latin, Greek and Cyrillic letters work, Vietnamese too. The font has no Chinese, Japanese and Korean ones.
+
+Language name |
+
+# ----- Main menu -----
+All Games |
+Favorites |
+Installed |
+Not installed |
+Last played %s |
+Install |
+Play |
+Play Game |
+Demo game |
+Your time |
+Played on this profile |
+Status |
+Library: %s |
+Favorite |
+Yes |
+No |
+F to change |
+Games in this list |
+Starting %s in %s |
+Installing %s in %s |
+%s added to favorites |
+%s removed from favorites |
+Syncing library... |
+No favorites yet |
+Press F on a game to add it, or TAB to switch the list. |
+No installed games |
+Games installed in Steam or Epic Games show up here. Press TAB to switch the list. |
+Loading your game library... |
+No games yet |
+The connected store has no games on this account. |
+Connect Steam or Epic Games in Settings (S) to see your games here. |
+Rating: |
+
+# ----- Game details -----
+Game details |
+Overview |
+Requirements |
+Reviews |
+Play time: %s |
+Developer and publisher: %s |
+Developer: %s |
+Publisher: %s |
+%d%% of %s Steam reviews are positive |
+Add favorite |
+Remove favorite |
+More |
+Back |
+Search on Steam |
+Steam page |
+Guides from players |
+Opening in the web browser |
+Loading... |
+No information found on Steam |
+No requirements found on Steam |
+No reviews found on Steam |
+Steam does not answer, try it later |
+Minimum |
+Recommended |
+Not Recommended |
+%d min played |
+%d h played |
+%d found it helpful |
+
+# Verdict of the reviews and names of the requirements, as Steam sends them
+Overwhelmingly Positive |
+Very Positive |
+Positive |
+Mostly Positive |
+Mixed |
+Mostly Negative |
+Negative |
+Very Negative |
+Overwhelmingly Negative |
+General |
+OS |
+Sound Card |
+Network |
+Additional Notes |
+
+# ----- Dates and times -----
+Jan |
+Feb |
+Mar |
+Apr |
+May |
+Jun |
+Jul |
+Aug |
+Sep |
+Oct |
+Nov |
+Dec |
+Sun |
+Mon |
+Tue |
+Wed |
+Thu |
+Fri |
+Sat |
+%dm |
+%dh %dm |
+%dd %dh %dm |
+
+# ----- Top bar and its windows -----
+Profile |
+Volume |
+Wi-Fi |
+Battery |
+Time |
+Settings |
+Sounds |
+Sounds are off |
+Volume of the launcher |
+Connecting... |
+Connected |
+Connected with a cable |
+Turned off |
+Not connected |
+Disconnect |
+Network settings |
+Charging |
+Plugged in |
+Fully charged |
+On battery |
+Charging, full in about %s |
+On battery, about %s left |
+Low, about %s left |
+Low, plug in the charger |
+Power mode |
+Power saver |
+Balanced |
+Performance |
+Battery saver |
+Stop charging at 80% |
+Battery settings |
+Date and time settings |
+
+# ----- Power menu -----
+Power |
+Switch profile |
+Log out and choose another profile |
+Sleep |
+Put the computer to sleep |
+Restart |
+Restart the computer |
+Shut down |
+Turn the computer off |
+Close launcher |
+Back to Windows |
+Press again to restart |
+Press again to shut down |
+Sleep is not available on this computer |
+Windows did not allow to restart |
+Windows did not allow to shut down |
+
+# ----- Settings: sections -----
+Appearance |
+Language, colors, texts, background and particles |
+Top bar |
+Time format, battery percentage and icons |
+Sound |
+Volume and sound packs |
+Display |
+Resolution, frame rate and screen saver |
+Controls |
+Hold to repeat and button hints |
+Profile and accounts |
+Name, picture, Steam and Epic Games |
+About |
+System info and licenses |
+Developer |
+Fine tuning of the look: icons, windows and rows |
+
+# ----- Settings: Appearance -----
+Language |
+More of them can be added in data/languages |
+Color theme |
+Background of the launcher |
+Midnight Blue |
+Purple Haze |
+Deep Teal |
+Crimson |
+Animated colors |
+Background colors slowly change over time |
+Menu texts |
+Color of the game, white where it would blend in |
+Always in the color of the game |
+Always white |
+Auto |
+Color |
+White |
+Background |
+Behind the menu and game details |
+Game art |
+Colors only |
+Game tiles |
+Shape of the games in the main menu |
+Portrait |
+Wide 16:9 |
+Info cards |
+Play time, status and favorite under the game in the main menu |
+Focus style |
+The line around the selected thing |
+Moving light |
+Pulsing |
+Particles |
+Little things moving over the background |
+Bubbles |
+Rain |
+Snow |
+Off |
+Parallax |
+Particles move a little with the scrolling, like a 3D depth |
+
+# ----- Settings: Top bar -----
+Time format |
+Now: %s |
+12-hour (AM/PM) |
+24-hour |
+Show date |
+Date under the clock in the top bar |
+Battery percentage |
+Percent next to the battery icon (laptops only) |
+Colored top bar |
+Icons and clock in the color of the game, off = white |
+Icon background |
+Circle in the color of the game under every top bar icon |
+
+# ----- Settings: Sound -----
+Clicks and effects of the launcher |
+Loudness of the launcher sounds |
+Sound pack |
+Folders with sounds in data/sounds |
+None found |
+
+# ----- Settings: Display -----
+Resolution |
+Size of the window, or fullscreen (also F11) |
+Fullscreen (%d x %d) |
+Frame rate |
+Smoothest, the same as the monitor (%d Hz) |
+Always 60 frames per second |
+No limit, uses more power (now %d FPS) |
+V-Sync |
+60 FPS |
+Unlocked |
+Screen saver |
+Black screen when nothing is pressed, protects OLED screens |
+%d min |
+
+# ----- Settings: Controls -----
+Hold to repeat |
+Holding an arrow keeps moving through games, settings and menus |
+Button hints |
+Keys and buttons at the bottom of the screens |
+
+# ----- Settings: Profile and accounts -----
+%s account |
+Show your %s library and covers in the menu |
+Your %s library and covers are in the menu |
+Updating your %s library... |
+Connect |
+%s  -  %d games |
+Press again to disconnect |
+%s disconnected |
+Profile name |
+Shown on "Who's playing?" and in the top bar |
+Profile picture |
+A color with the first letter, or a generated picture |
+Change |
+Delete profile |
+Removes %s with its store logins and favorites |
+this profile |
+Delete |
+Press again to delete |
+
+# ----- Settings: About, System info -----
+System info |
+Processor, graphics, memory, Windows and display |
+Licenses |
+Libraries, icons and pictures used by the launcher |
+Show |
+Hardware |
+Software |
+Processor |
+%d threads |
+Graphics |
+Integrated graphics (iGPU) |
+Dedicated graphics card |
+Memory |
+%.1f GB free |
+Storage |
+%.0f GB free on the drive of the launcher |
+Operating system |
+Windows version and build |
+Uptime |
+Time since the computer started |
+Graphics driver used for drawing |
+Library for the graphics, input and sound |
+Version of the launcher, built %s |
+Version %s |
+Monitor |
+Window |
+Fullscreen |
+Size of the launcher window |
+Frames drawn per second |
+
+# ----- Settings: Developer -----
+Top bar icons |
+Size of the icons next to the clock |
+Colored game ring |
+Around the selected game in the main menu, off = white |
+Dim background |
+Darker screen behind the top bar windows |
+Window border |
+Line around top bar windows, in pixels |
+Row height |
+Height of the rows in the settings, in pixels |
+Transparent rows |
+Particles show through the rows in the settings |
+Row background |
+Off = only the selected row has a color |
+Colored texts in settings |
+In the color of the background, off = white |
+Hints background |
+Dark strip behind the button hints |
+Button hints are off |
+
+# ----- Profiles -----
+Who's playing? |
+Add profile |
+Create a profile |
+Rename profile |
+Name |
+Type a name first |
+This name is already used |
+Choose a picture |
+Change picture |
+Picture |
+Picture changed |
+Could not load the pictures - check the internet connection |
+Pictures by DiceBear (dicebear.com) |
+Protect this profile with a PIN? |
+Others will need the PIN to open it. |
+Set a PIN |
+No PIN |
+Enter your PIN |
+Enter your PIN to rename to %s |
+Choose a 4-digit PIN |
+Repeat the PIN |
+Wrong PIN, try again |
+PINs do not match, start again |
+
+# Keys of the keyboard on the screen (short words)
+DEL |
+BACK |
+SHIFT |
+CAPS |
+SPACE |
+CLEAR |
+CANCEL |
+OK |
+
+# ----- Connecting a store -----
+Connect %s |
+Step %d/%d:  %s |
+Connecting to %s... |
+Downloading your game library |
+%s connected: %d games |
+Fill this in first |
+Steam ID or profile name |
+SteamID64, custom profile name or profile link (CTRL+V pastes) |
+Steam Web API key |
+Create one at steamcommunity.com/dev/apikey (CTRL+V pastes) |
+Enter your Steam ID or profile name |
+Enter your Steam Web API key |
+Steam rejected the API key |
+Cannot reach Steam. Check the internet connection |
+Steam sent an invalid answer, try again later |
+Game list is private. Steam > Profile > Privacy: set Game details to Public |
+Epic authorization code |
+Sign in on the page that opened, copy the authorizationCode and paste it here (CTRL+V) |
+Paste the authorization code from the Epic page |
+Cannot reach Epic Games. Check the internet connection |
+Epic did not accept the code. It works only once and only for a few minutes, get a new one |
+The Epic login has expired. Disconnect Epic in Settings and connect it again |
+
+# ----- Hints at the bottom (short words, there is not much room) -----
+Select |
+Open |
+Close |
+Cancel |
+Choose |
+Move |
+Down |
+Scroll |
+Page |
+Buttons |
+Games |
+Filter |
+On / off |
+Next picture |
+New pictures |
+Type |
+Text |
+Press key |
+Use real keyboard |
+Use on-screen keys |
+
+# ----- Demo game -----
+Loading... %d%% |
+Press ESC to cancel |
+Game is running (demo) |
+Session time: %02d:%02d |
+Press ESC to return to the menu |

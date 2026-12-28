@@ -1,4 +1,6 @@
 #include "stores/library.h"
+#include "ui/language.h"
+#include "util/timeutil.h"
 #include "platform/platform.h"
 #include "screens/screens.h"
 #include "ui/ui.h"
@@ -570,20 +572,7 @@ Game MakeStoreGame(int s, const StoreGameInfo& info)
     snprintf(g.genre, sizeof(g.genre), "%s", GetStore(s)->Name());
     snprintf(g.storeId, sizeof(g.storeId), "%s", info.id.c_str());
 
-    if (info.lastPlayed > 0)
-    {
-        static const char* months[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
-        time_t t = (time_t)info.lastPlayed;
-        struct tm tmv;
-#ifdef _MSC_VER
-        localtime_s(&tmv, &t);
-#else
-        tmv = *localtime(&t);
-#endif
-        snprintf(g.description, sizeof(g.description), "%s  -  Last played %d %s %d",
-            info.installed ? "Installed" : "Not installed", tmv.tm_mday, months[tmv.tm_mon], tmv.tm_year + 1900);
-    }
-    else snprintf(g.description, sizeof(g.description), "%s", info.installed ? "Installed" : "Not installed");
+    g.lastPlayed = (long long)info.lastPlayed;
 
     unsigned int h = 0;
     for (char c : info.id) h = h * 31u + (unsigned char)c;
@@ -1150,6 +1139,20 @@ void LibraryDisconnect(App& app, int s)
     app.stores[s] = StoreState();
     SaveStoreFile(app, s);              // Not connected: removes the file
     RebuildGames(app);
+}
+
+std::string LibraryGameState(const Game& g)
+{
+    std::string state = Tr(g.installed ? "Installed" : "Not installed");
+    if (g.lastPlayed <= 0) return state;
+    time_t t = (time_t)g.lastPlayed;
+    struct tm tmv;
+#ifdef _MSC_VER
+    localtime_s(&tmv, &t);
+#else
+    tmv = *localtime(&t);
+#endif
+    return state + "  -  " + TextFormat(Tr("Last played %s"), FormatDay(&tmv));
 }
 
 void LibrarySetWideTiles(App& app, bool wide)

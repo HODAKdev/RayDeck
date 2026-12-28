@@ -11,6 +11,8 @@
 //
 // The function runs a few times per frame: to count the rows, to change the highlighted one and to draw them all
 // (BeginRows .. EndRows). So a new option is only one new call: its place, scrolling, keys, sound and saving follow.
+// The texts are translated here (ui/language.h). Only the values of Selector and Link, and texts put together with
+// snprintf, need Tr() from the caller.
 // Every row function returns true only when its value was just changed (or the row pressed).
 // ------------------------------------------------------------------------------------
 

@@ -126,6 +126,9 @@
     <ClCompile Include="src\ui\keyboard.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\language.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\layout.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
@@ -189,6 +192,9 @@
       <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\keyboard.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\language.h">
       <Filter>src\ui</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\layout.h">

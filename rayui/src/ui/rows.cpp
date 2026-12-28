@@ -1,4 +1,5 @@
 #include "ui/rows.h"
+#include "ui/language.h"
 #include "ui/layout.h"
 #include "ui/menu_icons.h"
 #include "ui/ui.h"
@@ -49,9 +50,9 @@ void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int icon, cons
     {
         DrawMenuIcon(icon, Vector2{ rr.x + st.iconX, rr.y + rr.height / 2.0f }, st.icon, RowInk(sel, vis));
     }
-    UiTextEdge(label, (float)textX, (int)rr.y + st.labelY, st.label, RowInk(sel, vis));
+    UiTextEdge(Tr(label), (float)textX, (int)rr.y + st.labelY, st.label, RowInk(sel, vis));
     Color dimColor = sel && FOCUS_WHITE ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
-    UiTextEdge(UiCutText(sub, st.sub, subEnd - 20 - textX).c_str(), (float)textX, (int)rr.y + st.subY, st.sub, dimColor);
+    UiTextEdge(UiCutText(Tr(sub), st.sub, subEnd - 20 - textX).c_str(), (float)textX, (int)rr.y + st.subY, st.sub, dimColor);
 }
 
 // ----- One row of the list -----
@@ -119,7 +120,7 @@ bool ToggleInv(const char* label, const char* sub, int icon, bool* off) { return
 bool Flip(const char* label, const char* sub, int icon, bool* value, const char* whenFalse, const char* whenTrue)
 {
     const Row row = NextRow();
-    if (row.draw) DrawValueRow(row, icon, label, sub, *value ? whenTrue : whenFalse);
+    if (row.draw) DrawValueRow(row, icon, label, sub, Tr(*value ? whenTrue : whenFalse));
     if (!Pressed(row)) return false;
     *value = !*value;
     RowChanged();
@@ -141,7 +142,7 @@ bool SelectIndex(const char* label, const char* sub, int icon, int* index, std::
 {
     const int count = (int)names.size();
     const int now = *index >= 0 && *index < count ? *index : 0;
-    const int dir = Selector(label, sub, icon, names.begin()[now], now, count);
+    const int dir = Selector(label, sub, icon, Tr(names.begin()[now]), now, count);
     if (dir == 0) return false;
     *index = (now + dir + count) % count;
     RowChanged();

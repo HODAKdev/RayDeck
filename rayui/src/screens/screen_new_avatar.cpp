@@ -6,6 +6,7 @@
 #include "audio/sound.h"
 #include "ui/avatars.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "core/storage.h"
 
 #include <math.h>
@@ -157,7 +158,7 @@ void UpdateNewAvatarScreen(App& app, const Frame& f)
             SaveProfiles(app.profiles, app.profileCount);
 
             PlayUiSound(SND_SELECT);
-            snprintf(app.toastText, sizeof(app.toastText), "Picture changed");
+            snprintf(app.toastText, sizeof(app.toastText), Tr("Picture changed"));
             app.toastTimer = 2.0f;
             app.avatarEdit = false;
             app.screen = SCREEN_SETTINGS;
@@ -178,7 +179,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered(app.avatarEdit ? "Change picture" : "Choose a picture", SCREEN_W / 2, 40, 36, WHITE);
+    DrawTextCentered(app.avatarEdit ? Tr("Change picture") : Tr("Choose a picture"), SCREEN_W / 2, 40, 36, WHITE);
 
     // Preview of what is highlighted
     Vector2 preview = { SCREEN_W / 2.0f, 165.0f };
@@ -188,8 +189,8 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
         DrawAvatarEx(preview, 58.0f, PaletteColor(app.newColor), app.input.text, kAvatarStyles[app.avatarCol], app.avatarSeed);
     DrawTextCentered(app.input.text, SCREEN_W / 2, 232, 26, WHITE);
 
-    DrawTextCentered("COLOR", SCREEN_W / 2, (int)(kColorY - kColorR - 34), 16, Fade(WHITE, 0.55f));
-    DrawTextCentered("PICTURE", SCREEN_W / 2, (int)(kPicY - kPicR - 36), 16, Fade(WHITE, 0.55f));
+    DrawTextCentered(TrUpper("Color").c_str(), SCREEN_W / 2, (int)(kColorY - kColorR - 34), 16, Fade(WHITE, 0.55f));
+    DrawTextCentered(TrUpper("Picture").c_str(), SCREEN_W / 2, (int)(kPicY - kPicR - 36), 16, Fade(WHITE, 0.55f));
 
     int  failed = 0;
     for (int row = 0; row < 2; row++)
@@ -232,9 +233,9 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
         }
 
     if (failed == AVATAR_STYLE_COUNT)
-        DrawTextCentered("Could not load the pictures - check the internet connection", SCREEN_W / 2, 600, 17, Fade(WHITE, 0.6f));
+        DrawTextCentered(Tr("Could not load the pictures - check the internet connection"), SCREEN_W / 2, 600, 17, Fade(WHITE, 0.6f));
     else
-        DrawTextCentered("Pictures by DiceBear (dicebear.com)", SCREEN_W / 2, 604, 14, Fade(WHITE, 0.35f));
+        DrawTextCentered(Tr("Pictures by DiceBear (dicebear.com)"), SCREEN_W / 2, 604, 14, Fade(WHITE, 0.35f));
 
     DrawBottomHints("[ARROWS] Move    [ENTER] Choose    [R|button_y] New pictures    [ESC] Back");
 }

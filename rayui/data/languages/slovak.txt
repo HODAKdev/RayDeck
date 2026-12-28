@@ -1,0 +1,422 @@
+# Slovak language of RayDeck
+# English text | translation
+# How it works and how to add another language: _template.txt
+
+Language name | Slovenčina
+
+# ----- Main menu -----
+All Games | Všetky hry
+Favorites | Obľúbené
+Installed | Nainštalované
+Not installed | Nenainštalované
+Last played %s | Naposledy %s
+Install | Nainštalovať
+Play | Hrať
+Play Game | Hrať
+Demo game | Ukážková hra
+Your time | Tvoj čas
+Played on this profile | Odohrané na tomto profile
+Status | Stav
+Library: %s | Knižnica: %s
+Favorite | Obľúbená
+Yes | Áno
+No | Nie
+F to change | F zmení
+Games in this list | Hry v tomto zozname
+Starting %s in %s | Spúšťam %s cez %s
+Installing %s in %s | Inštalujem %s cez %s
+%s added to favorites | %s je v obľúbených
+%s removed from favorites | %s už nie je v obľúbených
+Syncing library... | Aktualizujem knižnicu...
+No favorites yet | Zatiaľ žiadne obľúbené
+Press F on a game to add it, or TAB to switch the list. | Hru pridáš klávesom F, zoznam prepneš klávesom TAB.
+No installed games | Žiadne nainštalované hry
+Games installed in Steam or Epic Games show up here. Press TAB to switch the list. | Tu sa ukážu hry nainštalované v Steam alebo Epic Games. Zoznam prepneš klávesom TAB.
+Loading your game library... | Načítavam knižnicu hier...
+No games yet | Zatiaľ žiadne hry
+The connected store has no games on this account. | Na pripojenom účte nie sú žiadne hry.
+Connect Steam or Epic Games in Settings (S) to see your games here. | Pripoj Steam alebo Epic Games v nastaveniach (S) a uvidíš tu svoje hry.
+Rating: | Hodnotenie:
+
+# ----- Game details -----
+Game details | Detail hry
+Overview | Prehľad
+Requirements | Požiadavky
+Reviews | Recenzie
+Play time: %s | Odohrané: %s
+Developer and publisher: %s | Vývojár a vydavateľ: %s
+Developer: %s | Vývojár: %s
+Publisher: %s | Vydavateľ: %s
+%d%% of %s Steam reviews are positive | %d%% z %s recenzií na Steame je kladných
+Add favorite | Pridať k obľúbeným
+Remove favorite | Odobrať z obľúbených
+More | Viac
+Back | Späť
+Search on Steam | Hľadať na Steame
+Steam page | Stránka na Steame
+Guides from players | Návody od hráčov
+Opening in the web browser | Otváram vo webovom prehliadači
+Loading... | Načítavam...
+No information found on Steam | Na Steame sa nenašli informácie
+No requirements found on Steam | Na Steame sa nenašli požiadavky
+No reviews found on Steam | Na Steame sa nenašli recenzie
+Steam does not answer, try it later | Steam neodpovedá, skús to neskôr
+Minimum | Minimálne
+Recommended | Odporúčané
+Not Recommended | Neodporúčané
+%d min played | odohraných %d min
+%d h played | odohraných %d h
+%d found it helpful | pomohlo ľuďom: %d
+
+# Verdict of the reviews and names of the requirements, as Steam sends them
+Overwhelmingly Positive | Mimoriadne kladné
+Very Positive | Veľmi kladné
+Positive | Kladné
+Mostly Positive | Prevažne kladné
+Mixed | Zmiešané
+Mostly Negative | Prevažne záporné
+Negative | Záporné
+Very Negative | Veľmi záporné
+Overwhelmingly Negative | Mimoriadne záporné
+General | Všeobecné
+OS | Systém
+Sound Card | Zvuková karta
+Network | Sieť
+Additional Notes | Poznámky
+
+# ----- Dates and times -----
+Jan | jan
+Feb | feb
+Mar | mar
+Apr | apr
+May | máj
+Jun | jún
+Jul | júl
+Aug | aug
+Sep | sep
+Oct | okt
+Nov | nov
+Dec | dec
+Sun | Ne
+Mon | Po
+Tue | Ut
+Wed | St
+Thu | Št
+Fri | Pi
+Sat | So
+%dm | %d min
+%dh %dm | %d h %d min
+%dd %dh %dm | %d d %d h %d min
+
+# ----- Top bar and its windows -----
+Profile | Profil
+Volume | Hlasitosť
+Wi-Fi | Wi-Fi
+Battery | Batéria
+Time | Čas
+Settings | Nastavenia
+Sounds | Zvuky
+Sounds are off | Zvuky sú vypnuté
+Volume of the launcher | Hlasitosť aplikácie
+Connecting... | Pripájam...
+Connected | Pripojené
+Connected with a cable | Pripojené káblom
+Turned off | Vypnuté
+Not connected | Nepripojené
+Disconnect | Odpojiť
+Network settings | Nastavenia siete
+Charging | Nabíja sa
+Plugged in | V zásuvke
+Fully charged | Nabité
+On battery | Na batérii
+Charging, full in about %s | Nabíja sa, plná asi o %s
+On battery, about %s left | Vydrží ešte asi %s
+Low, about %s left | Slabá, vydrží asi %s
+Low, plug in the charger | Slabá, pripoj nabíjačku
+Power mode | Výkon
+Power saver | Úsporný
+Balanced | Vyvážený
+Performance | Vysoký
+Battery saver | Šetrič batérie
+Stop charging at 80% | Nabíjať len do 80%
+Battery settings | Nastavenia batérie
+Date and time settings | Nastavenia dátumu a času
+
+# ----- Power menu -----
+Power | Vypnutie
+Switch profile | Prepnúť profil
+Log out and choose another profile | Odhlásiť sa a vybrať iný profil
+Sleep | Uspať
+Put the computer to sleep | Uspí počítač
+Restart | Reštartovať
+Restart the computer | Reštartuje počítač
+Shut down | Vypnúť
+Turn the computer off | Vypne počítač
+Close launcher | Zavrieť aplikáciu
+Back to Windows | Späť do Windowsu
+Press again to restart | Stlač znova pre reštart
+Press again to shut down | Stlač znova pre vypnutie
+Sleep is not available on this computer | Tento počítač sa nedá uspať
+Windows did not allow to restart | Windows nepovolil reštart
+Windows did not allow to shut down | Windows nepovolil vypnutie
+
+# ----- Settings: sections -----
+Appearance | Vzhľad
+Language, colors, texts, background and particles | Jazyk, farby, texty, pozadie a častice
+Top bar | Horná lišta
+Time format, battery percentage and icons | Formát času, percentá batérie a ikony
+Sound | Zvuk
+Volume and sound packs | Hlasitosť a balíky zvukov
+Display | Obrazovka
+Resolution, frame rate and screen saver | Rozlíšenie, počet snímok a šetrič obrazovky
+Controls | Ovládanie
+Hold to repeat and button hints | Držanie šípok a nápoveda tlačidiel
+Profile and accounts | Profil a účty
+Name, picture, Steam and Epic Games | Meno, obrázok, Steam a Epic Games
+About | O aplikácii
+System info and licenses | Informácie o systéme a licencie
+Developer | Pre vývojárov
+Fine tuning of the look: icons, windows and rows | Jemné ladenie vzhľadu: ikony, okná a riadky
+
+# ----- Settings: Appearance -----
+Language | Jazyk
+More of them can be added in data/languages | Ďalšie sa dajú pridať v data/languages
+Color theme | Farebná téma
+Background of the launcher | Pozadie aplikácie
+Midnight Blue | Polnočná modrá
+Purple Haze | Fialový opar
+Deep Teal | Tyrkysová
+Crimson | Karmínová
+Animated colors | Živé farby
+Background colors slowly change over time | Farby pozadia sa pomaly menia
+Menu texts | Texty v menu
+Color of the game, white where it would blend in | Farba hry, biela tam, kde by splynula
+Always in the color of the game | Vždy vo farbe hry
+Always white | Vždy biele
+Auto | Auto
+Color | Farba
+White | Biele
+Background | Pozadie
+Behind the menu and game details | Za menu a detailom hry
+Game art | Obrázok hry
+Colors only | Len farby
+Game tiles | Dlaždice hier
+Shape of the games in the main menu | Tvar hier v hlavnom menu
+Portrait | Na výšku
+Wide 16:9 | Široké 16:9
+Info cards | Karty s informáciami
+Play time, status and favorite under the game in the main menu | Odohraný čas, stav a obľúbené pod hrou v hlavnom menu
+Focus style | Štýl výberu
+The line around the selected thing | Čiara okolo vybranej veci
+Moving light | Bežiace svetlo
+Pulsing | Pulzovanie
+Particles | Častice
+Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
+Bubbles | Bubliny
+Rain | Dážď
+Snow | Sneh
+Off | Vypnuté
+Parallax | Paralaxa
+Particles move a little with the scrolling, like a 3D depth | Častice sa pri posúvaní trochu hýbu, akoby v priestore
+
+# ----- Settings: Top bar -----
+Time format | Formát času
+Now: %s | Teraz: %s
+12-hour (AM/PM) | 12 hodín (AM/PM)
+24-hour | 24 hodín
+Show date | Zobraziť dátum
+Date under the clock in the top bar | Dátum pod hodinami v hornej lište
+Battery percentage | Percentá batérie
+Percent next to the battery icon (laptops only) | Percentá vedľa ikony batérie (len notebooky)
+Colored top bar | Farebná horná lišta
+Icons and clock in the color of the game, off = white | Ikony a hodiny vo farbe hry, vypnuté = biele
+Icon background | Pozadie ikon
+Circle in the color of the game under every top bar icon | Kruh vo farbe hry pod každou ikonou hornej lišty
+
+# ----- Settings: Sound -----
+Clicks and effects of the launcher | Kliknutia a efekty aplikácie
+Loudness of the launcher sounds | Hlasitosť zvukov aplikácie
+Sound pack | Balík zvukov
+Folders with sounds in data/sounds | Priečinky so zvukmi v data/sounds
+None found | Žiadny
+
+# ----- Settings: Display -----
+Resolution | Rozlíšenie
+Size of the window, or fullscreen (also F11) | Veľkosť okna alebo celá obrazovka (aj F11)
+Fullscreen (%d x %d) | Celá obrazovka (%d x %d)
+Frame rate | Počet snímok
+Smoothest, the same as the monitor (%d Hz) | Najplynulejšie, rovnako ako monitor (%d Hz)
+Always 60 frames per second | Vždy 60 snímok za sekundu
+No limit, uses more power (now %d FPS) | Bez obmedzenia, vyššia spotreba (teraz %d FPS)
+V-Sync | V-Sync
+60 FPS | 60 FPS
+Unlocked | Bez limitu
+Screen saver | Šetrič obrazovky
+Black screen when nothing is pressed, protects OLED screens | Čierna obrazovka pri nečinnosti, chráni OLED displeje
+%d min | %d min
+
+# ----- Settings: Controls -----
+Hold to repeat | Opakovanie pri držaní
+Holding an arrow keeps moving through games, settings and menus | Držaním šípky sa posúvaš v hrách, nastaveniach a menu
+Button hints | Nápoveda tlačidiel
+Keys and buttons at the bottom of the screens | Klávesy a tlačidlá dole na obrazovke
+
+# ----- Settings: Profile and accounts -----
+%s account | Účet %s
+Show your %s library and covers in the menu | Zobrazí tvoju knižnicu %s v menu
+Your %s library and covers are in the menu | Tvoja knižnica %s je v menu
+Updating your %s library... | Aktualizujem knižnicu %s...
+Connect | Pripojiť
+%s  -  %d games | %s  -  hry: %d
+Press again to disconnect | Stlač znova pre odpojenie
+%s disconnected | %s: odpojené
+Profile name | Meno profilu
+Shown on "Who's playing?" and in the top bar | Vidno ho pri výbere profilu a v hornej lište
+Profile picture | Obrázok profilu
+A color with the first letter, or a generated picture | Farba s prvým písmenom alebo vytvorený obrázok
+Change | Zmeniť
+Delete profile | Vymazať profil
+Removes %s with its store logins and favorites | Odstráni %s aj s prihláseniami a obľúbenými
+this profile | tento profil
+Delete | Vymazať
+Press again to delete | Stlač znova pre vymazanie
+
+# ----- Settings: About, System info -----
+System info | Informácie o systéme
+Processor, graphics, memory, Windows and display | Procesor, grafika, pamäť, Windows a obrazovka
+Licenses | Licencie
+Libraries, icons and pictures used by the launcher | Knižnice, ikony a obrázky použité v aplikácii
+Show | Zobraziť
+Hardware | Hardvér
+Software | Softvér
+Processor | Procesor
+%d threads | Vlákna: %d
+Graphics | Grafika
+Integrated graphics (iGPU) | Integrovaná grafika (iGPU)
+Dedicated graphics card | Samostatná grafická karta
+Memory | Pamäť
+%.1f GB free | Voľných %.1f GB
+Storage | Úložisko
+%.0f GB free on the drive of the launcher | Voľných %.0f GB na disku s aplikáciou
+Operating system | Operačný systém
+Windows version and build | Verzia a zostavenie Windowsu
+Uptime | Doba behu
+Time since the computer started | Čas od zapnutia počítača
+Graphics driver used for drawing | Grafický ovládač použitý na kreslenie
+Library for the graphics, input and sound | Knižnica pre grafiku, ovládanie a zvuk
+Version of the launcher, built %s | Verzia aplikácie, zostavená %s
+Version %s | Verzia %s
+Monitor | Monitor
+Window | Okno
+Fullscreen | Celá obrazovka
+Size of the launcher window | Veľkosť okna aplikácie
+Frames drawn per second | Vykreslené snímky za sekundu
+
+# ----- Settings: Developer -----
+Top bar icons | Ikony hornej lišty
+Size of the icons next to the clock | Veľkosť ikon vedľa hodín
+Colored game ring | Farebný rámik hry
+Around the selected game in the main menu, off = white | Okolo vybranej hry v hlavnom menu, vypnuté = biely
+Dim background | Stmavenie pozadia
+Darker screen behind the top bar windows | Tmavšia obrazovka za oknami hornej lišty
+Window border | Okraj okien
+Line around top bar windows, in pixels | Čiara okolo okien hornej lišty v pixeloch
+Row height | Výška riadkov
+Height of the rows in the settings, in pixels | Výška riadkov v nastaveniach v pixeloch
+Transparent rows | Priehľadné riadky
+Particles show through the rows in the settings | Cez riadky v nastaveniach vidno častice
+Row background | Pozadie riadkov
+Off = only the selected row has a color | Vypnuté = farbu má len vybraný riadok
+Colored texts in settings | Farebné texty v nastaveniach
+In the color of the background, off = white | Vo farbe pozadia, vypnuté = biele
+Hints background | Pozadie nápovedy
+Dark strip behind the button hints | Tmavý pás za nápovedou tlačidiel
+Button hints are off | Nápoveda tlačidiel je vypnutá
+
+# ----- Profiles -----
+Who's playing? | Kto hrá?
+Add profile | Pridať profil
+Create a profile | Nový profil
+Rename profile | Premenovať profil
+Name | Meno
+Type a name first | Najprv napíš meno
+This name is already used | Toto meno sa už používa
+Choose a picture | Vyber si obrázok
+Change picture | Zmeniť obrázok
+Picture | Obrázok
+Picture changed | Obrázok je zmenený
+Could not load the pictures - check the internet connection | Obrázky sa nepodarilo načítať, skontroluj internet
+Pictures by DiceBear (dicebear.com) | Obrázky vytvára DiceBear (dicebear.com)
+Protect this profile with a PIN? | Chceš profil chrániť PIN kódom?
+Others will need the PIN to open it. | Ostatní ho bez PIN kódu neotvoria.
+Set a PIN | Nastaviť PIN
+No PIN | Bez PIN
+Enter your PIN | Zadaj svoj PIN
+Enter your PIN to rename to %s | Zadaj PIN a profil sa premenuje na %s
+Choose a 4-digit PIN | Zvoľ si PIN so 4 číslicami
+Repeat the PIN | Zopakuj PIN
+Wrong PIN, try again | Nesprávny PIN, skús znova
+PINs do not match, start again | PIN kódy sa nezhodujú, začni znova
+
+# Keys of the keyboard on the screen (short words)
+DEL | ZMAZAŤ
+BACK | SPÄŤ
+SHIFT | SHIFT
+CAPS | CAPS
+SPACE | MEDZERA
+CLEAR | VYČISTIŤ
+CANCEL | ZRUŠIŤ
+OK | OK
+
+# ----- Connecting a store -----
+Connect %s | Pripojiť %s
+Step %d/%d:  %s | Krok %d/%d:  %s
+Connecting to %s... | Pripájam %s...
+Downloading your game library | Sťahujem tvoju knižnicu hier
+%s connected: %d games | %s je pripojený, hry: %d
+Fill this in first | Najprv toto vyplň
+Steam ID or profile name | Steam ID alebo meno profilu
+SteamID64, custom profile name or profile link (CTRL+V pastes) | SteamID64, vlastné meno profilu alebo odkaz naň (CTRL+V vloží)
+Steam Web API key | Kľúč Steam Web API
+Create one at steamcommunity.com/dev/apikey (CTRL+V pastes) | Vytvoríš ho na steamcommunity.com/dev/apikey (CTRL+V vloží)
+Enter your Steam ID or profile name | Zadaj Steam ID alebo meno profilu
+Enter your Steam Web API key | Zadaj kľúč Steam Web API
+Steam rejected the API key | Steam odmietol kľúč API
+Cannot reach Steam. Check the internet connection | Steam nie je dostupný. Skontroluj internet
+Steam sent an invalid answer, try again later | Steam poslal neplatnú odpoveď, skús to neskôr
+Game list is private. Steam > Profile > Privacy: set Game details to Public | Zoznam hier je súkromný. Steam > Profil > Súkromie: detaily hier nastav ako verejné
+Epic authorization code | Autorizačný kód Epic
+Sign in on the page that opened, copy the authorizationCode and paste it here (CTRL+V) | Prihlás sa na otvorenej stránke, skopíruj authorizationCode a vlož ho sem (CTRL+V)
+Paste the authorization code from the Epic page | Vlož autorizačný kód zo stránky Epic
+Cannot reach Epic Games. Check the internet connection | Epic Games nie je dostupný. Skontroluj internet
+Epic did not accept the code. It works only once and only for a few minutes, get a new one | Epic kód neprijal. Platí len raz a pár minút, získaj nový
+The Epic login has expired. Disconnect Epic in Settings and connect it again | Prihlásenie do Epic vypršalo. V nastaveniach ho odpoj a pripoj znova
+
+# ----- Hints at the bottom (short words, there is not much room) -----
+Select | Vybrať
+Open | Otvoriť
+Close | Zavrieť
+Cancel | Zrušiť
+Choose | Zvoliť
+Move | Pohyb
+Down | Dole
+Scroll | Posúvať
+Page | Stránka
+Buttons | Tlačidlá
+Games | Hry
+Filter | Filter
+On / off | Zapnúť / vypnúť
+Next picture | Ďalší obrázok
+New pictures | Nové obrázky
+Type | Písať
+Text | Text
+Press key | Stlačiť kláves
+Use real keyboard | Písať na klávesnici
+Use on-screen keys | Klávesy na obrazovke
+
+# ----- Demo game -----
+Loading... %d%% | Načítavam... %d%%
+Press ESC to cancel | ESC zruší spúšťanie
+Game is running (demo) | Hra beží (ukážka)
+Session time: %02d:%02d | Odohrané teraz: %02d:%02d
+Press ESC to return to the menu | ESC ťa vráti do menu

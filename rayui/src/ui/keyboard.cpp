@@ -1,4 +1,5 @@
 #include "ui/keyboard.h"
+#include "ui/language.h"
 #include "audio/sound.h"
 #include "ui/layout.h"
 #include "ui/ui.h"
@@ -271,6 +272,7 @@ void TextInputDraw(const TextInput& in, const Frame& f, const char* placeholder)
             DrawSoftRoundedRect(kr, radius, ColorLerp(keyColor, WHITE, FOCUS_WHITE ? a : 0.115f * a));       // 0.12 -> 0.22 visible
             if (BUTTON_FOCUS_RING && FOCUS_WHITE) DrawFocusRing(kr, radius, a);
             else if (BUTTON_FOCUS_RING)           DrawFocusEdge(kr, radius, a);
+            if (strlen(label) > 1) { label = Tr(label); keySize = UiFitSize(label, keySize, (int)kr.width - 12, 12); }
             DrawTextCentered(label, (int)(kr.x + kr.width / 2.0f), (int)(kr.y + (kr.height - keySize) / 2.0f),
                 keySize, ButtonInk(a));
         }

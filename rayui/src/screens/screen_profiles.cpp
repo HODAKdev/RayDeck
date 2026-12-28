@@ -4,6 +4,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "ui/menu_icons.h"
 #include "ui/avatars.h"
 #include "ui/topbar.h"
@@ -170,7 +171,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.25f));
 
-    DrawTextCentered("Who's playing?", SCREEN_W / 2, 110, 48, WHITE);
+    DrawTextCentered(Tr("Who's playing?"), SCREEN_W / 2, 110, 48, WHITE);
 
     for (int i = 0; i < tileCount; i++)
     {
@@ -215,7 +216,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
         }
 
         // Name below the tile
-        DrawTextCentered(isAdd ? "Add profile" : app.profiles[i].name,
+        DrawTextCentered(isAdd ? Tr("Add profile") : app.profiles[i].name,
             (int)c.x, (int)(c.y + r + 22), 26, Fade(WHITE, 0.5f + 0.5f * anim));
     }
 

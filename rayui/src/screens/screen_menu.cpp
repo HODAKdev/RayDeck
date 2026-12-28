@@ -5,6 +5,7 @@
 #include "audio/sound.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "ui/avatars.h"
 
 #include <ctype.h>
@@ -21,8 +22,8 @@ static const char* kMenuTabs[FILTER_COUNT] = { "All Games", "Favorites", "Instal
 static Rectangle GetMenuTabRect(int tab)
 {
     float x = 60.0f;                // Left margin (same as the line under the top bar)
-    for (int t = 0; t < tab; t++) x += UiMeasure(kMenuTabs[t], 22) + 36.0f;
-    return Rectangle{ x, 40.0f, (float)UiMeasure(kMenuTabs[tab], 22), 42.0f };
+    for (int t = 0; t < tab; t++) x += UiMeasure(Tr(kMenuTabs[t]), 22) + 36.0f;
+    return Rectangle{ x, 40.0f, (float)UiMeasure(Tr(kMenuTabs[tab]), 22), 42.0f };
 }
 
 void UpdateMenuScreen(App& app, const Frame& f)
@@ -108,8 +109,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     {
         Game* g = &app.games[f.visible[app.selected]];
         g->favorite = !g->favorite;
-        snprintf(app.toastText, sizeof(app.toastText), "%s %s", g->title,
-            g->favorite ? "added to favorites" : "removed from favorites");
+        snprintf(app.toastText, sizeof(app.toastText), Tr(g->favorite ? "%s added to favorites" : "%s removed from favorites"), g->title);
         app.toastTimer = 2.0f;
         PlayUiSound(g->favorite ? SND_FAVORITE : SND_OFF);
         AppSaveActive(app);
@@ -239,8 +239,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
     {
         Rectangle tr = GetMenuTabRect(t);
         bool      active = (t == app.filter);
-        if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, WHITE);
-        else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, active ? WHITE : Fade(WHITE, 0.45f));
+        if (active && TAB_BOLD) UiTextMiddleBold(Tr(kMenuTabs[t]), (int)tr.x, TOPBAR_CY, 22, WHITE);
+        else UiTextMiddle(Tr(kMenuTabs[t]), (int)tr.x, TOPBAR_CY, 22, active ? WHITE : Fade(WHITE, 0.45f));
 #if TAB_UNDERLINE
         if (active) DrawRectangle((int)tr.x, 78, (int)tr.width, 3, WHITE);
 #endif
@@ -248,7 +248,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // Small "syncing" note while a store library is being downloaded (under the tabs)
     if (LibraryAnySyncing(app))
-        UiText("Syncing library...", (int)GetMenuTabRect(0).x, 84, 14, Fade(WHITE, 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
+        UiText(Tr("Syncing library..."), (int)GetMenuTabRect(0).x, 84, 14, Fade(WHITE, 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
 
 #if TOPBAR_ICONS
     // Power icon + settings gear (far right of the top bar), with a pulsing highlight when focused
@@ -336,30 +336,30 @@ void DrawMenuScreen(const App& app, const Frame& f)
     {
         if (app.filter == FILTER_FAVORITES)
         {
-            DrawTextCentered("No favorites yet", SCREEN_W / 2, 300, 36, WHITE);
-            DrawTextCentered("Press F on a game to add it, or TAB to switch the list.",
+            DrawTextCentered(Tr("No favorites yet"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(Tr("Press F on a game to add it, or TAB to switch the list."),
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
         else if (app.filter == FILTER_INSTALLED)
         {
-            DrawTextCentered("No installed games", SCREEN_W / 2, 300, 36, WHITE);
-            DrawTextCentered("Games installed in Steam or Epic Games show up here. Press TAB to switch the list.",
+            DrawTextCentered(Tr("No installed games"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(Tr("Games installed in Steam or Epic Games show up here. Press TAB to switch the list."),
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
         else if (LibraryAnySyncing(app))
         {
             float angle = (float)f.time * 360.0f;
             DrawRing(Vector2{ SCREEN_W / 2.0f, 260 }, 22, 30, angle, angle + 110, 32, WHITE);
-            DrawTextCentered("Loading your game library...", SCREEN_W / 2, 310, 32, WHITE);
+            DrawTextCentered(Tr("Loading your game library..."), SCREEN_W / 2, 310, 32, WHITE);
         }
         else
         {
             bool anyConnected = false;
             for (int s = 0; s < StoreCount(); s++) anyConnected |= app.stores[s].account.connected;
 
-            DrawTextCentered("No games yet", SCREEN_W / 2, 300, 36, WHITE);
-            DrawTextCentered(anyConnected ? "The connected store has no games on this account."
-                                          : "Connect Steam or Epic Games in Settings (S) to see your games here.",
+            DrawTextCentered(Tr("No games yet"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(anyConnected ? Tr("The connected store has no games on this account.")
+                                          : Tr("Connect Steam or Epic Games in Settings (S) to see your games here."),
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
     }
@@ -440,12 +440,12 @@ void DrawMenuScreen(const App& app, const Frame& f)
         DrawTextCentered(g->description, SCREEN_W / 2, 568, 22, Fade(WHITE, 0.85f));
 
         // Play time (right aligned to the center) and rating (left aligned from the center)
-        const char* playText = TextFormat("Play time: %s", FormatPlaytime(g->playSeconds));
+        const char* playText = TextFormat(Tr("Play time: %s"), FormatPlaytime(g->playSeconds));
         if (g->rating > 0)
         {
             UiText(playText, SCREEN_W / 2 - 40 - UiMeasure(playText, 20), 608, 20, Fade(WHITE, 0.7f));
-            UiText("Rating:", SCREEN_W / 2 + 40, 608, 20, Fade(WHITE, 0.7f));
-            DrawRating(g->rating, SCREEN_W / 2.0f + 40.0f + UiMeasure("Rating:", 20) + 10.0f, 618.0f);
+            UiText(Tr("Rating:"), SCREEN_W / 2 + 40, 608, 20, Fade(WHITE, 0.7f));
+            DrawRating(g->rating, SCREEN_W / 2.0f + 40.0f + UiMeasure(Tr("Rating:"), 20) + 10.0f, 618.0f);
         }
         else DrawTextCentered(playText, SCREEN_W / 2, 608, 20, Fade(WHITE, 0.7f));     // Stores have no rating
 

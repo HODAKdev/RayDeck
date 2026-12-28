@@ -75,7 +75,7 @@ struct App
     int         pinLen = 0;
     int         pinKey = 4;              // Highlighted key on the PIN pad (4 = digit "5")
     float       pinShake = 0.0f;         // 1..0, shakes the dots after a wrong PIN
-    char        pinMessage[48] = "";
+    char        pinMessage[96] = "";
 
     TextInput   input = {};              // On-screen keyboard text (new profile name, store login)
     bool        settingsOpen = false;    // Settings: false = list of the sections, true = the options of settingsSection

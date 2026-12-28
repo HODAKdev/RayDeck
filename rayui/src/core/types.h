@@ -21,7 +21,7 @@ typedef enum {
 typedef struct {
     char        title[128];
     char        genre[48];
-    char        description[160];
+    char        description[160];   // Demo games; for the store ones see LibraryGameState
     Color       color;          // Used instead of a cover image
     float       playSeconds;    // Total play time in seconds (of the active profile)
     int         rating;         // 1..5 stars, 0 = unknown (store games)
@@ -29,6 +29,7 @@ typedef struct {
 
     // Store games only
     int         store;          // -1 = demo game, otherwise index of the store (see store.h)
+    long long   lastPlayed;     // Seconds since 1970, 0 = not known
     char        storeId[64];    // Id of the game in its store (Steam: appid, Epic: app name)
     bool        installed;
     CoverState  coverState;
@@ -132,7 +133,8 @@ typedef struct {
     bool         coloredTexts;  // Texts in the settings: true = in the color of the background, false = white
     bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)
-    char         soundPack[32]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
+    char         soundPack[16]; // Folder of the UI sounds in data/sounds, empty = SOUND_PACK
+    char         language[16];  // Name of the file in data/languages without .txt, empty = English. These 16 bytes were the unused end of soundPack
     unsigned char popupBorder;  // Line around the windows of the top bar icons: steps above 1 px + 1, 0 = not set, POPUP_BORDER (GetPopupBorder)
     unsigned char frameRate;    // FrameRateMode: V-Sync, 60 FPS, unlocked
     bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)

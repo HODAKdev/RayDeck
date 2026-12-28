@@ -7,6 +7,7 @@
 #include "platform/platform.h"
 #include "audio/sound.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -36,7 +37,7 @@ void StoreLoginResult(App& app, int store, bool ok, const char* error, int error
 
     if (ok)
     {
-        snprintf(app.toastText, sizeof(app.toastText), "%s connected: %d games", s->Name(), (int)app.stores[store].games.size());
+        snprintf(app.toastText, sizeof(app.toastText), Tr("%s connected: %d games"), s->Name(), (int)app.stores[store].games.size());
         app.toastTimer = 3.0f;
         PlayUiSound(SND_NOTIFY);
         if (app.screen == SCREEN_STORE_LOGIN && app.loginStore == store)
@@ -54,7 +55,7 @@ void StoreLoginResult(App& app, int store, bool ok, const char* error, int error
     // Go back to the field that is wrong (or stay on the last one) and show the error
     app.loginStep = (errorField >= 0 && errorField < s->FieldCount()) ? errorField : s->FieldCount() - 1;
     BeginField(app);
-    snprintf(app.input.message, sizeof(app.input.message), "%s", error);
+    snprintf(app.input.message, sizeof(app.input.message), "%s", Tr(error));
 }
 
 void UpdateStoreLoginScreen(App& app, const Frame& f)
@@ -82,7 +83,7 @@ void UpdateStoreLoginScreen(App& app, const Frame& f)
         if (app.input.len == 0)
         {
             PlayUiSound(SND_ERROR);
-            snprintf(app.input.message, sizeof(app.input.message), "Fill this in first");
+            snprintf(app.input.message, sizeof(app.input.message), Tr("Fill this in first"));
             return;
         }
 
@@ -120,12 +121,12 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered(TextFormat("Connect %s", store->Name()), SCREEN_W / 2, 26, 34, WHITE);
-    DrawTextCentered(TextFormat("Step %d/%d:  %s", app.loginStep + 1, store->FieldCount(), field.label),
+    DrawTextCentered(TextFormat(Tr("Connect %s"), store->Name()), SCREEN_W / 2, 26, 34, WHITE);
+    DrawTextCentered(TextFormat(Tr("Step %d/%d:  %s"), app.loginStep + 1, store->FieldCount(), Tr(field.label)),
         SCREEN_W / 2, 72, 20, Fade(WHITE, 0.75f));
 
-    TextInputDraw(app.input, f, field.label);
-    DrawTextCentered(field.help, SCREEN_W / 2, 205, 16, Fade(WHITE, 0.55f));
+    TextInputDraw(app.input, f, Tr(field.label));
+    DrawTextCentered(Tr(field.help), SCREEN_W / 2, 205, 16, Fade(WHITE, 0.55f));
 
     // Waiting for the store
     if (app.stores[app.loginStore].connecting)
@@ -133,8 +134,8 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
         DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.7f));
         float angle = (float)f.time * 360.0f;
         DrawRing(Vector2{ SCREEN_W / 2.0f, 300 }, 30, 40, angle, angle + 110, 32, WHITE);
-        DrawTextCentered(TextFormat("Connecting to %s...", store->Name()), SCREEN_W / 2, 370, 30, WHITE);
-        DrawTextCentered("Downloading your game library", SCREEN_W / 2, 415, 20, Fade(WHITE, 0.6f));
+        DrawTextCentered(TextFormat(Tr("Connecting to %s..."), store->Name()), SCREEN_W / 2, 370, 30, WHITE);
+        DrawTextCentered(Tr("Downloading your game library"), SCREEN_W / 2, 415, 20, Fade(WHITE, 0.6f));
         DrawBottomHints("[ESC] Cancel");
     }
 }

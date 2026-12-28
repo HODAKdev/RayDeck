@@ -9,6 +9,7 @@
 // while the gamepad is used. Hints are separated by two or more spaces.
 
 #include "ui/ui.h"
+#include "ui/language.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -95,6 +96,14 @@ struct Piece
     std::string      text;
 };
 
+// Text of a hint in the chosen language, with the spaces around it as they were
+std::string TrHint(const std::string& s)
+{
+    const size_t a = s.find_first_not_of(' '), b = s.find_last_not_of(' ');
+    if (a == std::string::npos) return s;
+    return s.substr(0, a) + Tr(s.substr(a, b - a + 1).c_str()) + s.substr(b + 1);
+}
+
 // Pieces of one hint ("[ENTER] / [<][>] Change"); false when it is hidden on the gamepad
 bool SplitHint(const std::string& s, std::vector<Piece>& out)
 {
@@ -111,7 +120,7 @@ bool SplitHint(const std::string& s, std::vector<Piece>& out)
             if (hide) return false;
             if (icon != NULL)
             {
-                if (!pending.empty()) { out.push_back({ NULL, pending }); pending.clear(); last = NULL; }
+                if (!pending.empty()) { out.push_back({ NULL, TrHint(pending) }); pending.clear(); last = NULL; }
                 if (icon != last) out.push_back({ icon, "" });      // "[<][>]" on the gamepad = one D-pad
                 last = icon;
                 i = close + 1;
@@ -121,7 +130,7 @@ bool SplitHint(const std::string& s, std::vector<Piece>& out)
         pending += s[i++];
         if (s[i - 1] != ' ') last = NULL;
     }
-    if (!pending.empty()) out.push_back({ NULL, pending });
+    if (!pending.empty()) out.push_back({ NULL, TrHint(pending) });
     return true;
 }
 
@@ -261,9 +270,10 @@ void DrawBottomHints(const char* text, float alpha)
         Fade(BLACK, 0.0f), Fade(BLACK, 0.6f * alpha * fabsf(gStripShown)));
 
     // Hints in the bottom-right corner
-    const int fontSize = 18;
+    int fontSize = 18;
     std::vector<Piece> pieces;
     BuildPieces(text, pieces);
     float right = SCREEN_W - 60.0f;     // Same right margin as the clock and the rest of the UI
+    while (fontSize > 12 && PiecesWidth(pieces, fontSize) > right - 60.0f) fontSize--;      // Long words of another language
     DrawPieces(pieces, right - PiecesWidth(pieces, fontSize), SCREEN_H - 30.0f, fontSize, Fade(WHITE, 0.7f * alpha));
 }

@@ -7,6 +7,7 @@
 #include "audio/sound.h"
 #include "platform/platform.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -53,8 +54,8 @@ static void ClosePowerMenu(App& app)
 
 const char* PowerItemLabel(const App& app, int item)
 {
-    if (item != app.powerConfirm) return kPowerLabels[item];
-    return item == PW_RESTART ? "Press again to restart" : "Press again to shut down";
+    if (item != app.powerConfirm) return Tr(kPowerLabels[item]);
+    return item == PW_RESTART ? Tr("Press again to restart") : Tr("Press again to shut down");
 }
 
 void UpdatePowerConfirm(App& app, float dt)
@@ -92,7 +93,7 @@ void PressPowerItem(App& app, int item)
         if (!SystemSleep())
         {
             PlayUiSound(SND_ERROR);
-            snprintf(app.toastText, sizeof(app.toastText), "Sleep is not available on this computer");
+            snprintf(app.toastText, sizeof(app.toastText), Tr("Sleep is not available on this computer"));
             app.toastTimer = 2.5f;
         }
         break;
@@ -105,7 +106,7 @@ void PressPowerItem(App& app, int item)
         {
             ClosePowerMenu(app);
             PlayUiSound(SND_ERROR);
-            snprintf(app.toastText, sizeof(app.toastText), "Windows did not allow to %s", item == PW_RESTART ? "restart" : "shut down");
+            snprintf(app.toastText, sizeof(app.toastText), "%s", Tr(item == PW_RESTART ? "Windows did not allow to restart" : "Windows did not allow to shut down"));
             app.toastTimer = 2.5f;
         }
         break;
@@ -181,7 +182,7 @@ void DrawPowerMenu(const App& app, const Frame& f)
     Rectangle first = ItemRect(app, FirstItem(app));
     Vector2   iconPos = { SCREEN_W / 2.0f - 50.0f, first.y - 44.0f + slide };
     DrawPowerIcon(iconPos, 13.0f, Fade(UiInk(), 0.9f * a));
-    UiText("POWER", (int)iconPos.x + 26, (int)(iconPos.y - 14), 28, Fade(UiTextInk(), 0.9f * a));
+    UiText(TrUpper("Power").c_str(), (int)iconPos.x + 26, (int)(iconPos.y - 14), 28, Fade(UiTextInk(), 0.9f * a));
 
     for (int i = FirstItem(app); i < POWER_ITEM_COUNT; i++)
     {
@@ -205,14 +206,14 @@ void DrawPowerMenu(const App& app, const Frame& f)
         float focus = ButtonFocus(focusAnim[i], sel, f.dt);
         if (!POWER_GLASS || !sel) DrawFocusBox(r, 0.1f * r.height, 0.07f, POWER_GLASS ? 0.0f : focus, a);
 
-        UiText(kPowerLabels[i], (int)r.x + 28, (int)r.y + 9, 24, mainColor);
+        UiText(Tr(kPowerLabels[i]), (int)r.x + 28, (int)r.y + 9, 24, mainColor);
 
         // Second line: what it does, or the confirmation question in red
         if (asking)
         {
             UiText(PowerItemLabel(app, i), (int)r.x + 28, (int)r.y + 36, 15, Fade(Color{ 220, 50, 50, 255 }, a));
         }
-        else UiText(kPowerHints[i], (int)r.x + 28, (int)r.y + 36, 15, dimColor);
+        else UiText(Tr(kPowerHints[i]), (int)r.x + 28, (int)r.y + 36, 15, dimColor);
     }
 
     DrawBottomHints("[^][v] Move    [ENTER] Select    [ESC] Cancel", a);

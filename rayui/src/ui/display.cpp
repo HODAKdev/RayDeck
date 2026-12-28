@@ -2,6 +2,7 @@
 // the monitor keeps its own resolution and switching is quick and safe.
 
 #include "ui/display.h"
+#include "ui/language.h"
 
 #include <stdio.h>
 
@@ -26,7 +27,7 @@ void ResolutionName(int index, char* out, int outSize)
     if (index < 0 || index >= RESOLUTION_COUNT) index = 0;
     int monitor = GetCurrentMonitor();
     if (index == RESOLUTION_FULLSCREEN)
-        snprintf(out, outSize, "Fullscreen (%d x %d)", GetMonitorWidth(monitor), GetMonitorHeight(monitor));
+        snprintf(out, outSize, Tr("Fullscreen (%d x %d)"), GetMonitorWidth(monitor), GetMonitorHeight(monitor));
     else
         snprintf(out, outSize, "%d x %d", kSizes[index][0], kSizes[index][1]);
 }

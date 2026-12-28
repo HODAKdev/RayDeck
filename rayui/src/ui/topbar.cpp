@@ -2,6 +2,7 @@
 // (MENU_STYLE 1) and the profile select, so the clock stays in the same place between them.
 
 #include "ui/topbar.h"
+#include "ui/language.h"
 #include "core/storage.h"
 #include "platform/platform.h"
 #include "util/timeutil.h"
@@ -526,8 +527,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
         float a = (slide && i != STATUS_CLOCK) ? fadeIn[i] : (i == focus ? 1.0f : 0.0f);
         if (!gShown[i] || a < 0.01f) continue;
         static const char* kNames[STATUS_COUNT] = { "Profile", "Volume", "Wi-Fi", "Battery", "Time" };
-        const char* name = (i == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : kNames[i];
-        if (i == STATUS_PROFILE) name = profile ? profile->name : "Power";
+        const char* name = (i == STATUS_WIFI && GetNet(f.time).state == NET_WIRED) ? "Ethernet" : Tr(kNames[i]);
+        if (i == STATUS_PROFILE) name = profile ? profile->name : Tr("Power");
         Rectangle hr = HighlightRect(i);
         int w = UiMeasure(name, 16);
         UiText(name, (int)roundf(hr.x + hr.width / 2.0f - w / 2.0f), (int)(hr.y + hr.height + (TOPBAR_SELECT_STYLE == 2 ? FOCUS_RING_GAP + FOCUS_RING_THICK : 0) + 3), 16, Fade(bar, 0.85f * a));

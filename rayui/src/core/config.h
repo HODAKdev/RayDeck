@@ -224,6 +224,7 @@
 #define SOUNDS_DIR              "data/sounds/"
 #define SOUND_PACK              "aura"  // Folder in SOUNDS_DIR with the UI sounds until another one is chosen in the settings ("Sound pack" lists every folder there)
 #define SOUND_VOICES            6       // How many times one sound can play at once: a held arrow repeats faster than the sound ends, and cutting it off crackles
+#define LANGUAGES_DIR           "data/languages"  // Every .txt file there is a language that can be chosen in the settings (ui/language.h)
 
 // ------------------------------------------------------------------------------------
 // Game stores (Steam, Epic...)

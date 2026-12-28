@@ -1,5 +1,6 @@
 #include "screens/screens.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 
 #include <math.h>
 
@@ -50,10 +51,10 @@ void DrawLoadingScreen(const App& app, const Frame& f)
     DrawRectangle(barX, barY, barW, barH, Fade(BLACK, 0.4f));
     DrawRectangle(barX, barY, (int)(barW * app.loadProgress), barH, WHITE);
     DrawRectangleLines(barX, barY, barW, barH, Fade(WHITE, 0.6f));
-    DrawTextCentered(TextFormat("Loading... %d%%", (int)(app.loadProgress * 100)),
+    DrawTextCentered(TextFormat(Tr("Loading... %d%%"), (int)(app.loadProgress * 100)),
         SCREEN_W / 2, barY + 28, 20, Fade(WHITE, 0.8f));
 
-    DrawTextCentered("Press ESC to cancel", SCREEN_W / 2, SCREEN_H - 50, 18, Fade(WHITE, 0.5f));
+    DrawTextCentered(Tr("Press ESC to cancel"), SCREEN_W / 2, SCREEN_H - 50, 18, Fade(WHITE, 0.5f));
 }
 
 // ------------------------------------------------------------------------------------
@@ -91,12 +92,12 @@ void DrawPlayingScreen(const App& app, const Frame& f)
     }
 
     UiText(g->title, 60, 40, 40, WHITE);
-    DrawTextCentered("Game is running (demo)", SCREEN_W / 2, 320, 36, WHITE);
+    DrawTextCentered(Tr("Game is running (demo)"), SCREEN_W / 2, 320, 36, WHITE);
 
     int minutes = (int)app.sessionTime / 60;
     int seconds = (int)app.sessionTime % 60;
-    DrawTextCentered(TextFormat("Session time: %02d:%02d", minutes, seconds),
+    DrawTextCentered(TextFormat(Tr("Session time: %02d:%02d"), minutes, seconds),
         SCREEN_W / 2, 375, 24, Fade(WHITE, 0.8f));
 
-    DrawTextCentered("Press ESC to return to the menu", SCREEN_W / 2, SCREEN_H - 50, 18, Fade(WHITE, 0.5f));
+    DrawTextCentered(Tr("Press ESC to return to the menu"), SCREEN_W / 2, SCREEN_H - 50, 18, Fade(WHITE, 0.5f));
 }

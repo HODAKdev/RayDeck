@@ -29,6 +29,7 @@ void LoadSettings(Settings* s)
     }
     if (s->volume > 10) s->volume = 10;
     s->soundPack[sizeof(s->soundPack) - 1] = 0;
+    s->language[sizeof(s->language) - 1] = 0;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
     if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
     if (s->frameRate >= FRAME_RATE_COUNT) s->frameRate = FRAME_VSYNC;

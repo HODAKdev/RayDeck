@@ -105,11 +105,13 @@
 #include "screens/screens.h"
 #include "ui/layout.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "ui/avatars.h"
 #include "ui/display.h"
 #include "core/storage.h"
 
 #include <math.h>
+#include <set>
 #include <vector>
 
 // ------------------------------------------------------------------------------------
@@ -160,11 +162,14 @@ int main(void)
     // ASCII + Latin-1 + Latin Extended-A (accents in game names, Slovak letters)
     // + a few symbols used in store titles (dashes, quotes, TM).
     // If the file is missing, raylib prints a warning and falls back to its default font.
-    std::vector<int> codepoints;
-    for (int c = 32; c <= 126; c++)  codepoints.push_back(c);
-    for (int c = 160; c <= 383; c++) codepoints.push_back(c);
+    LanguageScan();
+    std::set<int> letters;              // Also those of the languages in data/languages (Greek, Cyrillic, ...)
+    for (int c : LanguageCodepoints()) if (c >= 32) letters.insert(c);
+    for (int c = 32; c <= 126; c++)  letters.insert(c);
+    for (int c = 160; c <= 383; c++) letters.insert(c);
     const int symbols[] = { 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x2122 };
-    for (int c : symbols) codepoints.push_back(c);
+    for (int c : symbols) letters.insert(c);
+    std::vector<int> codepoints(letters.begin(), letters.end());
     gFont = LoadUiFont(FONT_PATH, FONT_LOAD_SIZE, codepoints.data(), (int)codepoints.size());
 
     // --- Games, themes, profiles, settings and particles -------------------------------
@@ -231,6 +236,7 @@ int main(void)
         AvatarsUpdate();         // Finished profile picture downloads
         UpdateInputDevice();     // Keyboard or gamepad icons in the hints
         SetParallaxEnabled(!app.settings.noParallax);
+        SetLanguage(app.settings.language);
         SetNavRepeatEnabled(!app.settings.noNavRepeat);
         SetBottomHintsVisible(!app.settings.hideHints, !app.settings.noHintStrip, f.dt);
         SetFocusRingPulse(app.settings.focusPulse);

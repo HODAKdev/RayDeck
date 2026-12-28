@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 // ------------------------------------------------------------------------------------
 // Game library: store logins per profile, background syncing and the cover cache.
 // Works the same for every GameStore (see store.h).
@@ -36,6 +38,7 @@ void LibraryDisconnect(App& app, int store);
 
 // Switches the covers between portrait and the 16:9 tile art (settings: Game tiles)
 void LibrarySetWideTiles(App& app, bool wide);
+std::string LibraryGameState(const Game& g);     // Store game: "Installed  -  Last played 5 Dec 2025"
 
 // Portrait cover of a game for the details screen (also while the menu shows the wide tile art).
 // false = not there (yet): the caller draws the tile art or the placeholder.

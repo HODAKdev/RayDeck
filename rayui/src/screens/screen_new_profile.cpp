@@ -4,6 +4,7 @@
 #include "audio/sound.h"
 #include "core/storage.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "ui/avatars.h"
 
 #include <math.h>
@@ -18,7 +19,7 @@ static void ConfirmName(App& app)
     if (app.input.len == 0)
     {
         PlayUiSound(SND_ERROR);
-        snprintf(app.input.message, sizeof(app.input.message), "Type a name first");
+        snprintf(app.input.message, sizeof(app.input.message), Tr("Type a name first"));
         return;
     }
 
@@ -27,7 +28,7 @@ static void ConfirmName(App& app)
         if (NamesEqualIgnoreCase(app.profiles[i].name, app.input.text))
         {
             PlayUiSound(SND_ERROR);
-            snprintf(app.input.message, sizeof(app.input.message), "This name is already used");
+            snprintf(app.input.message, sizeof(app.input.message), Tr("This name is already used"));
             return;
         }
     }
@@ -66,9 +67,9 @@ void DrawNewNameScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered("Create a profile", SCREEN_W / 2, 40, 36, WHITE);
+    DrawTextCentered(Tr("Create a profile"), SCREEN_W / 2, 40, 36, WHITE);
 
-    TextInputDraw(app.input, f, "Name");
+    TextInputDraw(app.input, f, Tr("Name"));
 }
 
 // ------------------------------------------------------------------------------------
@@ -91,7 +92,7 @@ static void ConfirmRename(App& app)
     if (app.input.len == 0)
     {
         PlayUiSound(SND_ERROR);
-        snprintf(app.input.message, sizeof(app.input.message), "Type a name first");
+        snprintf(app.input.message, sizeof(app.input.message), Tr("Type a name first"));
         return;
     }
     if (strcmp(app.input.text, me.name) == 0)          // Nothing changed
@@ -106,7 +107,7 @@ static void ConfirmRename(App& app)
         if (i != app.activeProfile && NamesEqualIgnoreCase(app.profiles[i].name, app.input.text))
         {
             PlayUiSound(SND_ERROR);
-            snprintf(app.input.message, sizeof(app.input.message), "This name is already used");
+            snprintf(app.input.message, sizeof(app.input.message), Tr("This name is already used"));
             return;
         }
     }
@@ -144,9 +145,9 @@ void DrawRenameScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    DrawTextCentered("Rename profile", SCREEN_W / 2, 40, 36, WHITE);
+    DrawTextCentered(Tr("Rename profile"), SCREEN_W / 2, 40, 36, WHITE);
 
-    TextInputDraw(app.input, f, "Name");
+    TextInputDraw(app.input, f, Tr("Name"));
 }
 
 // ------------------------------------------------------------------------------------
@@ -215,10 +216,10 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
     DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 234.0f }, 60.0f, PaletteColor(app.newColor), app.input.text, app.newStyle, app.newSeed);
     DrawTextCentered(app.input.text, SCREEN_W / 2, 314, 34, WHITE);
 
-    DrawTextCentered("Protect this profile with a PIN?", SCREEN_W / 2, 384, 26, WHITE);
-    DrawTextCentered("Others will need the PIN to open it.", SCREEN_W / 2, 424, 18, Fade(WHITE, 0.6f));
+    DrawTextCentered(Tr("Protect this profile with a PIN?"), SCREEN_W / 2, 384, 26, WHITE);
+    DrawTextCentered(Tr("Others will need the PIN to open it."), SCREEN_W / 2, 424, 18, Fade(WHITE, 0.6f));
 
-    const char* choiceLabels[2] = { "Set a PIN", "No PIN" };
+    const char* choiceLabels[2] = { Tr("Set a PIN"), Tr("No PIN") };
     for (int i = 0; i < 2; i++)
     {
         Rectangle br = GetChoiceButtonRect(i);
@@ -228,8 +229,9 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
         static float focusAnim[2] = { 0 };
         float focus = ButtonFocus(focusAnim[i], sel, f.dt);
         DrawButtonShape(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, focus);
-        float inkL = UiInkLeft(choiceLabels[i], 22), inkW = UiMeasure(choiceLabels[i], 22) - inkL;     // The visible letters are centered
-        UiTextMiddle(choiceLabels[i], (int)(roundf(br.x + (br.width - inkW) / 2.0f) - inkL), br.y + br.height / 2.0f, 22, ButtonInk(focus));
+        const int size = UiFitSize(choiceLabels[i], 22, (int)br.width - 40, 14);
+        float inkL = UiInkLeft(choiceLabels[i], size), inkW = UiMeasure(choiceLabels[i], size) - inkL;     // The visible letters are centered
+        UiTextMiddle(choiceLabels[i], (int)(roundf(br.x + (br.width - inkW) / 2.0f) - inkL), br.y + br.height / 2.0f, size, ButtonInk(focus));
     }
 
     DrawBottomHints("[<][>] Move    [ENTER] Select    [ESC] Back");

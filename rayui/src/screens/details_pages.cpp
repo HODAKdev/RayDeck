@@ -2,6 +2,7 @@
 #include "stores/shots.h"
 #include "core/config.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 
 #include <math.h>
 #include <string>
@@ -60,12 +61,12 @@ void LayoutRequirements(const std::vector<GameRequirement>& rows)
         const Color color = m == HW_OK ? Color{ 125, 210, 140, 255 } : m == HW_CLOSE ? Color{ 240, 205, 95, 255 } : Color{ 235, 125, 95, 255 };
         out.push_back(Line{ x - markW + 7.0f, y + lineH / 2.0f, 14, color, "", m });
     };
-    out.push_back(Line{ col1, 11.0f, 18, WHITE, "Minimum" });
-    if (two) out.push_back(Line{ col2, 11.0f, 18, WHITE, "Recommended" });
+    out.push_back(Line{ col1, 11.0f, 18, WHITE, Tr("Minimum") });
+    if (two) out.push_back(Line{ col2, 11.0f, 18, WHITE, Tr("Recommended") });
     float y = 32.0f;
     for (const GameRequirement& r : rows)
     {
-        float a = AddText(out, r.label, 0.0f, y, labelW - 6.0f, 16, lineH, 3, Fade(WHITE, 0.55f));
+        float a = AddText(out, Tr(r.label.c_str()), 0.0f, y, labelW - 6.0f, 16, lineH, 3, Fade(WHITE, 0.55f));
         float b = AddText(out, r.minimum, col1, y, colW, 16, lineH, 16, Fade(WHITE, 0.9f));
         float c = two ? AddText(out, r.recommended, col2, y, colW, 16, lineH, 16, Fade(WHITE, 0.9f)) : y;
         addMark(r.minimumMatch, col1, y);
@@ -83,9 +84,9 @@ void LayoutReviews(const std::vector<PlayerReview>& reviews)
     float y = 0.0f;
     for (const PlayerReview& r : reviews)
     {
-        out.push_back(Line{ 0.0f, y + 14.0f, 26, WHITE, r.positive ? "Recommended" : "Not Recommended" });
-        std::string info = r.minutes < 60 ? std::to_string(r.minutes) + " min played" : std::to_string(r.minutes / 60) + " h played";
-        if (r.helpful > 0) info += "  -  " + std::to_string(r.helpful) + " found it helpful";
+        out.push_back(Line{ 0.0f, y + 14.0f, 26, WHITE, r.positive ? Tr("Recommended") : Tr("Not Recommended") });
+        std::string info = r.minutes < 60 ? TextFormat(Tr("%d min played"), r.minutes) : TextFormat(Tr("%d h played"), r.minutes / 60);
+        if (r.helpful > 0) info += std::string("  -  ") + TextFormat(Tr("%d found it helpful"), r.helpful);
         if (!r.date.empty()) info += "  -  " + r.date;
         Color accent = r.positive ? Color{ 120, 190, 255, 255 } : Color{ 235, 125, 95, 255 };
         out.push_back(Line{ 0.0f, y + 32.0f + lineH / 2.0f, 16, Fade(accent, 0.9f), info });
@@ -118,9 +119,9 @@ void DetailsPageUpdate(int page, float dt)
     {
         gReady = true;
         if (!texts.requirements.empty()) LayoutRequirements(texts.requirements);
-        else gNote[PAGE_REQUIREMENTS] = texts.requirementsFailed ? "Steam does not answer, try it later" : "No requirements found on Steam";
+        else gNote[PAGE_REQUIREMENTS] = texts.requirementsFailed ? Tr("Steam does not answer, try it later") : Tr("No requirements found on Steam");
         if (!texts.reviews.empty()) LayoutReviews(texts.reviews);
-        else gNote[PAGE_REVIEWS] = texts.reviewsFailed ? "Steam does not answer, try it later" : "No reviews found on Steam";
+        else gNote[PAGE_REVIEWS] = texts.reviewsFailed ? Tr("Steam does not answer, try it later") : Tr("No reviews found on Steam");
     }
     gShown += (gScroll - gShown) * (1.0f - expf(-dt * 14.0f));
 }
@@ -132,7 +133,7 @@ bool DetailsPageAtBottom(void)       { return gScroll >= MaxScroll() - 0.5f; }
 
 void DrawDetailsPage(int page, bool focused)
 {
-    const char* note = !gReady ? "Loading..." : gNote[page];
+    const char* note = !gReady ? Tr("Loading...") : gNote[page];
     if (note)
     {
         UiTextMiddle(note, (int)(kBox.x + (kBox.width - UiMeasure(note, 18)) / 2.0f), kBox.y + kBox.height / 2.0f, 18, Fade(UiTextInkSmall(), 0.6f * gFade));

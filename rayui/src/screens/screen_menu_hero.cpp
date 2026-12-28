@@ -9,6 +9,7 @@
 #include "audio/sound.h"
 #include "util/timeutil.h"
 #include "ui/ui.h"
+#include "ui/language.h"
 #include "ui/avatars.h"
 #include "ui/topbar.h"
 
@@ -59,8 +60,8 @@ const int   kButtons  = 2;          // Play, "..." (details)
 static Rectangle GetMenuTabRect(int tab)
 {
     float x = 60.0f;                // Left margin
-    for (int t = 0; t < tab; t++) x += UiMeasure(kMenuTabs[t], 22) + 36.0f;
-    return Rectangle{ x, 40.0f, (float)UiMeasure(kMenuTabs[tab], 22), 42.0f };
+    for (int t = 0; t < tab; t++) x += UiMeasure(Tr(kMenuTabs[t]), 22) + 36.0f;
+    return Rectangle{ x, 40.0f, (float)UiMeasure(Tr(kMenuTabs[tab]), 22), 42.0f };
 }
 
 // Tile of a slot in the cover row; "scroll" is the animated selection (app.scroll)
@@ -94,13 +95,13 @@ static void PlayGame(App& app, int gameIndex)
         {
             PlayUiSound(SND_LAUNCH);
             store->Launch(g->storeId);
-            snprintf(app.toastText, sizeof(app.toastText), "Starting %s in %s", g->title, store->Name());
+            snprintf(app.toastText, sizeof(app.toastText), Tr("Starting %s in %s"), g->title, store->Name());
         }
         else
         {
             PlayUiSound(SND_SELECT);
             store->Install(g->storeId);           // Opens the install in the store app
-            snprintf(app.toastText, sizeof(app.toastText), "Installing %s in %s", g->title, store->Name());
+            snprintf(app.toastText, sizeof(app.toastText), Tr("Installing %s in %s"), g->title, store->Name());
         }
         app.toastTimer = 2.5f;
     }
@@ -130,7 +131,7 @@ static void SwitchFilter(App& app, int newFilter)
 static Rectangle TabFocusRect(int t)
 {
     Rectangle tr = GetMenuTabRect(t);
-    float inkL = tr.x + UiInkLeft(kMenuTabs[t], 22), inkR = tr.x + UiMeasure(kMenuTabs[t], 22);
+    float inkL = tr.x + UiInkLeft(Tr(kMenuTabs[t]), 22), inkR = tr.x + UiMeasure(Tr(kMenuTabs[t]), 22);
     float x0 = roundf(inkL - 9.0f), x1 = roundf(inkR + 9.0f), top = roundf(TOPBAR_CY - 18.0f);
     return Rectangle{ x0, top, x1 - x0, 36.0f };
 }
@@ -332,8 +333,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     {
         Game* g = &app.games[f.visible[app.selected]];
         g->favorite = !g->favorite;
-        snprintf(app.toastText, sizeof(app.toastText), "%s %s", g->title,
-            g->favorite ? "added to favorites" : "removed from favorites");
+        snprintf(app.toastText, sizeof(app.toastText), Tr(g->favorite ? "%s added to favorites" : "%s removed from favorites"), g->title);
         app.toastTimer = 2.0f;
         PlayUiSound(g->favorite ? SND_FAVORITE : SND_OFF);
         AppSaveActive(app);
@@ -408,7 +408,7 @@ static void DrawInfoCard(Rectangle r, const char* label, const char* value, cons
     UiText(label, (int)r.x + 16, (int)r.y + 12, 15, Fade(UiTextInk(), 0.65f));
     int valueSize = UiFitSize(value, 26, (int)r.width - 32, 16);
     UiText(value, (int)r.x + 16, (int)r.y + 32, valueSize, UiTextInk());
-    UiText(sub, (int)r.x + 16, (int)r.y + 62, 14, Fade(UiTextInk(), 0.55f));
+    UiText(sub, (int)r.x + 16, (int)r.y + 62, UiFitSize(sub, 14, (int)r.width - 28, 10), Fade(UiTextInk(), 0.55f));
 }
 
 void DrawMenuScreen(const App& app, const Frame& f)
@@ -435,7 +435,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
             lineA[t] += ((t == app.tabFocus ? 1.0f : 0.0f) - lineA[t]) * k;
             if (lineA[t] < 0.01f) continue;
             Rectangle tr = GetMenuTabRect(t);
-            float l = roundf(tr.x + UiInkLeft(kMenuTabs[t], 22)), r = roundf(tr.x + UiMeasure(kMenuTabs[t], 22));
+            float l = roundf(tr.x + UiInkLeft(Tr(kMenuTabs[t]), 22)), r = roundf(tr.x + UiMeasure(Tr(kMenuTabs[t]), 22));
             DrawSoftRoundedRect(Rectangle{ l, y, r - l, 3.0f }, 1.5f, Fade(FocusRingTint(), (0.6f + 0.4f * pulse) * lineA[t]));
         }
     }
@@ -453,8 +453,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
             col = ButtonInk(1.0f);
         }
         else if (focused) col = UiTextInk();                        // TAB_FOCUS_STYLE 1: the line is drawn above (fading)
-        if (active && TAB_BOLD) UiTextMiddleBold(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
-        else UiTextMiddle(kMenuTabs[t], (int)tr.x, TOPBAR_CY, 22, col);
+        if (active && TAB_BOLD) UiTextMiddleBold(Tr(kMenuTabs[t]), (int)tr.x, TOPBAR_CY, 22, col);
+        else UiTextMiddle(Tr(kMenuTabs[t]), (int)tr.x, TOPBAR_CY, 22, col);
 #if TAB_UNDERLINE
         if (active) DrawRectangle((int)tr.x, 78, (int)tr.width, 3, WHITE);
 #endif
@@ -464,7 +464,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     if (SYNC_NOTE_FORCE || LibraryAnySyncing(app))
     {
         Rectangle last = GetMenuTabRect(FILTER_COUNT - 1);
-        UiTextMiddle("Syncing library...", (int)(last.x + last.width + 36), TOPBAR_CY, 14,
+        UiTextMiddle(Tr("Syncing library..."), (int)(last.x + last.width + 36), TOPBAR_CY, 14,
             Fade(UiTextInk(), 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
     }
 
@@ -473,30 +473,30 @@ void DrawMenuScreen(const App& app, const Frame& f)
     {
         if (app.filter == FILTER_FAVORITES)
         {
-            DrawTextCentered("No favorites yet", SCREEN_W / 2, 300, 36, WHITE);
-            DrawTextCentered("Press F on a game to add it, or TAB to switch the list.",
+            DrawTextCentered(Tr("No favorites yet"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(Tr("Press F on a game to add it, or TAB to switch the list."),
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
         else if (app.filter == FILTER_INSTALLED)
         {
-            DrawTextCentered("No installed games", SCREEN_W / 2, 300, 36, WHITE);
-            DrawTextCentered("Games installed in Steam or Epic Games show up here. Press TAB to switch the list.",
+            DrawTextCentered(Tr("No installed games"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(Tr("Games installed in Steam or Epic Games show up here. Press TAB to switch the list."),
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
         else if (LibraryAnySyncing(app))
         {
             float angle = (float)f.time * 360.0f;
             DrawRing(Vector2{ SCREEN_W / 2.0f, 260 }, 22, 30, angle, angle + 110, 32, WHITE);
-            DrawTextCentered("Loading your game library...", SCREEN_W / 2, 310, 32, WHITE);
+            DrawTextCentered(Tr("Loading your game library..."), SCREEN_W / 2, 310, 32, WHITE);
         }
         else
         {
             bool anyConnected = false;
             for (int s = 0; s < StoreCount(); s++) anyConnected |= app.stores[s].account.connected;
 
-            DrawTextCentered("No games yet", SCREEN_W / 2, 300, 36, WHITE);
-            DrawTextCentered(anyConnected ? "The connected store has no games on this account."
-                                          : "Connect Steam or Epic Games in Settings (S) to see your games here.",
+            DrawTextCentered(Tr("No games yet"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(anyConnected ? Tr("The connected store has no games on this account.")
+                                          : Tr("Connect Steam or Epic Games in Settings (S) to see your games here."),
                 SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
         }
     }
@@ -584,7 +584,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
         // title moves up for the extra ones). Too long: whole sentences only, as many as fit.
         // Until it is there (or when the store has none): the install state + last played.
         const char* summary = LibraryGameSummary(*g);
-        const char* info = summary ? summary : g->description[0] ? g->description : g->genre;
+        const std::string state = g->store >= 0 ? LibraryGameState(*g) : g->description;
+        const char* info = summary ? summary : !state.empty() ? state.c_str() : g->genre;
         const int   maxW = (int)(4 * kCardW + 3 * kCardGap), kMaxLines = 3;
         const float lineH = 26.0f;
 
@@ -612,13 +613,14 @@ void DrawMenuScreen(const App& app, const Frame& f)
             {
                 // HERO_PLAY_ICON 1: a soft "play" triangle (14 x 16) + 10 px before "Play"; 0: only the text
                 // "Play Game". The visible letters (and the triangle) are centered as one group on whole pixels.
-                const char* label = !playable ? "Install" : HERO_PLAY_ICON ? "Play" : "Play Game";
+                const char* label = Tr(!playable ? "Install" : HERO_PLAY_ICON ? "Play" : "Play Game");
                 const float triW = 14.0f, triH = 16.0f, gap = 10.0f;
-                float inkL = UiInkLeft(label, 22), inkW = UiMeasure(label, 22) - inkL;
+                const int size = UiFitSize(label, 22, (int)br.width - 64, 14);
+                float inkL = UiInkLeft(label, size), inkW = UiMeasure(label, size) - inkL;
                 float lead = (playable && HERO_PLAY_ICON) ? triW + gap : 0.0f;
                 float x = roundf(br.x + (br.width - lead - inkW) / 2.0f), midY = br.y + br.height / 2.0f;
                 if (lead > 0.0f) DrawPlayTriangle(Rectangle{ x, roundf(midY - triH / 2.0f), triW, triH }, ink);
-                UiTextMiddle(label, (int)roundf(x + lead - inkL), midY, 22, ink);
+                UiTextMiddle(label, (int)roundf(x + lead - inkL), midY, size, ink);
             }
             else
             {
@@ -628,19 +630,19 @@ void DrawMenuScreen(const App& app, const Frame& f)
         }
 
         // Info cards (hidden in the settings: the title and buttons sit lower instead)
-        const char* storeName = (g->store >= 0) ? GetStore(g->store)->Name() : "Demo game";
+        const char* storeName = (g->store >= 0) ? GetStore(g->store)->Name() : Tr("Demo game");
         if (!app.settings.hideInfoCards)
         {
-            DrawInfoCard(HeroCardRect(0), "Your time", FormatPlaytime(g->playSeconds), "Played on this profile");
-            DrawInfoCard(HeroCardRect(1), "Status", g->installed || g->store < 0 ? "Installed" : "Not installed",
-                TextFormat("Library: %s", storeName));
-            DrawInfoCard(HeroCardRect(2), "Favorite", g->favorite ? "Yes" : "No", "F to change");
-            DrawInfoCard(HeroCardRect(3), kMenuTabs[app.filter], TextFormat("%d / %d", app.selected + 1, f.visibleCount),
-                "Games in this list");
+            DrawInfoCard(HeroCardRect(0), Tr("Your time"), FormatPlaytime(g->playSeconds), Tr("Played on this profile"));
+            DrawInfoCard(HeroCardRect(1), Tr("Status"), g->installed || g->store < 0 ? Tr("Installed") : Tr("Not installed"),
+                TextFormat(Tr("Library: %s"), storeName));
+            DrawInfoCard(HeroCardRect(2), Tr("Favorite"), g->favorite ? Tr("Yes") : Tr("No"), Tr("F to change"));
+            DrawInfoCard(HeroCardRect(3), Tr(kMenuTabs[app.filter]), TextFormat("%d / %d", app.selected + 1, f.visibleCount),
+                Tr("Games in this list"));
             if (g->favorite)
             {
                 Rectangle c = HeroCardRect(2);
-                DrawStarShape(Vector2{ c.x + 16 + UiMeasure("Yes", 26) + 18.0f, c.y + 46 }, 10.0f, Color{ 255, 200, 40, 255 });
+                DrawStarShape(Vector2{ c.x + 16 + UiMeasure(Tr("Yes"), 26) + 18.0f, c.y + 46 }, 10.0f, Color{ 255, 200, 40, 255 });
             }
         }
     }
