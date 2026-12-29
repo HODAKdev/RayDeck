@@ -39,7 +39,7 @@ void      RowChanged(UiSound sound = SND_TOGGLE, float pitch = 1.0f);   // Only 
 bool Toggle(const char* label, const char* sub, int icon, bool* on);
 bool ToggleInv(const char* label, const char* sub, int icon, bool* off);
 
-// Several choices with arrows and dots. The value is the number of the choice
+// Several choices with arrows and dots. The value is the number of the choice. LEFT / RIGHT stop at the ends, ENTER goes around
 bool SelectIndex(const char* label, const char* sub, int icon, int* index, std::initializer_list<const char*> names);
 template <typename T> bool Select(const char* label, const char* sub, int icon, T* value, std::initializer_list<const char*> names)
 {

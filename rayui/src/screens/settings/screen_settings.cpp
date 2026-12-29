@@ -66,9 +66,9 @@ static void AppearanceRows(App& app)
     if (Slider("Tab line thickness", "In pixels, the same number = as thick as the focus", MI_BORDER, &lineThick, 1.0f, FOCUS_RING_MAX, 1.0f, "%g", "100%")) SetTabLineThick(s, lineThick);
     static const char* panelSubs[PANEL_STYLE_COUNT] = { "Boxes like these rows", "See-through with a thin line", "Dark windows like in the control center" };
     unsigned char panel = s.panelStyle;
-    if (Select("Keyboard and notifications", panelSubs[s.panelStyle % PANEL_STYLE_COUNT], MI_WINDOW, &panel, { "Like settings", "Glass", "Dark" })) s.panelStyle = panel;
+    if (Select("Keyboard style", panelSubs[s.panelStyle % PANEL_STYLE_COUNT], MI_WINDOW, &panel, { "Like settings", "Glass", "Dark" })) s.panelStyle = panel;
     unsigned char keys = s.whiteKeys;
-    if (Select("Their color", keys ? "Always white" : "In the color of the game or background", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
+    if (Select("Keyboard and notifications", keys ? "Always white" : "In the color of the game or background", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
     Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
@@ -107,6 +107,15 @@ static void TopBarRows(App& app)
     ToggleInv("Colored top bar", "Icons and clock in the color of the game, off = white", MI_DROP, &s.whiteTopBar);
     bool noToasts = s.noToasts;
     if (ToggleInv("Notifications", "Short messages in the place of the clock, errors are always shown", MI_INFO, &noToasts)) s.noToasts = noToasts;
+    if (!s.noToasts)
+    {
+        unsigned char corners = s.toastCorners;
+        if (Select("Notification corners", "How round they are, a change shows one", MI_WINDOW, &corners, { "Small", "Medium", "Large", "Round" }))
+        {
+            s.toastCorners = corners;
+            ShowToast(app, MI_INFO, 2.0f, "%s", Tr("Notification"));
+        }
+    }
     if (!ControlCenterOn(app))      // With it there are no icons in the top bar
         Toggle("Icon background", "Circle in the color of the game under every top bar icon", MI_DISC, &s.topBarDiscs);
 }

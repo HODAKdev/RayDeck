@@ -129,8 +129,8 @@ void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alph
 // which fades it in "anim" (one per button, call it once per frame)
 float ButtonFocus(float& anim, bool focused, float dt);
 Color ButtonInk(float focus);                      // Text / icon: white, dark on the focused button with FOCUS_WHITE
-void  DrawPopupWindow(Rectangle r, float alpha, float border = POPUP_BORDER);   // Small dark window with a thin border around r ("..." menu, top bar icons)
-// The box of the small keyboard and the notifications in the chosen look (PanelStyle), and the round corners of the keys on it.
+void  DrawPopupWindow(Rectangle r, float alpha, float border = POPUP_BORDER, float radius = POPUP_RADIUS);   // Small dark window with a thin border around r ("..." menu, top bar icons)
+// The box of the small keyboard in the chosen look (PanelStyle), and the round corners of the keys on it.
 // Needs SetRowLook: its color comes from the background, so it looks like the rows of the settings there and dims pictures under it
 void  SetPanelStyle(int style);                                             // Every frame
 int   GetPanelStyle();

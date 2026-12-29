@@ -180,15 +180,15 @@ float ButtonFocus(float& anim, bool focused, float dt)
     return anim;
 }
 
-void DrawPopupWindow(Rectangle r, float alpha, float border)
+void DrawPopupWindow(Rectangle r, float alpha, float border, float radius)
 {
     // The border is a solid color: a see-through one lets the pictures below shine through as a jagged line
     const Color dark = { 26, 26, 32, 255 }, line = UiFill(0.2f);
     const Color panel = MixColor(dark, UiPanel(dark), POPUP_COLOR);         // Only a hint of the color: a full one is heavy with yellow or red games
     const Color edge = MixColor(panel, Color{ line.r, line.g, line.b, 255 }, line.a / 255.0f);
     // Only a line around it, not a bigger box below: that one would show through the window
-    DrawSoftRoundedRect(r, POPUP_RADIUS, Fade(panel, POPUP_ALPHA * alpha));
-    DrawRectangleRoundedLinesEx(r, 2.0f * POPUP_RADIUS / fminf(r.width, r.height), 16, border, Fade(edge, alpha));
+    DrawSoftRoundedRect(r, radius, Fade(panel, POPUP_ALPHA * alpha));
+    if (border > 0.0f) DrawRectangleRoundedLinesEx(r, 2.0f * radius / fminf(r.width, r.height), 16, border, Fade(edge, alpha));
 }
 
 static float gWhiteTexts = 0.0f;                    // 0 = colored .. 1 = white
@@ -258,11 +258,12 @@ void DrawPanel(Rectangle r, float alpha, float border)
 {
     if (gPanelStyle == PANEL_DARK) { DrawPopupWindow(r, alpha, border); return; }
 
-    // The color of the background under it: not seen where only the background is, over pictures it keeps the texts readable
+    // As dark as the background under it, but in the color of the keys: the background of a game can have quite another one.
+    // Over pictures it keeps the texts readable
     const bool  glass = gPanelStyle == PANEL_GLASS;
-    const float radius = glass ? fminf(18.0f, r.height / 2.0f) : 0.1f * SettingsRowH();
+    const float radius = glass ? 18.0f : 0.1f * SettingsRowH();
     const float solid = (glass ? 0.65f : gSolidRows ? 1.0f : 0.82f) * alpha;
-    auto at = [=](float y) { return Fade(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE), solid); };
+    auto at = [=](float y) { return Fade(UiPanel(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE)), solid); };
     DrawSoftRoundedGradient(r, radius, at(r.y), at(r.y + r.height));
     DrawSoftRoundedRect(r, radius, UiFill((glass ? 0.08f : 0.12f) * alpha));
     if (glass) DrawRectangleRoundedLinesEx(r, 2.0f * radius / fminf(r.width, r.height), 16, border, UiFill(0.3f * alpha));

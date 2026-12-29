@@ -94,12 +94,17 @@ static bool IsLink(int row) { return row == QR_NETWORK || row == QR_BATTERY || r
 // The texts above the rows (volume, state of the connection, charge, date); the name of the profile is already under the avatar
 static float HeaderH(int item)
 {
-    return item == STATUS_PROFILE || item == STATUS_POWER ? 0.0f : (item == STATUS_CLOCK ? 46.0f : 62.0f) + kLineGap;
+    return item == STATUS_PROFILE || item == STATUS_POWER ? 0.0f : (item == STATUS_CLOCK ? 40.0f : 52.0f) + kLineGap;
 }
 
 static float gBorder = POPUP_BORDER;       // Line around the window (settings)
-static const float kRowH = 48.0f;
-static const float kSliderW = 136.0f;       // Volume slider, at the right end of its row
+static const float kRowH = 40.0f;
+static const float kIcon = 21.0f;           // As big as the icons of the settings (rows of SETTINGS_ROW_H)
+static const float kIconMid = 9.0f;         // Left edge of the texts to its middle
+static const float kIconText = 31.0f;       // ... and to the text behind it
+static const int   kFont = 18;
+static const float kToggle = 0.84f;         // Size of the switches, 1 = the largest of the settings
+static const float kSliderW = 120.0f;       // Volume slider, at the right end of its row
 
 // Wi-Fi window: a line before and after the other networks
 static bool LineBefore(const int* rows, int i)
@@ -114,7 +119,7 @@ static Rectangle PopupRect(int item, int index)
 {
     int   rows[kMaxRows];
     int   count = PanelRows(item, rows);
-    float w = item == STATUS_BATTERY ? 340.0f : 300.0f;
+    float w = item == STATUS_BATTERY ? 304.0f : 264.0f;
     float h = 2.0f * kPad + HeaderH(item) + (count - 1) * kRowGap;
     h += count * kRowH;
     for (int i = 0; i < count; i++) if (LineBefore(rows, i)) h += kLineGap;
@@ -368,7 +373,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
     else if (item == STATUS_WIFI)
     {
         // Name of the network, "Wi-Fi" when Windows does not tell it
-        if (gNet == NET_WIFI && !gNetName.empty()) snprintf(title, sizeof(title), "%s", UiCutText(gNetName.c_str(), 24, (int)(all.width - 2.0f * (kPad + kTextX)) - 34).c_str());
+        if (gNet == NET_WIFI && !gNetName.empty()) snprintf(title, sizeof(title), "%s", UiCutText(gNetName.c_str(), 22, (int)(all.width - 2.0f * (kPad + kTextX) - kIconText)).c_str());
         else snprintf(title, sizeof(title), "%s", gNet == NET_WIRED ? "Ethernet" : "Wi-Fi");
         sub = gNet == NET_WIFI ? (WIFI_SIMULATED && WifiConnecting() ? Tr("Connecting...") : Tr("Connected")) : gNet == NET_WIRED ? Tr("Connected with a cable")
             : WIFI_SIMULATED && !GetWifiOn() ? Tr("Turned off") : Tr("Not connected");
@@ -393,26 +398,26 @@ void DrawQuickPanel(const App& app, const Frame& f)
     int textX = (int)(all.x + kPad + kTextX);
     if (item == STATUS_SOUND)           // Speaker, dim when the sounds are off
     {
-        DrawMenuIcon(MI_VOLUME, Vector2{ textX + 10.0f, all.y + kPad + 28.0f }, 24.0f, Fade(UiTextInk(), (app.settings.muted ? 0.4f : 1.0f) * a));
-        textX += 34;
+        DrawMenuIcon(MI_VOLUME, Vector2{ textX + kIconMid, all.y + kPad + 24.0f }, kIcon, Fade(UiTextInk(), (app.settings.muted ? 0.4f : 1.0f) * a));
+        textX += (int)kIconText;
     }
     else if (item == STATUS_WIFI)       // Icon of the connection next to the title, dim without one; the texts line up with the row below
     {
         const bool on = gNet == NET_WIRED || (gNet == NET_WIFI && !(WIFI_SIMULATED && WifiConnecting()));
-        DrawMenuIcon(gNet == NET_WIRED ? MI_WIRED : MI_WIFI, Vector2{ textX + 10.0f, all.y + kPad + 28.0f }, 24.0f,
+        DrawMenuIcon(gNet == NET_WIRED ? MI_WIRED : MI_WIFI, Vector2{ textX + kIconMid, all.y + kPad + 24.0f }, kIcon,
             Fade(UiTextInk(), (on ? 1.0f : 0.4f) * a));
-        textX += 34;
+        textX += (int)kIconText;
     }
     else if (item == STATUS_BATTERY)    // Battery filled by its charge, red when low
     {
         int percent = 0; bool charging = false;
         TopBarBattery(f.time, percent, charging);
         const Color   c = Fade(percent <= 20 && !charging ? Color{ 235, 70, 70, 255 } : UiTextInk(), a);
-        DrawMenuIcon(MI_BATTERY_0 + BatteryLevel(percent), Vector2{ textX + 10.0f, all.y + kPad + 28.0f }, 24.0f, c);
-        textX += 34;
+        DrawMenuIcon(MI_BATTERY_0 + BatteryLevel(percent), Vector2{ textX + kIconMid, all.y + kPad + 24.0f }, kIcon, c);
+        textX += (int)kIconText;
     }
-    if (title[0]) UiTextMiddle(title, textX, all.y + kPad + 22.0f, 24, Fade(UiTextInk(), a));
-    if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 44.0f, UiFitSize(sub, 16, (int)(all.x + all.width - kPad) - textX, 12), Fade(UiTextInkSmall(), 0.7f * a));
+    if (title[0]) UiTextMiddle(title, textX, all.y + kPad + (item == STATUS_CLOCK ? 20.0f : 15.0f), 22, Fade(UiTextInk(), a));
+    if (sub[0])   UiTextMiddle(sub, textX, all.y + kPad + 36.0f, UiFitSize(sub, 15, (int)(all.x + all.width - kPad) - textX, 12), Fade(UiTextInkSmall(), 0.7f * a));
 
     if (POPUP_LINE && HeaderH(item) > 0.0f)     // As wide as the content of the rows
         DrawPanelLine(all.x + kPad + kTextX, all.y + kPad + HeaderH(item) - kLineGap + POPUP_LINE_THICK / 2.0f, all.width - 2.0f * (kPad + kTextX), a);
@@ -458,9 +463,9 @@ void DrawQuickPanel(const App& app, const Frame& f)
         {
             const Color c = asking || FOCUS_WHITE ? ink : Fade(UiTextInk(), a);
             if (icon == MI_WIFI_1 || icon == MI_WIFI_2)     // Weak signal: the missing waves stay, dim
-                DrawMenuIcon(MI_WIFI, Vector2{ left + 10.0f, mid }, 24.0f, Fade(c, 0.3f * a));
-            DrawMenuIcon(icon, Vector2{ left + 10.0f, mid }, 24.0f, c);
-            textLeft += 34.0f;
+                DrawMenuIcon(MI_WIFI, Vector2{ left + kIconMid, mid }, kIcon, Fade(c, 0.3f * a));
+            DrawMenuIcon(icon, Vector2{ left + kIconMid, mid }, kIcon, c);
+            textLeft += kIconText;
         }
 
         const char* label = "";
@@ -476,23 +481,23 @@ void DrawQuickPanel(const App& app, const Frame& f)
             break;
         case QR_SOUNDS:
             label = Tr("Sounds");
-            DrawToggle(control, !app.settings.muted, sel, a, 200 + row, UiTextInk());
+            DrawToggle(control, !app.settings.muted, sel, a, 200 + row, UiTextInk(), kToggle);
             break;
         case QR_POWER_MODE:
             label = Tr("Power mode");
-            DrawSelector(control, Tr(kPowerProfileNames[GetPowerProfile()]), GetPowerProfile(), POWER_PROFILE_COUNT, sel, a, 200 + row, 20.0f);
+            DrawSelector(control, Tr(kPowerProfileNames[GetPowerProfile()]), GetPowerProfile(), POWER_PROFILE_COUNT, sel, a, 200 + row, (float)kFont);
             break;
         case QR_BATTERY_SAVER:
             label = Tr("Battery saver");
-            DrawToggle(control, GetBatterySaver(), sel, a, 200 + row, UiTextInk());
+            DrawToggle(control, GetBatterySaver(), sel, a, 200 + row, UiTextInk(), kToggle);
             break;
         case QR_CHARGE_LIMIT:
             label = Tr("Stop charging at 80%");
-            DrawToggle(control, GetChargeLimit() < 100, sel, a, 200 + row, UiTextInk());
+            DrawToggle(control, GetChargeLimit() < 100, sel, a, 200 + row, UiTextInk(), kToggle);
             break;
         case QR_WIFI_ON:
             label = "Wi-Fi";
-            DrawToggle(control, GetWifiOn(), sel, a, 200 + row, UiTextInk());
+            DrawToggle(control, GetWifiOn(), sel, a, 200 + row, UiTextInk(), kToggle);
             break;
         case QR_DISCONNECT: label = Tr("Disconnect"); break;
         case QR_NETWORK:  label = Tr("Network settings"); break;
@@ -500,16 +505,16 @@ void DrawQuickPanel(const App& app, const Frame& f)
         case QR_DATETIME: label = Tr("Date and time settings"); break;
         default:
             if (row >= QR_POWER) { label = PowerItemLabel(app, row - QR_POWER); break; }
-            netName = UiCutText(gNets[row - QR_NET].name.c_str(), 20, (int)(right - 24.0f - textLeft));
+            netName = UiCutText(gNets[row - QR_NET].name.c_str(), kFont, (int)(right - 24.0f - textLeft));
             label = netName.c_str();
-            if (gNets[row - QR_NET].locked) DrawMenuIcon(MI_LOCK, Vector2{ right - 8.0f, mid }, 20.0f, Fade(FOCUS_WHITE ? ink : UiTextInk(), 0.7f * a));     // Needs a password
+            if (gNets[row - QR_NET].locked) DrawMenuIcon(MI_LOCK, Vector2{ right - 7.0f, mid }, 18.0f, Fade(FOCUS_WHITE ? ink : UiTextInk(), 0.7f * a));     // Needs a password
         }
         // Smaller when a longer language would run into the control on the right
-        const float room = row == QR_VOLUME ? kSliderW + 10.0f : row == QR_POWER_MODE ? UiMeasure(Tr(kPowerProfileNames[GetPowerProfile()]), 20) + 60.0f
-            : row == QR_SOUNDS || row == QR_BATTERY_SAVER || row == QR_CHARGE_LIMIT || row == QR_WIFI_ON ? 56.0f : IsLink(row) ? 18.0f : 0.0f;
-        const int size = row >= QR_NET && row < QR_POWER ? 20 : UiFitSize(label, 20, (int)(right - room - textLeft), 13);
+        const float room = row == QR_VOLUME ? kSliderW + 10.0f : row == QR_POWER_MODE ? UiMeasure(Tr(kPowerProfileNames[GetPowerProfile()]), kFont) + 56.0f
+            : row == QR_SOUNDS || row == QR_BATTERY_SAVER || row == QR_CHARGE_LIMIT || row == QR_WIFI_ON ? 50.0f : IsLink(row) ? 18.0f : 0.0f;
+        const int size = row >= QR_NET && row < QR_POWER ? kFont : UiFitSize(label, kFont, (int)(right - room - textLeft), 13);
         if (label[0]) UiTextMiddle(label, (int)textLeft, mid, size, ink);
-        if (IsLink(row)) DrawSelector(control, "", 0, -1, sel, a, 200 + row, 20.0f);     // Only the arrow ">"
+        if (IsLink(row)) DrawSelector(control, "", 0, -1, sel, a, 200 + row, (float)kFont);     // Only the arrow ">"
     }
 
     const int row = rows[app.quickSel < count ? app.quickSel : 0];

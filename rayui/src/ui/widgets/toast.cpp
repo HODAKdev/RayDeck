@@ -1,8 +1,8 @@
 #include "ui/widgets/toast.h"
 #include "ui/widgets/small_keyboard.h"
 #include "ui/widgets/avatars.h"
-#include "core/storage.h"
 #include "ui/draw/ui.h"
+#include "ui/layout.h"
 #include "ui/draw/menu_icons.h"
 
 #include <math.h>
@@ -51,7 +51,12 @@ void DrawToast(const App& app, const Frame& f)
     const Rectangle r = { kRight - width, TOPBAR_CY - kHeight / 2.0f - roundf((1.0f - a) * 10.0f), width, kHeight };
     const Color     tint = FocusRingTint();
     SetFocusRingTint(SmallKeysColor());
-    DrawPanel(r, a, GetPopupBorder(app.settings));
+    // Exactly like the selected row of the small menus: their dark window, a bit of the color and the ring (which is the line, so border 0).
+    // The corners: Settings > Top bar > Notification corners
+    const float corners[] = { 0.1f * SettingsRowH(), POPUP_RADIUS, 18.0f, kHeight / 2.0f };
+    const float radius = corners[app.settings.toastCorners];
+    DrawPopupWindow(r, a, 0.0f, radius);
+    DrawFocusBox(r, radius, 0.0f, 1.0f, a);
 
     const Vector2 c = { r.x + kSide + kIconR, r.y + kHeight / 2.0f };
     const Color   ink = UiTextInk();

@@ -2,7 +2,7 @@
 
 // ------------------------------------------------------------------------------------
 // Notification: a small box in the place of the clock, so it covers no games and no tabs. The clock fades out before it fades in.
-// It has the look and the color of the small keyboard (DrawPanel).
+// It looks like the selected row of the small menus, in the color of the small keyboard.
 // ------------------------------------------------------------------------------------
 
 #include "core/app.h"

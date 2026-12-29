@@ -115,7 +115,7 @@ typedef enum {
     BUTTON_WHITE_GRAY           // ... and the other buttons are gray, not in the color of the game
 } ButtonStyle;
 
-// The box of the small keyboard and the notifications (Settings > Appearance > Keyboard and notifications)
+// The box of the small keyboard (Settings > Appearance > Keyboard style)
 typedef enum {
     PANEL_ROW,                  // Like the rows of the settings: see-through, small round corners, no line
     PANEL_GLASS,                // More see-through, round, with a thin light line
@@ -154,8 +154,9 @@ typedef struct {
     unsigned char noPopupDim : 1; // Older on / off switch of popupDim, only read while that is not set: 1 = 0 %
     unsigned char whiteKeys : 1;  // Small keyboard: 1 = white, 0 = in the color of the game or background
     unsigned char noToasts : 1;   // 1 = no notifications, only errors (ui/widgets/toast.h)
-    unsigned char panelStyle : 2; // PanelStyle: look of the small keyboard and the notifications. One byte with noPopupDim,
-                                  // so the file keeps its length
+    unsigned char panelStyle : 2; // PanelStyle: look of the small keyboard
+    unsigned char toastCorners : 2;   // Round corners of the notifications: 0 = small, like the rows of the settings .. 3 = fully round. One byte
+                                  // with noPopupDim, so the file keeps its length
     bool         coloredTexts;  // Texts in the settings: true = in the color of the background, false = white
     bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)

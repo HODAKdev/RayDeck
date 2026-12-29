@@ -128,7 +128,10 @@ int Selector(const char* label, const char* sub, int icon, const char* value, in
         if (count > 0) DrawSelectorRow(row, icon, label, sub, value, index, count);
         else           DrawValueRow(row, icon, label, sub, value);
     }
-    return Pressed(row);
+    const int dir = Pressed(row);
+    // LEFT / RIGHT stop at the first and last choice like the switches, ENTER and a click go around
+    if (gRows.arrow && count > 0 && (index + dir < 0 || index + dir >= count)) return 0;
+    return dir;
 }
 
 bool SelectIndex(const char* label, const char* sub, int icon, int* index, std::initializer_list<const char*> names)

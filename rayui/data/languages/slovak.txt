@@ -233,13 +233,13 @@ Outline | Obrys
 Game color | Farba hry
 White, others gray | Biele, ostatné sivé
 Keyboard and notifications | Klávesnica a oznámenia
+Keyboard style | Štýl klávesnice
 Boxes like these rows | Obdĺžniky ako tieto riadky
 See-through with a thin line | Priehľadné s tenkou čiarou
 Dark windows like in the control center | Tmavé okná ako v ovládacom centre
 Like settings | Ako nastavenia
 Glass | Sklo
 Dark | Tmavé
-Their color | Ich farba
 In the color of the game or background | Vo farbe hry alebo pozadia
 Particles | Častice
 Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
@@ -275,6 +275,13 @@ Black | Čierna
 Shadow strength | Sila tieňa
 How much it covers the bottom of the screen | Ako veľmi zakryje spodok obrazovky
 Notifications | Oznámenia
+Notification corners | Rohy oznámení
+How round they are, a change shows one | Ako sú zaoblené, zmena jedno ukáže
+Small | Malé
+Medium | Stredné
+Large | Veľké
+Round | Okrúhle
+Notification | Oznámenie
 Short messages in the place of the clock, errors are always shown | Krátke správy na mieste hodín, chyby sa zobrazia vždy
 Welcome, %s | Vitaj, %s
 Profile %s deleted | Profil %s bol vymazaný

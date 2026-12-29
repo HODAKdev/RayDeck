@@ -241,13 +241,13 @@ Outline |
 Game color |
 White, others gray |
 Keyboard and notifications |
+Keyboard style |
 Boxes like these rows |
 See-through with a thin line |
 Dark windows like in the control center |
 Like settings |
 Glass |
 Dark |
-Their color |
 In the color of the game or background |
 Particles |
 Little things moving over the background |
@@ -283,6 +283,13 @@ Black |
 Shadow strength |
 How much it covers the bottom of the screen |
 Notifications |
+Notification corners |
+How round they are, a change shows one |
+Small |
+Medium |
+Large |
+Round |
+Notification |
 Short messages in the place of the clock, errors are always shown |
 Welcome, %s |
 Profile %s deleted |

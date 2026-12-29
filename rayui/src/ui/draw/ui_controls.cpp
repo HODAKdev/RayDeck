@@ -195,13 +195,21 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     {
         Color ac = main;
         ac.a = (unsigned char)(ac.a * s);                         // The arrows fade in while the value slides
+        // The arrow that leads nowhere (first / last choice) is dim
+        static float ends[256][2];                                // 1 = dim: left, right
+        const float  k = fminf(1.0f, 16.0f * GetFrameTime());
+        ends[slot][0] += ((!link && index <= 0 ? 1.0f : 0.0f) - ends[slot][0]) * k;
+        ends[slot][1] += ((!link && index >= count - 1 ? 1.0f : 0.0f) - ends[slot][1]) * k;
+        Color leftC = ac, rightC = ac;
+        leftC.a = (unsigned char)(ac.a * (1.0f - 0.75f * ends[slot][0]));
+        rightC.a = (unsigned char)(ac.a * (1.0f - 0.75f * ends[slot][1]));
         // Middle of the capitals and digits
         float cy = textY + UiCapTop((int)fs) + UiCapHeight((int)fs) / 2.0f;
         Rectangle src = { 0, 0, (float)chevron.width, (float)chevron.height };
-        DrawTexturePro(chevron, src, Rectangle{ right + arrowPad - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, ac);
+        DrawTexturePro(chevron, src, Rectangle{ right + arrowPad - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, rightC);
         src.width = -src.width;                                   // Mirrored: "<"
         if (!link)
-            DrawTexturePro(chevron, src, Rectangle{ textX + UiInkLeft(text, (int)fs) - gap - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, ac);
+            DrawTexturePro(chevron, src, Rectangle{ textX + UiInkLeft(text, (int)fs) - gap - arrowW, cy - arrowH / 2.0f, arrowW, arrowH }, Vector2{ 0, 0 }, 0.0f, leftC);
     }
     if (dots)
     {
