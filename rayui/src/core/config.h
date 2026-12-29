@@ -42,9 +42,9 @@
 #define TOPBAR_ICONS            0       // Top bar: 1 = power + settings icons on the right (focusable with the arrows),
                                         // 0 = no icons (ESC = power menu, S = settings), the clock is on the right
 #define TOPBAR_LINE             0       // Top bar: 1 = thin line under it (menu, game details), 0 = no line
-#define TOPBAR_DATE             0       // Top bar: 1 = date under the clock (on / off in Settings > Top bar > Show date),
+#define TOPBAR_DATE             0       // Top bar: 1 = date under the clock (on / off in Settings > Appearance > Top bar > Show date),
                                         // 0 = no date and no "Show date" row, the clock and battery are one line
-#define TOPBAR_PERCENT          0       // Top bar: 1 = "85%" next to the battery (on / off in Settings > Top bar > Battery percentage),
+#define TOPBAR_PERCENT          0       // Top bar: 1 = "85%" next to the battery (on / off in Settings > Appearance > Top bar > Battery percentage),
                                         // 0 = only the battery icon and no "Battery percentage" row
 #define TAB_UNDERLINE           0       // Menu tabs: 1 = line under the active tab, 0 = no line (the active tab is just white)
 #define TAB_BOLD                0       // Menu tabs: 1 = the active tab is also bold (faked: drawn twice), 0 = normal weight
@@ -75,7 +75,7 @@
                                         // icon is centered in a 36 px slot (the size of its highlight square)
 #define TOPBAR_AVATAR_BG        2       // Its background: 2 = the color of the game (like the icons), 1 = the pastel one of the picture, 0 = none (black hair is lost on a dark menu)
 #define TOPBAR_AVATAR_SIZE      36.0f   // Profile picture in the top bar (UI px, even number); 36 = as big as the white circle of the icons, so all focus rings are the same
-#define TOPBAR_DISC_SIZE        36.0f   // Settings > Top bar > Icon background: size of the circles under the icons and of the profile picture (UI px, even number)
+#define TOPBAR_DISC_SIZE        36.0f   // Settings > Appearance > Top bar > Icon background: size of the circles under the icons and of the profile picture (UI px, even number)
 #define TOPBAR_DISC_ICONS       0.9f    // ... and how much smaller the icons in them are than without the circles
 #define TOPBAR_SELECT_STYLE     2       // Top bar highlight: 0 = white pill with dark ink + glow, 1 = see-through light square,
                                         // 2 = white circle with dark ink + a thin ring around it
@@ -165,11 +165,12 @@
 #define CENTER_ICON_GAP         24.0f   // ... the space between them ...
 #define CENTER_ICON_TOP         600.0f  // ... and their top
 #define CENTER_NAME_GAP         22.0f   // Name of the selected icon: from its middle down to the top of the circle
-#define CENTER_BATTERY_GAP      16.0f   // Battery percentage next to the clock (Settings > Top bar > Date and battery): space before the time ...
+#define CENTER_BATTERY_GAP      16.0f   // Battery percentage next to the clock (Settings > Appearance > Control center > Date and battery): space before the time ...
 #define CENTER_BATTERY_SIZE     18      // ... and size of the text, smaller than the clock (28) and on its middle line
-#define CENTER_SHADE_STEP       10.0f   // Shadow at the bottom behind the icons (Settings > Top bar > Shadow strength): one step of the slider in %
+#define CENTER_SHADE_STEP       10.0f   // Shadow at the bottom behind the icons (Settings > Appearance > Control center > Shadow strength): one step of the slider in %
 #define CENTER_SHADE_COLOR      0.2f    // ... in the color of the game: how much of it is mixed into black
-#define CENTER_PANEL_GAP        20.0f   // Space between the icons and the window above them
+#define CENTER_PANEL_GAP        20.0f   // Space between the icons and the window above them ...
+#define CENTER_PANEL_NAME_GAP   (2.0f * CENTER_NAME_GAP)    // ... and when the name stays there (Settings > Appearance > Control center > Keep the name): it is in the middle
 #define POWER_ITEM_COUNT        5       // Power menu: Switch profile, Sleep, Restart, Shut down, Close launcher
 #define DETAIL_BUTTONS          3       // Buttons on the details screen: PLAY, Favorite, "..." (more)
 

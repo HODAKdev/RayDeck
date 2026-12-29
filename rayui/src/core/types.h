@@ -155,8 +155,9 @@ typedef struct {
     unsigned char whiteKeys : 1;  // Small keyboard: 1 = white, 0 = in the color of the game or background
     unsigned char noToasts : 1;   // 1 = no notifications, only errors (ui/widgets/toast.h)
     unsigned char panelStyle : 2; // PanelStyle: look of the small keyboard
-    unsigned char toastCorners : 2;   // Round corners of the notifications: 0 = small, like the rows of the settings .. 3 = fully round. One byte
-                                  // with noPopupDim, so the file keeps its length
+    unsigned char toastCorners : 2;   // Round corners of the notifications: 0 = small, like the rows of the settings .. 3 = fully round
+    unsigned char windowMenus : 1;    // Menus of the control center and top bar icons: 1 = a window with a line around it, 0 = a box per row. One byte
+                                  // with noPopupDim (now full), so the file keeps its length
     bool         coloredTexts;  // Texts in the settings: true = in the color of the background, false = white
     bool         whiteMenuTexts; // true = white texts in the main menu and game details, false = in the color of the game
     unsigned char popupDim;     // How dark the screen gets behind the windows of the top bar icons: % + 1, 0 = not set (GetPopupDim)
@@ -172,7 +173,10 @@ typedef struct {
     unsigned char buttonStyle : 2;     // ButtonStyle: look of the focused buttons (Play, "...")
     unsigned char noControlCenter : 1; // 1 = no control center at the bottom, the icons of the top bar open their windows. One byte with popupBorder,
                                        // so the file keeps its length
-    unsigned char frameRate;    // FrameRateMode: V-Sync, 60 FPS, unlocked
+    unsigned char frameRate : 2;      // FrameRateMode: V-Sync, 60 FPS, unlocked
+    unsigned char menuBackground : 1; // Menus from boxes (windowMenus 0): 1 = a dark background behind all of them. One byte with frameRate, 3 bits are free
+    unsigned char menuKeepsName : 1;  // Control center: 1 = the name above the icon stays while its menu is open, the menu is higher
+    unsigned char whiteMenus : 1;     // Color of these menus: 0 = of the game, 1 = white
     bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)
     bool         noHintStrip;   // true = no dark strip behind the button hints
     unsigned char settingsRow;  // Height of the rows of the settings: steps above SETTINGS_ROW_H_MIN + 1, 0 = not set, SETTINGS_ROW_H (GetSettingsRowH)

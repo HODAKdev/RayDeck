@@ -62,7 +62,6 @@ Publisher: %s |
 %d%% of %s Steam reviews are positive |
 Add favorite |
 Remove favorite |
-More |
 Back |
 Search on Steam |
 Steam page |
@@ -140,6 +139,7 @@ Volume of the launcher |
 Connecting... |
 Connected |
 Connected with a cable |
+Turned on |
 Turned off |
 Not connected |
 Disconnect |
@@ -181,9 +181,10 @@ Windows did not allow to shut down |
 
 # ----- Settings: sections -----
 Appearance |
-Language, colors, texts, background and particles |
+Top bar, control center, language and colors |
 Top bar |
-Time format, battery percentage and icons |
+Time format, battery percentage and notifications |
+Shadow, date and the look of the menus |
 Sound |
 Volume and sound packs |
 Display |
@@ -274,6 +275,16 @@ Next to the clock (laptops only) |
 Hidden |
 Percent next to the battery icon (laptops only) |
 Colored top bar |
+Menu style |
+Boxes with a dark background behind them |
+Boxes with background |
+One window with a line around it |
+Menu color |
+Boxes, the selected one and what is turned on |
+Keep the name |
+The name above the icon stays while its menu is open, the menu moves up |
+Every row is a box like here |
+Boxes |
 Icons and clock in the color of the game, off = white |
 Control center |
 Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar |

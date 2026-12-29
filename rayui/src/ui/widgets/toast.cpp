@@ -52,7 +52,7 @@ void DrawToast(const App& app, const Frame& f)
     const Color     tint = FocusRingTint();
     SetFocusRingTint(SmallKeysColor());
     // Exactly like the selected row of the small menus: their dark window, a bit of the color and the ring (which is the line, so border 0).
-    // The corners: Settings > Top bar > Notification corners
+    // The corners: Settings > Appearance > Top bar > Notification corners
     const float corners[] = { 0.1f * SettingsRowH(), POPUP_RADIUS, 18.0f, kHeight / 2.0f };
     const float radius = corners[app.settings.toastCorners];
     DrawPopupWindow(r, a, 0.0f, radius);

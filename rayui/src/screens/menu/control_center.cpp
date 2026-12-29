@@ -1,6 +1,6 @@
 // Control center: a row of icons at the bottom that slides in over the screen (ESC in the main menu and on "Who's playing?",
 // Guide or F1 also in the game details, not in the settings). An icon opens its window above it (quick_panel.cpp).
-// Settings > Top bar > Control center turns it off: then the icons of the top bar open the same windows, like before.
+// Settings > Appearance > Control center > Control center turns it off: then the icons of the top bar open the same windows, like before.
 //
 // A new icon: its item in StatusItem (ui/widgets/topbar.h), here in CenterItems, ItemName and DrawItemIcon, its rows in quick_panel.cpp
 #include "screens/screens.h"
@@ -190,7 +190,7 @@ void DrawControlCenter(const App& app, const Frame& f)
 
     // The screen behind gets darker (Settings > Developer > Dim background), the bottom gets a shadow
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, GetPopupDim(app.settings) / 100.0f * a));
-    // (Settings > Top bar > Shadow color, Shadow strength; 100 % = the screen does not show between the icons)
+    // (Settings > Appearance > Control center > Shadow color, Shadow strength; 100 % = the screen does not show between the icons)
     const Color shadow = app.settings.centerShadeColor ? ColorLerp(BLACK, FocusRingTint(), CENTER_SHADE_COLOR) : BLACK;
     const float shade = GetCenterShade(app.settings) / 100.0f * a;
     const int bottom = (int)CENTER_ICON_TOP - 40;
@@ -220,14 +220,14 @@ void DrawControlCenter(const App& app, const Frame& f)
             DrawButtonShape(r, radius, focus, a);
             DrawItemIcon(app, f.time, item, c, ButtonFillInk(focus), a);
         }
-        // Its name above it, not while a window is there
-        const float nameA = focus * a * (1.0f - app.quickAnim);
+        // Its name above it, not while a window is there (Settings > Appearance > Control center > Keep the name: always, the window is higher)
+        const float nameA = focus * a * (app.settings.menuKeepsName ? 1.0f : 1.0f - app.quickAnim);
         if (nameA < 0.01f) continue;
         const char* name = ItemName(app, f.time, item);
         UiTextMiddle(name, (int)roundf(c.x - UiMeasure(name, 18) / 2.0f), r.y - CENTER_NAME_GAP, 18, Fade(UiTextInk(), nameA));
     }
     // What day it is: on the right, level with the icons and with the right end of the clock. The battery percentage is there too, unless it is
-    // next to the clock (Settings > Top bar > Date and battery); only these two screens have one
+    // next to the clock (Settings > Appearance > Control center > Date and battery); only these two screens have one
     const bool clock = app.screen == SCREEN_MENU || app.screen == SCREEN_PROFILES;
     if (!app.settings.hideDate)
         DrawDateBlock(app, f.time, SCREEN_W - 60.0f, CENTER_ICON_TOP + CENTER_ICON_SIZE / 2.0f + slide, Fade(UiTextInk(), a), Fade(UiTextInkSmall(), 0.7f * a),

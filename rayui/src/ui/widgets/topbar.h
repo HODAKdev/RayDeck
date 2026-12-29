@@ -20,6 +20,8 @@ void DrawDateBlock(const App& app, double time, float right, float mid, Color in
 
 // The Wi-Fi icon of the top bar with its signal, "c" = its middle, "h" = its height. The control center has the same one
 void DrawTopBarWifi(double time, Vector2 c, float h, Color col);
+// The same icon for any network. "signal" in %, -1 = unknown (all the waves)
+void DrawWifiIcon(NetState state, int signal, Vector2 c, float h, Color col);
 
 // An icon (MenuIcon) with the focus look of the top bar items: circle, dark icon, ring and its name under it. "c" = its middle, "anim" keeps the fade (one per button,
 // 0 at the start), "idle" = the icon without the focus, "size" = grid of the icon (UI px). Settings: the back arrow, all white; with "app" (the search in the main menu) it follows the settings of the top bar

@@ -9,7 +9,7 @@
 
 // What is in its circle: an icon (MenuIcon) or one of these
 enum ToastIcon { TOAST_PROFILE = -1, TOAST_STAR = -2, TOAST_STAR_OFF = -3,       // Picture of the logged in profile; added to / removed from favorites
-    TOAST_ERROR = -4 };             // Shown also when the notifications are off (Settings > Top bar > Notifications)
+    TOAST_ERROR = -4 };             // Shown also when the notifications are off (Settings > Appearance > Top bar > Notifications)
 
 // Shows a text for some seconds (like printf). Give it the translated text: Tr("...")
 void ShowToast(App& app, int icon, float seconds, const char* format, ...);

@@ -260,11 +260,16 @@ int BatteryLevel(int percent) { return percent <= 10 ? 0 : percent <= 35 ? 1 : p
 void DrawTopBarWifi(double time, Vector2 c, float h, Color col)
 {
     const NetInfo net = GetNet(time);
+    DrawWifiIcon(net.state, net.signal, c, h, col);
+}
+
+void DrawWifiIcon(NetState state, int signal, Vector2 c, float h, Color col)
+{
     const float   right = c.x + CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h) / 2.0f;
     int v = -1;                                             // -1 = the normal icon
-    if (net.state == NET_NONE) v = 3;
-    else if (net.state == NET_WIFI && net.signal >= 0)
-        v = net.signal >= 75 ? -1 : net.signal >= 50 ? 2 : net.signal >= 25 ? 1 : 0;
+    if (state == NET_NONE) v = 3;
+    else if (state == NET_WIFI && signal >= 0)
+        v = signal >= 75 ? -1 : signal >= 50 ? 2 : signal >= 25 ? 1 : 0;
     if (v < 0) DrawCroppedIcon(gWifiIcon, WIFI_ICON_PATH, right, c.y, h, col);
     else       DrawIconVariant(gWifiIcon, WIFI_ICON_PATH, gWifiVariantIcon[v], kWifiVariantPaths[v], right, c.y, h, col);
 }
@@ -277,7 +282,7 @@ void DrawDateBlock(const App& app, double time, float right, float mid, Color in
     const char*     date = FormatDay(&now);
     const int       dateX = (int)right - UiMeasure(date, 17);
     UiTextMiddle(date, dateX, mid + 14.0f, 17, small);
-    // Charge of the battery in front of the date, the same text on the same line (Settings > Top bar > Battery percentage)
+    // Charge of the battery in front of the date, the same text on the same line (Settings > Appearance > Top bar > Battery percentage)
     int percent = 0; bool charging = false;
     if (!withBattery || app.settings.hideBatteryPercent || !TopBarBattery(time, percent, charging)) return;
     const char* charge = TextFormat("%d%%", percent);
@@ -288,11 +293,11 @@ void DrawDateBlock(const App& app, double time, float right, float mid, Color in
 
 int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
-    // Settings > Top bar > Colored top bar: the color of the game, or everything white with a dark icon in the focus
+    // Settings > Appearance > Top bar > Colored top bar: the color of the game, or everything white with a dark icon in the focus
     const bool  white = app.settings.whiteTopBar;
     const Color bar = white ? WHITE : UiInk();
     const Color barDark = white ? Color{ 20, 20, 20, 255 } : UiInkDark();
-    // Settings > Top bar > Icon background: every icon is a round button like Install, with the same focus
+    // Settings > Appearance > Top bar > Icon background: every icon is a round button like Install, with the same focus
     const bool  discs = app.settings.topBarDiscs && TOPBAR_SELECT_STYLE == 2;
     gCircle = discs ? TOPBAR_DISC_SIZE : HL_SIZE;
     const Color barRing = white && !discs ? WHITE : BLANK;        // BLANK = the color of the game
@@ -537,7 +542,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     }
 
     UiTextMiddle(clockText, clockX, clockMid, 28, isFocus(STATUS_CLOCK) ? ink : bar);
-    // Control center: only the battery percentage, on the middle line of the clock (Settings > Top bar > Date and battery)
+    // Control center: only the battery percentage, on the middle line of the clock (Settings > Appearance > Control center > Date and battery)
     if (gOnlyState && app.settings.batteryOnTop && !app.settings.hideDate && battery.present && !app.settings.hideBatteryPercent)
     {
         const char* charge = TextFormat("%d%%", battery.percent);       // From the first digit of the time, so the space is always the same

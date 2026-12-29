@@ -21,9 +21,16 @@
 // What is in the settings: one function per section, one call per row (ui/widgets/rows.h)
 // ------------------------------------------------------------------------------------
 
+// Sections that are not in the list, but behind a row of "Appearance" (the last ones of kSections, in this order)
+enum SubSection { SUB_TOP_BAR, SUB_CONTROL_CENTER, SUB_COUNT };
+static void OpenSubSection(App& app, int sub);
+
 static void AppearanceRows(App& app)
 {
     Settings& s = app.settings;
+
+    if (Link("Top bar", "Time format, battery percentage and notifications", MI_CLOCK, Tr("Show"))) OpenSubSection(app, SUB_TOP_BAR);
+    if (Link("Control center", "Shadow, date and the look of the menus", MI_SLIDERS, Tr("Show")))   OpenSubSection(app, SUB_CONTROL_CENTER);
 
     // The files in data/languages. Their name is written in their own language, so it is found in any of them
     if (int dir = Selector("Language", "More of them can be added in data/languages", MI_GLOBE, LanguageName(LanguageIndex()), LanguageIndex(), LanguageCount()))
@@ -77,31 +84,11 @@ static void TopBarRows(App& app)
 {
     Settings& s = app.settings;
 
-    bool noCenter = s.noControlCenter;
-    if (ToggleInv("Control center", "Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar", MI_SLIDERS, &noCenter)) s.noControlCenter = noCenter;
-    if (ControlCenterOn(app))       // The shadow at the bottom of it
-    {
-        unsigned char color = s.centerShadeColor;
-        if (Select("Shadow color", "Behind the icons of the control center", MI_DROP, &color, { "Black", "Game color" })) s.centerShadeColor = color;
-        float shade = GetCenterShade(s);
-        if (Slider("Shadow strength", "How much it covers the bottom of the screen", MI_CONTRAST, &shade, 0.0f, 100.0f, CENTER_SHADE_STEP, "%g%%"))
-            s.centerShade = (unsigned char)(shade / CENTER_SHADE_STEP + 1.5f);
-    }
-
     struct tm now = GetLocalTime();
     char nowText[48];
     snprintf(nowText, sizeof(nowText), Tr("Now: %s"), FormatClock(&now, s.use24h));       // The current time as a preview
     Select("Time format", nowText, MI_CLOCK, &s.use24h, { "12-hour (AM/PM)", "24-hour" });
     if (TOPBAR_DATE)    Toggle("Show date", "Date under the clock in the top bar", MI_CALENDAR, &s.showDate);
-    if (ControlCenterOn(app))
-    {
-        int place = s.hideDate ? 2 : s.batteryOnTop;
-        if (Select("Date and battery", "Where the day, date and battery percentage are", MI_CALENDAR, &place, { "Control center", "Battery at the top", "Hidden" }))
-        {
-            s.batteryOnTop = (place == 1);
-            s.hideDate = (place == 2);
-        }
-    }
     if (ControlCenterOn(app) ? !s.hideDate : TOPBAR_PERCENT)
         ToggleInv("Battery percentage", ControlCenterOn(app) ? s.batteryOnTop ? "Next to the clock (laptops only)" : "Next to the date (laptops only)" : "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
     ToggleInv("Colored top bar", "Icons and clock in the color of the game, off = white", MI_DROP, &s.whiteTopBar);
@@ -118,6 +105,46 @@ static void TopBarRows(App& app)
     }
     if (!ControlCenterOn(app))      // With it there are no icons in the top bar
         Toggle("Icon background", "Circle in the color of the game under every top bar icon", MI_DISC, &s.topBarDiscs);
+}
+
+// The icons at the bottom of the screen and their menus. Turned off, the same menus open from the top bar
+static void ControlCenterRows(App& app)
+{
+    Settings& s = app.settings;
+
+    bool noCenter = s.noControlCenter;
+    if (ToggleInv("Control center", "Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar", MI_SLIDERS, &noCenter)) s.noControlCenter = noCenter;
+    if (ControlCenterOn(app))       // The shadow at the bottom of it
+    {
+        unsigned char color = s.centerShadeColor;
+        if (Select("Shadow color", "Behind the icons of the control center", MI_DROP, &color, { "Black", "Game color" })) s.centerShadeColor = color;
+        float shade = GetCenterShade(s);
+        if (Slider("Shadow strength", "How much it covers the bottom of the screen", MI_CONTRAST, &shade, 0.0f, 100.0f, CENTER_SHADE_STEP, "%g%%"))
+            s.centerShade = (unsigned char)(shade / CENTER_SHADE_STEP + 1.5f);
+    }
+    if (ControlCenterOn(app))
+    {
+        int place = s.hideDate ? 2 : s.batteryOnTop;
+        if (Select("Date and battery", "Where the day, date and battery percentage are", MI_CALENDAR, &place, { "Control center", "Battery at the top", "Hidden" }))
+        {
+            s.batteryOnTop = (place == 1);
+            s.hideDate = (place == 2);
+        }
+    }
+    static const char* menuSubs[] = { "Every row is a box like here", "Boxes with a dark background behind them", "One window with a line around it" };
+    int menus = s.windowMenus ? 2 : s.menuBackground;
+    if (Select("Menu style", menuSubs[menus], MI_ROWS, &menus, { "Boxes", "Boxes with background", "Window" }))
+    {
+        s.windowMenus = menus == 2;
+        s.menuBackground = menus == 1;
+    }
+    unsigned char menuColor = s.whiteMenus;
+    if (Select("Menu color", "Boxes, the selected one and what is turned on", MI_DROP, &menuColor, { "Game color", "White" })) s.whiteMenus = menuColor;
+    if (ControlCenterOn(app))
+    {
+        bool keep = s.menuKeepsName;
+        if (Toggle("Keep the name", "The name above the icon stays while its menu is open, the menu moves up", MI_TEXT, &keep)) s.menuKeepsName = keep;
+    }
 }
 
 static void SoundRows(App& app)
@@ -165,7 +192,8 @@ static void DisplayRows(App& app)
     if (s.frameRate == FRAME_VSYNC)   snprintf(rate, sizeof(rate), Tr("Smoothest, the same as the monitor (%d Hz)"), GetMonitorRefreshRate(GetCurrentMonitor()));
     else if (s.frameRate == FRAME_60) snprintf(rate, sizeof(rate), "Always 60 frames per second");
     else                              snprintf(rate, sizeof(rate), Tr("No limit, uses more power (now %d FPS)"), GetFPS());
-    Select("Frame rate", rate, MI_SYNC, &s.frameRate, { "V-Sync", "60 FPS", "Unlocked" });
+    unsigned char frames = s.frameRate;
+    if (Select("Frame rate", rate, MI_SYNC, &frames, { "V-Sync", "60 FPS", "Unlocked" })) s.frameRate = frames;
 
     char minutes[32];
     snprintf(minutes, sizeof(minutes), "%s", Tr("Off"));
@@ -291,7 +319,7 @@ static void DeveloperRows(App& app)
     if (Slider("Dim background", "Darker screen behind the top bar windows", MI_CONTRAST, &dim, 0.0f, 100.0f, POPUP_DIM_STEP, "%g%%"))
         s.popupDim = (unsigned char)(dim + 1.5f);
     float border = GetPopupBorder(s);
-    if (Slider("Window border", "Line around top bar windows, in pixels", MI_BORDER, &border, 1.0f, POPUP_BORDER_MAX, POPUP_BORDER_STEP, "%g", "100%"))
+    if (s.windowMenus && Slider("Window border", "Line around top bar windows, in pixels", MI_BORDER, &border, 1.0f, POPUP_BORDER_MAX, POPUP_BORDER_STEP, "%g", "100%"))
         s.popupBorder = (unsigned char)((border - 1.0f) / POPUP_BORDER_STEP + 1.5f);
 
     // Rows of the settings and system info
@@ -308,20 +336,43 @@ static void DeveloperRows(App& app)
 
 // The sections. Every one is a screen of its own, opened from a list
 static const struct { const char* name; const char* sub; int icon; void (*rows)(App&); } kSections[] = {
-    { "Appearance",           "Language, colors, texts, background and particles",   MI_DROP,    AppearanceRows },
-    { "Top bar",              "Time format, battery percentage and icons",          MI_CLOCK,   TopBarRows },
+    { "Appearance",           "Top bar, control center, language and colors",        MI_DROP,    AppearanceRows },
     { "Sound",                "Volume and sound packs",                              MI_VOLUME,  SoundRows },
     { "Display",              "Resolution, frame rate and screen saver",             MI_MONITOR, DisplayRows },
     { "Controls",             "Hold to repeat and button hints",                     MI_GAMEPAD, ControlsRows },
     { "Profile and accounts", "Name, picture, Steam and Epic Games",                 MI_PROFILE, ProfileRows },
     { "About",                "System info and licenses",                            MI_INFO,    AboutRows },
     { "Developer",            "Fine tuning of the look: icons, windows and rows",    MI_CODE,    DeveloperRows },
+    // SubSection
+    { "Top bar",              "Time format, battery percentage and notifications",  MI_CLOCK,   TopBarRows },
+    { "Control center",       "Shadow, date and the look of the menus",              MI_SLIDERS, ControlCenterRows },
 };
-static const int kSectionCount = (int)(sizeof(kSections) / sizeof(kSections[0]));
+static const int kSectionCount = (int)(sizeof(kSections) / sizeof(kSections[0])) - SUB_COUNT;       // In the list
 
 // Numbers of the rows for their fades: every section has its own, the list of the sections too
-static int RowId(int section) { return section * 24; }
-static const int kSectionsId = 200;
+static int RowId(int section) { return section * 22; }        // Behind them are those of the quick panel (200 ..), all below 256
+static const int kSectionsId = 232;
+
+// Where the section behind a row was opened from: "Back" returns there
+static int   gParentSection = 0, gParentSel = 0;
+static float gParentScroll = 0.0f;
+
+static void ShowRows(App& app, int section, int sel, float scroll)
+{
+    app.settingsSection = section;
+    app.settingsSel = sel;
+    app.settingsScroll = scroll;
+    app.fade = 1.0f;
+}
+
+static void OpenSubSection(App& app, int sub)
+{
+    PlayUiSound(SND_PAGE);
+    gParentSection = app.settingsSection;
+    gParentSel = app.settingsSel;
+    gParentScroll = app.settingsScroll;
+    ShowRows(app, kSectionCount + sub, 0, 0.0f);
+}
 
 static int CountRows(App& app, const Frame& f)
 {
@@ -496,10 +547,11 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     if (fabsf(target - app.settingsScroll) < 0.2f) app.settingsScroll = target;
     ParticlesParallax(0.0f, app.settingsScroll - oldScroll);     // Particles follow the list a little
 
-    // Back to the list of the sections
+    // Back to the list of the sections, or to the row that opened this one
     if (back)
     {
         PlayUiSound(SND_BACK);
+        if (app.settingsSection >= kSectionCount) { ShowRows(app, gParentSection, gParentSel, gParentScroll); return; }
         app.settingsOpen = false;
         app.disconnectTimer = 0.0f;         // "Press again" does not wait for the next visit
         app.deleteProfileTimer = 0.0f;
