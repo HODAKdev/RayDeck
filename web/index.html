@@ -97,6 +97,10 @@ img { display: block; max-width: 100%; height: auto; }
 .shot { position: relative; isolation: isolate; }
 .shot img { width: 100%; border-radius: 14px; }
 .shot::before { content: ""; position: absolute; inset: 1% 2%; z-index: -1; background: var(--pic) center / 100% 100%; filter: blur(60px) saturate(2.2) brightness(1.9); opacity: .75; }
+/* Hidden: the key F turns the page black, without the light behind the pictures */
+:root.black { --bg: #000 !important; }
+.shot::before { transition: opacity .7s; }
+.black .shot::before { opacity: 0; }
 .stage { width: min(100%, (100vh - 80px) * 16 / 9); margin: clamp(36px, 5vw, 72px) auto 0; }
 
 section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
@@ -125,55 +129,42 @@ figcaption { margin-top: 20px; color: var(--soft); text-wrap: pretty; }
 .light p + p { margin-top: 14px; }
 
 .more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px var(--gap); margin-top: 60px; }
+.more .need { grid-template-columns: repeat(4, 1fr); gap: 56px clamp(28px, 3.4vw, 56px); margin-top: 72px; }
 .more dt { font-weight: 500; font-size: 20px; }
 /* The icons of the program: a 24 x 24 grid with strokes 2 wide */
 dt svg, .btn svg { flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .more dt svg { display: block; width: 36px; height: 36px; margin: 0 0 14px -3px; }
-.need dt svg { width: 26px; height: 26px; }
 .btn svg { width: 24px; height: 24px; margin-left: -4px; stroke: currentColor; }
 .btn svg.logo, dt svg.logo { fill: currentColor; stroke: none; }
 .more dd { margin-top: 4px; }
 
 .get { padding-bottom: clamp(72px, 9vw, 130px); }
-.get .cols { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); }
-/* Buttons under each other, both as wide as the longer one */
-.get .actions { display: grid; width: max-content; gap: 18px; margin-top: 44px; }
-.get .btn { justify-content: flex-start; }
-.get .note { margin-top: 32px; }
-.get .note + .note { margin-top: 16px; }
-.need { display: grid; grid-template-columns: max-content 1fr; align-self: start; }
-.need dt, .need dd { padding: 13px 0; }
-.need dt { padding-right: 40px; display: flex; align-items: center; gap: 16px; }
+.get .note + .note { margin-top: 6px; max-width: none; }
 
 footer { display: flex; flex-wrap: wrap; gap: 10px 30px; padding: 26px var(--edge) 36px; border-top: 1px solid var(--line); font-size: 16px; }
 footer p { margin-right: auto; }
 
 @media (max-width: 860px) {
-  .hero .text, .part, .part.flip, .light, .bar, .get .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero .text, .part, .part.flip, .light, .bar { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .part, .part.flip { padding-left: var(--edge); padding-right: var(--edge); }
   .part .shot img, .part.flip .shot img { border-radius: 12px; }
   .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
   .part > div { justify-self: start; }
   .row, .row.three { grid-template-columns: minmax(0, 1fr); gap: 44px; }
-  .more dl { grid-template-columns: 1fr 1fr; }
+  .more dl, .more .need { grid-template-columns: 1fr 1fr; }
   footer p { width: 100%; }
 }
 @media (max-width: 560px) {
   body { font-size: 17px; }
   .actions .btn { width: 100%; }
-  .get .actions { width: 100%; }
-  .get .btn { justify-content: center; }
   .actions a:not(.btn) { margin-left: 0; }
   .light br, .bar br { display: none; }   /* Narrow window: the sentences follow each other */
-  .more dl, .need { grid-template-columns: 1fr; }
-  .more dl { gap: 26px; }
-  .need dt { padding-bottom: 0; }
-  .need dd { padding: 2px 0 15px 42px; }
+  .more dl, .more .need { grid-template-columns: 1fr; gap: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  :root { transition: none; }
+  :root, .shot::before { transition: none; }
 }
 </style>
 </head>
@@ -314,21 +305,17 @@ footer p { margin-right: auto; }
     </div>
   </section>
 
-  <section class="get" id="download" data-bg="#07260f" data-btn="#15803d">
-    <div class="cols">
-      <div>
-        <h2>Get RayDeck</h2>
-        <div class="actions"><a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>Download for Windows</a><a class="btn second" href="https://discord.gg/mPeKnsJRFF"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>Join the Discord</a></div>
-        <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
-        <p class="note">Windows may warn you the first time, because the program is not signed. Click More info, then Run anyway.</p>
-      </div>
-      <dl class="need">
-        <dt><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>System</dt><dd>Windows 10 or 11 (64 bit)<br>Support for Linux and RayDeckOS will be added later.</dd>
-        <dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10.5-7.5h2v16M-3 8.5h6"/><rect x="-8.5" y="-6" width="19" height="11" rx="1.5"/><circle cx="3.5" cy="-.5" r="2.5"/></svg>Graphics</dt><dd>Any card with OpenGL 3.3</dd>
-        <dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cx="-5" cy="0" r="4.5"/><path d="M-.5 0H10V4M5.5 0v3"/></svg>Steam games</dt><dd>Steam installed on the PC and a free <a href="https://steamcommunity.com/dev/apikey">Steam Web API key</a></dd>
-        <dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cy="-5.5" r="4"/><path d="M-7.5 9.5a7.5 7.5 0 0 1 15 0"/></svg>Epic games</dt><dd>An Epic account and the Epic Games Launcher</dd>
-      </dl>
-    </div>
+  <section class="more get" id="download" data-bg="#07260f" data-btn="#15803d">
+    <h2>Get RayDeck</h2>
+    <div class="actions"><a class="btn" data-download href="https://github.com/HODAKdev/RayDeck/releases/download/0.1.0/RayDeck_0.1.0_Windows.zip"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>Download for Windows</a><a class="btn second" href="https://discord.gg/mPeKnsJRFF"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>Join the Discord</a></div>
+    <p class="note" data-note>Version 0.1.0, 6.9 MB. Free and open source, for Windows 10 and 11.</p>
+    <p class="note">Windows may warn you the first time, because the program is not signed. Click More info, then Run anyway.</p>
+    <dl class="need">
+      <div><dt><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>System</dt><dd>Windows 10 or 11 (64 bit). Support for Linux and RayDeckOS will be added later.</dd></div>
+      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10.5-7.5h2v16M-3 8.5h6"/><rect x="-8.5" y="-6" width="19" height="11" rx="1.5"/><circle cx="3.5" cy="-.5" r="2.5"/></svg>Graphics</dt><dd>Any card with OpenGL 3.3</dd></div>
+      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cx="-5" cy="0" r="4.5"/><path d="M-.5 0H10V4M5.5 0v3"/></svg>Steam games</dt><dd>Steam installed on the PC and a free <a href="https://steamcommunity.com/dev/apikey">Steam Web API key</a></dd></div>
+      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cy="-5.5" r="4"/><path d="M-7.5 9.5a7.5 7.5 0 0 1 15 0"/></svg>Epic games</dt><dd>An Epic account and the Epic Games Launcher</dd></div>
+    </dl>
   </section>
 </main>
 
@@ -359,6 +346,12 @@ function recolor() {
 addEventListener("scroll", recolor, { passive: true });
 addEventListener("resize", recolor);
 recolor();
+
+// --- Hidden: F = black background, F again = the colors are back
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "f" || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;   // Ctrl+F is still the search of the browser
+  document.documentElement.classList.toggle("black");
+});
 
 // --- Download: the page has the link of 0.1.0, a newer release replaces it by itself -------------
 fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r.json() : null).then(release => {
