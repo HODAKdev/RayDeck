@@ -51,12 +51,12 @@ void DrawToast(const App& app, const Frame& f)
     const Rectangle r = { kRight - width, TOPBAR_CY - kHeight / 2.0f - roundf((1.0f - a) * 10.0f), width, kHeight };
     const Color     tint = FocusRingTint();
     SetFocusRingTint(SmallKeysColor());
-    // Like the selected key of the keyboard: its color, the ring is the line around it. Settings > Appearance > Transparency
+    // Like a row of the settings that is not selected: no line around it. In the color of the keyboard. Settings > Appearance > Transparency
     // The corners: Settings > Appearance > Top bar > Notification corners
     const float corners[] = { 0.1f * SettingsRowH(), POPUP_RADIUS, 18.0f, kHeight / 2.0f };
     const float radius = corners[app.settings.toastCorners];
     DrawBoxBase(r, radius, a);
-    DrawFocusBox(r, radius, 0.14f, 1.0f, a);
+    DrawFocusBox(r, radius, MENU_BOX_CLEAR, 0.0f, a);
 
     const Vector2 c = { r.x + kSide + kIconR, r.y + kHeight / 2.0f };
     const Color   ink = UiTextInk();

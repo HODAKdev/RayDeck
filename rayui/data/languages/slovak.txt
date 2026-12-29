@@ -401,7 +401,7 @@ Line around top bar windows, in pixels | Čiara okolo okien hornej lišty v pixe
 Row height | Výška riadkov
 Height of the rows in the settings, in pixels | Výška riadkov v nastaveniach v pixeloch
 Transparency | Priesvitnosť
-Off = nothing shows through rows, menus, keyboard and notifications | Vypnuté = cez riadky, menu, klávesnicu a oznámenia nič nevidno
+Rows, menus, keyboard and notifications, 0% = nothing shows through | Riadky, menu, klávesnica a oznámenia, 0% = nič cez ne nevidno
 Row background | Pozadie riadkov
 Off = only the selected row has a color | Vypnuté = farbu má len vybraný riadok
 Row color | Farba riadkov

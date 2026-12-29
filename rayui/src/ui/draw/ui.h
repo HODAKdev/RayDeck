@@ -75,12 +75,11 @@ struct RowStyle
     float scale;                    // The switch
 };
 RowStyle GetRowStyle(float rowH);
-// Background and focus of a row. "solid" (Transparency off) = a piece of the background under it covers the particles, so only they
+// Background and focus of a row. "solid" (1 - Transparency) = a piece of the background under it covers the particles, so only they
 // disappear; "clear" (Row background off) = only the highlighted row has a background
-void SetRowLook(bool solid, bool clear, bool white, Color top, Color bottom);     // Every frame, with the colors of the background
+void SetRowLook(float solid, bool clear, bool white, Color top, Color bottom);     // Every frame, with the colors of the background
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha);
 bool WhiteRows();                           // Row color = White: the scroll bar next to the rows is white too
-bool SolidRows();                           // Transparency off: the boxes and circles of the control center are solid too
 // "color" (also below): BLANK = the color of the icons (UiInk)
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Color color = BLANK, float scale = 1.0f);
 
@@ -138,7 +137,7 @@ int   GetPanelStyle();
 void  DrawPanel(Rectangle r, float alpha, float border);
 float PanelKeyRadius();
 void  DrawPanelKey(Rectangle r, float base, float focus, float alpha);      // One key, base = whiteness without the focus
-void  DrawBoxBase(Rectangle r, float radius, float alpha);                  // The dark base of a box over pictures in the color of the panel, solid with Transparency off
+void  DrawBoxBase(Rectangle r, float radius, float alpha);                  // The dark base of a box over pictures in the color of the panel, how much of it: "solid" of SetRowLook
 void  SetPanelBase(Color c);                                              // Dark color of the panel, BLANK = from the background
 // Everything drawn in between is this much visible (0..1), whatever colors it has
 void  BeginUiFade(float alpha);

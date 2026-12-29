@@ -11,6 +11,7 @@ void LoadSettings(Settings* s);
 
 // Writes the settings to disk
 void SaveSettings(const Settings* s);
+int  GetTransparency(const Settings& s);    // 0 (solid) .. 100 %
 int  GetPopupDim(const Settings& s);        // 0 .. 100 %
 float GetPopupBorder(const Settings& s);    // 1 .. POPUP_BORDER_MAX px
 float GetSettingsRowH(const Settings& s);   // SETTINGS_ROW_H_MIN .. SETTINGS_ROW_H_MAX px

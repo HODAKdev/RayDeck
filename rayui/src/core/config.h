@@ -89,6 +89,8 @@
 #define POPUP_ALIGN_RIGHT       1       // Windows of the top bar icons: 1 = all end level with the clock, 0 = centered under their icon (when they fit)
 #define POPUP_COLOR             0.35f   // Small windows (top bar icons, control center, "..." menu): how much of the color of the game, 0 = dark gray .. 1 = full
 #define POPUP_ALPHA             0.88f   // ... and how solid they are, 1 = the screen does not show through
+#define TRANSPARENCY            50      // How much shows through the boxes (rows, menus, keyboard, notifications), 0 (solid) .. 100 %, until it is changed in the settings
+#define TRANSPARENCY_STEP       10      // One step of that slider in %
 #define MENU_BOX_CLEAR          0.12f   // Boxes in the menus of the control center: how much white or color of the game is in the see-through ones ...
 #define MENU_BOX_DARK           0.08f   // ... and in the dark ones (Settings > Appearance > Control center > Menu style)
 #define MENU_LIGHT_STEP         4.0f    // ... Color strength adds to it, in %: one step of the slider ...

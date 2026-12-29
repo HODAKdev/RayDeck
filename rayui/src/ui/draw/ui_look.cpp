@@ -226,19 +226,19 @@ void DrawButtonShape(Rectangle r, float radius, float focus, float alpha)
     DrawButtonRing(r, radius, focus * alpha);
 }
 
-static bool  gSolidRows = false, gClearRows = false, gWhiteRows = false;
+static float gBoxSolid = 1.0f;       // How much of its dark base every box has: 0 = none, all shows through .. 1 = solid
+static bool  gClearRows = false, gWhiteRows = false;
 static Color gRowTop = BLACK, gRowBottom = BLACK;
-void SetRowLook(bool solid, bool clear, bool white, Color top, Color bottom) { gSolidRows = solid; gClearRows = clear; gWhiteRows = white; gRowTop = top; gRowBottom = bottom; }
+void SetRowLook(float solid, bool clear, bool white, Color top, Color bottom) { gBoxSolid = solid; gClearRows = clear; gWhiteRows = white; gRowTop = top; gRowBottom = bottom; }
 
 bool WhiteRows() { return gWhiteRows; }
-bool SolidRows() { return gSolidRows; }
 
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
 {
     const float shown = gClearRows ? focus : 1.0f;      // How much of the background there is
-    if (gSolidRows && shown * alpha > 0.0f)
+    if (gBoxSolid * shown * alpha > 0.0f)
     {
-        auto at = [=](float y) { return Fade(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE), shown * alpha); };
+        auto at = [=](float y) { return Fade(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE), gBoxSolid * shown * alpha); };
         DrawSoftRoundedGradient(r, radius, at(r.y), at(r.y + r.height));
     }
     if (gWhiteRows)     // White like the gray buttons of the main menu, the ring too
@@ -266,7 +266,8 @@ static Color PanelColor(float y)
 
 void DrawBoxBase(Rectangle r, float radius, float alpha)
 {
-    const float solid = (gSolidRows ? 1.0f : 0.82f) * alpha;
+    const float solid = gBoxSolid * alpha;
+    if (solid <= 0.0f) return;
     DrawSoftRoundedGradient(r, radius, Fade(PanelColor(r.y), solid), Fade(PanelColor(r.y + r.height), solid));
 }
 
@@ -275,7 +276,7 @@ void DrawPanelKey(Rectangle r, float base, float focus, float alpha)
     if (gPanelStyle == PANEL_BOXES)     // Its own dark base, so the letters can be read over pictures
     {
         DrawBoxBase(r, PanelKeyRadius(), alpha);
-        base += 0.04f;
+        base += 0.02f;          // As the boxes of the menus
     }
     DrawFocusBox(r, PanelKeyRadius(), base, focus, alpha);
 }
@@ -283,19 +284,17 @@ void DrawPanelKey(Rectangle r, float base, float focus, float alpha)
 void DrawPanel(Rectangle r, float alpha, float border)
 {
     if (gPanelStyle == PANEL_BOXES) return;
-    // Settings > Appearance > Transparency off: nothing shows through any of the styles
+    // Settings > Appearance > Transparency: the same in all styles, the dark one hides more
     if (gPanelStyle == PANEL_DARK)
     {
-        if (gSolidRows) DrawSoftRoundedRect(r, POPUP_RADIUS, Fade(PanelColor(r.y), alpha));
+        DrawBoxBase(r, POPUP_RADIUS, alpha);
         DrawPopupWindow(r, alpha, border);
         return;
     }
 
-    // Dark, so the texts can be read over pictures
     const bool  glass = gPanelStyle == PANEL_GLASS;
     const float radius = glass ? 18.0f : 0.1f * SettingsRowH();
-    const float solid = (gSolidRows ? 1.0f : glass ? 0.65f : 0.82f) * alpha;
-    DrawSoftRoundedGradient(r, radius, Fade(PanelColor(r.y), solid), Fade(PanelColor(r.y + r.height), solid));
+    DrawBoxBase(r, radius, alpha);
     DrawSoftRoundedRect(r, radius, UiFill((glass ? 0.08f : 0.12f) * alpha));
     if (glass) DrawRectangleRoundedLinesEx(r, 2.0f * radius / fminf(r.width, r.height), 16, border, UiFill(0.3f * alpha));
 }

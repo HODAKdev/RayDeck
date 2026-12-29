@@ -60,7 +60,9 @@ static void AppearanceRows(App& app)
     }
 
     Select("Background", "Behind the menu and game details", MI_IMAGE, &s.plainBackground, { "Game art", "Colors only" });
-    ToggleInv("Transparency", "Off = nothing shows through rows, menus, keyboard and notifications", MI_GLASS, &s.solidRows);
+    float clear = (float)GetTransparency(s);
+    if (Slider("Transparency", "Rows, menus, keyboard and notifications, 0% = nothing shows through", MI_GLASS, &clear, 0.0f, 100.0f, (float)TRANSPARENCY_STEP, "%g%%"))
+        s.transparency = (unsigned char)(clear / TRANSPARENCY_STEP + 1.5f);
     if (Select("Game tiles", "Shape of the games in the main menu", MI_TILES, &s.wideTiles, { "Portrait", "Wide" })) LibrarySetWideTiles(app, s.wideTiles);
     ToggleInv("Info cards", "Play time, status and favorite under the game in the main menu", MI_CARD, &s.hideInfoCards);
     Select("Focus style", "The line around the selected thing", MI_FOCUS, &s.focusPulse, { "Moving light", "Pulsing" });

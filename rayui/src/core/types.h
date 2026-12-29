@@ -185,7 +185,8 @@ typedef struct {
     bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)
     bool         noHintStrip;   // true = no dark strip behind the button hints
     unsigned char settingsRow;  // Height of the rows of the settings: steps above SETTINGS_ROW_H_MIN + 1, 0 = not set, SETTINGS_ROW_H (GetSettingsRowH)
-    bool         solidRows;     // true = the particles do not show through the rows of the settings (Transparency off)
+    unsigned char transparency; // How much shows through the rows, menus, keyboard and notifications: steps + 1, 0 = not set, TRANSPARENCY (GetTransparency).
+                                // It was a switch: 1 = solid, so older files keep their look
     bool         clearRows;     // true = only the highlighted row of the settings has a background (Row background off)
     bool         whiteTopBar;   // true = the icons and the clock of the top bar are always white, false = in the color of the game
     bool         topBarDiscs;   // true = a circle in the color of the game under every icon of the top bar, false = only a white one under the focused icon

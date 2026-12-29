@@ -18,7 +18,13 @@
 static const int kMaxItems = STATUS_COUNT + 1;
 
 bool ControlCenterOn(const App& app) { return !app.settings.noControlCenter; }
-Color ControlCenterShade(const App& app) { return app.settings.centerShadeColor ? ColorLerp(BLACK, FocusRingTint(), CENTER_SHADE_COLOR) : BLACK; }
+Color ControlCenterShade(const App& app)
+{
+    if (!app.settings.centerShadeColor) return BLACK;
+    // The focus has the color of the game only in these two, on the profile select it is white: there the color of the background
+    const bool game = app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS;
+    return ColorLerp(BLACK, game ? FocusRingTint() : BrightColor(app.background.top), CENTER_SHADE_COLOR);
+}
 
 // The shown icons, left to right. Nobody logged in: no profile; a desktop PC: no battery
 static int CenterItems(const App& app, double time, int* items)
@@ -224,7 +230,7 @@ void DrawControlCenter(const App& app, const Frame& f)
         }
         else
         {
-            if (SolidRows()) DrawSoftRoundedRect(r, radius, Fade(ControlCenterShade(app), a));       // Settings > Appearance > Transparency
+            DrawSoftRoundedRect(r, radius, Fade(ControlCenterShade(app), (1.0f - GetTransparency(app.settings) / 100.0f) * a));
             DrawButtonShape(r, radius, focus, a);
             DrawItemIcon(app, f.time, item, c, ButtonFillInk(focus), a);
         }

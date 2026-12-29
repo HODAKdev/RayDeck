@@ -199,7 +199,7 @@ static void SetPanelPlace(const App& app, double time)
     gBorder = gBoxes ? 0.0f : GetPopupBorder(app.settings);
     gCenter = ControlCenterOn(app);
     gDark = app.settings.darkMenus;
-    gBase = ControlCenterShade(app);        // Before the menu gets its own color
+    gBase = Fade(ControlCenterShade(app), 1.0f - GetTransparency(app.settings) / 100.0f);        // Before the menu gets its own color
     gLight = (gDark ? MENU_BOX_DARK : MENU_BOX_CLEAR) + GetMenuLight(app.settings) / 100.0f;
     gCenterGap = app.settings.menuKeepsName ? CENTER_PANEL_NAME_GAP : CENTER_PANEL_GAP;
     if (gCenter) gCenterX = ControlCenterItemX(app, time, app.quickItem);
@@ -425,7 +425,7 @@ static void DrawPanelLine(float x, float y, float w, float alpha)
 static void DrawBox(Rectangle r, float focus, float a)
 {
     if (gDark) DrawPopupWindow(r, a, 0.0f, gRadius);
-    else if (SolidRows()) DrawSoftRoundedRect(r, gRadius, Fade(gBase, a));      // Settings > Appearance > Transparency
+    else       DrawSoftRoundedRect(r, gRadius, Fade(gBase, gBase.a / 255.0f * a));
     DrawFocusBox(r, gRadius, gLight, focus, a);
 }
 

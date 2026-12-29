@@ -2,6 +2,7 @@
 #include "stores/library/library.h"
 #include "audio/sound.h"
 #include "core/storage.h"
+#include "screens/screens.h"
 #include "ui/widgets/toast.h"
 #include "ui/draw/menu_icons.h"
 #include "ui/draw/ui.h"
@@ -198,8 +199,8 @@ void AppUpdateBackground(App& app, const Frame& f)
 
         // Small keyboard: the same color in the main menu, on the other screens the color of the background like in the settings
         SetSmallKeysColor(app.settings.whiteKeys ? WHITE : inMenu ? FocusRingTint() : BrightColor(app.background.top));
-        // White keys lie on a dark shade of the game: over its art the background, which cannot be seen, can have quite another color
-        SetPanelBase(app.settings.whiteKeys && inMenu ? ColorLerp(BLACK, FocusRingTint(), CENTER_SHADE_COLOR) : BLANK);
+        // They lie on the color of the menus of the control center: over the art of a game the background, which cannot be seen, can have quite another one
+        SetPanelBase(inMenu ? ControlCenterShade(app) : BLANK);
     }
 
     // Smooth fade: covers about 70% of the way in 0.3 s, independent of the frame rate

@@ -47,6 +47,13 @@ void SaveSettings(const Settings* s)
     SaveFileData(SETTINGS_FILE, (void*)s, (int)sizeof(Settings));
 }
 
+int GetTransparency(const Settings& s)
+{
+    if (s.transparency == 0) return TRANSPARENCY;
+    const int t = (s.transparency - 1) * TRANSPARENCY_STEP;
+    return t > 100 ? 100 : t;
+}
+
 int GetPopupDim(const Settings& s)
 {
     if (s.popupDim == 0) return s.noPopupDim ? 0 : POPUP_DIM;
