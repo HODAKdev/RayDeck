@@ -60,6 +60,7 @@ static void AppearanceRows(App& app)
     }
 
     Select("Background", "Behind the menu and game details", MI_IMAGE, &s.plainBackground, { "Game art", "Colors only" });
+    ToggleInv("Transparency", "Off = nothing shows through rows, menus, keyboard and notifications", MI_GLASS, &s.solidRows);
     if (Select("Game tiles", "Shape of the games in the main menu", MI_TILES, &s.wideTiles, { "Portrait", "Wide" })) LibrarySetWideTiles(app, s.wideTiles);
     ToggleInv("Info cards", "Play time, status and favorite under the game in the main menu", MI_CARD, &s.hideInfoCards);
     Select("Focus style", "The line around the selected thing", MI_FOCUS, &s.focusPulse, { "Moving light", "Pulsing" });
@@ -71,11 +72,13 @@ static void AppearanceRows(App& app)
     if (Select("Tab line", "Under the selected tab, like All Games", MI_TEXT, &tabLine, { "Game color", "White" })) s.whiteTabLine = tabLine;
     float lineThick = GetTabLineThick(s);
     if (Slider("Tab line thickness", "In pixels, the same number = as thick as the focus", MI_BORDER, &lineThick, 1.0f, FOCUS_RING_MAX, 1.0f, "%g", "100%")) SetTabLineThick(s, lineThick);
-    static const char* panelSubs[PANEL_STYLE_COUNT] = { "Boxes like these rows", "See-through with a thin line", "Dark windows like in the control center" };
+    static const char* panelSubs[PANEL_STYLE_COUNT] = { "One box like these rows", "See-through with a thin line", "Dark windows like in the control center", "Every key is a box, nothing around them" };
     unsigned char panel = s.panelStyle;
-    if (Select("Keyboard style", panelSubs[s.panelStyle % PANEL_STYLE_COUNT], MI_WINDOW, &panel, { "Like settings", "Glass", "Dark" })) s.panelStyle = panel;
+    if (Select("Keyboard style", panelSubs[s.panelStyle % PANEL_STYLE_COUNT], MI_WINDOW, &panel, { "Like settings", "Glass", "Dark", "Boxes" })) s.panelStyle = panel;
     unsigned char keys = s.whiteKeys;
-    if (Select("Keyboard and notifications", keys ? "Always white" : "In the color of the game or background", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
+    if (Select("Keyboard color", keys ? "Always white, the notifications too" : "In the color of the game or background, the notifications too", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
+    bool noShade = s.noKeysShade;
+    if (ToggleInv("Keyboard shadow", "Behind the keyboard of the search, set in Control center", MI_CONTRAST, &noShade)) s.noKeysShade = noShade;
     Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
@@ -114,14 +117,20 @@ static void ControlCenterRows(App& app)
 
     bool noCenter = s.noControlCenter;
     if (ToggleInv("Control center", "Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar", MI_SLIDERS, &noCenter)) s.noControlCenter = noCenter;
-    if (ControlCenterOn(app))       // The shadow at the bottom of it
+    if (ControlCenterOn(app) || !s.noKeysShade)      // The shadow at the bottom of it, the keyboard of the search has it too
     {
         unsigned char color = s.centerShadeColor;
-        if (Select("Shadow color", "Behind the icons of the control center", MI_DROP, &color, { "Black", "Game color" })) s.centerShadeColor = color;
+        if (Select("Shadow color", "Behind the icons of the control center and the keyboard", MI_DROP, &color, { "Black", "Game color" })) s.centerShadeColor = color;
         float shade = GetCenterShade(s);
         if (Slider("Shadow strength", "How much it covers the bottom of the screen", MI_CONTRAST, &shade, 0.0f, 100.0f, CENTER_SHADE_STEP, "%g%%"))
             s.centerShade = (unsigned char)(shade / CENTER_SHADE_STEP + 1.5f);
+        float height = s.shadeHeight * 10.0f;
+        if (Slider("Shadow height", "How far up it goes, 0% = only behind the icons", MI_HEIGHT, &height, 0.0f, 100.0f, 10.0f, "%g%%"))
+            s.shadeHeight = (unsigned char)(height / 10.0f + 0.5f);
     }
+    float dim = (float)GetPopupDim(s);
+    if (Slider("Dim background", "Darker screen behind the icons and their menus", MI_CONTRAST, &dim, 0.0f, 100.0f, POPUP_DIM_STEP, "%g%%"))
+        s.popupDim = (unsigned char)(dim + 1.5f);
     if (ControlCenterOn(app))
     {
         int place = s.hideDate ? 2 : s.batteryOnTop;
@@ -131,15 +140,20 @@ static void ControlCenterRows(App& app)
             s.hideDate = (place == 2);
         }
     }
-    static const char* menuSubs[] = { "Every row is a box like here", "Boxes with a dark background behind them", "One window with a line around it" };
-    int menus = s.windowMenus ? 2 : s.menuBackground;
-    if (Select("Menu style", menuSubs[menus], MI_ROWS, &menus, { "Boxes", "Boxes with background", "Window" }))
+    static const char* menuSubs[] = { "Every row is a see-through box", "Every row is a dark box", "One window with a line around it" };
+    int menus = s.windowMenus ? 2 : s.darkMenus;
+    if (Select("Menu style", menuSubs[menus], MI_ROWS, &menus, { "Boxes", "Dark boxes", "Window" }))
     {
         s.windowMenus = menus == 2;
-        s.menuBackground = menus == 1;
+        s.darkMenus = menus == 1;
     }
+    unsigned char menuCorners = s.menuCorners;
+    if (!s.windowMenus && Select("Menu corners", "How round the boxes are, Round = like the icons", MI_WINDOW, &menuCorners, { "Small", "Medium", "Large", "Round" })) s.menuCorners = menuCorners;
     unsigned char menuColor = s.whiteMenus;
     if (Select("Menu color", "Boxes, the selected one and what is turned on", MI_DROP, &menuColor, { "Game color", "White" })) s.whiteMenus = menuColor;
+    float light = GetMenuLight(s);
+    if (!s.windowMenus && Slider("Color strength", "Adds white or game color to the boxes, 0% = normal", MI_CONTRAST, &light, 0.0f, MENU_LIGHT_MAX, MENU_LIGHT_STEP, "%g%%"))
+        s.menuLight = (unsigned char)(light / MENU_LIGHT_STEP + 1.5f);
     if (ControlCenterOn(app))
     {
         bool keep = s.menuKeepsName;
@@ -315,9 +329,6 @@ static void DeveloperRows(App& app)
     if (ToggleInv("Colored game ring", "Around the selected game and its pictures, off = white", MI_FOCUS, &whiteRing)) s.whiteTileRing = whiteRing;
 
     // Windows of the top bar icons
-    float dim = (float)GetPopupDim(s);
-    if (Slider("Dim background", "Darker screen behind the top bar windows", MI_CONTRAST, &dim, 0.0f, 100.0f, POPUP_DIM_STEP, "%g%%"))
-        s.popupDim = (unsigned char)(dim + 1.5f);
     float border = GetPopupBorder(s);
     if (s.windowMenus && Slider("Window border", "Line around top bar windows, in pixels", MI_BORDER, &border, 1.0f, POPUP_BORDER_MAX, POPUP_BORDER_STEP, "%g", "100%"))
         s.popupBorder = (unsigned char)((border - 1.0f) / POPUP_BORDER_STEP + 1.5f);
@@ -326,7 +337,6 @@ static void DeveloperRows(App& app)
     float rowH = GetSettingsRowH(s);
     if (Slider("Row height", "Height of the rows in the settings, in pixels", MI_HEIGHT, &rowH, SETTINGS_ROW_H_MIN, SETTINGS_ROW_H_MAX, SETTINGS_ROW_H_STEP, "%g", "100%"))
         s.settingsRow = (unsigned char)((rowH - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 1.5f);
-    ToggleInv("Transparent rows", "Particles show through the rows in the settings", MI_GLASS, &s.solidRows);
     ToggleInv("Row background", "Off = only the selected row has a color", MI_ROWS, &s.clearRows);
     unsigned char rowColor = s.whiteRows;
     if (Select("Row color", "Boxes of the rows in the settings", MI_DROP, &rowColor, { "Background color", "White" })) s.whiteRows = rowColor;

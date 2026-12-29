@@ -22,6 +22,8 @@ void DrawDateBlock(const App& app, double time, float right, float mid, Color in
 void DrawTopBarWifi(double time, Vector2 c, float h, Color col);
 // The same icon for any network. "signal" in %, -1 = unknown (all the waves)
 void DrawWifiIcon(NetState state, int signal, Vector2 c, float h, Color col);
+// The speaker, "c" = its middle. Sounds off: X; volume 0: no waves; 10-40 %: one; more: two
+void DrawSoundIcon(const Settings& s, Vector2 c, float h, Color col);
 
 // An icon (MenuIcon) with the focus look of the top bar items: circle, dark icon, ring and its name under it. "c" = its middle, "anim" keeps the fade (one per button,
 // 0 at the start), "idle" = the icon without the focus, "size" = grid of the icon (UI px). Settings: the back arrow, all white; with "app" (the search in the main menu) it follows the settings of the top bar

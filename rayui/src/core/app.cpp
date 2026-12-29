@@ -177,10 +177,11 @@ void AppUpdateBackground(App& app, const Frame& f)
             {
                 const Game& g = app.games[gi];
                 bool loading = g.coverState == COVER_ON_DISK || g.coverState == COVER_DECODING;
-                if (g.hasAccent || !loading) blends = LibraryColorBlends(app, g, g.hasAccent ? g.accentFocus : WHITE, blends);
+                if (g.hasAccent || !loading) blends = LibraryColorBlends(app, g, g.hasAccent ? g.accentFocus : BrightColor(top), blends);
             }
             SetWhiteTexts(app.settings.autoMenuTexts ? blends : app.settings.whiteMenuTexts, textDt);
         }
+        if (FOCUS_GAME_COLOR && inMenu) to = BrightColor(top);      // No game, or one without a color: that of the background, white would make the shadows gray
         if (FOCUS_GAME_COLOR && gi >= 0 && gi < (int)app.games.size())
         {
             const Game& g = app.games[gi];
@@ -197,6 +198,8 @@ void AppUpdateBackground(App& app, const Frame& f)
 
         // Small keyboard: the same color in the main menu, on the other screens the color of the background like in the settings
         SetSmallKeysColor(app.settings.whiteKeys ? WHITE : inMenu ? FocusRingTint() : BrightColor(app.background.top));
+        // White keys lie on a dark shade of the game: over its art the background, which cannot be seen, can have quite another color
+        SetPanelBase(app.settings.whiteKeys && inMenu ? ColorLerp(BLACK, FocusRingTint(), CENTER_SHADE_COLOR) : BLANK);
     }
 
     // Smooth fade: covers about 70% of the way in 0.3 s, independent of the frame rate

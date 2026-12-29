@@ -18,6 +18,7 @@
 static const int kMaxItems = STATUS_COUNT + 1;
 
 bool ControlCenterOn(const App& app) { return !app.settings.noControlCenter; }
+Color ControlCenterShade(const App& app) { return app.settings.centerShadeColor ? ColorLerp(BLACK, FocusRingTint(), CENTER_SHADE_COLOR) : BLACK; }
 
 // The shown icons, left to right. Nobody logged in: no profile; a desktop PC: no battery
 static int CenterItems(const App& app, double time, int* items)
@@ -154,14 +155,14 @@ static const char* ItemName(const App& app, double time, int item)
     }
 }
 
-// The icons show the state too: dim = sounds off, the Wi-Fi its signal (X = not connected), the battery its charge (red when low)
+// The icons show the state too: the speaker its volume (X = sounds off), the Wi-Fi its signal (X = not connected), the battery its charge (red when low)
 static void DrawItemIcon(const App& app, double time, int item, Vector2 c, Color ink, float a)
 {
     const float size = CENTER_ICON_SIZE * 0.56f;
     switch (item)
     {
     case STATUS_SOUND:
-        DrawMenuIcon(MI_VOLUME, c, size, Fade(ink, (app.settings.muted ? 0.35f : 1.0f) * a));
+        DrawSoundIcon(app.settings, c, 18.0f, Fade(ink, a));
         break;
     case STATUS_WIFI:
     {
@@ -182,20 +183,26 @@ static void DrawItemIcon(const App& app, double time, int item, Vector2 c, Color
     }
 }
 
+void DrawCenterShade(const App& app, float a)
+{
+    // The screen behind gets darker (Settings > Appearance > Control center > Dim background), the bottom gets a shadow
+    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, GetPopupDim(app.settings) / 100.0f * a));
+    // (Settings > Appearance > Control center > Shadow color, Shadow strength; 100 % = the screen does not show between the icons)
+    const Color shadow = ControlCenterShade(app);
+    const float shade = GetCenterShade(app.settings) / 100.0f * a;
+    // Full from "bottom" down, above it fades out (Shadow height: 0 % = just above the icons, 100 % = the whole screen)
+    const int bottom = (int)roundf((CENTER_ICON_TOP - 40.0f) * (1.0f - app.settings.shadeHeight / 10.0f));
+    DrawRectangleGradientV(0, bottom - 260, SCREEN_W, 260, Fade(shadow, 0.0f), Fade(shadow, shade));
+    DrawRectangle(0, bottom, SCREEN_W, SCREEN_H - bottom, Fade(shadow, shade));
+}
+
 void DrawControlCenter(const App& app, const Frame& f)
 {
     if (!ControlCenterOn(app)) return;
     const float a = app.centerAnim * app.centerAnim * (3.0f - 2.0f * app.centerAnim);      // Soft start and stop
     if (a <= 0.002f) return;
 
-    // The screen behind gets darker (Settings > Developer > Dim background), the bottom gets a shadow
-    DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, GetPopupDim(app.settings) / 100.0f * a));
-    // (Settings > Appearance > Control center > Shadow color, Shadow strength; 100 % = the screen does not show between the icons)
-    const Color shadow = app.settings.centerShadeColor ? ColorLerp(BLACK, FocusRingTint(), CENTER_SHADE_COLOR) : BLACK;
-    const float shade = GetCenterShade(app.settings) / 100.0f * a;
-    const int bottom = (int)CENTER_ICON_TOP - 40;
-    DrawRectangleGradientV(0, bottom - 260, SCREEN_W, 260, Fade(shadow, 0.0f), Fade(shadow, shade));
-    DrawRectangle(0, bottom, SCREEN_W, SCREEN_H - bottom, Fade(shadow, shade));
+    DrawCenterShade(app, a);
 
     int         items[kMaxItems];
     const int   count = CenterItems(app, f.time, items);
@@ -217,6 +224,7 @@ void DrawControlCenter(const App& app, const Frame& f)
         }
         else
         {
+            if (SolidRows()) DrawSoftRoundedRect(r, radius, Fade(ControlCenterShade(app), a));       // Settings > Appearance > Transparency
             DrawButtonShape(r, radius, focus, a);
             DrawItemIcon(app, f.time, item, c, ButtonFillInk(focus), a);
         }

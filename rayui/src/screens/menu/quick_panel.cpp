@@ -51,8 +51,11 @@ static const float kMarginRight = 60.0f;    // The window never goes closer to t
 
 // Boxes: no window around the rows. The state (network, volume, charge, date) is in the first row
 static bool  gBoxes = true;
-static bool  gBack = false;                 // ... on a dark background without a line
+static bool  gDark = false;                 // ... dark ones, or see-through like the circles
+static Color gBase = BLACK;                 // Under the see-through ones when nothing may show through them: the color of the shadow around
+static float gLight = MENU_BOX_CLEAR;                // How much white or color of the game is in them (Settings > Appearance > Control center > Color strength)
 static const float kBoxGap = 8.0f, kBoxH = CENTER_ICON_SIZE;     // As high as the circles of the control center
+static float gRadius = 0.0f;                // Corners of the boxes (Settings > Appearance > Control center > Menu corners)
 
 static int   gLineSel = 0;                  // The button of that line UP goes back to
 
@@ -150,7 +153,7 @@ static Rectangle PopupRect(int item, int index)
 {
     int   rows[kMaxRows];
     int   count = PanelRows(item, rows);
-    const float pad = gBoxes && !gBack ? 0.0f : kPad, gap = gBoxes ? kBoxGap : kRowGap;
+    const float pad = gBoxes ? 0.0f : kPad, gap = gBoxes ? kBoxGap : kRowGap;
     float w = (item == STATUS_BATTERY || (gBoxes && item == STATUS_SOUND) ? 304.0f : 264.0f) - 2.0f * (kPad - pad);
     float h = 2.0f * pad + HeaderH(item) - gap;
     float top[kMaxRows];                    // Of every row, from the top of the window
@@ -191,9 +194,13 @@ static void SetPanelPlace(const App& app, double time)
 {
     gLoggedIn = app.activeProfile >= 0;
     gBoxes = !app.settings.windowMenus;
-    gBack = gBoxes && app.settings.menuBackground;
+    const float corners[] = { 0.1f * SettingsRowH(), POPUP_RADIUS, 18.0f, kBoxH / 2.0f };       // Like the notifications
+    gRadius = corners[app.settings.menuCorners];
     gBorder = gBoxes ? 0.0f : GetPopupBorder(app.settings);
     gCenter = ControlCenterOn(app);
+    gDark = app.settings.darkMenus;
+    gBase = ControlCenterShade(app);        // Before the menu gets its own color
+    gLight = (gDark ? MENU_BOX_DARK : MENU_BOX_CLEAR) + GetMenuLight(app.settings) / 100.0f;
     gCenterGap = app.settings.menuKeepsName ? CENTER_PANEL_NAME_GAP : CENTER_PANEL_GAP;
     if (gCenter) gCenterX = ControlCenterItemX(app, time, app.quickItem);
 }
@@ -414,33 +421,40 @@ static void DrawPanelLine(float x, float y, float w, float alpha)
     DrawRectangleRec(Rectangle{ x, (top - offY) / scale, w, thick / scale }, UiFill(0.2f * alpha));
 }
 
+// A box of the menu
+static void DrawBox(Rectangle r, float focus, float a)
+{
+    if (gDark) DrawPopupWindow(r, a, 0.0f, gRadius);
+    else if (SolidRows()) DrawSoftRoundedRect(r, gRadius, Fade(gBase, a));      // Settings > Appearance > Transparency
+    DrawFocusBox(r, gRadius, gLight, focus, a);
+}
+
 // The square of something that can be turned on and off, filled with the color of the focus while it is on
-static void DrawSquare(const Frame& f, Rectangle r, int row, int icon, bool on, float focus, float a)
+static void DrawSquare(const App& app, const Frame& f, Rectangle r, int row, int icon, bool on, float focus, float a)
 {
     static float  anim[QR_COUNT] = { 0 };       // 0 = off .. 1 = on
-    const float   radius = 0.1f * SettingsRowH();
+    const float   radius = gRadius;
     const Vector2 mid = { r.x + r.width / 2.0f, r.y + r.height / 2.0f };
     const Color   c = FocusRingTint();
     const bool    light = 0.299f * c.r + 0.587f * c.g + 0.114f * c.b > 130.0f;
     float& filled = anim[row];
     filled += ((on ? 1.0f : 0.0f) - filled) * (1.0f - expf(-f.dt * 14.0f));
 
-    if (!gBack) DrawPopupWindow(r, a, 0.0f, radius);
-    DrawFocusBox(r, radius, 0.08f, 0.0f, a);
+    DrawBox(r, 0.0f, a);
     DrawSoftRoundedRect(r, radius, Fade(c, filled * a));
     DrawFocusRing(r, radius, focus * a);        // Outside: on the edge it would not be seen on the same color
     const Color ink = Fade(MixColor(UiTextInk(), light ? UiInkDark() : WHITE, filled), a);
-    if (icon == MI_WIFI) DrawTopBarWifi(f.time, mid, 20.0f, ink);
-    else                 DrawMenuIcon(icon, mid, 24.0f, ink);
+    if (icon == MI_WIFI)        DrawTopBarWifi(f.time, mid, 20.0f, ink);
+    else if (icon == MI_VOLUME) DrawSoundIcon(app.settings, mid, 18.0f, ink);
+    else                        DrawMenuIcon(icon, mid, 24.0f, ink);
 }
 
 // A box with a name and the state under it.
 static void DrawNameBox(Rectangle r, const char* title, const char* sub, float focus, float a)
 {
-    const float radius = 0.1f * SettingsRowH(), x = r.x + 14.0f, mid = r.y + r.height / 2.0f;
+    const float x = r.x + 14.0f, mid = r.y + r.height / 2.0f;
     const int   w = (int)(r.width - 28.0f);
-    if (!gBack) DrawPopupWindow(r, a, 0.0f, radius);
-    DrawFocusBox(r, radius, 0.08f, focus, a);
+    DrawBox(r, focus, a);
     const int size = UiFitSize(title, kFont, w, 14);        // Smaller in a longer language, then cut
     UiTextMiddle(UiCutText(title, size, w).c_str(), (int)x, mid - 9.0f, size, Fade(ButtonInk(focus), a));
     UiTextMiddle(sub, (int)x, mid + 11.0f, UiFitSize(sub, 14, w, 11), Fade(ButtonInk(focus), 0.7f * a));
@@ -461,8 +475,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
     const float drop = roundf((1.0f - a) * (gCenter ? 10.0f : -10.0f));     // Comes down (control center: up) a little while it fades in
     Rectangle all = PopupRect(item, -1);
     all.y += drop;
-    if (!gBoxes)    DrawPopupWindow(all, a, gBorder);
-    else if (gBack) DrawPopupWindow(all, a, 0.0f, 0.1f * SettingsRowH() + kPad);     // Same middle of the corners as the boxes
+    if (!gBoxes) DrawPopupWindow(all, a, gBorder);
 
     // ----- State above the rows -----
     char title[64] = "";
@@ -500,9 +513,9 @@ void DrawQuickPanel(const App& app, const Frame& f)
     }
     int textX = (int)(all.x + kPad + kTextX);
     if (gBoxes) {}                      // In the first row
-    else if (item == STATUS_SOUND)           // Speaker, dim when the sounds are off
+    else if (item == STATUS_SOUND)           // Speaker, with an X when the sounds are off
     {
-        DrawMenuIcon(MI_VOLUME, Vector2{ textX + kIconMid, all.y + kPad + 24.0f }, kIcon, Fade(UiTextInk(), (app.settings.muted ? 0.4f : 1.0f) * a));
+        DrawSoundIcon(app.settings, Vector2{ textX + kIconMid, all.y + kPad + 24.0f }, 15.0f, Fade(UiTextInk(), a));
         textX += (int)kIconText;
     }
     else if (item == STATUS_WIFI)       // Icon of the connection next to the title, dim without one; the texts line up with the row below
@@ -541,7 +554,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
         const float focus = ButtonFocus(focusAnim[row], sel, f.dt);
         if (HasLine(item) && i < kLineButtons)
         {
-            if (row == QR_WIFI_ON)         DrawSquare(f, r, row, MI_WIFI, GetWifiOn(), focus, a);
+            if (row == QR_WIFI_ON)         DrawSquare(app, f, r, row, MI_WIFI, GetWifiOn(), focus, a);
             else if (row == QR_DISCONNECT) DrawNameBox(r, title, sel && gNet == NET_WIFI ? Tr("Disconnect") : sub, focus, a);
             else
             {
@@ -555,22 +568,20 @@ void DrawQuickPanel(const App& app, const Frame& f)
             const bool on = row == QR_VOLUME ? !app.settings.muted : row == QR_BATTERY_SAVER ? GetBatterySaver() : GetChargeLimit() < 100;
             const Rectangle square = { r.x, r.y, r.height, r.height };
             const Rectangle box = { r.x + r.height + kBoxGap, r.y, r.width - r.height - kBoxGap, r.height };
-            DrawSquare(f, square, row, row == QR_VOLUME ? MI_VOLUME : row == QR_BATTERY_SAVER ? MI_LEAF : MI_BOLT, on, 0.0f, a);
+            DrawSquare(app, f, square, row, row == QR_VOLUME ? MI_VOLUME : row == QR_BATTERY_SAVER ? MI_LEAF : MI_BOLT, on, 0.0f, a);
             if (row == QR_VOLUME)       // The speaker says what it is: only the number and the slider
             {
                 const float right = box.x + box.width - kTextX, mid = box.y + box.height / 2.0f;
                 DrawNameBox(box, "", "", focus, a);
-                UiTextMiddle(title, (int)(box.x + 14.0f), mid, kFont, Fade(ButtonInk(focus), (on ? 1.0f : 0.4f) * a));
-                DrawSlider(right - SliderW(), right, mid, app.settings.volume / 10.0f, !on, a, row, ButtonInk(focus));
+                UiTextMiddle(title, (int)(box.x + 14.0f), mid, kFont, Fade(ButtonInk(focus), a));
+                DrawSlider(right - SliderW(), right, mid, app.settings.volume / 10.0f, false, a, row, ButtonInk(focus));
             }
             else DrawNameBox(box, row == QR_BATTERY_SAVER ? Tr("Battery saver") : Tr("Stop charging at 80%"), on ? Tr("Turned on") : Tr("Turned off"), focus, a);
             continue;
         }
         if (gBoxes)     // Like the notifications, a bit lighter
         {
-            const float radius = 0.1f * SettingsRowH();
-            if (!gBack) DrawPopupWindow(r, a, 0.0f, radius);
-            DrawFocusBox(r, radius, 0.08f, focus, a);
+            DrawBox(r, focus, a);
         }
         else DrawFocusBox(r, POPUP_RADIUS - kPad, 0.0f, focus, a);        // Same middle of the corners as the window: an even gap
         const bool  asking = row >= QR_POWER && row - QR_POWER == app.powerConfirm;     // Restart / shut down: the question in red
@@ -630,7 +641,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
             break;
         case QR_VOLUME:
             label = Tr("Volume");
-            DrawSlider(right - SliderW(), right, mid, app.settings.volume / 10.0f, app.settings.muted, a, row, UiTextInk());
+            DrawSlider(right - SliderW(), right, mid, app.settings.volume / 10.0f, false, a, row, UiTextInk());
             break;
         case QR_SOUNDS:
             label = Tr("Sounds");

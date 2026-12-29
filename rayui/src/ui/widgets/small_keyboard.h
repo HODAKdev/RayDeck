@@ -21,6 +21,8 @@ void SmallKeysBegin(SmallKeys& k, const char* text, bool autoCaps);
 
 // Size of its window, "pos" = its top left corner
 Rectangle SmallKeysRect(Vector2 pos);
+// Empty space between its edge and the keys that is not seen (Keyboard style = Boxes has nothing around the keys), 0 = the window is seen
+float SmallKeysHiddenEdge();
 
 // One frame of the input, CTRL + V pastes. "text" has room for maxLen characters + the 0 at the end
 SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 pos, const Frame& f);

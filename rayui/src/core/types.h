@@ -120,7 +120,8 @@ typedef enum {
     PANEL_ROW,                  // Like the rows of the settings: see-through, small round corners, no line
     PANEL_GLASS,                // More see-through, round, with a thin light line
     PANEL_DARK,                 // Dark window with a line, like those of the control center
-    PANEL_STYLE_COUNT
+    PANEL_BOXES,                // No box around: every key is one on its own, like the menus of the control center
+    PANEL_STYLE_COUNT           // At most 4 (2 bits in Settings)
 } PanelStyle;
 
 // How many pictures per second are drawn (Settings > Display > Frame rate)
@@ -138,10 +139,12 @@ typedef struct {
     bool         showDate;      // Show the date under the clock
     bool         plainBackground; // true = only the color gradient, false = art of the selected game
     bool         muted;         // UI sounds off
-    unsigned char volume;       // UI sound volume 0..10 (10 = full)
+    unsigned char volume : 4;     // UI sound volume 0..10 (10 = full)
+    unsigned char menuLight : 4;  // How much color is added to the boxes of the menus: steps above 0 % + 1, 0 = not set, 0 % (GetMenuLight). One byte with volume
     bool         animatedColors; // Background colors slowly drift through the hues
     unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off
-    unsigned char screenSaver;  // Index into kScreenSaverMinutes (0 = off): black screen after that idle time
+    unsigned char screenSaver : 4;  // Index into kScreenSaverMinutes (0 = off): black screen after that idle time
+    unsigned char shadeHeight : 4;  // Control center, how far up its shadow goes: 0 = only behind the icons .. 10 = the whole screen. One byte with screenSaver
     unsigned char resolution;   // Window size index, RESOLUTION_FULLSCREEN = fullscreen (ui/display.h)
     bool         noParallax;    // true = the particles do not follow the scrolling (Parallax off)
     bool         hideBatteryPercent; // true = only the battery icon in the top bar, without "85%"
@@ -174,13 +177,15 @@ typedef struct {
     unsigned char noControlCenter : 1; // 1 = no control center at the bottom, the icons of the top bar open their windows. One byte with popupBorder,
                                        // so the file keeps its length
     unsigned char frameRate : 2;      // FrameRateMode: V-Sync, 60 FPS, unlocked
-    unsigned char menuBackground : 1; // Menus from boxes (windowMenus 0): 1 = a dark background behind all of them. One byte with frameRate, 3 bits are free
+    unsigned char darkMenus : 1;      // Menus from boxes (windowMenus 0): 1 = the boxes are dark, 0 = see-through. One byte with frameRate (now full)
+    unsigned char noKeysShade : 1;    // 1 = no shadow and dimming of the control center behind the keyboard of the search
     unsigned char menuKeepsName : 1;  // Control center: 1 = the name above the icon stays while its menu is open, the menu is higher
     unsigned char whiteMenus : 1;     // Color of these menus: 0 = of the game, 1 = white
+    unsigned char menuCorners : 2;    // Round corners of their boxes: 0 = small, like the rows of the settings .. 3 = fully round, like the icons
     bool         autoMenuTexts; // true = the color of the game, white where it would blend in with the art (then whiteMenuTexts is not used)
     bool         noHintStrip;   // true = no dark strip behind the button hints
     unsigned char settingsRow;  // Height of the rows of the settings: steps above SETTINGS_ROW_H_MIN + 1, 0 = not set, SETTINGS_ROW_H (GetSettingsRowH)
-    bool         solidRows;     // true = the particles do not show through the rows of the settings (Transparent rows off)
+    bool         solidRows;     // true = the particles do not show through the rows of the settings (Transparency off)
     bool         clearRows;     // true = only the highlighted row of the settings has a background (Row background off)
     bool         whiteTopBar;   // true = the icons and the clock of the top bar are always white, false = in the color of the game
     bool         topBarDiscs;   // true = a circle in the color of the game under every icon of the top bar, false = only a white one under the focused icon

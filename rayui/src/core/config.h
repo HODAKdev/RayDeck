@@ -89,6 +89,10 @@
 #define POPUP_ALIGN_RIGHT       1       // Windows of the top bar icons: 1 = all end level with the clock, 0 = centered under their icon (when they fit)
 #define POPUP_COLOR             0.35f   // Small windows (top bar icons, control center, "..." menu): how much of the color of the game, 0 = dark gray .. 1 = full
 #define POPUP_ALPHA             0.88f   // ... and how solid they are, 1 = the screen does not show through
+#define MENU_BOX_CLEAR          0.12f   // Boxes in the menus of the control center: how much white or color of the game is in the see-through ones ...
+#define MENU_BOX_DARK           0.08f   // ... and in the dark ones (Settings > Appearance > Control center > Menu style)
+#define MENU_LIGHT_STEP         4.0f    // ... Color strength adds to it, in %: one step of the slider ...
+#define MENU_LIGHT_MAX          40.0f   // ... and its end, at most 14 steps
 #define POPUP_RADIUS            14.0f   // Their round corners (without the line); the rows inside follow them
 #define POPUP_LINE              1       // 1 = thin line between the state (charge, connection, date) and the rows below it, 0 = none
 #define WIFI_SIMULATED          1       // Wi-Fi window: 1 = also on / off, disconnect and other networks. They only pretend: the names are made up and Windows stays connected (platform_win.cpp)
@@ -222,7 +226,7 @@
 #define HINT_XBOX_ICONS_DIR     "data/icons/inputs/Xbox Series/Double"
 #define HINT_ICONS_OUTLINE      0       // 0 = filled white icons, 1 = outlined icons
 #define HINT_ICONS_FORCE        0       // Debug: 0 = by the device used last, 1 = always keyboard, 2 = always Xbox
-#define SYNC_NOTE_FORCE         0       // Debug: 1 = "Syncing library..." in the main menu is always shown, 0 = only while syncing
+#define SYNC_NOTE               0       // "Syncing library..." next to the tabs of the main menu: 0 = never, 1 = while a store library is being downloaded, 2 = always (debug)
 
 // ------------------------------------------------------------------------------------
 // Font

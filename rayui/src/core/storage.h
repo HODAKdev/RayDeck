@@ -18,6 +18,7 @@ float GetRingThick(const Settings& s);      // 1 .. FOCUS_RING_MAX px
 void  SetRingThick(Settings& s, float px);
 float GetTabLineThick(const Settings& s);   // The same for the line under the focused tab
 void  SetTabLineThick(Settings& s, float px);
+float GetMenuLight(const Settings& s);      // Color added to the boxes of the menus, 0 .. MENU_LIGHT_MAX %
 float GetCenterShade(const Settings& s);    // Shadow of the control center, 0 .. 100 %
 float GetTopBarIconSize(const Settings& s); // TOPBAR_ICON_MIN .. TOPBAR_ICON_MAX %
 

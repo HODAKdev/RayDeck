@@ -455,6 +455,8 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // Darker on the left and at the top, so the text and the cover row stay readable over the art
     DrawRectangleGradientH(0, 0, 820, SCREEN_H, Fade(BLACK, 0.6f), Fade(BLACK, 0.0f));
     DrawRectangleGradientV(0, 0, SCREEN_W, 320, Fade(BLACK, 0.45f), Fade(BLACK, 0.0f));
+    // The keyboard of the search has the shadow of the control center, but under the tabs and covers: the typed text and the found games stay bright
+    if (!app.settings.noKeysShade && app.searchAnim > 0.002f) DrawCenterShade(app, app.searchAnim * app.searchAnim * (3.0f - 2.0f * app.searchAnim));
 
     // ----- Top bar --------------------------------------------------------
 
@@ -513,7 +515,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // Small "syncing" note while a store library is being downloaded (next to the tabs)
-    if (SYNC_NOTE_FORCE || LibraryAnySyncing(app))
+    if (SYNC_NOTE == 2 || (SYNC_NOTE == 1 && LibraryAnySyncing(app)))
     {
         Rectangle last = GetMenuTabRect(MENU_TAB_COUNT - 1);
         UiTextMiddle(Tr("Syncing library..."), (int)(last.x + last.width + 36), TOPBAR_CY, 14,
@@ -523,7 +525,11 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // ----- Empty state ----------------------------------------------------
     if (f.visibleCount == 0)
     {
-        if (app.filter == FILTER_SEARCH) UiTextMiddle(Tr("No game found"), (int)kRowX, kRowY + kTileH / 2.0f, 28, Fade(UiTextInk(), 0.7f));     // In the place of the games
+        if (app.filter == FILTER_SEARCH)
+        {
+            const Rectangle tile = HeroTileRect(0, 0.0f);       // In the place of the selected game, in its middle
+            UiTextMiddle(Tr("No game found"), (int)tile.x, tile.y + tile.height / 2.0f, 28, Fade(UiTextInk(), 0.7f));
+        }
         else if (app.filter == FILTER_FAVORITES)
         {
             DrawTextCentered(Tr("No favorites yet"), SCREEN_W / 2, 300, 36, WHITE);

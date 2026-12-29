@@ -7,6 +7,7 @@
 #include <string.h>
 
 static_assert(sizeof(Settings) == 68, "The settings file has to keep its length");
+static_assert(PANEL_STYLE_COUNT == 4, "Every value of the 2 bits of panelStyle is a style, or it has to be checked after loading");
 
 void LoadSettings(Settings* s)
 {
@@ -33,8 +34,8 @@ void LoadSettings(Settings* s)
     s->soundPack[sizeof(s->soundPack) - 1] = 0;
     s->language[sizeof(s->language) - 1] = 0;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
+    if (s->shadeHeight > 10) s->shadeHeight = 10;
     if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
-    if (s->panelStyle >= PANEL_STYLE_COUNT) s->panelStyle = PANEL_ROW;
     if (s->frameRate >= FRAME_RATE_COUNT) s->frameRate = FRAME_VSYNC;
     if (s->resolution >= RESOLUTION_COUNT) s->resolution = 0;
 
@@ -80,6 +81,12 @@ float GetRingThick(const Settings& s) { return UnpackThick(s.ringThick, FOCUS_RI
 void  SetRingThick(Settings& s, float px) { s.ringThick = PackThick(px, FOCUS_RING_THICK); }
 float GetTabLineThick(const Settings& s) { return UnpackThick(s.tabLineThick, TAB_LINE_THICK); }
 void  SetTabLineThick(Settings& s, float px) { s.tabLineThick = PackThick(px, TAB_LINE_THICK); }
+
+float GetMenuLight(const Settings& s)
+{
+    if (s.menuLight == 0) return 0.0f;
+    return fminf((s.menuLight - 1) * MENU_LIGHT_STEP, MENU_LIGHT_MAX);
+}
 
 float GetCenterShade(const Settings& s)
 {

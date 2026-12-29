@@ -231,6 +231,7 @@ static Color gRowTop = BLACK, gRowBottom = BLACK;
 void SetRowLook(bool solid, bool clear, bool white, Color top, Color bottom) { gSolidRows = solid; gClearRows = clear; gWhiteRows = white; gRowTop = top; gRowBottom = bottom; }
 
 bool WhiteRows() { return gWhiteRows; }
+bool SolidRows() { return gSolidRows; }
 
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
 {
@@ -252,19 +253,49 @@ void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
 static int gPanelStyle = PANEL_ROW;
 void  SetPanelStyle(int style) { gPanelStyle = style; }
 int   GetPanelStyle() { return gPanelStyle; }
-float PanelKeyRadius() { return gPanelStyle == PANEL_ROW ? 0.1f * SettingsRowH() : 8.0f; }
+float PanelKeyRadius() { return gPanelStyle == PANEL_ROW || gPanelStyle == PANEL_BOXES ? 0.1f * SettingsRowH() : 8.0f; }
+static Color gPanelBase = BLANK;
+void  SetPanelBase(Color c) { gPanelBase = c; }
+
+// As dark as the background under it, but in the color of the keys: the background of a game can have quite another one
+static Color PanelColor(float y)
+{
+    if (gPanelBase.a > 0) return gPanelBase;
+    return UiPanel(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE));
+}
+
+void DrawBoxBase(Rectangle r, float radius, float alpha)
+{
+    const float solid = (gSolidRows ? 1.0f : 0.82f) * alpha;
+    DrawSoftRoundedGradient(r, radius, Fade(PanelColor(r.y), solid), Fade(PanelColor(r.y + r.height), solid));
+}
+
+void DrawPanelKey(Rectangle r, float base, float focus, float alpha)
+{
+    if (gPanelStyle == PANEL_BOXES)     // Its own dark base, so the letters can be read over pictures
+    {
+        DrawBoxBase(r, PanelKeyRadius(), alpha);
+        base += 0.04f;
+    }
+    DrawFocusBox(r, PanelKeyRadius(), base, focus, alpha);
+}
 
 void DrawPanel(Rectangle r, float alpha, float border)
 {
-    if (gPanelStyle == PANEL_DARK) { DrawPopupWindow(r, alpha, border); return; }
+    if (gPanelStyle == PANEL_BOXES) return;
+    // Settings > Appearance > Transparency off: nothing shows through any of the styles
+    if (gPanelStyle == PANEL_DARK)
+    {
+        if (gSolidRows) DrawSoftRoundedRect(r, POPUP_RADIUS, Fade(PanelColor(r.y), alpha));
+        DrawPopupWindow(r, alpha, border);
+        return;
+    }
 
-    // As dark as the background under it, but in the color of the keys: the background of a game can have quite another one.
-    // Over pictures it keeps the texts readable
+    // Dark, so the texts can be read over pictures
     const bool  glass = gPanelStyle == PANEL_GLASS;
     const float radius = glass ? 18.0f : 0.1f * SettingsRowH();
-    const float solid = (glass ? 0.65f : gSolidRows ? 1.0f : 0.82f) * alpha;
-    auto at = [=](float y) { return Fade(UiPanel(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE)), solid); };
-    DrawSoftRoundedGradient(r, radius, at(r.y), at(r.y + r.height));
+    const float solid = (gSolidRows ? 1.0f : glass ? 0.65f : 0.82f) * alpha;
+    DrawSoftRoundedGradient(r, radius, Fade(PanelColor(r.y), solid), Fade(PanelColor(r.y + r.height), solid));
     DrawSoftRoundedRect(r, radius, UiFill((glass ? 0.08f : 0.12f) * alpha));
     if (glass) DrawRectangleRoundedLinesEx(r, 2.0f * radius / fminf(r.width, r.height), 16, border, UiFill(0.3f * alpha));
 }

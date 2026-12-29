@@ -247,7 +247,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
     }
 
     // Small "syncing" note while a store library is being downloaded (under the tabs)
-    if (LibraryAnySyncing(app))
+    if (SYNC_NOTE == 2 || (SYNC_NOTE == 1 && LibraryAnySyncing(app)))
         UiText(Tr("Syncing library..."), (int)GetMenuTabRect(0).x, 84, 14, Fade(WHITE, 0.5f + 0.3f * sinf((float)f.time * 4.0f)));
 
 #if TOPBAR_ICONS

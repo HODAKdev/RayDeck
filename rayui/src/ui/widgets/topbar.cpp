@@ -159,7 +159,10 @@ float DrawIconVariant(CroppedIcon& base, const char* basePath, CroppedIcon& var,
         return DrawCroppedIcon(base, basePath, right, centerY, h, tint);
     float w = 2.0f * roundf(base.src.width * h / base.src.height / 2.0f);
     right = roundf(right);
-    DrawTexturePro(var.tex, base.src, Rectangle{ right - w, centerY - h / 2.0f, w, h }, Vector2{ 0, 0 }, 0.0f, tint);
+    const float more = fmaxf(var.src.x + var.src.width - base.src.x - base.src.width, 0.0f);     // The X of the speaker goes a bit further right
+    Rectangle src = base.src;
+    src.width += more;
+    DrawTexturePro(var.tex, src, Rectangle{ right - w, centerY - h / 2.0f, w * src.width / base.src.width, h }, Vector2{ 0, 0 }, 0.0f, tint);
     return right - w;
 }
 
@@ -261,6 +264,15 @@ void DrawTopBarWifi(double time, Vector2 c, float h, Color col)
 {
     const NetInfo net = GetNet(time);
     DrawWifiIcon(net.state, net.signal, c, h, col);
+}
+
+void DrawSoundIcon(const Settings& s, Vector2 c, float h, Color col)
+{
+    const float right = c.x + CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h) / 2.0f;
+    if (s.muted)            DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundMutedIcon, SOUND_MUTED_ICON_PATH, right, c.y, h, col);
+    else if (s.volume == 0) DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundZeroIcon, SOUND_ZERO_ICON_PATH, right, c.y, h, col);
+    else if (s.volume <= 4) DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundLowIcon, SOUND_LOW_ICON_PATH, right, c.y, h, col);
+    else                    DrawCroppedIcon(gSoundIcon, SOUND_ICON_PATH, right, c.y, h, col);
 }
 
 void DrawWifiIcon(NetState state, int signal, Vector2 c, float h, Color col)
@@ -497,17 +509,8 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     }
     if (gShown[STATUS_SOUND])
     {
-        // Off: X; volume 0: no arcs; 10-40 %: one arc; more: both
         Rectangle r = gItem[STATUS_SOUND];
-        Color c = tint(STATUS_SOUND, true, bar);
-        if (app.settings.muted)
-            DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundMutedIcon, SOUND_MUTED_ICON_PATH, r.x + r.width, iconMid, h, c);
-        else if (app.settings.volume == 0)
-            DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundZeroIcon, SOUND_ZERO_ICON_PATH, r.x + r.width, iconMid, h, c);
-        else if (app.settings.volume <= 4)
-            DrawIconVariant(gSoundIcon, SOUND_ICON_PATH, gSoundLowIcon, SOUND_LOW_ICON_PATH, r.x + r.width, iconMid, h, c);
-        else
-            DrawCroppedIcon(gSoundIcon, SOUND_ICON_PATH, r.x + r.width, iconMid, h, c);
+        DrawSoundIcon(app.settings, Vector2{ r.x + r.width - CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h) / 2.0f, iconMid }, h, tint(STATUS_SOUND, true, bar));
     }
 
     if (power)

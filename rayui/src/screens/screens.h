@@ -84,6 +84,8 @@ void  CloseControlCenter(App& app);
 bool  UpdateControlCenter(App& app, const Frame& f);        // Every frame before the screen, true = it took the input
 void  DrawControlCenter(const App& app, const Frame& f);    // After the screen
 float ControlCenterItemX(const App& app, double time, int item);     // Middle of an icon
+Color ControlCenterShade(const App& app);    // Color of its shadow, also under its boxes and circles when they are solid (Settings > Appearance > Transparency)
+void  DrawCenterShade(const App& app, float a);                // The dimming and the shadow behind it, also behind the keyboard of the search
 
 // Game details                                      (screen_details.cpp)
 void UpdateDetailsScreen(App& app, const Frame& f);

@@ -92,6 +92,8 @@ void SmallKeysBegin(SmallKeys& k, const char* text, bool autoCaps)
     while (GetCharPressed() > 0) {}
 }
 
+float SmallKeysHiddenEdge() { return GetPanelStyle() == PANEL_BOXES ? kPad : 0.0f; }
+
 Rectangle SmallKeysRect(Vector2 pos)
 {
     return Rectangle{ pos.x, pos.y, kUnits * (kKeyW + kGap) - kGap + 2.0f * kPad, kRows * (kKeyH + kGap) - kGap + 2.0f * kPad };
@@ -193,7 +195,7 @@ void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, b
             const Rectangle b = KeyRect(pos, r, c);
             const float     focus = ButtonFocus(fade[r][c], active && k.pad && r == k.row && c == k.col, dt);
             const bool      on = (key == SHIFT && k.shift) || (key == CAPS && k.caps);
-            DrawFocusBox(b, PanelKeyRadius(), on ? 0.26f : 0.1f, focus, alpha);
+            DrawPanelKey(b, on ? 0.26f : 0.1f, focus, alpha);
 
             const Vector2 mid = { b.x + b.width / 2.0f, b.y + b.height / 2.0f };
             const Color   ink = Fade(ButtonInk(focus), alpha);

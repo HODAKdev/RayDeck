@@ -12,8 +12,12 @@
 #include <stdio.h>
 #include <string.h>
 
-// Level with the left margin of the menu, its bottom where the info cards end
-static Vector2 KeysPos(void) { return Vector2{ 60.0f, 652.0f - SmallKeysRect(Vector2{ 0, 0 }).height }; }
+// In the bottom left corner, as far from the bottom as from the left: the margin of the menu
+static Vector2 KeysPos(void)
+{
+    const float edge = SmallKeysHiddenEdge();       // What is seen is there: the window, or the keys when they have none
+    return Vector2{ 60.0f - edge, SCREEN_H - 60.0f - SmallKeysRect(Vector2{ 0, 0 }).height + edge };
+}
 
 void OpenSearch(App& app)
 {

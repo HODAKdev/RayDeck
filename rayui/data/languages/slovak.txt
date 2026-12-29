@@ -205,6 +205,7 @@ Menu texts | Texty v menu
 Color of the game, white where it would blend in | Farba hry, biela tam, kde by splynula
 Always in the color of the game | Vždy vo farbe hry
 Always white | Vždy biele
+Always white, the notifications too | Vždy biela, oznámenia tiež
 Auto | Auto
 Color | Farba
 White | Biele
@@ -233,15 +234,18 @@ In pixels, the same number = as thick as the focus | V pixeloch, rovnaké čísl
 Outline | Obrys
 Game color | Farba hry
 White, others gray | Biele, ostatné sivé
-Keyboard and notifications | Klávesnica a oznámenia
+Keyboard color | Farba klávesnice
+Keyboard shadow | Tieň klávesnice
+Behind the keyboard of the search, set in Control center | Za klávesnicou hľadania, nastavuje sa v Ovládacom centre
 Keyboard style | Štýl klávesnice
-Boxes like these rows | Obdĺžniky ako tieto riadky
+One box like these rows | Jeden obdĺžnik ako tieto riadky
+Every key is a box, nothing around them | Každý kláves je obdĺžnik, okolo nich nič
 See-through with a thin line | Priehľadné s tenkou čiarou
 Dark windows like in the control center | Tmavé okná ako v ovládacom centre
 Like settings | Ako nastavenia
 Glass | Sklo
 Dark | Tmavé
-In the color of the game or background | Vo farbe hry alebo pozadia
+In the color of the game or background, the notifications too | Vo farbe hry alebo pozadia, oznámenia tiež
 Particles | Častice
 Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
 Bubbles | Bubliny
@@ -268,21 +272,27 @@ Hidden | Skryté
 Percent next to the battery icon (laptops only) | Percentá vedľa ikony batérie (len notebooky)
 Colored top bar | Farebná horná lišta
 Menu style | Štýl menu
-Boxes with a dark background behind them | Obdĺžniky na tmavom pozadí
-Boxes with background | Obdĺžniky s pozadím
 One window with a line around it | Jedno okno s čiarou okolo
+Menu corners | Rohy menu
+How round the boxes are, Round = like the icons | Ako sú obdĺžniky zaoblené, Okrúhle = ako ikony
 Menu color | Farba menu
 Boxes, the selected one and what is turned on | Obdĺžniky, vybraný riadok a to, čo je zapnuté
+Color strength | Sila farby
+Adds white or game color to the boxes, 0% = normal | Pridá obdĺžnikom bielu alebo farbu hry, 0% = normálne
 Keep the name | Ponechať názov
 The name above the icon stays while its menu is open, the menu moves up | Názov nad ikonou ostane aj pri otvorenom menu, menu sa posunie vyššie
-Every row is a box like here | Každý riadok je obdĺžnik ako tu
+Every row is a see-through box | Každý riadok je priesvitný obdĺžnik
+Every row is a dark box | Každý riadok je tmavý obdĺžnik
+Dark boxes | Tmavé obdĺžniky
 Boxes | Obdĺžniky
 Icons and clock in the color of the game, off = white | Ikony a hodiny vo farbe hry, vypnuté = biele
 Control center | Ovládacie centrum
 Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar | Zvuk, Wi-Fi, batéria a vypnutie v rade dole, vypnuté = v hornej lište
 Shadow color | Farba tieňa
-Behind the icons of the control center | Za ikonami ovládacieho centra
+Behind the icons of the control center and the keyboard | Za ikonami ovládacieho centra a klávesnicou
 Black | Čierna
+Shadow height | Výška tieňa
+How far up it goes, 0% = only behind the icons | Ako vysoko siaha, 0% = len za ikonami
 Shadow strength | Sila tieňa
 How much it covers the bottom of the screen | Ako veľmi zakryje spodok obrazovky
 Notifications | Oznámenia
@@ -385,13 +395,13 @@ Size of the icons next to the clock | Veľkosť ikon vedľa hodín
 Colored game ring | Farebný rámik hry
 Around the selected game and its pictures, off = white | Okolo vybranej hry a jej obrázkov, vypnuté = biely
 Dim background | Stmavenie pozadia
-Darker screen behind the top bar windows | Tmavšia obrazovka za oknami hornej lišty
+Darker screen behind the icons and their menus | Tmavšia obrazovka za ikonami a ich menu
 Window border | Okraj okien
 Line around top bar windows, in pixels | Čiara okolo okien hornej lišty v pixeloch
 Row height | Výška riadkov
 Height of the rows in the settings, in pixels | Výška riadkov v nastaveniach v pixeloch
-Transparent rows | Priehľadné riadky
-Particles show through the rows in the settings | Cez riadky v nastaveniach vidno častice
+Transparency | Priesvitnosť
+Off = nothing shows through rows, menus, keyboard and notifications | Vypnuté = cez riadky, menu, klávesnicu a oznámenia nič nevidno
 Row background | Pozadie riadkov
 Off = only the selected row has a color | Vypnuté = farbu má len vybraný riadok
 Row color | Farba riadkov

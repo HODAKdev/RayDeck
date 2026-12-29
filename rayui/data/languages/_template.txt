@@ -213,6 +213,7 @@ Menu texts |
 Color of the game, white where it would blend in |
 Always in the color of the game |
 Always white |
+Always white, the notifications too |
 Auto |
 Color |
 White |
@@ -241,15 +242,18 @@ In pixels, the same number = as thick as the focus |
 Outline |
 Game color |
 White, others gray |
-Keyboard and notifications |
+Keyboard color |
+Keyboard shadow |
+Behind the keyboard of the search, set in Control center |
 Keyboard style |
-Boxes like these rows |
+One box like these rows |
+Every key is a box, nothing around them |
 See-through with a thin line |
 Dark windows like in the control center |
 Like settings |
 Glass |
 Dark |
-In the color of the game or background |
+In the color of the game or background, the notifications too |
 Particles |
 Little things moving over the background |
 Bubbles |
@@ -276,21 +280,27 @@ Hidden |
 Percent next to the battery icon (laptops only) |
 Colored top bar |
 Menu style |
-Boxes with a dark background behind them |
-Boxes with background |
 One window with a line around it |
+Menu corners |
+How round the boxes are, Round = like the icons |
 Menu color |
 Boxes, the selected one and what is turned on |
+Color strength |
+Adds white or game color to the boxes, 0% = normal |
 Keep the name |
 The name above the icon stays while its menu is open, the menu moves up |
-Every row is a box like here |
+Every row is a see-through box |
+Every row is a dark box |
+Dark boxes |
 Boxes |
 Icons and clock in the color of the game, off = white |
 Control center |
 Sound, Wi-Fi, battery and power in a row at the bottom, off = in the top bar |
 Shadow color |
-Behind the icons of the control center |
+Behind the icons of the control center and the keyboard |
 Black |
+Shadow height |
+How far up it goes, 0% = only behind the icons |
 Shadow strength |
 How much it covers the bottom of the screen |
 Notifications |
@@ -393,13 +403,13 @@ Size of the icons next to the clock |
 Colored game ring |
 Around the selected game and its pictures, off = white |
 Dim background |
-Darker screen behind the top bar windows |
+Darker screen behind the icons and their menus |
 Window border |
 Line around top bar windows, in pixels |
 Row height |
 Height of the rows in the settings, in pixels |
-Transparent rows |
-Particles show through the rows in the settings |
+Transparency |
+Off = nothing shows through rows, menus, keyboard and notifications |
 Row background |
 Off = only the selected row has a color |
 Row color |
