@@ -136,7 +136,7 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
 
     bool up = NavUp();                  // Held arrows repeat
     bool down = NavDown();
-    const bool back = UpdateBackButton(f, up, down, gSel <= 0);
+    const bool back = UpdateBackButton(f, up, down, gSel <= 0, true);
     int  oldSel = gSel;
     if (up && gSel > 0)          gSel--;
     if (down && gSel < count - 1) gSel++;

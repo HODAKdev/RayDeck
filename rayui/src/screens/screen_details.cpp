@@ -11,6 +11,7 @@
 #include "ui/widgets/toast.h"
 #include "ui/draw/menu_icons.h"
 #include "ui/draw/ui.h"
+#include "ui/widgets/topbar.h"
 #include "ui/language.h"
 
 #include <math.h>
@@ -44,6 +45,8 @@ int   gShot = 0;                // Selected screenshot
 int   gFirst = 0;               // First one shown in the row
 bool  gViewer = false;          // The selected one over the whole screen
 float gViewAnim = 0.0f;         // 0..1 opening of the viewer
+int   gViewArrow = 1;            // Its selected arrow: 0 previous, 1 next picture (the X is the back button)
+float gArrowAnim[2] = { 0 };    // Their highlights
 float gShotFade[SHOTS_MAX] = { 0 };     // Fade in of a loaded picture
 float gNoteAnim = 0.0f;         // 0..1 "nothing found" fades in
 float gInfoAnim = 0.0f;         // 0..1 the lines from Steam (makers, reviews, tags) fade in
@@ -103,6 +106,10 @@ Rectangle MoreRect(int row, int count)
     return row < 0 ? all : Rectangle{ all.x + pad, all.y + pad + row * rowH, w - 2 * pad, rowH };
 }
 
+// The viewer has its buttons on dark strips: the X at the top, the arrows with the counter between them at the bottom, as far from the edge
+const float kViewStrip = 170.0f;
+Vector2 ViewArrowCenter(int arrow) { return Vector2{ SCREEN_W / 2.0f + (arrow == 0 ? -80.0f : 80.0f), SCREEN_H - BackButtonCenter().y }; }
+
 Rectangle ShotRect(int i) { return Rectangle{ kTextX + (i - gFirst) * (kShotW + kShotGap), kShotY, kShotW, kShotH }; }
 
 void KeepShotVisible(void)
@@ -156,16 +163,32 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
 
-    // ----- Screenshot over the whole screen: LEFT / RIGHT = the next one, ENTER / ESC / click closes it -----
+    // ----- Screenshot over the whole screen: LEFT / RIGHT select an arrow, ENTER shows that picture (after the last one the first).
+    // UP selects the X, like the back arrow. ESC or a click on the picture closes it too -----
     if (gViewer)
     {
-        int oldShot = gShot;
-        if (left && gShot > 0)          gShot--;
-        if (right && gShot < shots - 1) gShot++;
-        if (gShot != oldShot) PlayUiSound(SND_MOVE);
+        const bool hadBack = BackSelected(), arrows = shots > 1;
+        const int  oldArrow = gViewArrow;
+        back = UpdateBackButton(f, up, down, true);
+        if (hadBack || BackSelected()) left = right = confirm = false;
+        if (left)  gViewArrow = 0;
+        if (right) gViewArrow = 1;
+        for (int i = 0; i < 2 && arrows; i++)
+        {
+            if (!CheckCollisionPointCircle(f.mouse, ViewArrowCenter(i), TOPBAR_AVATAR_SIZE / 2.0f + 6.0f)) continue;
+            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked()) { gViewArrow = i; UnselectBack(); }
+            if (MouseClicked()) confirm = true;
+        }
+        if (arrows && gViewArrow != oldArrow) PlayUiSound(SND_MOVE);
+        if (confirm && arrows)
+        {
+            gShot = (gShot + (gViewArrow == 0 ? shots - 1 : 1)) % shots;
+            PlayUiSound(SND_TAB);
+        }
         KeepShotVisible();
         ShotWantFull(gShot);
-        if (back || confirm || MouseClicked()) { gViewer = false; PlayUiSound(SND_CLOSE); }
+        const bool onPicture = f.mouse.y > kViewStrip && f.mouse.y < SCREEN_H - kViewStrip;      // Not next to a button by mistake
+        if (back || (confirm && !arrows) || (MouseClicked() && onPicture)) { gViewer = false; UnselectBack(); PlayUiSound(SND_CLOSE); }
         return;
     }
 
@@ -287,6 +310,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
     {
         PlayUiSound(SND_OPEN);
         gViewer = true;
+        gViewArrow = 1;
         ShotWantFull(gShot);
     }
     else if (confirm && gRow == ROW_BUTTONS)
@@ -463,7 +487,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     }
 
     // Header
-    DrawBackButton();
+    if (!gViewer) DrawBackButton();         // The viewer has its X there
     if (g->store >= 0)
         for (int t = 0; t < PAGE_COUNT; t++)
         {
@@ -583,14 +607,20 @@ void DrawDetailsScreen(const App& app, const Frame& f)
             Rectangle r = { (SCREEN_W - tex.width * scale) / 2.0f, (SCREEN_H - tex.height * scale) / 2.0f, tex.width * scale, tex.height * scale };
             DrawTexturePro(tex, Rectangle{ 0, 0, (float)tex.width, (float)tex.height }, r, Vector2{ 0, 0 }, 0.0f, Fade(WHITE, gViewAnim));
         }
-        char counter[16];
-        snprintf(counter, sizeof(counter), "%d / %d", gShot + 1, shots);
-        int cw = UiMeasure(counter, 20);
-        const float gap = 40.0f;                                    // The same from the top and from the right
-        const Rectangle box = { SCREEN_W - gap - cw - 24.0f, gap, cw + 24.0f, 34.0f };
-        DrawSoftRoundedRect(box, 8.0f, Fade(BLACK, 0.55f * gViewAnim));
-        UiTextMiddle(counter, (int)box.x + 12, box.y + box.height / 2.0f, 20, Fade(UiTextInk(), gViewAnim));
-        DrawBottomHints("[<][>] Next picture    [ESC] Close", gViewAnim);
+        const Color dark = Fade(BLACK, 0.8f * gViewAnim), clear = Fade(BLACK, 0.0f);
+        DrawRectangleGradientV(0, 0, SCREEN_W, (int)kViewStrip, dark, clear);
+        DrawRectangleGradientV(0, SCREEN_H - (int)kViewStrip, SCREEN_W, (int)kViewStrip, clear, dark);
+        DrawBottomHints(gViewer && BackSelected() ? "[v] Down    [ENTER] / [ESC] Close" : "[<][>] Move    [ENTER] Select    [ESC] Close", gViewAnim);      // First: it darkens the bottom too
+        DrawCloseButton(gViewAnim);
+        if (shots > 1)
+        {
+            for (int i = 0; i < 2; i++)
+                DrawTopBarButton(i == 0 ? MI_BACK : MI_NEXT, ViewArrowCenter(i), i == 0 ? Tr("Previous") : Tr("Next"), gViewer && !BackSelected() && gViewArrow == i,
+                    gArrowAnim[i], nullptr, WHITE, 24.0f, gViewAnim);
+            char counter[16];
+            snprintf(counter, sizeof(counter), "%d / %d", gShot + 1, shots);
+            UiTextMiddle(counter, (int)roundf(SCREEN_W / 2.0f - (UiInkLeft(counter, 20) + UiInkRight(counter, 20)) / 2.0f), ViewArrowCenter(0).y, 20, Fade(WHITE, gViewAnim));
+        }
     }
 
 }

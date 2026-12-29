@@ -253,6 +253,26 @@ Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
 Bubbles | Bubliny
 Rain | Dážď
 Snow | Sneh
+Golden dust | Zlatý prach
+Background effect | Efekt pozadia
+Moving light behind all screens | Pohyblivé svetlo za všetkými obrazovkami
+Warm light from the top left corner | Teplé svetlo z ľavého horného rohu
+Ribbons of light, the main menu shows the art of the game | Stuhy svetla, v hlavnom menu ostáva obrázok hry
+Light beam | Lúč svetla
+Ribbons | Stuhy
+Underwater | Pod vodou
+Effect strength | Sila efektu
+Of the light in the background, less = weaker | Svetla v pozadí, menej = slabšie
+Black background | Čierne pozadie
+Instead of the colors of the theme | Namiesto farieb témy
+Light color | Farba svetla
+Its own, on the black background that of the theme | Vlastná, na čiernom pozadí podľa témy
+In the color of the theme or game | Vo farbe témy alebo hry
+Always pure white | Vždy čisto biela
+Light over games | Svetlo cez hry
+Light beam and Underwater also over the art of the game | Svetelný lúč a Pod vodou aj cez obrázok hry
+Theme color | Farba témy
+Swaying rays from above, like under water | Vlniace sa lúče zhora ako pod vodou
 Off | Vypnuté
 Parallax | Paralaxa
 Particles move a little with the scrolling, like a 3D depth | Častice sa pri posúvaní trochu hýbu, akoby v priestore
@@ -487,7 +507,8 @@ Buttons | Tlačidlá
 Games | Hry
 Filter | Filter
 On / off | Zapnúť / vypnúť
-Next picture | Ďalší obrázok
+Previous | Predošlý
+Next | Ďalší
 New pictures | Nové obrázky
 Edit name | Upraviť meno
 Type | Písať

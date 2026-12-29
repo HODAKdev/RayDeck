@@ -23,6 +23,7 @@ Color ControlCenterShade(const App& app)
     if (!app.settings.centerShadeColor) return BLACK;
     // The focus has the color of the game only in these two, on the profile select it is white: there the color of the background
     const bool game = app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS;
+    if (!game && app.settings.blackBack) return BLACK;      // No color over the black background
     return ColorLerp(BLACK, game ? FocusRingTint() : BrightColor(app.background.top), CENTER_SHADE_COLOR);
 }
 

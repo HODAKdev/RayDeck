@@ -26,8 +26,8 @@ Vector2 TextInputKeysMiddle(float y);
 void TextInputTrim(TextInput& in);
 
 // Draws the text box (with "placeholder" when empty), the counter, the message under it and the keyboard.
-// "open" = 1 while typing; towards 0 all of it fades out and only the text stays. "border" = GetPopupBorder
-void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame& f, const char* placeholder, float open, float border);
+// "open" = 1 while typing; towards 0 all of it fades out and only the text stays. "border" = GetPopupBorder, "active" = false: no highlighted key
+void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame& f, const char* placeholder, float open, float border, bool active = true);
 
 // Its controls at the bottom of the screen
 void TextInputHints(const TextInput& in);

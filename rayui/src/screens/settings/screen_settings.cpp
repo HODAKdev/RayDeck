@@ -81,7 +81,24 @@ static void AppearanceRows(App& app)
     if (Select("Keyboard color", keys ? "Always white, the notifications too" : "In the color of the game or background, the notifications too", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
     bool noShade = s.noKeysShade;
     if (ToggleInv("Keyboard shadow", "Behind the keyboard of the search, set in Control center", MI_CONTRAST, &noShade)) s.noKeysShade = noShade;
-    Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
+    static const char* effectSubs[BACK_EFFECT_COUNT] = { "Moving light behind all screens", "Warm light from the top left corner", "Ribbons of light, the main menu shows the art of the game", "Swaying rays from above, like under water" };
+    static const unsigned char kEffects[BACK_EFFECT_COUNT] = { BACK_NONE, BACK_BEAM, BACK_WATER, BACK_RIBBONS };     // Both lights next to each other
+    int effect = 0;
+    while (effect < BACK_EFFECT_COUNT - 1 && kEffects[effect] != s.backEffect) effect++;
+    if (Select("Background effect", effectSubs[s.backEffect], MI_SUN, &effect, { "Off", "Light beam", "Underwater", "Ribbons" })) s.backEffect = kEffects[effect];
+    float strength = (float)GetEffectStrength(s);
+    if (Slider("Effect strength", "Of the light in the background, less = weaker", MI_SUN, &strength, 10.0f, 100.0f, 10.0f, "%g%%")) s.effectDim = (unsigned char)((100.0f - strength) / 10.0f + 0.5f);
+    static const char* lightSubs[LIGHT_COLOR_COUNT] = { "Its own, on the black background that of the theme", "In the color of the theme or game", "Always pure white" };
+    unsigned char light = s.lightColor;
+    if (Select("Light color", lightSubs[s.lightColor % LIGHT_COLOR_COUNT], MI_DROP, &light, { "Auto", "Theme color", "White" })) s.lightColor = light;
+    bool overArt = s.lightOverArt;
+    if (Toggle("Light over games", "Light beam and Underwater also over the art of the game", MI_IMAGE, &overArt)) s.lightOverArt = overArt;
+    bool black = s.blackBack;
+    if (Toggle("Black background", "Instead of the colors of the theme", MI_CONTRAST, &black)) s.blackBack = black;
+    static const unsigned char kParticles[PARTICLE_STYLE_COUNT] = { PARTICLES_BUBBLES, PARTICLES_RAIN, PARTICLES_SNOW, PARTICLES_DUST, PARTICLES_OFF };     // "Off" is the last one
+    int particles = 0;
+    while (particles < PARTICLE_STYLE_COUNT - 1 && kParticles[particles] != s.particleStyle) particles++;
+    if (Select("Particles", "Little things moving over the background", MI_BUBBLES, &particles, { "Bubbles", "Rain", "Snow", "Golden dust", "Off" })) s.particleStyle = kParticles[particles];
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
 
@@ -339,7 +356,8 @@ static void DeveloperRows(App& app)
     float rowH = GetSettingsRowH(s);
     if (Slider("Row height", "Height of the rows in the settings, in pixels", MI_HEIGHT, &rowH, SETTINGS_ROW_H_MIN, SETTINGS_ROW_H_MAX, SETTINGS_ROW_H_STEP, "%g", "100%"))
         s.settingsRow = (unsigned char)((rowH - SETTINGS_ROW_H_MIN) / SETTINGS_ROW_H_STEP + 1.5f);
-    ToggleInv("Row background", "Off = only the selected row has a color", MI_ROWS, &s.clearRows);
+    bool clearRows = s.clearRows;
+    if (ToggleInv("Row background", "Off = only the selected row has a color", MI_ROWS, &clearRows)) s.clearRows = clearRows;
     unsigned char rowColor = s.whiteRows;
     if (Select("Row color", "Boxes of the rows in the settings", MI_DROP, &rowColor, { "Background color", "White" })) s.whiteRows = rowColor;
     Toggle("Colored texts in settings", "In the color of the background, off = white", MI_TEXT, &s.coloredTexts);
@@ -400,7 +418,7 @@ static float ScrollFor(int sel, float scroll)
 }
 
 // ----- Back arrow in the top left corner -----
-// Highlighted with UP from the first row, or the mouse. It looks like the icons of the top bar, with the same focus.
+// Highlighted with UP from the first row, LEFT, or the mouse. It looks like the icons of the top bar, with the same focus.
 static const float kBackR = TOPBAR_AVATAR_SIZE / 2.0f;      // As big as the circles of the top bar
 // Mirrors the top bar: the same middle line as its clock and icons, the tip of the arrow as far from the left edge as the clock is from
 // the right one (60 px). The tip is 9 px left of the middle of the icon.
@@ -421,7 +439,7 @@ void SelectBack(void)
     gBackSel = true;
 }
 
-bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop)
+bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop, bool atLeft)
 {
     const bool gamepad = IsGamepadAvailable(0);
     bool clicked = false;
@@ -433,8 +451,11 @@ bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop)
     }
     else if (MouseClicked()) UnselectBack();        // A click somewhere else; the mouse alone leaves it highlighted, like in the top bar
 
-    if (gBackSel && down) { UnselectBack(); down = false; }     // To the row that was highlighted before
-    else if (!gBackSel && atTop && (IsKeyPressed(KEY_UP) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP)))) SelectBack();    // A new press: a held UP stops at the first row
+    // New presses only: a held arrow stops at the edge of the list
+    auto pressed = [&](int key, int button) { return IsKeyPressed(key) || (gamepad && IsGamepadButtonPressed(0, button)); };
+    if (gBackSel && (down || pressed(KEY_RIGHT, GAMEPAD_BUTTON_LEFT_FACE_RIGHT))) { UnselectBack(); down = false; }     // To the row that was highlighted before
+    else if (!gBackSel && atLeft && pressed(KEY_LEFT, GAMEPAD_BUTTON_LEFT_FACE_LEFT)) SelectBack();
+    else if (!gBackSel && atTop && pressed(KEY_UP, GAMEPAD_BUTTON_LEFT_FACE_UP)) SelectBack();
     if (gBackSel) up = false;
 
     bool back = clicked || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
@@ -452,6 +473,15 @@ void DrawBackButton(void)
     DrawTopBarButton(MI_BACK, BackCenter(), Tr("Back"), gBackSel, anim);
 }
 
+Vector2 BackButtonCenter(void) { return BackCenter(); }
+
+void DrawCloseButton(float alpha)
+{
+    static float anim = 0.0f;
+    if (alpha < 0.05f) anim = 0.0f;
+    DrawTopBarButton(MI_CLOSE, BackCenter(), Tr("Close"), gBackSel, anim, nullptr, WHITE, 24.0f, alpha);
+}
+
 // Position of the list of the sections: it only scrolls when the rows are high
 static float gSectionScroll = 0.0f;
 
@@ -461,13 +491,14 @@ static void UpdateSectionList(App& app, const Frame& f)
     bool gamepad = IsGamepadAvailable(0);
     int  oldSel = app.settingsSection;
     bool up = NavUp(), down = NavDown();
-    const bool back = UpdateBackButton(f, up, down, app.settingsSection == 0);
+    const bool hadBack = BackSelected();
+    const bool back = UpdateBackButton(f, up, down, app.settingsSection == 0, true);
     if (up && app.settingsSection > 0) app.settingsSection--;
     if (down && app.settingsSection < kSectionCount - 1) app.settingsSection++;
 
     bool open = IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)));
-    if (BackSelected()) open = false;
+    if (hadBack || BackSelected()) open = false;
     for (int s = 0; s < kSectionCount; s++)
     {
         const Rectangle rr = GetSettingsRowRect(s, gSectionScroll);
@@ -519,7 +550,8 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     // Move between the options
     bool up = NavUp();                  // Held arrows repeat
     bool down = NavDown();
-    const bool back = UpdateBackButton(f, up, down, app.settingsSel == 0);
+    const bool hadBack = BackSelected();
+    const bool back = UpdateBackButton(f, up, down, app.settingsSel == 0);      // LEFT changes the values, see below
     int  oldSel = app.settingsSel;
     if (up && app.settingsSel > 0)          app.settingsSel--;
     if (down && app.settingsSel < count - 1) app.settingsSel++;
@@ -538,7 +570,7 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     // Sliders: only the arrows move them (held ones keep moving)
     const bool left = NavLeft(), right = NavRight();
     int slide = left ? -1 : right ? 1 : 0;
-    if (BackSelected()) dir = slide = 0;
+    if (hadBack || BackSelected()) dir = slide = 0;
 
     // Mouse: hover highlights an option, click changes it (only fully visible rows)
     for (int i = 0; i < count; i++)
@@ -578,7 +610,11 @@ void UpdateSettingsScreen(App& app, const Frame& f)
     kSections[app.settingsSection].rows(app);
     EndRows();
     const RowChange change = GetRowChange();
-    if (!change.any) return;
+    if (!change.any)
+    {
+        if (dir < 0) SelectBack();      // A new press of LEFT with nothing more on that side: to the arrow
+        return;
+    }
     SaveSettings(&app.settings);
     SoundApplySettings(&app.settings);     // So the click below already uses the new volume
     PlayUiSound(change.sound, change.pitch);

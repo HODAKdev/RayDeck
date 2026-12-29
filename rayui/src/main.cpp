@@ -250,7 +250,7 @@ int main(void)
         // --- Update background particles ---------------------------------------------
         bool startupShown = UpdateStartup(f);            // Particle intro when the launcher starts
         bool saverShown = UpdateScreenSaver(app, f);     // Black screen after the idle time
-        UpdateParticles(app.particles, ScreenSaverParticleStyle(app), f.dt);
+        UpdateParticles(app.particles, app.settings.particleStyle, f.dt);
         AvatarsUpdate();         // Finished profile picture downloads
         UpdateInputDevice();     // Keyboard or gamepad icons in the hints
         SetParallaxEnabled(!app.settings.noParallax);

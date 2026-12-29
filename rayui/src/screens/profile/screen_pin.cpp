@@ -51,10 +51,11 @@ void UpdatePinScreen(App& app, const Frame& f)
     bool right = NavRight();
     bool up = NavUp();
     bool down = NavDown();
-    // Arrow in the corner: UP from the first row, or the mouse
-    bool back = UpdateBackButton(f, up, down, app.pinKey < 3);
+    // Arrow in the corner: UP from the first row, LEFT from the first column, or the mouse
+    const bool hadBack = BackSelected();
+    bool back = UpdateBackButton(f, up, down, app.pinKey < 3, app.pinKey % 3 == 0);
     if (back && IsKeyPressed(KEY_BACKSPACE)) back = false;      // Here it deletes a digit
-    const bool onArrow = back || BackSelected();
+    const bool onArrow = back || hadBack || BackSelected();
     if (onArrow) left = right = up = down = false;
     int  oldKey = app.pinKey;
     if (left && app.pinKey % 3 > 0)  app.pinKey--;
@@ -155,6 +156,12 @@ void UpdatePinScreen(App& app, const Frame& f)
     }
 }
 
+// Where a text starts so that its visible letters are in the middle (a "1" has more empty space behind it than before it)
+static int InkMiddleX(const char* text, float middle, int size)
+{
+    return (int)roundf(middle - (UiInkLeft(text, size) + UiInkRight(text, size)) / 2.0f);
+}
+
 void DrawPinScreen(const App& app, const Frame& f)
 {
     // Who is the PIN for: an existing profile, or the profile being created
@@ -172,8 +179,8 @@ void DrawPinScreen(const App& app, const Frame& f)
 
     // The whole group (avatar top 105 .. keypad bottom 614) is in the middle of the screen
     DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 145.0f }, 40.0f, pinColor, pinName, pinStyle, pinSeed);
-    DrawTextCentered(pinName, SCREEN_W / 2, 195, 28, WHITE);
-    DrawTextCentered(pinTitle, SCREEN_W / 2, 232, 20, Fade(WHITE, 0.7f));
+    UiText(pinName, InkMiddleX(pinName, SCREEN_W / 2.0f, 28), 195, 28, WHITE);
+    UiText(pinTitle, InkMiddleX(pinTitle, SCREEN_W / 2.0f, 20), 232, 20, Fade(WHITE, 0.7f));
 
     // PIN dots (they shake after a wrong PIN)
     float shakeX = sinf((float)f.time * 50.0f) * 12.0f * app.pinShake;
@@ -183,8 +190,8 @@ void DrawPinScreen(const App& app, const Frame& f)
         if (i < app.pinLen) DrawSmoothDot(dot, 10.0f, WHITE);
         else                DrawSoftCircleOutline(dot, 10.0f, Fade(WHITE, 0.6f));
     }
-    if (app.pinMessage[0] != '\0')
-        DrawTextCentered(app.pinMessage, SCREEN_W / 2, 299, 17, Color{ 255, 120, 120, 255 });
+    if (app.pinMessage[0] != '\0')             // In the middle between the dots and the keys
+        UiTextMiddle(app.pinMessage, InkMiddleX(app.pinMessage, SCREEN_W / 2.0f, 17), (282.0f + 10.0f + GetPinKeyRect(0).y) / 2.0f, 17, Color{ 255, 120, 120, 255 });
 
     // Keypad: the keys, the style and the color of the small keyboard (Settings > Appearance > Keyboard style, Keyboard color)
     const char*     keyLabels[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", Tr("DEL"), "0", Tr("BACK") };
@@ -200,9 +207,9 @@ void DrawPinScreen(const App& app, const Frame& f)
         const Rectangle kr = GetPinKeyRect(k);
         const int       size = (k == 9 || k == 11) ? word : digitSize;
         static float focusAnim[12] = { 0 };         // The highlight fades out / in in place
-        const float  focus = ButtonFocus(focusAnim[k], k == app.pinKey && !BackSelected(), f.dt), inkL = UiInkLeft(keyLabels[k], size);
+        const float  focus = ButtonFocus(focusAnim[k], k == app.pinKey && !BackSelected(), f.dt);
         DrawPanelKey(kr, 0.1f, focus, 1.0f);
-        UiTextMiddle(keyLabels[k], (int)roundf(kr.x + kr.width / 2.0f - (UiMeasure(keyLabels[k], size) + inkL) / 2.0f), kr.y + kr.height / 2.0f, size, ButtonInk(focus));
+        UiTextMiddle(keyLabels[k], InkMiddleX(keyLabels[k], kr.x + kr.width / 2.0f, size), kr.y + kr.height / 2.0f, size, ButtonInk(focus));
     }
     SetFocusRingTint(tint);
 

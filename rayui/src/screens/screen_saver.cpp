@@ -1,9 +1,10 @@
 // Screen saver / OLED protection: after the idle time chosen in the settings the picture
-// fades to black with only the background particles slowly moving, so nothing static
+// fades to black with only the background particles (or the light under water) slowly moving, so nothing static
 // stays lit on the screen. Any key, gamepad button, stick or mouse move wakes it up;
 // that input is only used to wake up, it does not also press something on the screen.
 
 #include "screens/screens.h"
+#include "stores/library/library.h"
 #include "ui/draw/ui.h"
 
 #include <math.h>
@@ -56,17 +57,11 @@ bool UpdateScreenSaver(App& app, const Frame& f)
     return gOn || wasOn;
 }
 
-int ScreenSaverParticleStyle(const App& app)
-{
-    int style = app.settings.particleStyle < PARTICLE_STYLE_COUNT ? app.settings.particleStyle : PARTICLES_BUBBLES;
-    // With particles off the saver still shows bubbles, so the screen is not just black
-    if (style == PARTICLES_OFF && gAlpha > 0.0f) style = PARTICLES_BUBBLES;
-    return style;
-}
-
 void DrawScreenSaver(const App& app, const Frame& f)
 {
     if (gAlpha <= 0.0f) return;
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, gAlpha));
-    DrawParticles(app.particles, f.time, ScreenSaverParticleStyle(app), gAlpha);
+    // With the particles off it shows the moving light, so the screen is not just black
+    if (app.settings.particleStyle == PARTICLES_OFF) DrawScreenSaverLight(app, f, gAlpha);
+    else                                             DrawParticles(app.particles, f.time, app.settings.particleStyle, gAlpha);
 }

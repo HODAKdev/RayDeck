@@ -261,6 +261,26 @@ Little things moving over the background |
 Bubbles |
 Rain |
 Snow |
+Golden dust |
+Background effect |
+Moving light behind all screens |
+Warm light from the top left corner |
+Ribbons of light, the main menu shows the art of the game |
+Light beam |
+Ribbons |
+Underwater |
+Effect strength |
+Of the light in the background, less = weaker |
+Black background |
+Instead of the colors of the theme |
+Light color |
+Its own, on the black background that of the theme |
+In the color of the theme or game |
+Always pure white |
+Light over games |
+Light beam and Underwater also over the art of the game |
+Theme color |
+Swaying rays from above, like under water |
 Off |
 Parallax |
 Particles move a little with the scrolling, like a 3D depth |
@@ -495,7 +515,8 @@ Buttons |
 Games |
 Filter |
 On / off |
-Next picture |
+Previous |
+Next |
 New pictures |
 Edit name |
 Type |

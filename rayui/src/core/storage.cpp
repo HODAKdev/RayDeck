@@ -34,6 +34,7 @@ void LoadSettings(Settings* s)
     s->soundPack[sizeof(s->soundPack) - 1] = 0;
     s->language[sizeof(s->language) - 1] = 0;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
+    if (s->lightColor >= LIGHT_COLOR_COUNT) s->lightColor = LIGHT_AUTO;
     if (s->shadeHeight > 10) s->shadeHeight = 10;
     if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
     if (s->frameRate >= FRAME_RATE_COUNT) s->frameRate = FRAME_VSYNC;
@@ -46,6 +47,8 @@ void SaveSettings(const Settings* s)
 {
     SaveFileData(SETTINGS_FILE, (void*)s, (int)sizeof(Settings));
 }
+
+int GetEffectStrength(const Settings& s) { return s.effectDim > 9 ? 10 : 100 - s.effectDim * 10; }
 
 int GetTransparency(const Settings& s)
 {

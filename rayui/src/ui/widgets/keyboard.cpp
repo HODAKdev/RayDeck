@@ -43,7 +43,7 @@ TextInputResult TextInputUpdate(TextInput& in, Vector2 keys, const Frame& f)
     return TEXT_INPUT_NONE;
 }
 
-void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame& f, const char* placeholder, float open, float border)
+void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame& f, const char* placeholder, float open, float border, bool active)
 {
     DrawSoftRoundedRect(box, 10.0f, Fade(WHITE, 0.15f * open));
 
@@ -68,7 +68,7 @@ void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame
     if (in.message[0] != '\0')
         DrawTextCentered(in.message, middle, (int)(box.y + box.height + 9), 18, Fade(Color{ 255, 120, 120, 255 }, open));
 
-    SmallKeysDraw(in.keys, Vector2{ keys.x, keys.y + roundf((1.0f - open) * 10.0f) }, open, border, true, f.dt);
+    SmallKeysDraw(in.keys, Vector2{ keys.x, keys.y + roundf((1.0f - open) * 10.0f) }, open, border, active, f.dt);
 }
 
 void TextInputHints(const TextInput& in)

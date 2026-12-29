@@ -100,7 +100,7 @@ static void NameError(App& app, const char* text)
 // The keyboard is open: OK checks the name and shows the colors and pictures
 static void UpdateName(App& app, const Frame& f)
 {
-    const TextInputResult result = TextInputUpdate(app.input, NAME_KEYS, f);
+    const TextInputResult result = UpdateNameInput(app, f);
     if (result == TEXT_INPUT_CANCEL)
     {
         if (app.nameBefore[0] == '\0')          // No name yet: back to the profiles
@@ -172,8 +172,10 @@ void UpdateNewAvatarScreen(App& app, const Frame& f)
     bool down = NavDown();
     bool confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
-    bool back = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE) ||
-        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
+    // Arrow in the corner: UP from the colors, LEFT from the first item of a row, or the mouse
+    const bool hadBack = BackSelected();
+    const bool back = UpdateBackButton(f, up, down, !app.nameFocus && app.avatarRow == 0, app.nameFocus ? app.lookButton == 0 : app.avatarCol == 0);
+    if (back || hadBack || BackSelected()) left = right = up = down = confirm = false;
     bool shuffle = IsKeyPressed(KEY_R) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_UP));
 
     int oldRow = app.avatarRow, oldCol = app.avatarCol, oldButton = app.lookButton;
@@ -208,14 +210,14 @@ void UpdateNewAvatarScreen(App& app, const Frame& f)
         for (int c = 0; c < RowCount(row); c++)
         {
             if (!CheckCollisionPointCircle(f.mouse, ItemCenter(row, c), ItemRadius(row) + 6.0f)) continue;
-            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.avatarRow = row; app.avatarCol = c; app.nameFocus = false; }
-            if (MouseClicked()) { app.avatarRow = row; app.avatarCol = c; app.nameFocus = false; confirm = true; }
+            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.avatarRow = row; app.avatarCol = c; app.nameFocus = false; UnselectBack(); }
+            if (MouseClicked()) { app.avatarRow = row; app.avatarCol = c; app.nameFocus = false; UnselectBack(); confirm = true; }
         }
     for (int i = 0; i < 2; i++)
     {
         if (!CheckCollisionPointRec(f.mouse, ButtonRect(i))) continue;
-        if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.nameFocus = true; app.lookButton = i; }
-        if (MouseClicked()) { app.nameFocus = true; app.lookButton = i; confirm = true; }
+        if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.nameFocus = true; app.lookButton = i; UnselectBack(); }
+        if (MouseClicked()) { app.nameFocus = true; app.lookButton = i; UnselectBack(); confirm = true; }
     }
     if (app.nameFocus != oldName || (app.nameFocus && app.lookButton != oldButton) || app.avatarRow != oldRow || app.avatarCol != oldCol) PlayUiSound(SND_MOVE);
 
@@ -316,7 +318,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
             Vector2 ce = ItemCenter(row, c);
             float   r = ItemRadius(row);
             if (show < 0.005f) continue;                // They fade out while the name is typed
-            bool    sel = (!app.nameFocus && row == app.avatarRow && c == app.avatarCol);
+            bool    sel = (!BackSelected() && !app.nameFocus && row == app.avatarRow && c == app.avatarCol);
 
             if (TILE_SHADOW) DrawSmoothDot(Vector2{ ce.x + 4.0f, ce.y + 4.0f }, r, Fade(BLACK, 0.3f * show));
             if (row == 0) DrawSmoothDot(ce, r, Fade(PaletteColor(c), show));     // One flat color
@@ -354,7 +356,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
     static float buttonFocus[2] = { 0 };
     for (int i = 0; i < 2; i++)
     {
-        const float focus = ButtonFocus(buttonFocus[i], app.nameFocus && !app.nameOpen && app.lookButton == i, f.dt);
+        const float focus = ButtonFocus(buttonFocus[i], app.nameFocus && !app.nameOpen && !BackSelected() && app.lookButton == i, f.dt);
         if (show < 0.005f) continue;
         const Rectangle b = ButtonRect(i);
         const char*     label = Tr(kButtons[i]);
@@ -364,11 +366,16 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
     }
 
     // The name stays in its place: while it is typed the text box and the keyboard fade in
-    TextInputDraw(app.input, NAME_BOX, NAME_KEYS, f, Tr("Name"), open, GetPopupBorder(app.settings));
+    DrawNameInput(app, f, open);
+    DrawBackButton();
 
-    if (app.nameOpen) TextInputHints(app.input);
-    else if (app.nameFocus) DrawBottomHints(app.lookButton == 0 ? "[ARROWS] Move    [ENTER] Edit name    [ESC] Back" : "[ARROWS] Move    [ENTER] New pictures    [ESC] Back");
-    else DrawBottomHints("[ARROWS] Move    [ENTER] Choose    [R|button_y] New pictures    [ESC] Back");
+    if (app.nameOpen) NameInputHints(app);
+    else
+    {
+        const char* hints = !app.nameFocus ? "[ARROWS] Move    [ENTER] Choose    [R|button_y] New pictures    [ESC] Back" :
+            app.lookButton == 0 ? "[ARROWS] Move    [ENTER] Edit name    [ESC] Back" : "[ARROWS] Move    [ENTER] New pictures    [ESC] Back";
+        DrawBottomHints(BackHints(hints));
+    }
 
     // On the line of the hints, on the other side
     const char* note = failed == AVATAR_STYLE_COUNT ? Tr("Could not load the pictures - check the internet connection") : Tr("Pictures by DiceBear (dicebear.com)");

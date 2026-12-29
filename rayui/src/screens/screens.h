@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/app.h"
+#include "ui/widgets/keyboard.h"
 #include "stores/library/library.h"
 
 // Each screen has an Update (input + logic) and a Draw function.
@@ -26,6 +27,9 @@ void OpenRenameProfile(App& app);
 #define NAME_BOX        Rectangle{ PROFILE_X, 454.0f, 300.0f, 48.0f }
 #define NAME_KEYS       Vector2{ PROFILE_RIGHT_X, 240.0f }
 void DrawProfileTitle(const char* title);
+TextInputResult UpdateNameInput(App& app, const Frame& f);      // Typing the name, with the arrow in the corner (the same as CANCEL)
+void DrawNameInput(const App& app, const Frame& f, float open); // The text box and the keyboard, "open" as in TextInputDraw
+void NameInputHints(const App& app);
 
 // Search in the main menu: small keyboard over it   (screen_search.cpp)
 void OpenSearch(App& app);
@@ -47,13 +51,16 @@ void DrawPinScreen(const App& app, const Frame& f);
 // Settings                                          (screen_settings.cpp)
 void UpdateSettingsScreen(App& app, const Frame& f);
 void DrawSettingsScreen(const App& app, const Frame& f);
-bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop);          // Arrow in the top left corner of the settings, system info, licenses and game details, true = go back (the arrow, ESC or B).
-                                                // UP at the top of the list selects it, DOWN goes back to the list: then up / down are used up
+bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop, bool atLeft = false);          // Arrow in the top left corner of the settings, system info, licenses and game details, true = go back (the arrow, ESC or B).
+                                                // UP at the top of the list selects it, DOWN goes back to the list: then up / down are used up.
+                                                // The same with LEFT ("atLeft" = nothing else is on that side) and RIGHT: the caller skips its own keys when the arrow was selected before
 bool BackSelected(void);                        // The arrow is highlighted instead of a row
 void SelectBack(void);
 void UnselectBack(void);                        // The mouse went to a row
 const char* BackHints(const char* hints);       // Hints for the bottom: "hints", or those of the highlighted arrow
 void DrawBackButton(void);
+void DrawCloseButton(float alpha);              // The same button as an X, over a picture. UpdateBackButton is for both
+Vector2 BackButtonCenter(void);
 
 // Main menu with the tile row                       (screen_menu.cpp)
 void UpdateMenuScreen(App& app, const Frame& f);
@@ -118,7 +125,6 @@ void DrawPlayingScreen(const App& app, const Frame& f);
 // Not a normal screen: it lies over the current one, which stays as it was.
 extern const int kScreenSaverMinutes[SCREEN_SAVER_OPTIONS];   // 0 = off
 bool UpdateScreenSaver(App& app, const Frame& f);   // true = the saver is shown (the screen gets no input)
-int  ScreenSaverParticleStyle(const App& app);      // Particle style to use (bubbles while the saver is on, even if off)
 void DrawScreenSaver(const App& app, const Frame& f);
 
 // Startup animation over everything when the launcher starts   (screen_startup.cpp)

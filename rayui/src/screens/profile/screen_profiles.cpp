@@ -169,7 +169,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.25f));
 
-    DrawTextCentered(Tr("Who's playing?"), SCREEN_W / 2, 110, 48, WHITE);
+    DrawTextCentered(Tr("Who's playing?"), SCREEN_W / 2, 116, 36, WHITE);
 
     // A menu of the control center reaches over the profiles: they fade out under it, with the circles alone they stay
     const float menu = app.centerAnim * app.quickAnim;

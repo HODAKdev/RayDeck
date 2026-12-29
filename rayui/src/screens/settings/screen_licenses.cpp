@@ -65,7 +65,7 @@ void UpdateLicensesScreen(App& app, const Frame& f)
     bool gamepad = IsGamepadAvailable(0);
 
     bool up = NavUp(), down = NavDown();
-    const bool back = UpdateBackButton(f, up, down, gScroll <= 0.0f);     // UP at the start of the text selects the arrow
+    const bool back = UpdateBackButton(f, up, down, gScroll <= 0.0f, true);     // UP at the start of the text selects the arrow, LEFT anywhere
 
     // Scrolling: arrows / D-pad (held), stick, page keys, mouse wheel
     float speed = 0.0f;

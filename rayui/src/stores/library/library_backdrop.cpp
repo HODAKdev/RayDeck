@@ -2,6 +2,7 @@
 #include "stores/library/library_parts.h"
 #include "stores/library/art_colors.h"
 #include "ui/draw/ui.h"
+#include "core/storage.h"
 
 #include <algorithm>
 #include <map>
@@ -40,6 +41,7 @@ float           gSnapAlpha = 0.0f;      // Frozen previous picture
 std::string     gLayerKey;              // Art fading in ("" = colors only)
 bool            gLayerDrawn = false;    // gLayerRT holds the art of gLayerKey
 float           gLayerAlpha = 0.0f;
+float           gLightShow = 1.0f;      // Light beam / rays under water: they go away as the art comes
 
 // Camera that maps the virtual 1280x720 screen onto a snapshot texture
 Camera2D RtCamera()
@@ -73,6 +75,33 @@ float ArtCover()
 {
     if (!gRTReady) return 0.0f;
     return 1.0f - (1.0f - gSnapAlpha) * (1.0f - (gLayerDrawn ? gLayerAlpha : 0.0f));
+}
+
+// The colors under the art, or black (Settings > Appearance > Black background)
+void DrawColors(const App& app, float alpha = 1.0f)
+{
+    if (app.settings.blackBack) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, alpha));
+    else                        DrawBackgroundGradient(&app.background, alpha);
+}
+
+// How much of the light is seen, unless it is wanted over the art too
+float LightOverArt(const App& app) { return app.settings.lightOverArt ? 1.0f : gLightShow; }
+
+// The light over them. The color of the theme is made as bright as it can be
+void DrawBackLight(const App& app, int effect, double time, float alpha = 1.0f)
+{
+    Color tint = BLANK;
+    alpha *= GetEffectStrength(app.settings) / 100.0f;
+    if (alpha <= 0.0f) return;
+    if (app.settings.lightColor == LIGHT_WHITE) tint = WHITE;
+    else if (app.settings.lightColor == LIGHT_THEME || app.settings.blackBack)
+    {
+        const Color c = app.background.top;
+        const float most = fmaxf(fmaxf(c.r, c.g), fmaxf(c.b, 1.0f));
+        tint = Color{ (unsigned char)(c.r * 255.0f / most), (unsigned char)(c.g * 255.0f / most), (unsigned char)(c.b * 255.0f / most), 255 };
+    }
+    if (effect == BACK_BEAM)  DrawLightBeam(time, alpha, tint);
+    if (effect == BACK_WATER) DrawWaterLight(time, alpha, tint);
 }
 
 // The art part of the background (drawn over the color gradient)
@@ -241,7 +270,7 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
             BeginTextureMode(gSpareRT);
             ClearBackground(BLACK);
             BeginMode2D(RtCamera());
-            DrawBackgroundGradient(&app.background);
+            DrawColors(app);
             DrawArtLayers();
             SealAlpha();
             EndMode2D();
@@ -285,6 +314,10 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
         if (gSnapAlpha < 0.005f) gSnapAlpha = 0.0f;
     }
     // else: the new art is still loading, the snapshot stays
+
+    // The light is not in the snapshot, so it follows on its own: never faster than in 0.2 s, or it would jump when a fade is cut
+    const float light = 1.0f - ArtCover(), most = atOnce ? 1.0f : f.dt * 5.0f;
+    gLightShow += fmaxf(-most, fminf(most, light - gLightShow));
 
     // Keep the shown image, its preloaded neighbours and a few recent ones on the GPU, free the rest
     std::vector<std::pair<double, Backdrop*>> ready;
@@ -331,17 +364,36 @@ bool LibraryColorBlends(const App& app, const Game& g, Color ink, bool before)
 
 void DrawGameBackground(const App& app, const Frame& f)
 {
-    DrawBackgroundGradient(&app.background);
-    DrawArtLayers();
+    if (app.settings.backEffect != BACK_RIBBONS) ResetRibbons();
+    // The ribbons cover everything: not where the art of the game is (main menu, details), only if it is off
+    const bool art = !app.settings.plainBackground && (app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS);
+    if (app.settings.backEffect == BACK_RIBBONS && !art) DrawRibbons(1.0f, GetEffectStrength(app.settings) / 100.0f);
+    else
+    {
+        DrawColors(app);
+        DrawArtLayers();
+        DrawBackLight(app, app.settings.backEffect, f.time, LightOverArt(app));
+    }
     DrawParticles(app.particles, f.time, app.settings.particleStyle);
 }
 
 void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
 {
     if (alpha <= 0.0f) return;
-    // The colors lie under the art: only as much of them as shows through it, or they would flash during the fade
-    float cover = ArtCover();
-    DrawBackgroundGradient(&app.background, alpha >= 1.0f ? 1.0f : alpha * (1.0f - cover) / (1.0f - alpha * cover));
-    DrawArtLayers(alpha);
+    if (app.settings.backEffect == BACK_RIBBONS) DrawRibbons(alpha, GetEffectStrength(app.settings) / 100.0f);
+    else
+    {
+        // The colors lie under the art: only as much of them as shows through it, or they would flash during the fade
+        float cover = ArtCover();
+        DrawColors(app, alpha >= 1.0f ? 1.0f : alpha * (1.0f - cover) / (1.0f - alpha * cover));
+        DrawArtLayers(alpha);
+        DrawBackLight(app, app.settings.backEffect, f.time, alpha * LightOverArt(app));
+    }
     DrawParticles(app.particles, f.time, app.settings.particleStyle, alpha);
+}
+
+void DrawScreenSaverLight(const App& app, const Frame& f, float alpha)
+{
+    if (app.settings.backEffect == BACK_RIBBONS) DrawRibbons(alpha, GetEffectStrength(app.settings) / 100.0f);
+    else                                         DrawBackLight(app, BACK_WATER, f.time, alpha);
 }

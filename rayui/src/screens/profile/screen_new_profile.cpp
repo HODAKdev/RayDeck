@@ -1,5 +1,6 @@
 #include "screens/screens.h"
 #include "ui/widgets/keyboard.h"
+#include "ui/widgets/small_keyboard.h"
 #include "ui/layout.h"
 #include "audio/sound.h"
 #include "core/storage.h"
@@ -78,9 +79,42 @@ static void ConfirmRename(App& app)
     app.fade = 1.0f;
 }
 
+// ----- Typing the name: the arrow in the corner belongs to it too -----
+TextInputResult UpdateNameInput(App& app, const Frame& f)
+{
+    const SmallKeys& keys = app.input.keys;
+    const bool hadBack = BackSelected();
+    bool up = NavUp(), down = NavDown();
+    const bool back = UpdateBackButton(f, up, down, keys.row == 0, keys.col == 0);
+    if (back && !IsKeyPressed(KEY_BACKSPACE))       // BACKSPACE deletes a letter here
+    {
+        PlayUiSound(SND_BACK);
+        return TEXT_INPUT_CANCEL;
+    }
+
+    // Typing on the real keyboard and the mouse over the keys go on without going back to them first
+    bool typing = back;
+    for (int key = KEY_APOSTROPHE; key <= KEY_GRAVE; key++) typing |= IsKeyPressed(key);
+    if (CheckCollisionPointRec(f.mouse, SmallKeysRect(NAME_KEYS)) && (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked())) typing = true;
+    if (typing) UnselectBack();
+    else if (hadBack || BackSelected()) return TEXT_INPUT_NONE;     // The arrows and ENTER were for the arrow
+    return TextInputUpdate(app.input, NAME_KEYS, f);
+}
+
+void DrawNameInput(const App& app, const Frame& f, float open)
+{
+    TextInputDraw(app.input, NAME_BOX, NAME_KEYS, f, Tr("Name"), open, GetPopupBorder(app.settings), !BackSelected());
+}
+
+void NameInputHints(const App& app)
+{
+    if (BackSelected()) DrawBottomHints(BackHints(""));
+    else                TextInputHints(app.input);
+}
+
 void UpdateRenameScreen(App& app, const Frame& f)
 {
-    TextInputResult result = TextInputUpdate(app.input, NAME_KEYS, f);
+    TextInputResult result = UpdateNameInput(app, f);
 
     if (result == TEXT_INPUT_OK) ConfirmRename(app);
     else if (result == TEXT_INPUT_CANCEL) LeaveRename(app);
@@ -88,7 +122,8 @@ void UpdateRenameScreen(App& app, const Frame& f)
 
 void DrawProfileTitle(const char* title)
 {
-    UiTextMiddle(title, (int)roundf(PROFILE_X - UiInkLeft(title, 36)), PROFILE_TITLE_Y, 36, WHITE);
+    // Centered by its visible letters, as big as "Who's playing?"
+    UiTextMiddle(title, (int)roundf(SCREEN_W / 2.0f - (UiMeasure(title, 36) + UiInkLeft(title, 36)) / 2.0f), PROFILE_TITLE_Y, 36, WHITE);
 }
 
 void DrawRenameScreen(const App& app, const Frame& f)
@@ -99,8 +134,9 @@ void DrawRenameScreen(const App& app, const Frame& f)
     const Profile& me = app.profiles[app.activeProfile];
     DrawProfileTitle(Tr("Rename profile"));
     DrawAvatarEx(NAME_AVATAR, NAME_AVATAR_R, me.color, app.input.text, me.avatarStyle, me.avatarSeed);
-    TextInputDraw(app.input, NAME_BOX, NAME_KEYS, f, Tr("Name"), 1.0f, GetPopupBorder(app.settings));
-    TextInputHints(app.input);
+    DrawNameInput(app, f, 1.0f);
+    DrawBackButton();
+    NameInputHints(app);
 }
 
 // ------------------------------------------------------------------------------------

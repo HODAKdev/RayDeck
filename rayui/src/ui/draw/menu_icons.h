@@ -9,11 +9,12 @@ enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLU
     MI_BATTERY, MI_BATTERY_0, MI_BATTERY_4 = MI_BATTERY_0 + 4,     // Empty; with the bar of the charge, 0 .. 4 (BatteryLevel)
     MI_GAUGE, MI_LEAF, MI_BOLT,
     // Settings
-    MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BORDER, MI_BUBBLES, MI_LAYERS,
+    MI_CLOCK, MI_CALENDAR, MI_DROP, MI_SPARKLE, MI_TEXT, MI_IMAGE, MI_TILES, MI_CARD, MI_FOCUS, MI_CONTRAST, MI_BORDER, MI_BUBBLES, MI_LAYERS, MI_SUN,
     MI_MONITOR, MI_FORWARD, MI_KEYBOARD, MI_BAG, MI_PENCIL, MI_TRASH, MI_INFO, MI_DOCUMENT, MI_BACK, MI_HEIGHT, MI_GLASS, MI_ROWS, MI_DISC, MI_GLOBE,
     // System info
     MI_CPU, MI_GPU, MI_MEMORY, MI_DISK, MI_PANES, MI_CUBE, MI_CODE, MI_GAMEPAD, MI_WINDOW, MI_SYNC,
     MI_SEARCH,          // Main menu
+    MI_NEXT,            // Pictures of the game over the whole screen
     MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
@@ -220,6 +221,11 @@ inline float MenuIconDistance(int icon, float x, float y)
             fminf(IconSegment(x, y, -8.0f, -1.0f, 8.0f, -1.0f) - 0.5f, IconSegment(x, y, -7.0f, 6.5f, 7.0f, 6.5f) - 1.5f));
     case MI_BUBBLES:
         return fminf(IconCircle(x, y, -3.5f, 2.5f, 5.5f), fminf(IconCircle(x, y, 6.0f, -5.5f, 3.0f), IconCircle(x, y, 7.0f, 6.5f, 1.8f)));
+    case MI_SUN:        // Circle with eight rays: one ray, repeated around
+    {
+        const float step = 3.14159265f / 4.0f, a = remainderf(atan2f(y, x), step), d = hypotf(x, y);
+        return fminf(IconCircle(x, y, 0.0f, 0.0f, 4.0f), IconSegment(d * cosf(a), d * sinf(a), 7.5f, 0.0f, 9.8f, 0.0f));
+    }
     case MI_LAYERS:
         return fminf(IconSegment(fabsf(x), fabsf(y + 4.5f), 0.0f, 5.0f, 9.0f, 0.0f),
             fminf(IconSegment(fabsf(x), y, 0.0f, 5.0f, 9.0f, 0.0f), IconSegment(fabsf(x), y, 0.0f, 9.5f, 9.0f, 4.5f)));
@@ -230,6 +236,8 @@ inline float MenuIconDistance(int icon, float x, float y)
         return fminf(IconSegment(x, fabsf(y), 1.5f, 6.5f, 8.0f, 0.0f), IconSegment(x, fabsf(y), -7.0f, 6.5f, -0.5f, 0.0f));
     case MI_BACK:       // Arrow to the left
         return fminf(IconSegment(x, y, -8.0f, 0.0f, 8.0f, 0.0f), IconSegment(x, fabsf(y), -8.0f, 0.0f, -1.5f, 6.5f));
+    case MI_NEXT:       // MI_BACK to the right
+        return MenuIconDistance(MI_BACK, -x, y);
     case MI_HEIGHT:     // Arrow up and down between two lines
         return fminf(fminf(IconSegment(x, fabsf(y), -7.0f, 9.0f, 7.0f, 9.0f), IconSegment(x, fabsf(y), 0.0f, 0.0f, 0.0f, 5.0f)),
             IconSegment(fabsf(x), fabsf(y), 0.0f, 5.0f, 3.0f, 2.0f));

@@ -75,3 +75,5 @@ void DrawGameBackground(const App& app, const Frame& f);
 // The same background drawn over what is already on screen with "alpha" (0..1):
 // at 1 it hides everything below (used to fade the menu out behind the power menu)
 void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha);
+// The light of the screen saver, over its black: the ribbons if they are chosen, else the rays under water (the beam hardly moves, bad for an OLED)
+void DrawScreenSaverLight(const App& app, const Frame& f, float alpha);

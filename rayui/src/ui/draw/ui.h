@@ -172,11 +172,22 @@ void DrawBackground(const Theme* theme, const Particle* particles, double time);
 
 // The two parts of DrawBackground (game art is drawn between them)
 void DrawBackgroundGradient(const Theme* theme, float alpha = 1.0f);
-// Background particles in the chosen ParticleStyle (bubbles, rain, snow, off)
+// Background particles in the chosen ParticleStyle (bubbles, rain, snow, golden dust, off)
 void UpdateParticles(Particle* particles, int style, float dt);
 void DrawParticles(const Particle* particles, double time, int style, float alpha = 1.0f);
 // Parallax: the UI in front scrolled by dx / dy px (right / down = positive), the particles follow a bit
 void ParticlesParallax(float dx, float dy);
+// Golden dust, one of the styles: DrawParticles and ParticlesParallax call these (ui_dust.cpp)
+void DrawDust(double time, float alpha);
+void MoveDust(float dx, float dy);
+// Settings > Appearance > Background effect: warm light from the top left corner, added to the background under the particles
+// "tint" = the color of the light, BLANK = its own
+void DrawLightBeam(double time, float alpha = 1.0f, Color tint = BLANK);
+// ... many swaying rays from above, like under water
+void DrawWaterLight(double time, float alpha = 1.0f, Color tint = BLANK);
+// ... or ribbons of colored light, a whole background (ui_ribbons.cpp). They start with an intro of 12 s, after ResetRibbons again
+void DrawRibbons(float alpha, float strength = 1.0f);
+void ResetRibbons();
 void SetParallaxEnabled(bool on);       // Settings > Appearance > Parallax
 
 // Draws a round avatar with the first letter of the name

@@ -82,8 +82,26 @@ typedef enum {
     PARTICLES_RAIN,
     PARTICLES_SNOW,
     PARTICLES_OFF,
+    PARTICLES_DUST,             // Golden dust that glitters. After OFF: the numbers are in the settings file
     PARTICLE_STYLE_COUNT
 } ParticleStyle;
+
+// Light in the background (Settings > Appearance > Background effect)
+typedef enum {
+    BACK_NONE,
+    BACK_BEAM,                  // Warm light from the top left corner over the colors and the art
+    BACK_RIBBONS,               // Ribbons of colored light instead of them, not in the main menu and details while these show the art of the game
+    BACK_WATER,                 // Like the beam, but many swaying rays as under water
+    BACK_EFFECT_COUNT           // Now 4: all that fit into 2 bits in Settings
+} BackEffect;
+
+// Color of the light beam and of the rays under water (Settings > Appearance > Light color)
+typedef enum {
+    LIGHT_AUTO,                 // Its own one; on the black background that of the theme
+    LIGHT_THEME,
+    LIGHT_WHITE,
+    LIGHT_COLOR_COUNT           // At most 4 (2 bits in Settings)
+} LightColor;
 
 // One user profile with its own data
 typedef struct {
@@ -142,7 +160,7 @@ typedef struct {
     unsigned char volume : 4;     // UI sound volume 0..10 (10 = full)
     unsigned char menuLight : 4;  // How much color is added to the boxes of the menus: steps above 0 % + 1, 0 = not set, 0 % (GetMenuLight). One byte with volume
     bool         animatedColors; // Background colors slowly drift through the hues
-    unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off
+    unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off, golden dust
     unsigned char screenSaver : 4;  // Index into kScreenSaverMinutes (0 = off): black screen after that idle time
     unsigned char shadeHeight : 4;  // Control center, how far up its shadow goes: 0 = only behind the icons .. 10 = the whole screen. One byte with screenSaver
     unsigned char resolution;   // Window size index, RESOLUTION_FULLSCREEN = fullscreen (ui/display.h)
@@ -187,10 +205,15 @@ typedef struct {
     unsigned char settingsRow;  // Height of the rows of the settings: steps above SETTINGS_ROW_H_MIN + 1, 0 = not set, SETTINGS_ROW_H (GetSettingsRowH)
     unsigned char transparency; // How much shows through the rows, menus, keyboard and notifications: steps + 1, 0 = not set, TRANSPARENCY (GetTransparency).
                                 // It was a switch: 1 = solid, so older files keep their look
-    bool         clearRows;     // true = only the highlighted row of the settings has a background (Row background off)
+    unsigned char clearRows : 1; // 1 = only the highlighted row of the settings has a background (Row background off)
+    unsigned char lightColor : 2; // LightColor: of the beam and the rays under water. One byte with clearRows
+    unsigned char lightOverArt : 1; // 1 = this light also over the art of the game
     bool         whiteTopBar;   // true = the icons and the clock of the top bar are always white, false = in the color of the game
     bool         topBarDiscs;   // true = a circle in the color of the game under every icon of the top bar, false = only a white one under the focused icon
-    bool         reserved;      // Used by the branch golden-dust-intro (tightRings), so both can read the same file
+    unsigned char reserved : 1;  // Used by the branch golden-dust-intro (tightRings), so both can read the same file
+    unsigned char backEffect : 2; // BackEffect: light in the background of the screens. One byte with reserved
+    unsigned char blackBack : 1;  // 1 = black instead of the background colors
+    unsigned char effectDim : 4;  // How much weaker the backEffect is: steps of 10 % below 100 % (GetEffectStrength). The byte is now full
     unsigned char topBarIcons : 4;   // Size of the top bar icons: steps above TOPBAR_ICON_MIN + 1, 0 = not set, 100 % (GetTopBarIconSize)
     unsigned char hideDate : 1;      // Control center: 1 = no day, date and battery percentage anywhere (then batteryOnTop is not used)
     unsigned char tabLineThick : 2;  // Thickness of the line under the focused tab: 0 = not set, TAB_LINE_THICK (GetTabLineThick)

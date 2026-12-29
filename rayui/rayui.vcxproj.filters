@@ -201,6 +201,12 @@
     <ClCompile Include="src\ui\draw\ui_background.cpp">
       <Filter>src\ui\draw</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\draw\ui_dust.cpp">
+      <Filter>src\ui\draw</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\draw\ui_ribbons.cpp">
+      <Filter>src\ui\draw</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\draw\ui_input.cpp">
       <Filter>src\ui\draw</Filter>
     </ClCompile>
