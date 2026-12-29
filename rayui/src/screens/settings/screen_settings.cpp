@@ -6,6 +6,7 @@
 #include "core/storage.h"
 #include "util/timeutil.h"
 #include "ui/widgets/topbar.h"
+#include "ui/widgets/toast.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 #include "ui/display.h"
@@ -63,8 +64,11 @@ static void AppearanceRows(App& app)
     if (Select("Tab line", "Under the selected tab, like All Games", MI_TEXT, &tabLine, { "Game color", "White" })) s.whiteTabLine = tabLine;
     float lineThick = GetTabLineThick(s);
     if (Slider("Tab line thickness", "In pixels, the same number = as thick as the focus", MI_BORDER, &lineThick, 1.0f, FOCUS_RING_MAX, 1.0f, "%g", "100%")) SetTabLineThick(s, lineThick);
+    static const char* panelSubs[PANEL_STYLE_COUNT] = { "Boxes like these rows", "See-through with a thin line", "Dark windows like in the control center" };
+    unsigned char panel = s.panelStyle;
+    if (Select("Keyboard and notifications", panelSubs[s.panelStyle % PANEL_STYLE_COUNT], MI_WINDOW, &panel, { "Like settings", "Glass", "Dark" })) s.panelStyle = panel;
     unsigned char keys = s.whiteKeys;
-    if (Select("Keyboard color", keys ? "Always white" : "In the color of the game or background", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
+    if (Select("Their color", keys ? "Always white" : "In the color of the game or background", MI_KEYBOARD, &keys, { "Game color", "White" })) s.whiteKeys = keys;
     Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
@@ -101,6 +105,8 @@ static void TopBarRows(App& app)
     if (ControlCenterOn(app) ? !s.hideDate : TOPBAR_PERCENT)
         ToggleInv("Battery percentage", ControlCenterOn(app) ? s.batteryOnTop ? "Next to the clock (laptops only)" : "Next to the date (laptops only)" : "Percent next to the battery icon (laptops only)", MI_BATTERY, &s.hideBatteryPercent);
     ToggleInv("Colored top bar", "Icons and clock in the color of the game, off = white", MI_DROP, &s.whiteTopBar);
+    bool noToasts = s.noToasts;
+    if (ToggleInv("Notifications", "Short messages in the place of the clock, errors are always shown", MI_INFO, &noToasts)) s.noToasts = noToasts;
     if (!ControlCenterOn(app))      // With it there are no icons in the top bar
         Toggle("Icon background", "Circle in the color of the game under every top bar icon", MI_DISC, &s.topBarDiscs);
 }
@@ -186,8 +192,7 @@ static void PressStoreRow(App& app, int s)
         PlayUiSound(SND_DISCONNECT);
         LibraryDisconnect(app, s);
         app.disconnectTimer = 0.0f;
-        snprintf(app.toastText, sizeof(app.toastText), Tr("%s disconnected"), GetStore(s)->Name());
-        app.toastTimer = 2.0f;
+        ShowToast(app, MI_BAG, 2.0f, Tr("%s disconnected"), GetStore(s)->Name());
     }
     else
     {
@@ -534,7 +539,6 @@ void DrawSettingsScreen(const App& app, const Frame& f)
         }
         DrawListScrollBar(SettingsRowH(), rowGap, gSectionScroll, ScrollFor(kSectionCount - 1, 0.0f));
         DrawBottomHints(BackHints("[^][v] Move    [ENTER] Open    [ESC] Back"));
-        DrawToast(app.toastText, app.toastTimer);
         return;
     }
 
@@ -551,5 +555,4 @@ void DrawSettingsScreen(const App& app, const Frame& f)
 
     DrawBottomHints(BackHints("[^][v] Move    [ENTER] / [<][>] Change    [ESC] Back"));
 
-    DrawToast(app.toastText, app.toastTimer);
 }

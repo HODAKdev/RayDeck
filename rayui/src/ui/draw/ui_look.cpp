@@ -1,6 +1,7 @@
 // Look of ui.h: colors taken from the game, focus ring, buttons, rows and windows
 #include "ui/draw/ui.h"
 #include "ui/draw/ui_parts.h"
+#include "ui/layout.h"
 
 #include "rlgl.h"
 
@@ -229,6 +230,8 @@ static bool  gSolidRows = false, gClearRows = false, gWhiteRows = false;
 static Color gRowTop = BLACK, gRowBottom = BLACK;
 void SetRowLook(bool solid, bool clear, bool white, Color top, Color bottom) { gSolidRows = solid; gClearRows = clear; gWhiteRows = white; gRowTop = top; gRowBottom = bottom; }
 
+bool WhiteRows() { return gWhiteRows; }
+
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
 {
     const float shown = gClearRows ? focus : 1.0f;      // How much of the background there is
@@ -244,4 +247,46 @@ void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
         return;
     }
     DrawFocusBox(r, radius, 0.12f * shown, focus, alpha);
+}
+
+static int gPanelStyle = PANEL_ROW;
+void  SetPanelStyle(int style) { gPanelStyle = style; }
+int   GetPanelStyle() { return gPanelStyle; }
+float PanelKeyRadius() { return gPanelStyle == PANEL_ROW ? 0.1f * SettingsRowH() : 8.0f; }
+
+void DrawPanel(Rectangle r, float alpha, float border)
+{
+    if (gPanelStyle == PANEL_DARK) { DrawPopupWindow(r, alpha, border); return; }
+
+    // The color of the background under it: not seen where only the background is, over pictures it keeps the texts readable
+    const bool  glass = gPanelStyle == PANEL_GLASS;
+    const float radius = glass ? fminf(18.0f, r.height / 2.0f) : 0.1f * SettingsRowH();
+    const float solid = (glass ? 0.65f : gSolidRows ? 1.0f : 0.82f) * alpha;
+    auto at = [=](float y) { return Fade(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE), solid); };
+    DrawSoftRoundedGradient(r, radius, at(r.y), at(r.y + r.height));
+    DrawSoftRoundedRect(r, radius, UiFill((glass ? 0.08f : 0.12f) * alpha));
+    if (glass) DrawRectangleRoundedLinesEx(r, 2.0f * radius / fminf(r.width, r.height), 16, border, UiFill(0.3f * alpha));
+}
+
+static bool gFading = false;
+void BeginUiFade(float alpha)
+{
+    if (alpha >= 0.999f) return;
+    static Shader shader = LoadShaderFromMemory(NULL, R"(#version 330
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform sampler2D texture0;
+uniform float visible;
+out vec4 finalColor;
+void main() { finalColor = texture(texture0, fragTexCoord) * fragColor * vec4(1.0, 1.0, 1.0, visible); }
+)");
+    static const int place = GetShaderLocation(shader, "visible");
+    BeginShaderMode(shader);
+    SetShaderValue(shader, place, &alpha, SHADER_UNIFORM_FLOAT);
+    gFading = true;
+}
+void EndUiFade()
+{
+    if (gFading) EndShaderMode();
+    gFading = false;
 }

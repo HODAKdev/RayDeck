@@ -240,7 +240,14 @@ In pixels, the same number = as thick as the focus |
 Outline |
 Game color |
 White, others gray |
-Keyboard color |
+Keyboard and notifications |
+Boxes like these rows |
+See-through with a thin line |
+Dark windows like in the control center |
+Like settings |
+Glass |
+Dark |
+Their color |
 In the color of the game or background |
 Particles |
 Little things moving over the background |
@@ -275,6 +282,11 @@ Behind the icons of the control center |
 Black |
 Shadow strength |
 How much it covers the bottom of the screen |
+Notifications |
+Short messages in the place of the clock, errors are always shown |
+Welcome, %s |
+Profile %s deleted |
+Profile renamed to %s |
 Icon background |
 Circle in the color of the game under every top bar icon |
 

@@ -34,6 +34,7 @@ void LoadSettings(Settings* s)
     s->language[sizeof(s->language) - 1] = 0;
     if (s->particleStyle >= PARTICLE_STYLE_COUNT) s->particleStyle = PARTICLES_BUBBLES;
     if (s->screenSaver >= SCREEN_SAVER_OPTIONS) s->screenSaver = 0;
+    if (s->panelStyle >= PANEL_STYLE_COUNT) s->panelStyle = PANEL_ROW;
     if (s->frameRate >= FRAME_RATE_COUNT) s->frameRate = FRAME_VSYNC;
     if (s->resolution >= RESOLUTION_COUNT) s->resolution = 0;
 

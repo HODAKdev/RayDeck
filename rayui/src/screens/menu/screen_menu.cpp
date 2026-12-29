@@ -4,6 +4,7 @@
 #include "platform/platform.h"
 #include "audio/sound.h"
 #include "util/timeutil.h"
+#include "ui/widgets/toast.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 #include "ui/widgets/avatars.h"
@@ -109,8 +110,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     {
         Game* g = &app.games[f.visible[app.selected]];
         g->favorite = !g->favorite;
-        snprintf(app.toastText, sizeof(app.toastText), Tr(g->favorite ? "%s added to favorites" : "%s removed from favorites"), g->title);
-        app.toastTimer = 2.0f;
+        ShowToast(app, g->favorite ? TOAST_STAR : TOAST_STAR_OFF, 2.0f, Tr(g->favorite ? "%s added to favorites" : "%s removed from favorites"), g->title);
         PlayUiSound(g->favorite ? SND_FAVORITE : SND_OFF);
         AppSaveActive(app);
     }
@@ -467,7 +467,6 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
     // ----- Power menu (dims everything above) + toast notification ------------
     DrawPowerMenu(app, f);
-    DrawToast(app.toastText, app.toastTimer);
 }
 
 #endif // MENU_STYLE == 0

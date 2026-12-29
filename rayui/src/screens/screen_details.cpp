@@ -8,6 +8,8 @@
 #include "platform/platform.h"
 #include "audio/sound.h"
 #include "util/timeutil.h"
+#include "ui/widgets/toast.h"
+#include "ui/draw/menu_icons.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 
@@ -188,8 +190,7 @@ void UpdateDetailsScreen(App& app, const Frame& f)
         {
             PlayUiSound(SND_SELECT);
             OpenUrl(items[gMoreItem].url);
-            snprintf(app.toastText, sizeof(app.toastText), Tr("Opening in the web browser"));
-            app.toastTimer = 2.5f;
+            ShowToast(app, MI_GLOBE, 2.5f, Tr("Opening in the web browser"));
             gMoreOpen = false;
         }
         else if (back || MouseClicked()) { gMoreOpen = false; PlayUiSound(SND_CLOSE); }
@@ -303,15 +304,14 @@ void UpdateDetailsScreen(App& app, const Frame& f)
                 {
                     PlayUiSound(SND_LAUNCH);
                     store->Launch(g->storeId);
-                    snprintf(app.toastText, sizeof(app.toastText), Tr("Starting %s in %s"), g->title, store->Name());
+                    ShowToast(app, MI_GAMEPAD, 2.5f, Tr("Starting %s in %s"), g->title, store->Name());
                 }
                 else
                 {
                     PlayUiSound(SND_SELECT);
                     store->Install(g->storeId);           // Opens the install in the store app
-                    snprintf(app.toastText, sizeof(app.toastText), Tr("Installing %s in %s"), g->title, store->Name());
+                    ShowToast(app, MI_BAG, 2.5f, Tr("Installing %s in %s"), g->title, store->Name());
                 }
-                app.toastTimer = 2.5f;
             }
             else
             {
@@ -593,5 +593,4 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         DrawBottomHints("[<][>] Next picture    [ESC] Close", gViewAnim);
     }
 
-    DrawToast(app.toastText, app.toastTimer);
 }

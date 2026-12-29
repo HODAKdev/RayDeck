@@ -2,6 +2,7 @@
 #include "ui/layout.h"
 #include "audio/sound.h"
 #include "core/storage.h"
+#include "ui/widgets/toast.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 #include "ui/draw/menu_icons.h"
@@ -225,8 +226,9 @@ void DrawProfilesScreen(const App& app, const Frame& f)
         DrawBottomHints(app.activeProfile >= 0 ? "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Back"
             : "[<][>] Select    [^] Status    [ENTER] Choose    [ESC] Power", 1.0f - app.quickAnim);
     if (!ControlCenterOn(app)) DrawQuickPanelDim(app);
+    BeginUiFade(ToastClockAlpha());                // A notification is in its place
     DrawTopBarStatus(app, f, app.statusFocus);     // Same place as in the main menu; UP focuses its items
+    EndUiFade();
     if (!ControlCenterOn(app)) DrawQuickPanel(app, f);                         // Small window under the focused item
     DrawPowerMenu(app, f);                          // Over everything when open
-    DrawToast(app.toastText, app.toastTimer);      // "Profile ... deleted"
 }

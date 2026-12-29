@@ -6,6 +6,7 @@
 #include "ui/layout.h"
 #include "audio/sound.h"
 #include "platform/platform.h"
+#include "ui/widgets/toast.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 
@@ -93,8 +94,7 @@ void PressPowerItem(App& app, int item)
         if (!SystemSleep())
         {
             PlayUiSound(SND_ERROR);
-            snprintf(app.toastText, sizeof(app.toastText), Tr("Sleep is not available on this computer"));
-            app.toastTimer = 2.5f;
+            ShowToast(app, TOAST_ERROR, 2.5f, Tr("Sleep is not available on this computer"));
         }
         break;
 
@@ -106,8 +106,7 @@ void PressPowerItem(App& app, int item)
         {
             ClosePowerMenu(app);
             PlayUiSound(SND_ERROR);
-            snprintf(app.toastText, sizeof(app.toastText), "%s", Tr(item == PW_RESTART ? "Windows did not allow to restart" : "Windows did not allow to shut down"));
-            app.toastTimer = 2.5f;
+            ShowToast(app, TOAST_ERROR, 2.5f, "%s", Tr(item == PW_RESTART ? "Windows did not allow to restart" : "Windows did not allow to shut down"));
         }
         break;
 

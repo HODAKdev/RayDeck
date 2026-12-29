@@ -9,6 +9,7 @@
 #include "platform/platform.h"
 #include "audio/sound.h"
 #include "util/timeutil.h"
+#include "ui/widgets/toast.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 #include "ui/draw/menu_icons.h"
@@ -114,15 +115,14 @@ static void PlayGame(App& app, int gameIndex)
         {
             PlayUiSound(SND_LAUNCH);
             store->Launch(g->storeId);
-            snprintf(app.toastText, sizeof(app.toastText), Tr("Starting %s in %s"), g->title, store->Name());
+            ShowToast(app, MI_GAMEPAD, 2.5f, Tr("Starting %s in %s"), g->title, store->Name());
         }
         else
         {
             PlayUiSound(SND_SELECT);
             store->Install(g->storeId);           // Opens the install in the store app
-            snprintf(app.toastText, sizeof(app.toastText), Tr("Installing %s in %s"), g->title, store->Name());
+            ShowToast(app, MI_BAG, 2.5f, Tr("Installing %s in %s"), g->title, store->Name());
         }
-        app.toastTimer = 2.5f;
     }
     else
     {
@@ -360,8 +360,7 @@ void UpdateMenuScreen(App& app, const Frame& f)
     {
         Game* g = &app.games[f.visible[app.selected]];
         g->favorite = !g->favorite;
-        snprintf(app.toastText, sizeof(app.toastText), Tr(g->favorite ? "%s added to favorites" : "%s removed from favorites"), g->title);
-        app.toastTimer = 2.0f;
+        ShowToast(app, g->favorite ? TOAST_STAR : TOAST_STAR_OFF, 2.0f, Tr(g->favorite ? "%s added to favorites" : "%s removed from favorites"), g->title);
         PlayUiSound(g->favorite ? SND_FAVORITE : SND_OFF);
         AppSaveActive(app);
     }
@@ -733,10 +732,11 @@ void DrawMenuScreen(const App& app, const Frame& f)
     // select; UP from the covers focuses them): over the dimmed menu, so they stay bright
     DrawSearch(app, f);
     if (!ControlCenterOn(app)) DrawQuickPanelDim(app);
+    BeginUiFade(ToastClockAlpha());         // A notification is in its place
     DrawTopBarStatus(app, f, app.statusFocus, &app.profiles[app.activeProfile]);
+    EndUiFade();
     if (!ControlCenterOn(app)) DrawQuickPanel(app, f);      // The control center draws it itself
     DrawPowerMenu(app, f);
-    DrawToast(app.toastText, app.toastTimer);
 }
 
 #endif // MENU_STYLE == 1

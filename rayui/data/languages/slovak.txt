@@ -232,7 +232,14 @@ In pixels, the same number = as thick as the focus | V pixeloch, rovnaké čísl
 Outline | Obrys
 Game color | Farba hry
 White, others gray | Biele, ostatné sivé
-Keyboard color | Farba klávesnice
+Keyboard and notifications | Klávesnica a oznámenia
+Boxes like these rows | Obdĺžniky ako tieto riadky
+See-through with a thin line | Priehľadné s tenkou čiarou
+Dark windows like in the control center | Tmavé okná ako v ovládacom centre
+Like settings | Ako nastavenia
+Glass | Sklo
+Dark | Tmavé
+Their color | Ich farba
 In the color of the game or background | Vo farbe hry alebo pozadia
 Particles | Častice
 Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
@@ -267,6 +274,11 @@ Behind the icons of the control center | Za ikonami ovládacieho centra
 Black | Čierna
 Shadow strength | Sila tieňa
 How much it covers the bottom of the screen | Ako veľmi zakryje spodok obrazovky
+Notifications | Oznámenia
+Short messages in the place of the clock, errors are always shown | Krátke správy na mieste hodín, chyby sa zobrazia vždy
+Welcome, %s | Vitaj, %s
+Profile %s deleted | Profil %s bol vymazaný
+Profile renamed to %s | Profil sa teraz volá %s
 Icon background | Pozadie ikon
 Circle in the color of the game under every top bar icon | Kruh vo farbe hry pod každou ikonou hornej lišty
 

@@ -7,6 +7,7 @@
 #include "audio/sound.h"
 #include "ui/widgets/avatars.h"
 #include "ui/widgets/keyboard.h"
+#include "ui/widgets/toast.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 #include "core/storage.h"
@@ -275,8 +276,7 @@ void UpdateNewAvatarScreen(App& app, const Frame& f)
             SaveProfiles(app.profiles, app.profileCount);
 
             PlayUiSound(SND_SELECT);
-            snprintf(app.toastText, sizeof(app.toastText), Tr("Picture changed"));
-            app.toastTimer = 2.0f;
+            ShowToast(app, TOAST_PROFILE, 2.0f, Tr("Picture changed"));
             app.avatarEdit = false;
             app.screen = SCREEN_SETTINGS;
             app.fade = 1.0f;

@@ -7,6 +7,8 @@
 #include "platform/platform.h"
 #include "core/storage.h"
 #include "audio/sound.h"
+#include "ui/widgets/toast.h"
+#include "ui/draw/menu_icons.h"
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 
@@ -41,8 +43,7 @@ void StoreLoginResult(App& app, int store, bool ok, const char* error, int error
 
     if (ok)
     {
-        snprintf(app.toastText, sizeof(app.toastText), Tr("%s connected: %d games"), s->Name(), (int)app.stores[store].games.size());
-        app.toastTimer = 3.0f;
+        ShowToast(app, MI_BAG, 3.0f, Tr("%s connected: %d games"), s->Name(), (int)app.stores[store].games.size());
         PlayUiSound(SND_NOTIFY);
         if (app.screen == SCREEN_STORE_LOGIN && app.loginStore == store)
         {

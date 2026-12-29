@@ -177,6 +177,9 @@
     <ClCompile Include="src\ui\widgets\small_keyboard.cpp">
       <Filter>src\ui\widgets</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\widgets\toast.cpp">
+      <Filter>src\ui\widgets</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\widgets\topbar.cpp">
       <Filter>src\ui\widgets</Filter>
     </ClCompile>
@@ -276,6 +279,9 @@
       <Filter>src\ui\widgets</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\widgets\small_keyboard.h">
+      <Filter>src\ui\widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\widgets\toast.h">
       <Filter>src\ui\widgets</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\widgets\topbar.h">

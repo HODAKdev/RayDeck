@@ -79,6 +79,7 @@ RowStyle GetRowStyle(float rowH);
 // disappear; "clear" (Row background off) = only the highlighted row has a background
 void SetRowLook(bool solid, bool clear, bool white, Color top, Color bottom);     // Every frame, with the colors of the background
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha);
+bool WhiteRows();                           // Row color = White: the scroll bar next to the rows is white too
 // "color" (also below): BLANK = the color of the icons (UiInk)
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Color color = BLANK, float scale = 1.0f);
 
@@ -129,6 +130,15 @@ void DrawFocusBox(Rectangle r, float radius, float base, float focus, float alph
 float ButtonFocus(float& anim, bool focused, float dt);
 Color ButtonInk(float focus);                      // Text / icon: white, dark on the focused button with FOCUS_WHITE
 void  DrawPopupWindow(Rectangle r, float alpha, float border = POPUP_BORDER);   // Small dark window with a thin border around r ("..." menu, top bar icons)
+// The box of the small keyboard and the notifications in the chosen look (PanelStyle), and the round corners of the keys on it.
+// Needs SetRowLook: its color comes from the background, so it looks like the rows of the settings there and dims pictures under it
+void  SetPanelStyle(int style);                                             // Every frame
+int   GetPanelStyle();
+void  DrawPanel(Rectangle r, float alpha, float border);
+float PanelKeyRadius();
+// Everything drawn in between is this much visible (0..1), whatever colors it has
+void  BeginUiFade(float alpha);
+void  EndUiFade();
 // Texts: like UiInk / UiInkSmall (icons, switches), or white (settings: Menu texts / Colored texts in settings)
 void  SetWhiteTexts(bool white, float dt);         // Every frame, changes smoothly
 Color UiTextInk();
@@ -178,9 +188,6 @@ int UiWrapSentences(const char* source, int fontSize, int maxW, char lines[][256
 // Draws a cover image into a rectangle. Images with the same shape fill it (cropped a bit
 // if needed), very different shapes (wide header images) are fitted inside.
 void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha, float radius = 0.0f);     // radius = round corners
-
-// Draws the toast notification box near the top of the screen
-void DrawToast(const char* text, float timer);
 
 // Thin vertical scroll bar from top to bottom at x: "view" px of "content" px are visible,
 // scrolled by "scroll" px. Nothing is drawn when everything fits.

@@ -187,6 +187,7 @@
     <ClCompile Include="src\ui\layout.cpp" />
     <ClCompile Include="src\ui\widgets\rows.cpp" />
     <ClCompile Include="src\ui\widgets\small_keyboard.cpp" />
+    <ClCompile Include="src\ui\widgets\toast.cpp" />
     <ClCompile Include="src\ui\widgets\topbar.cpp" />
     <ClCompile Include="src\ui\draw\ui.cpp" />
     <ClCompile Include="src\ui\draw\ui_text.cpp" />
@@ -222,6 +223,7 @@
     <ClInclude Include="src\ui\draw\menu_icons.h" />
     <ClInclude Include="src\ui\widgets\rows.h" />
     <ClInclude Include="src\ui\widgets\small_keyboard.h" />
+    <ClInclude Include="src\ui\widgets\toast.h" />
     <ClInclude Include="src\ui\widgets\topbar.h" />
     <ClInclude Include="src\ui\draw\ui.h" />
     <ClInclude Include="src\ui\draw\ui_parts.h" />

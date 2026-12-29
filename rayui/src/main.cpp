@@ -91,6 +91,7 @@
 //     widgets/ topbar.h/.cpp     top bar: avatar, sound, Wi-Fi, battery, clock
 //              rows.h/.cpp       rows of the settings, one call per row (Toggle, Slider, Select, ...)
 //              hints.cpp         button hints at the bottom
+//              toast.h/.cpp      notifications in the place of the clock
 //              keyboard.h/.cpp   text box for the profile name and store login
 //              small_keyboard.*  small full keyboard (search and the text boxes)
 //              avatars.h/.cpp    pictures of the profiles
@@ -121,6 +122,7 @@
 #include "screens/screens.h"
 #include "ui/layout.h"
 #include "ui/draw/ui.h"
+#include "ui/widgets/toast.h"
 #include "ui/language.h"
 #include "ui/widgets/avatars.h"
 #include "ui/display.h"
@@ -290,6 +292,7 @@ int main(void)
         // Background colors follow the selected game (smooth fade)
         AppUpdateBackground(app, f);
         SetRowLook(app.settings.solidRows, app.settings.clearRows, app.settings.whiteRows, app.background.top, app.background.bottom);
+        SetPanelStyle(app.settings.panelStyle);
         LibraryUpdateBackdrop(app, f);
 
         // ================================================================================
@@ -345,6 +348,7 @@ int main(void)
 
         SetBottomHintsFade(1.0f);
         DrawControlCenter(app, f);
+        if (app.screen != SCREEN_LOADING && app.screen != SCREEN_PLAYING) DrawToast(app, f);
 
         // Black overlay used for fade-in transitions between screens
         if (app.fade > 0.0f) DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, app.fade));

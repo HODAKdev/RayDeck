@@ -95,17 +95,6 @@ void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha, f
     }
 }
 
-void DrawToast(const char* text, float timer)
-{
-    if (timer <= 0.0f) return;
-
-    float a = fminf(timer, 0.5f) / 0.5f;       // Fade out during the last 0.5 s
-    int   w = UiMeasure(text, 22) + 50;
-    Rectangle box = { SCREEN_W / 2.0f - w / 2.0f, 115, (float)w, 44 };
-    DrawRectangleRounded(box, 0.5f, 8, Fade(BLACK, 0.65f * a));
-    DrawTextCentered(text, SCREEN_W / 2, 126, 22, Fade(WHITE, a));
-}
-
 // ------------------------------------------------------------------------------------
 // Selected card (console style): dark glass, a soft light sweeping across it and a thin
 // border that lights up where the sweep passes

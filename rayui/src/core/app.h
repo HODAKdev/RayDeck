@@ -67,7 +67,8 @@ struct App
     float       sessionTime = 0.0f;     // Seconds since the game was started
     float       fade = 1.0f;     // Black overlay used for screen transitions
     char        toastText[160] = "";      // Short notification message
-    float       toastTimer = 0.0f;
+    float       toastTimer = 0.0f;       // > 0: it is shown (ShowToast in ui/widgets/toast.h)
+    int         toastIcon = 0;
     bool        running = true;
     int         detailButton = 0;        // Highlighted button on the details screen
 

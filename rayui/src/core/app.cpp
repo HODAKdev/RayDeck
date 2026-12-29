@@ -2,8 +2,11 @@
 #include "stores/library/library.h"
 #include "audio/sound.h"
 #include "core/storage.h"
+#include "ui/widgets/toast.h"
+#include "ui/draw/menu_icons.h"
 #include "ui/draw/ui.h"
 #include "ui/widgets/small_keyboard.h"
+#include "ui/language.h"
 #include "util/search.h"
 
 #include <math.h>
@@ -62,8 +65,7 @@ void AppLogin(App& app, int idx)
     app.selected = app.filterSelected[app.filter];
     app.scroll = (float)app.selected;
     LibraryLoadProfile(app);        // Store logins + cached libraries
-    snprintf(app.toastText, sizeof(app.toastText), "Welcome, %s", app.profiles[idx].name);
-    app.toastTimer = 2.5f;
+    ShowToast(app, TOAST_PROFILE, 2.5f, Tr("Welcome, %s"), app.profiles[idx].name);
     PlayUiSound(SND_LOGIN);
     app.screen = SCREEN_MENU;
     app.fade = 1.0f;
@@ -253,8 +255,7 @@ void AppDeleteActiveProfile(App& app)
     app.profileSel = 0;
     app.settings.lastProfile = 0;                       // The indexes moved
     SaveSettings(&app.settings);
-    snprintf(app.toastText, sizeof(app.toastText), "Profile %s deleted", name);
-    app.toastTimer = 2.5f;
+    ShowToast(app, MI_TRASH, 2.5f, Tr("Profile %s deleted"), name);
     app.screen = SCREEN_PROFILES;
     app.fade = 1.0f;
 }
@@ -273,8 +274,7 @@ void AppRenameActiveProfile(App& app, const char* pin)
     SaveProfiles(app.profiles, app.profileCount);
 
     PlayUiSound(SND_SELECT);
-    snprintf(app.toastText, sizeof(app.toastText), "Profile renamed to %s", p->name);
-    app.toastTimer = 2.5f;
+    ShowToast(app, TOAST_PROFILE, 2.5f, Tr("Profile renamed to %s"), p->name);
     app.screen = SCREEN_SETTINGS;
     app.fade = 1.0f;
 }

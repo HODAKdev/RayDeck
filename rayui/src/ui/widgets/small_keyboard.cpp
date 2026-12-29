@@ -173,7 +173,8 @@ SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 po
 }
 
 static Color gKeysColor = WHITE;
-void SetSmallKeysColor(Color c) { gKeysColor = c; }
+void  SetSmallKeysColor(Color c) { gKeysColor = c; }
+Color SmallKeysColor() { return gKeysColor; }
 
 void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, bool active, float dt)
 {
@@ -184,7 +185,7 @@ void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, b
     const Color tint = FocusRingTint();
     SetFocusRingTint(gKeysColor);
 
-    DrawPopupWindow(SmallKeysRect(pos), alpha, border);
+    DrawPanel(SmallKeysRect(pos), alpha, border);
     for (int r = 0; r < kRows; r++)
         for (int c = 0; c < KeyCount(r); c++)
         {
@@ -192,7 +193,7 @@ void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, b
             const Rectangle b = KeyRect(pos, r, c);
             const float     focus = ButtonFocus(fade[r][c], active && k.pad && r == k.row && c == k.col, dt);
             const bool      on = (key == SHIFT && k.shift) || (key == CAPS && k.caps);
-            DrawFocusBox(b, 8.0f, on ? 0.26f : 0.1f, focus, alpha);
+            DrawFocusBox(b, PanelKeyRadius(), on ? 0.26f : 0.1f, focus, alpha);
 
             const Vector2 mid = { b.x + b.width / 2.0f, b.y + b.height / 2.0f };
             const Color   ink = Fade(ButtonInk(focus), alpha);
