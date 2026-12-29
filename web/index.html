@@ -129,7 +129,7 @@ figcaption { margin-top: 20px; color: var(--soft); text-wrap: pretty; }
 .light p + p { margin-top: 14px; }
 
 .more dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px var(--gap); margin-top: 60px; }
-.more .need { grid-template-columns: repeat(4, 1fr); gap: 56px clamp(28px, 3.4vw, 56px); margin-top: 72px; }
+.more .need { grid-template-columns: repeat(4, 1fr); gap: 56px clamp(28px, 3.4vw, 56px); margin-top: clamp(64px, 6vw, 112px); }
 .more dt { font-weight: 500; font-size: 20px; }
 /* The icons of the program: a 24 x 24 grid with strokes 2 wide */
 dt svg, .btn svg { flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -139,7 +139,9 @@ dt svg, .btn svg { flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke
 .more dd { margin-top: 4px; }
 
 .get { padding-bottom: clamp(72px, 9vw, 130px); }
-.get .note + .note { margin-top: 6px; max-width: none; }
+.get .actions { margin-top: 48px; }
+.get .note { margin-top: 34px; }
+.get .note + .note { margin-top: 12px; max-width: none; }
 
 footer { display: flex; flex-wrap: wrap; gap: 10px 30px; padding: 26px var(--edge) 36px; border-top: 1px solid var(--line); font-size: 16px; }
 footer p { margin-right: auto; }
