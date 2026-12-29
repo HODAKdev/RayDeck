@@ -153,12 +153,13 @@ footer p { margin-right: auto; }
   .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
   .part > div { justify-self: start; }
-  .row, .row.three { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .row { gap: 24px; }
   .more dl, .more .need { grid-template-columns: 1fr 1fr; }
   footer p { width: 100%; }
 }
 @media (max-width: 560px) {
   body { font-size: 17px; }
+  .row, .row.three { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .actions .btn { width: 100%; }
   .actions a:not(.btn) { margin-left: 0; }
   .light br, .bar br { display: none; }   /* Narrow window: the sentences follow each other */
@@ -292,7 +293,7 @@ footer p { margin-right: auto; }
     <dl>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cx="-3.5" cy="2.5" r="5"/><circle cx="5.5" cy="-5" r="3"/><circle cx="6.5" cy="6" r="1.8"/></svg>Particles</dt><dd>Bubbles, rain or snow over the background, or nothing.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9.5C4-5 6.5-1.5 6.5 2.5a6.5 6.5 0 0 1-13 0C-6.5-1.5-4-5 0-9.5z"/></svg>Color themes</dt><dd>One for each profile, and the colors can slowly move.</dd></div>
-      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1.5-9A9 9 0 1 0 9 1.5 7 7 0 0 1-1.5-9z"/></svg>Screen saver</dt><dd>Turns the screen black after 1 to 30 minutes, for OLED screens.</dd></div>
+      <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1.5-9A9 9 0 1 0 9 1.5 7 7 0 0 1-1.5-9z"/></svg>Screen saver</dt><dd>After 1 to 30 minutes only slow light or particles stay on black. Good for OLED screens.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-9.5" y="-9" width="19" height="13" rx="2"/><path d="M0 4v4.5M-5 8.5H5"/></svg>Sharp up to 4K</dt><dd>A window from 1280 x 720 to 3840 x 2160, or fullscreen.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-1-7l-4.5 4h-4v6h4L-1 7zM3-3.5a5 5 0 0 1 0 7M6.2-6.7a9.5 9.5 0 0 1 0 13.4"/></svg>Sound packs</dt><dd>Two sets of menu sounds, with volume and mute.</dd></div>
       <div><dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-10" y="-6.5" width="20" height="10" rx="1.5"/><path d="M-4.5-3v3M0-3v3M4.5-3v3M-7.5 3.5V7M-2.5 3.5V7M2.5 3.5V7M7.5 3.5V7"/></svg>System info</dt><dd>Processor, graphics, memory and more on one screen.</dd></div>
