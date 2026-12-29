@@ -16,7 +16,6 @@ void DrawBackgroundGradient(const Theme* theme, float alpha)
 
 // ------------------------------------------------------------------------------------
 // Background particles: bubbles (float up), rain (falls fast, slanted), snow (drifts down).
-// Golden dust has no Particle data, all of it is in ui_dust.cpp
 // ------------------------------------------------------------------------------------
 static const Vector2 kRainDir = { -0.17f, 0.985f };     // Falling a little to the left (wind)
 
@@ -105,7 +104,6 @@ static void ApplyParallax(Particle* particles, int count, int style)
 
 void UpdateParticles(Particle* particles, int style, float dt)
 {
-    if (style == PARTICLES_DUST) MoveDust(gParallaxX, gParallaxY);
     int count = ParticleCountOf(style);
     if (style != gSpawnedStyle)         // New style: fill the whole screen right away
     {
@@ -143,7 +141,6 @@ void UpdateParticles(Particle* particles, int style, float dt)
 void DrawParticles(const Particle* particles, double time, int style, float alpha)
 {
     if (gSpawnedStyle >= 0) style = gSpawnedStyle;     // What the particle data really holds
-    if (style == PARTICLES_DUST) { DrawDust(time, alpha); return; }
     int count = ParticleCountOf(style);
     for (int i = 0; i < count; i++)
     {

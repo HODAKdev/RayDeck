@@ -172,14 +172,11 @@ void DrawBackground(const Theme* theme, const Particle* particles, double time);
 
 // The two parts of DrawBackground (game art is drawn between them)
 void DrawBackgroundGradient(const Theme* theme, float alpha = 1.0f);
-// Background particles in the chosen ParticleStyle (bubbles, rain, snow, golden dust, off)
+// Background particles in the chosen ParticleStyle (bubbles, rain, snow, off)
 void UpdateParticles(Particle* particles, int style, float dt);
 void DrawParticles(const Particle* particles, double time, int style, float alpha = 1.0f);
 // Parallax: the UI in front scrolled by dx / dy px (right / down = positive), the particles follow a bit
 void ParticlesParallax(float dx, float dy);
-// Golden dust, one of the styles: DrawParticles and ParticlesParallax call these (ui_dust.cpp)
-void DrawDust(double time, float alpha);
-void MoveDust(float dx, float dy);
 // Settings > Appearance > Background effect: warm light from the top left corner, added to the background under the particles
 // "tint" = the color of the light, BLANK = its own
 void DrawLightBeam(double time, float alpha = 1.0f, Color tint = BLANK);

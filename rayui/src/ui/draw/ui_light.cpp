@@ -1,18 +1,8 @@
-// Golden dust, the beam of light and the light under water: effects behind the screens (Settings > Appearance).
-// The dust is calculated from the time only, it does not use the Particle data of the other styles.
+// The beam of light and the light under water: effects behind the screens (Settings > Appearance > Background effect).
 #include "ui/draw/ui.h"
 #include "rlgl.h"
 
-#include <math.h>
-
 namespace {
-
-// 0 before a, 1 after b, smooth in between
-float Ramp(float t, float a, float b)
-{
-    float x = fminf(fmaxf((t - a) / (b - a), 0.0f), 1.0f);
-    return x * x * (3.0f - 2.0f * x);
-}
 
 // The beam of light from the top left, its haze on the floor and the dark blue around it
 const char* kBeam = R"GLSL(#version 330
@@ -92,50 +82,7 @@ void main()
 }
 )GLSL";
 
-// Always the same "random" number 0..1 for a grain and a purpose
-float Rnd(int i, int salt)
-{
-    unsigned int h = (unsigned int)i * 374761393u + (unsigned int)salt * 668265263u;
-    h = (h ^ (h >> 13)) * 1274126177u;
-    return (float)((h ^ (h >> 16)) & 0xFFFFFF) / (float)0xFFFFFF;
-}
-
-// Blurred spot of light: flat inside like a real out of focus point, with a soft edge
-void DrawSpot(Vector2 c, float r, Color col)
-{
-    static Texture2D tex = { 0 };
-    if (tex.id == 0)
-    {
-        const int S = 128;
-        Image  img = GenImageColor(S, S, Color{ 255, 255, 255, 0 });
-        Color* px = (Color*)img.data;
-        for (int y = 0; y < S; y++)
-            for (int x = 0; x < S; x++)
-            {
-                float d = hypotf(x + 0.5f - S / 2.0f, y + 0.5f - S / 2.0f) / (S / 2.0f);
-                px[y * S + x].a = (unsigned char)(255.0f * (1.0f - Ramp(d, 0.72f, 0.98f)) + 0.5f);
-            }
-        tex = LoadTextureFromImage(img);
-        UnloadImage(img);
-        GenTextureMipmaps(&tex);
-        SetTextureFilter(tex, TEXTURE_FILTER_TRILINEAR);
-    }
-    DrawTexturePro(tex, Rectangle{ 0, 0, (float)tex.width, (float)tex.height }, Rectangle{ c.x - r, c.y - r, 2.0f * r, 2.0f * r }, Vector2{ 0, 0 }, 0.0f, col);
-}
-
-// Parallax: how far the UI in front has scrolled, all together
-double gShiftX = 0.0, gShiftY = 0.0;
-
-// x moved around in the range from .. from + span
-float Wrap(double x, float from, float span)
-{
-    const double at = fmod(x - from, span);
-    return from + (float)(at < 0.0 ? at + span : at);
-}
-
 } // namespace
-
-void MoveDust(float dx, float dy) { gShiftX += dx; gShiftY += dy; }
 
 // One of the lights above over the whole screen, added to what is there
 static void DrawLight(const char* code, Shader& shader, double time, float light, Color tint)
@@ -166,46 +113,4 @@ void DrawWaterLight(double time, float alpha, Color tint)
 {
     static Shader shader = { 0 };
     DrawLight(kWater, shader, time, alpha, tint);
-}
-
-void DrawDust(double t, float alpha)
-{
-    if (alpha <= 0.0f) return;
-    BeginBlendMode(BLEND_ADDITIVE);
-    const int kGrains = 560, kFree = 150;                           // The first kFree ones float over the whole screen, the others make a wave
-    for (int i = 0; i < kGrains; i++)
-    {
-        const bool  freeGrain = i < kFree;
-        const float z = 2.0f * Rnd(i, 5) - 1.0f;                    // Distance from the sharp plane, -1 = close to the camera
-        const float depth = 0.35f - 0.2f * z;                       // How much it follows the scrolling: the close ones more
-
-        // Its place: free anywhere, or in the wave (low on the left, a dip in the middle, up on the right; thinner in the middle).
-        // The scrolling moves the grains along the wave, the wave stays
-        const float u = Wrap(-0.08 + 1.16 * Rnd(i, 7) - gShiftX * depth / SCREEN_W, -0.08f, 1.16f);
-        const float g = Rnd(i, 8) + Rnd(i, 9) + Rnd(i, 10) - 1.5f;  // About -1.5 .. 1.5, mostly around 0
-        const float waveY = 0.95f - 0.26f * u - 0.06f * (float)sin(u * 6.0 - 0.6 + t * 0.10);
-        Vector2 c = { u * SCREEN_W, (waveY + g * (0.10f + 0.12f * fabsf(u - 0.45f))) * SCREEN_H };
-        if (freeGrain) c.y = Wrap(1.1 * Rnd(i, 8) - 0.05 - gShiftY * depth / SCREEN_H, -0.05f, 1.1f) * SCREEN_H;
-
-        // Air: slow circles of its own
-        const float ph = 6.283f * Rnd(i, 14), sp = 0.5f + 0.7f * Rnd(i, 15);
-        c.x += (10.0f + 14.0f * Rnd(i, 16)) * (float)sin(t * sp + ph) - 30.0f * z * (float)sin(t * 0.11 + ph);
-        c.y += (8.0f + 10.0f * Rnd(i, 17)) * (float)cos(t * sp * 0.8 + ph * 1.7f);
-
-        // The further from the sharp plane, the bigger and fainter
-        const float grain = 1.3f + 1.3f * Rnd(i, 18) * Rnd(i, 18);
-        const float r = grain + (freeGrain ? 2.5f : 8.5f) * z * z * (z < 0.0f ? 1.3f : 0.7f);
-        // Glitter: now and then it turns to the light (only the small ones: a big circle that lights up looks like a new one)
-        const float small = 1.0f - Ramp(r, 2.5f, 5.0f);
-        const float tw = (float)sin(t * (1.2f + 2.4f * Rnd(i, 20)) + 6.283f * Rnd(i, 21));
-        const float flash = powf(fmaxf(tw, 0.0f), 10.0f) * small;
-        const float a = fminf(1.0f, 0.20f + 1.1f * powf(grain / r, 1.1f)) * (0.40f + 0.22f * tw * (0.35f + 0.65f * small) + 0.8f * flash) * 0.64f;
-
-        const float warm = Rnd(i, 22);
-        Color col = warm < 0.62f ? Color{ 255, 190, 112, 255 } : warm < 0.86f ? Color{ 255, 232, 200, 255 } : Color{ 255, 146, 96, 255 };
-        col.g = (unsigned char)(col.g + (255 - col.g) * 0.6f * flash);
-        col.b = (unsigned char)(col.b + (255 - col.b) * 0.5f * flash);
-        DrawSpot(c, r, Fade(col, fminf(a, 1.0f) * alpha));
-    }
-    EndBlendMode();
 }

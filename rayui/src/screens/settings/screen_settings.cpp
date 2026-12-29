@@ -95,10 +95,7 @@ static void AppearanceRows(App& app)
     if (Toggle("Light over games", "Light beam and Underwater also over the art of the game", MI_IMAGE, &overArt)) s.lightOverArt = overArt;
     bool black = s.blackBack;
     if (Toggle("Black background", "Instead of the colors of the theme", MI_CONTRAST, &black)) s.blackBack = black;
-    static const unsigned char kParticles[PARTICLE_STYLE_COUNT] = { PARTICLES_BUBBLES, PARTICLES_RAIN, PARTICLES_SNOW, PARTICLES_DUST, PARTICLES_OFF };     // "Off" is the last one
-    int particles = 0;
-    while (particles < PARTICLE_STYLE_COUNT - 1 && kParticles[particles] != s.particleStyle) particles++;
-    if (Select("Particles", "Little things moving over the background", MI_BUBBLES, &particles, { "Bubbles", "Rain", "Snow", "Golden dust", "Off" })) s.particleStyle = kParticles[particles];
+    Select("Particles", "Little things moving over the background", MI_BUBBLES, &s.particleStyle, { "Bubbles", "Rain", "Snow", "Off" });
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
 

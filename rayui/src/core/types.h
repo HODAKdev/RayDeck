@@ -82,7 +82,6 @@ typedef enum {
     PARTICLES_RAIN,
     PARTICLES_SNOW,
     PARTICLES_OFF,
-    PARTICLES_DUST,             // Golden dust that glitters. After OFF: the numbers are in the settings file
     PARTICLE_STYLE_COUNT
 } ParticleStyle;
 
@@ -160,7 +159,7 @@ typedef struct {
     unsigned char volume : 4;     // UI sound volume 0..10 (10 = full)
     unsigned char menuLight : 4;  // How much color is added to the boxes of the menus: steps above 0 % + 1, 0 = not set, 0 % (GetMenuLight). One byte with volume
     bool         animatedColors; // Background colors slowly drift through the hues
-    unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off, golden dust
+    unsigned char particleStyle; // ParticleStyle: bubbles, rain, snow, off
     unsigned char screenSaver : 4;  // Index into kScreenSaverMinutes (0 = off): black screen after that idle time
     unsigned char shadeHeight : 4;  // Control center, how far up its shadow goes: 0 = only behind the icons .. 10 = the whole screen. One byte with screenSaver
     unsigned char resolution;   // Window size index, RESOLUTION_FULLSCREEN = fullscreen (ui/display.h)

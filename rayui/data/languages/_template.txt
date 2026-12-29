@@ -261,7 +261,6 @@ Little things moving over the background |
 Bubbles |
 Rain |
 Snow |
-Golden dust |
 Background effect |
 Moving light behind all screens |
 Warm light from the top left corner |

@@ -195,7 +195,7 @@
     <ClCompile Include="src\ui\draw\ui_look.cpp" />
     <ClCompile Include="src\ui\draw\ui_controls.cpp" />
     <ClCompile Include="src\ui\draw\ui_background.cpp" />
-    <ClCompile Include="src\ui\draw\ui_dust.cpp" />
+    <ClCompile Include="src\ui\draw\ui_light.cpp" />
     <ClCompile Include="src\ui\draw\ui_ribbons.cpp" />
     <ClCompile Include="src\ui\draw\ui_input.cpp" />
     <ClCompile Include="src\util\search.cpp" />

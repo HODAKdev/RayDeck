@@ -253,7 +253,6 @@ Little things moving over the background | Drobnosti, ktoré sa hýbu po pozadí
 Bubbles | Bubliny
 Rain | Dážď
 Snow | Sneh
-Golden dust | Zlatý prach
 Background effect | Efekt pozadia
 Moving light behind all screens | Pohyblivé svetlo za všetkými obrazovkami
 Warm light from the top left corner | Teplé svetlo z ľavého horného rohu
