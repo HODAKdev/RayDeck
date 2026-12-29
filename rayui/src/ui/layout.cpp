@@ -1,5 +1,6 @@
 #include "ui/layout.h"
 #include "stores/store.h"
+#include "ui/widgets/small_keyboard.h"
 
 #include <math.h>
 
@@ -51,9 +52,10 @@ Vector2 GetProfileCenter(int index, int tileCount)
 
 Rectangle GetPinKeyRect(int index)
 {
-    const float w = 110.0f, h = 70.0f, gap = 16.0f;
-    float x0 = SCREEN_W / 2.0f - (3 * w + 2 * gap) / 2.0f;
-    return Rectangle{ x0 + (index % 3) * (w + gap), 311.0f + (index / 3) * (h + gap), w, h };
+    // 3 columns x 4 rows of the keys of the small keyboard
+    const float w = PIN_KEY_W, h = SMALL_KEY_H * PIN_KEYS_SCALE, gap = SMALL_KEY_GAP * PIN_KEYS_SCALE;
+    const float x0 = SCREEN_W / 2.0f - (3.0f * w + 2.0f * gap) / 2.0f;
+    return Rectangle{ x0 + (index % 3) * (w + gap), 335.0f + (index / 3) * (h + gap), w, h };
 }
 
 Vector2 GetGearCenter(void)

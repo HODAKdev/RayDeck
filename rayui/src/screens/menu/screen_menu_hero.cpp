@@ -350,8 +350,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
         }
     }
 
-    // Open the settings: S key or gamepad Start
-    bool openSettings = IsKeyPressed(KEY_S) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_RIGHT));
+    // Open the settings: gamepad Start (keyboard: the menu of the profile in the control center)
+    bool openSettings = gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_RIGHT);
 
     // Toggle favorite
     bool favKey = IsKeyPressed(KEY_F) ||
@@ -383,8 +383,8 @@ void UpdateMenuScreen(App& app, const Frame& f)
     }
     SwitchFilter(app, newFilter);
 
-    // Switch profile: logs out (saves first), a locked profile needs its PIN again
-    if (IsKeyPressed(KEY_P) || (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT)))
+    // Switch profile (gamepad View; keyboard: the menu of the profile): logs out (saves first), a locked profile needs its PIN again
+    if (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT))
     {
         PlayUiSound(SND_LOGOUT);
         AppLogout(app);
@@ -532,31 +532,31 @@ void DrawMenuScreen(const App& app, const Frame& f)
         }
         else if (app.filter == FILTER_FAVORITES)
         {
-            DrawTextCentered(Tr("No favorites yet"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(Tr("No favorites yet"), SCREEN_W / 2, 306, 28, WHITE);
             DrawTextCentered(Tr("Press F on a game to add it, or TAB to switch the list."),
-                SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
+                SCREEN_W / 2, 346, 17, Fade(WHITE, 0.6f));
         }
         else if (app.filter == FILTER_INSTALLED)
         {
-            DrawTextCentered(Tr("No installed games"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(Tr("No installed games"), SCREEN_W / 2, 306, 28, WHITE);
             DrawTextCentered(Tr("Games installed in Steam or Epic Games show up here. Press TAB to switch the list."),
-                SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
+                SCREEN_W / 2, 346, 17, Fade(WHITE, 0.6f));
         }
         else if (LibraryAnySyncing(app))
         {
             float angle = (float)f.time * 360.0f;
             DrawRing(Vector2{ SCREEN_W / 2.0f, 260 }, 22, 30, angle, angle + 110, 32, WHITE);
-            DrawTextCentered(Tr("Loading your game library..."), SCREEN_W / 2, 310, 32, WHITE);
+            DrawTextCentered(Tr("Loading your game library..."), SCREEN_W / 2, 310, 28, WHITE);
         }
         else
         {
             bool anyConnected = false;
             for (int s = 0; s < StoreCount(); s++) anyConnected |= app.stores[s].account.connected;
 
-            DrawTextCentered(Tr("No games yet"), SCREEN_W / 2, 300, 36, WHITE);
+            DrawTextCentered(Tr("No games yet"), SCREEN_W / 2, 306, 28, WHITE);
             DrawTextCentered(anyConnected ? Tr("The connected store has no games on this account.")
-                                          : Tr("Connect Steam or Epic Games in Settings (S) to see your games here."),
-                SCREEN_W / 2, 350, 20, Fade(WHITE, 0.6f));
+                                          : Tr("Connect Steam or Epic Games in Settings to see your games here."),
+                SCREEN_W / 2, 346, 17, Fade(WHITE, 0.6f));
         }
     }
 
@@ -727,10 +727,10 @@ void DrawMenuScreen(const App& app, const Frame& f)
     {
         const bool center = ControlCenterOn(app);
         DrawBottomHints(app.menuRow == 0
-            ? center ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Control center"
-                     : "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [P|view] Profile  [S|menu] Settings  [ESC|guide] Power"
-            : center ? "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Control center"
-                     : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [S|menu] Settings  [ESC|guide] Power", 1.0f - app.quickAnim);
+            ? center ? "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [|view] Profile  [|menu] Settings  [ESC|guide] Control center"
+                     : "[<][>] Select  [v] Buttons  [ENTER] Play  [F|button_y] Favorite  [TAB|rb] Filter  [|view] Profile  [|menu] Settings  [ESC|guide] Power"
+            : center ? "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [|menu] Settings  [ESC|guide] Control center"
+                     : "[<][>] Move  [^] Games  [ENTER] Select  [F|button_y] Favorite  [|menu] Settings  [ESC|guide] Power", 1.0f - app.quickAnim);
     }
 
     // ----- Quick panel (under the top bar icon), power menu (dims everything above), toast -----

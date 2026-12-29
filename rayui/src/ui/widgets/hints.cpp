@@ -2,8 +2,9 @@
 // drawn as a key icon from data/icons/inputs, for the device used last: keyboard keys, or
 // Xbox controller buttons once a gamepad button is pressed.
 //
-// A token can name its gamepad button after a "|": "[S|menu] Settings" shows the S key on
-// the keyboard and the Xbox Menu button on the gamepad ("menu" = xbox_button_menu.png...).
+// A token can name its gamepad button after a "|": "[F|button_y] Favorite" shows the F key on
+// the keyboard and the Xbox Y button on the gamepad ("button_y" = xbox_button_y.png...).
+// "[|menu] Settings": only on the gamepad, there is no key for it.
 // Without "|" the usual button is used (ESC = B, ENTER = A, arrows = D-pad, TAB = RB).
 // A hint whose key has no gamepad button ("[F11] Fullscreen", "[0-9] Type") is left out
 // while the gamepad is used. Hints are separated by two or more spaces.
@@ -71,13 +72,14 @@ const Texture2D* LoadIcon(const std::string& dir, const std::string& name)
     return it->second.id != 0 ? &it->second : NULL;
 }
 
-// Icon of a token for the current device. "hide" = the hint has no gamepad button
+// Icon of a token for the current device. "hide" = the hint has no button on it
 const Texture2D* TokenIcon(const std::string& token, bool& hide)
 {
     size_t bar = token.find('|');
     std::string key = token.substr(0, bar);
     if (!gGamepadUsed)
     {
+        if (key.empty()) { hide = true; return NULL; }
         std::string name = KeyboardIcon(key);
         return name.empty() ? NULL : LoadIcon(HINT_KEYBOARD_ICONS_DIR, name == "keyboard" ? name : "keyboard_" + name);
     }

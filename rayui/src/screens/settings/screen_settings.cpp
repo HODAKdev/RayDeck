@@ -449,7 +449,7 @@ void DrawBackButton(void)
     static double last = 0.0;
     if (GetTime() - last > 0.25) anim = 0.0f;       // Not on the screen before: no rest of the old highlight
     last = GetTime();
-    DrawTopBarButton(MI_BACK, BackCenter(), "Back", gBackSel, anim);
+    DrawTopBarButton(MI_BACK, BackCenter(), Tr("Back"), gBackSel, anim);
 }
 
 // Position of the list of the sections: it only scrolls when the rows are high

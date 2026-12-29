@@ -17,7 +17,7 @@ const char* kPlain   = "`1234567890-=[]\\;',./";     // With SHIFT these turn in
 const char* kShifted = "~!@#$%^&*()_+{}|:\"<>?";
 
 // Like on a real keyboard: every row is 15 keys wide, the ones on the sides fill it
-const float kKeyW = 44.0f, kKeyH = 42.0f, kGap = 6.0f, kPad = 14.0f, kUnits = 15.0f;
+const float kKeyW = SMALL_KEY_W, kKeyH = SMALL_KEY_H, kGap = SMALL_KEY_GAP, kPad = SMALL_KEYS_PAD, kUnits = 15.0f;
 
 int KeyCount(int row) { return (int)strlen(kKeys[row]); }
 
@@ -203,7 +203,7 @@ void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, b
             const char  letter[2] = { Shown(k, key), '\0' };
             const char* label = key == DEL ? "DEL" : key == ' ' ? Tr("SPACE") : key == TAB ? "TAB" : key == CAPS ? "CAPS" : key == SHIFT ? Tr("SHIFT") : key == OK ? Tr("OK") :
                 key == CLEAR ? Tr("CLEAR") : key == CANCEL ? Tr("CANCEL") : letter;
-            const int   size = label == letter ? 21 : UiFitSize(label, 15, (int)b.width - 12, 10);
+            const int   size = label == letter ? SMALL_KEY_TEXT : UiFitSize(label, SMALL_KEY_WORD, (int)b.width - 12, 10);
             const float inkL = UiInkLeft(label, size);
             UiTextMiddle(label, (int)roundf(mid.x - (UiMeasure(label, size) + inkL) / 2.0f), mid.y, size, ink);
         }

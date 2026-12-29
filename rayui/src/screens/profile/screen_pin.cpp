@@ -5,7 +5,9 @@
 #include "ui/draw/ui.h"
 #include "ui/language.h"
 #include "ui/widgets/avatars.h"
+#include "ui/widgets/small_keyboard.h"
 
+#include <algorithm>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -49,6 +51,11 @@ void UpdatePinScreen(App& app, const Frame& f)
     bool right = NavRight();
     bool up = NavUp();
     bool down = NavDown();
+    // Arrow in the corner: UP from the first row, or the mouse
+    bool back = UpdateBackButton(f, up, down, app.pinKey < 3);
+    if (back && IsKeyPressed(KEY_BACKSPACE)) back = false;      // Here it deletes a digit
+    const bool onArrow = back || BackSelected();
+    if (onArrow) left = right = up = down = false;
     int  oldKey = app.pinKey;
     if (left && app.pinKey % 3 > 0)  app.pinKey--;
     if (right && app.pinKey % 3 < 2)  app.pinKey++;
@@ -57,13 +64,14 @@ void UpdatePinScreen(App& app, const Frame& f)
 
     bool press = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
         (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN));
+    if (onArrow) press = false;
 
     // Mouse: hover highlights a key, click presses it
     for (int k = 0; k < 12; k++)
     {
         if (CheckCollisionPointRec(f.mouse, GetPinKeyRect(k)))
         {
-            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) app.pinKey = k;
+            if (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f) { app.pinKey = k; UnselectBack(); }
             if (MouseClicked()) { app.pinKey = k; press = true; }
         }
     }
@@ -75,15 +83,14 @@ void UpdatePinScreen(App& app, const Frame& f)
     int ch = GetCharPressed();
     while (ch > 0)
     {
+        if (ch >= '0' && ch <= '9') UnselectBack();         // The next screen must not start on the arrow
         if (ch >= '0' && ch <= '9') PressPinKey(app, ch == '0' ? 10 : ch - '1');
         ch = GetCharPressed();
     }
     if (IsKeyPressed(KEY_BACKSPACE)) PressPinKey(app, 9);
 
-    // Cancel
-    if (IsKeyPressed(KEY_ESCAPE) ||
-        (gamepad && IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)))
-        PressPinKey(app, 11);
+    // Cancel: the arrow, ESC or gamepad B
+    if (back) PressPinKey(app, 11);
 
     // All digits entered: do something with the PIN
     if (app.screen == SCREEN_PIN && app.pinLen == PIN_LENGTH)
@@ -163,37 +170,42 @@ void DrawPinScreen(const App& app, const Frame& f)
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
 
-    // The whole group (avatar top 81 .. keypad bottom 639) is in the middle of the screen
-    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 121.0f }, 40.0f, pinColor, pinName, pinStyle, pinSeed);
-    DrawTextCentered(pinName, SCREEN_W / 2, 171, 28, WHITE);
-    DrawTextCentered(pinTitle, SCREEN_W / 2, 208, 20, Fade(WHITE, 0.7f));
+    // The whole group (avatar top 105 .. keypad bottom 614) is in the middle of the screen
+    DrawAvatarEx(Vector2{ SCREEN_W / 2.0f, 145.0f }, 40.0f, pinColor, pinName, pinStyle, pinSeed);
+    DrawTextCentered(pinName, SCREEN_W / 2, 195, 28, WHITE);
+    DrawTextCentered(pinTitle, SCREEN_W / 2, 232, 20, Fade(WHITE, 0.7f));
 
     // PIN dots (they shake after a wrong PIN)
     float shakeX = sinf((float)f.time * 50.0f) * 12.0f * app.pinShake;
     for (int i = 0; i < PIN_LENGTH; i++)
     {
-        Vector2 dot = { SCREEN_W / 2.0f + (i - (PIN_LENGTH - 1) / 2.0f) * 40.0f + shakeX, 258.0f };
+        Vector2 dot = { SCREEN_W / 2.0f + (i - (PIN_LENGTH - 1) / 2.0f) * 40.0f + shakeX, 282.0f };
         if (i < app.pinLen) DrawSmoothDot(dot, 10.0f, WHITE);
         else                DrawSoftCircleOutline(dot, 10.0f, Fade(WHITE, 0.6f));
     }
     if (app.pinMessage[0] != '\0')
-        DrawTextCentered(app.pinMessage, SCREEN_W / 2, 278, 18, Color{ 255, 120, 120, 255 });
+        DrawTextCentered(app.pinMessage, SCREEN_W / 2, 299, 17, Color{ 255, 120, 120, 255 });
 
-    // Keypad
-    const char* keyLabels[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", Tr("DEL"), "0", Tr("BACK") };
+    // Keypad: the keys, the style and the color of the small keyboard (Settings > Appearance > Keyboard style, Keyboard color)
+    const char*     keyLabels[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", Tr("DEL"), "0", Tr("BACK") };
+    const Rectangle first = GetPinKeyRect(0), last = GetPinKeyRect(11);
+    const Color     tint = FocusRingTint();
+    SetFocusRingTint(SmallKeysColor());
+    DrawPanel(Rectangle{ first.x - SMALL_KEYS_PAD, first.y - SMALL_KEYS_PAD, last.x + last.width - first.x + 2.0f * SMALL_KEYS_PAD,
+        last.y + last.height - first.y + 2.0f * SMALL_KEYS_PAD }, 1.0f, GetPopupBorder(app.settings));
+    const int digitSize = (int)(SMALL_KEY_TEXT * PIN_KEYS_SCALE), wordSize = (int)(SMALL_KEY_WORD * PIN_KEYS_SCALE), wordW = (int)first.width - 12;
+    const int word = std::min(UiFitSize(keyLabels[9], wordSize, wordW, 12), UiFitSize(keyLabels[11], wordSize, wordW, 12));      // Both the same
     for (int k = 0; k < 12; k++)
     {
-        Rectangle kr = GetPinKeyRect(k);
-        bool      sel = (k == app.pinKey);
-        int       size = (k == 9 || k == 11) ? UiFitSize(keyLabels[k], 20, (int)kr.width - 12, 12) : 30;
-
-        // Like the keys of the on-screen keyboard: the highlight fades out / in in place
-        static float focusAnim[12] = { 0 };
-        const float  focus = ButtonFocus(focusAnim[k], sel, f.dt), radius = 0.15f * kr.height;
-        DrawFocusBox(kr, radius, 0.12f, focus, 1.0f);
-        DrawTextCentered(keyLabels[k], (int)(kr.x + kr.width / 2.0f), (int)(kr.y + (kr.height - size) / 2.0f),
-            size, ButtonInk(focus));
+        const Rectangle kr = GetPinKeyRect(k);
+        const int       size = (k == 9 || k == 11) ? word : digitSize;
+        static float focusAnim[12] = { 0 };         // The highlight fades out / in in place
+        const float  focus = ButtonFocus(focusAnim[k], k == app.pinKey && !BackSelected(), f.dt), inkL = UiInkLeft(keyLabels[k], size);
+        DrawPanelKey(kr, 0.1f, focus, 1.0f);
+        UiTextMiddle(keyLabels[k], (int)roundf(kr.x + kr.width / 2.0f - (UiMeasure(keyLabels[k], size) + inkL) / 2.0f), kr.y + kr.height / 2.0f, size, ButtonInk(focus));
     }
+    SetFocusRingTint(tint);
 
-    DrawBottomHints("[0-9] Type    [ARROWS] Move    [ENTER] Press key    [ESC] Back");
+    DrawBackButton();
+    DrawBottomHints(BackHints("[0-9] Type    [ARROWS] Move    [ENTER] Press key    [ESC] Back"));
 }

@@ -183,12 +183,14 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     bool  link = count < 0;                                       // Opens something: only the right arrow
     if (link) s = 1.0f;                                           // Its arrow is always there, nothing moves
     bool  dots = count > 1 && count <= 8;
+    const float r = 2.5f, step = 10.0f;                           // The dots
+    const bool  only = dots && text[0] == 0;                      // Without a value: the dots are between the arrows
     float right = row.x + row.width - 30.0f;
     // Not highlighted: the value ends on the row margin like the switches and the other texts.
     // Highlighted: it slides left to make room for the right arrow, whose point ends on the margin.
     float textRight = right - s * (arrowW - arrowPad + gap);
-    float textX = textRight - UiInkRight(text, (int)fs);         // The last letter ends there, without its empty side
-    float textY = roundf(row.y + row.height / 2.0f - (dots ? (UiCapTop((int)fs) + fs + 8.5f) / 2.0f : UiCapMiddle((int)fs)));     // With the dots: both together are in the middle
+    float textX = textRight - (only ? (count - 1) * step + 2.0f * r : UiInkRight(text, (int)fs));         // The last letter ends there, without its empty side
+    float textY = roundf(row.y + row.height / 2.0f - (dots && !only ? (UiCapTop((int)fs) + fs + 8.5f) / 2.0f : UiCapMiddle((int)fs)));     // With the dots: both together are in the middle
     DrawTextEx(gFont, text, Vector2{ textX, textY }, fs, FONT_SPACING, main);
 
     if (s > 0.01f)
@@ -213,9 +215,8 @@ void DrawSelector(Rectangle row, const char* text, int index, int count, bool se
     }
     if (dots)
     {
-        const float r = 2.5f, step = 10.0f;
         float cx0 = roundf(textRight) - r - (count - 1) * step;         // Right-aligned under the value
-        float cy = textY + fs + 6.0f;
+        float cy = only ? textY + UiCapMiddle((int)fs) : textY + fs + 6.0f;
         for (int i = 0; i < count; i++)
         {
             Color c = main;

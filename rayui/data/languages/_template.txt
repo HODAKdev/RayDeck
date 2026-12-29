@@ -48,7 +48,7 @@ Games installed in Steam or Epic Games show up here. Press TAB to switch the lis
 Loading your game library... |
 No games yet |
 The connected store has no games on this account. |
-Connect Steam or Epic Games in Settings (S) to see your games here. |
+Connect Steam or Epic Games in Settings to see your games here. |
 Rating: |
 
 # ----- Game details -----
@@ -142,6 +142,8 @@ Connected with a cable |
 Turned on |
 Turned off |
 Not connected |
+Secured |
+Open network |
 Disconnect |
 Network settings |
 Charging |

@@ -40,7 +40,7 @@ Games installed in Steam or Epic Games show up here. Press TAB to switch the lis
 Loading your game library... | Načítavam knižnicu hier...
 No games yet | Zatiaľ žiadne hry
 The connected store has no games on this account. | Na pripojenom účte nie sú žiadne hry.
-Connect Steam or Epic Games in Settings (S) to see your games here. | Pripoj Steam alebo Epic Games v nastaveniach (S) a uvidíš tu svoje hry.
+Connect Steam or Epic Games in Settings to see your games here. | Pripoj Steam alebo Epic Games v nastaveniach a uvidíš tu svoje hry.
 Rating: | Hodnotenie:
 
 # ----- Game details -----
@@ -134,6 +134,8 @@ Connected with a cable | Pripojené káblom
 Turned on | Zapnuté
 Turned off | Vypnuté
 Not connected | Nepripojené
+Secured | Zabezpečená
+Open network | Bez hesla
 Disconnect | Odpojiť
 Network settings | Nastavenia siete
 Charging | Nabíja sa

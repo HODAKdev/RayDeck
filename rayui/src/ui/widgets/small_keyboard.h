@@ -16,6 +16,11 @@ enum SmallKeysResult {
     SMALL_KEYS_UP           // UP pressed on the first row: out of the keyboard
 };
 
+// One key with a letter, the space between two keys and from the keys to the edge of the window. The PIN pad has the same ones, PIN_KEYS_SCALE times bigger: it is alone on its screen
+const float SMALL_KEY_W = 44.0f, SMALL_KEY_H = 42.0f, SMALL_KEY_GAP = 6.0f, SMALL_KEYS_PAD = 14.0f;
+const int   SMALL_KEY_TEXT = 21, SMALL_KEY_WORD = 15;       // Size of a letter, of "DEL", "OK"...
+const float PIN_KEYS_SCALE = 1.5f, PIN_KEY_W = 84.0f;      // Wider than the letters: "BACK" needs space on its sides
+
 // Starts on the letter Q. "text" = the text at the start, "autoCaps" = capitals at the start of the words (names). Letters already waiting from the real keyboard are thrown away
 void SmallKeysBegin(SmallKeys& k, const char* text, bool autoCaps);
 
