@@ -114,6 +114,10 @@ section { padding: clamp(72px, 10vw, 150px) var(--edge) 0; }
 
 .bar { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); align-items: center; }
 .bar h2 + p { margin-top: 20px; }
+/* Smaller pictures next to each other, under the section they belong to */
+.row { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 3.6vw, 60px); padding-top: clamp(48px, 6vw, 96px); }
+.row.three { grid-template-columns: repeat(3, 1fr); }
+figcaption { margin-top: 20px; color: var(--soft); text-wrap: pretty; }
 
 /* The sections with only texts need more air than the ones with pictures */
 .light, .bar, .more, .get { padding-top: clamp(104px, 15vw, 240px); }
@@ -138,7 +142,7 @@ dt svg, .btn svg { flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke
 .get .note { margin-top: 32px; }
 .get .note + .note { margin-top: 16px; }
 .need { display: grid; grid-template-columns: max-content 1fr; align-self: start; }
-.need dt, .need dd { border-bottom: 1px solid var(--line); padding: 15px 0; }
+.need dt, .need dd { padding: 13px 0; }
 .need dt { padding-right: 40px; display: flex; align-items: center; gap: 16px; }
 
 footer { display: flex; flex-wrap: wrap; gap: 10px 30px; padding: 26px var(--edge) 36px; border-top: 1px solid var(--line); font-size: 16px; }
@@ -151,6 +155,7 @@ footer p { margin-right: auto; }
   .shot::before { filter: blur(34px) saturate(2.2) brightness(1.9); }
   .part.flip .shot { order: 0; }
   .part > div { justify-self: start; }
+  .row, .row.three { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .more dl { grid-template-columns: 1fr 1fr; }
   footer p { width: 100%; }
 }
@@ -163,7 +168,7 @@ footer p { margin-right: auto; }
   .light br, .bar br { display: none; }   /* Narrow window: the sentences follow each other */
   .more dl, .need { grid-template-columns: 1fr; }
   .more dl { gap: 26px; }
-  .need dt { border-bottom: 0; padding-bottom: 0; }
+  .need dt { padding-bottom: 0; }
   .need dd { padding: 2px 0 15px 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -193,17 +198,33 @@ footer p { margin-right: auto; }
   <section class="light">
     <h2>It takes the color of your game</h2>
     <div>
-      <p>Select a game and the whole menu changes with it. <br>Texts, buttons, icons and windows are tinted from its art.</p>
-      <p>Prefer it plain? One switch in the settings turns the texts white.</p>
+      <p>Select a game and the menu changes with it. <br>The background, buttons and windows are tinted from its art.</p>
+      <p>The texts can take the color too, or stay white.</p>
     </div>
   </section>
 
-  <section class="bar">
+  <section class="light" data-bg="#22071a" data-btn="#96306b">
+    <h2>Light that moves behind it</h2>
+    <div>
+      <p>Choose rays under water, a beam of light or ribbons, how strong they are and their color. Every profile has its own theme, or a plain black background.</p>
+    </div>
+  </section>
+  <section class="row">
+    <figure><div class="shot" style="--pic: url(img/theme_green.webp)"><img loading="lazy" src="img/theme_green.webp" width="1920" height="1080" alt="Green theme with rays of light, the library is still empty"></div></figure>
+    <figure><div class="shot" style="--pic: url(img/theme_pink.webp)"><img loading="lazy" src="img/theme_pink.webp" width="1920" height="1080" alt="Pink theme with rays of light, the library is still empty"></div></figure>
+  </section>
+
+  <section class="bar" data-bg="#1d1510" data-btn="#855738">
     <div>
       <h2>Everything else is one button away</h2>
       <p>Press the Xbox button or Esc over your games and the control center opens. Volume, profiles, settings and power are there. <br>The game stays where it was.</p>
     </div>
-    <figure class="shot" style="--pic: url(img/control.webp)"><img loading="lazy" src="img/control.webp" width="1920" height="1080" alt="Control center at the bottom of the main menu with the window of the profile: switch profile, settings"></figure>
+    <figure class="shot" style="--pic: url(img/control.webp)"><img loading="lazy" src="img/control.webp" width="1920" height="1080" alt="Control center at the bottom of the main menu: profile, sound, network, battery and power"></figure>
+  </section>
+  <section class="row three">
+    <figure><div class="shot" style="--pic: url(img/window_profile.webp)"><img loading="lazy" src="img/window_profile.webp" width="760" height="827" alt="Window of the profile: switch profile, settings"></div><figcaption>Switch the profile or open the settings.</figcaption></figure>
+    <figure><div class="shot" style="--pic: url(img/window_network.webp)"><img loading="lazy" src="img/window_network.webp" width="760" height="827" alt="Window of the network with a list of networks"></div><figcaption>Networks around you. For now this list is only a preview.</figcaption></figure>
+    <figure><div class="shot" style="--pic: url(img/window_battery.webp)"><img loading="lazy" src="img/window_battery.webp" width="760" height="827" alt="Window of the battery: charge, power mode, battery saver, stop charging at 80%"></div><figcaption>The charge of your laptop. The power options below it are a preview too.</figcaption></figure>
   </section>
 
   <section class="part" id="features" data-bg="#211204" data-btn="#a3570f">
@@ -223,7 +244,15 @@ footer p { margin-right: auto; }
     <figure class="shot" style="--pic: url(img/details.webp)"><img loading="lazy" src="img/details.webp" width="1920" height="1080" alt="Details of the game We Were Here Together with tags, description and screenshots"></figure>
   </section>
 
-  <section class="part">
+  <section class="part" data-bg="#260b05" data-btn="#a33c1c">
+    <div>
+      <h2>Look at every picture</h2>
+      <p>Open a screenshot over the whole screen and go through the others with one button.</p>
+    </div>
+    <figure class="shot" style="--pic: url(img/picture.webp)"><img loading="lazy" src="img/picture.webp" width="1920" height="1080" alt="Screenshot of a game over the whole screen with arrows to the previous and next one"></figure>
+  </section>
+
+  <section class="part flip" data-bg="#0b1422" data-btn="#2f6096">
     <div>
       <h2>Will it run?</h2>
       <p>RayDeck compares the requirements of a game with your hardware and marks each line, so you do not have to look anything up.</p>
@@ -231,7 +260,7 @@ footer p { margin-right: auto; }
     <figure class="shot" style="--pic: url(img/requirements.webp)"><img loading="lazy" src="img/requirements.webp" width="1920" height="1080" alt="Requirements of a game with a mark at each line"></figure>
   </section>
 
-  <section class="part flip">
+  <section class="part">
     <div>
       <h2>Read what players think</h2>
       <p>Steam reviews are right in the details, with the hours each player spent in the game.</p>
@@ -239,13 +268,25 @@ footer p { margin-right: auto; }
     <figure class="shot" style="--pic: url(img/reviews.webp)"><img loading="lazy" src="img/reviews.webp" width="1920" height="1080" alt="Player reviews of a game with their play time"></figure>
   </section>
 
-  <section class="part" data-bg="#06251a" data-btn="#13794f">
+  <section class="part flip" data-bg="#06251a" data-btn="#13794f">
     <div>
       <h2>A profile for everyone at home</h2>
       <p>Each profile has its own favorites, play time, theme and store logins. Give it a drawn picture, and a PIN if you want to keep it to yourself.</p>
       <p>Everything works with an Xbox controller, typing a name included. A keyboard and a mouse work too.</p>
     </div>
     <figure class="shot" style="--pic: url(img/profiles.webp)"><img loading="lazy" src="img/profiles.webp" width="1920" height="1080" alt="Profile screen asking who is playing, with six profiles"></figure>
+  </section>
+  <section class="row">
+    <figure><div class="shot" style="--pic: url(img/edit_profile.webp)"><img loading="lazy" src="img/edit_profile.webp" width="1920" height="1080" alt="Edit profile: eight colors, six drawn pictures, buttons Rename and New pictures"></div><figcaption>A color or a drawn picture. If none of the six fits, get new ones.</figcaption></figure>
+    <figure><div class="shot" style="--pic: url(img/pin.webp)"><img loading="lazy" src="img/pin.webp" width="1920" height="1080" alt="PIN pad with the picture and name of the profile"></div><figcaption>With a PIN nobody else opens your profile.</figcaption></figure>
+  </section>
+
+  <section class="part" data-bg="#1c1404" data-btn="#86620f">
+    <div>
+      <h2>Set it up your way</h2>
+      <p>Looks, sounds, resolution, controls and accounts are in one place. Every row says what it changes.</p>
+    </div>
+    <figure class="shot" style="--pic: url(img/settings.webp)"><img loading="lazy" src="img/settings.webp" width="1920" height="1080" alt="Settings with the sections Appearance, Sound, Display, Controls, Profile and accounts, About, Developer"></figure>
   </section>
 
   <section class="light" data-bg="#131317" data-btn="#55555f">
@@ -282,10 +323,10 @@ footer p { margin-right: auto; }
         <p class="note">Windows may warn you the first time, because the program is not signed. Click More info, then Run anyway.</p>
       </div>
       <dl class="need">
-        <dt><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>System</dt><dd>Windows 10 or 11, 64 bit.<br>Support for Linux and RayDeckOS will be added later.</dd>
+        <dt><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>System</dt><dd>Windows 10 or 11 (64 bit)<br>Support for Linux and RayDeckOS will be added later.</dd>
         <dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10.5-7.5h2v16M-3 8.5h6"/><rect x="-8.5" y="-6" width="19" height="11" rx="1.5"/><circle cx="3.5" cy="-.5" r="2.5"/></svg>Graphics</dt><dd>Any card with OpenGL 3.3</dd>
         <dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cx="-5" cy="0" r="4.5"/><path d="M-.5 0H10V4M5.5 0v3"/></svg>Steam games</dt><dd>Steam installed on the PC and a free <a href="https://steamcommunity.com/dev/apikey">Steam Web API key</a></dd>
-        <dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cy="-5.5" r="4"/><path d="M-7.5 9.5a7.5 7.5 0 0 1 15 0"/></svg>Epic games</dt><dd>An Epic account and, for now, the Epic Games Launcher</dd>
+        <dt><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle cy="-5.5" r="4"/><path d="M-7.5 9.5a7.5 7.5 0 0 1 15 0"/></svg>Epic games</dt><dd>An Epic account and the Epic Games Launcher</dd>
       </dl>
     </div>
   </section>
