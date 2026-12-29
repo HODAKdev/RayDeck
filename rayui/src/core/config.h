@@ -167,16 +167,17 @@
 #define POWER_RADIUS            12.0f   // Size of the power icon (left of the gear)
 #define POWER_IN_PROFILE        1       // 1 = the avatar in the top bar (and ESC) opens a small window with the power items, on "Who's playing?" a power icon in its place,
                                         // 0 = the avatar logs out, ESC opens the big power menu
+#define BUTTON_TEXT             20      // Text of "Play Game", "Install" and the buttons like them, which are as high as the circles of the control center (UI px)
 #define CENTER_ICON_SIZE        48.0f   // Control center (screens/menu/control_center.cpp): circles of its icons (UI px, a multiple of 4 = whole pixels in 1600x900) ...
 #define CENTER_ICON_GAP         24.0f   // ... the space between them ...
 #define CENTER_ICON_TOP         600.0f  // ... and their top
-#define CENTER_NAME_GAP         22.0f   // Name of the selected icon: from its middle down to the top of the circle
+#define CENTER_NAME_GAP         23.6f   // Name of the selected icon: from its middle down to the top of the circle. In the middle between the window above and the focus ring
 #define CENTER_BATTERY_GAP      16.0f   // Battery percentage next to the clock (Settings > Appearance > Control center > Date and battery): space before the time ...
 #define CENTER_BATTERY_SIZE     18      // ... and size of the text, smaller than the clock (28) and on its middle line
 #define CENTER_SHADE_STEP       10.0f   // Shadow at the bottom behind the icons (Settings > Appearance > Control center > Shadow strength): one step of the slider in %
 #define CENTER_SHADE_COLOR      0.2f    // ... in the color of the game: how much of it is mixed into black
 #define CENTER_PANEL_GAP        20.0f   // Space between the icons and the window above them ...
-#define CENTER_PANEL_NAME_GAP   (2.0f * CENTER_NAME_GAP)    // ... and when the name stays there (Settings > Appearance > Control center > Keep the name): it is in the middle
+#define CENTER_PANEL_NAME_GAP   44.0f    // ... and when the name stays there (Settings > Appearance > Control center > Keep the name): it is in the middle
 #define POWER_ITEM_COUNT        5       // Power menu: Switch profile, Sleep, Restart, Shut down, Close launcher
 #define DETAIL_BUTTONS          3       // Buttons on the details screen: PLAY, Favorite, "..." (more)
 

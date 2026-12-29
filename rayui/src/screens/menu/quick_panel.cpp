@@ -671,7 +671,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
             if (row >= QR_POWER) { label = PowerItemLabel(app, row - QR_POWER); break; }
             netName = UiCutText(gNets[row - QR_NET].name.c_str(), kFont, (int)(right - 24.0f - textLeft));
             label = netName.c_str();
-            if (gNets[row - QR_NET].locked) DrawMenuIcon(MI_LOCK, Vector2{ right - 7.0f, mid }, 18.0f, Fade(FOCUS_WHITE ? ink : UiTextInk(), 0.7f * a));     // Needs a password
+            if (gNets[row - QR_NET].locked) DrawMenuIcon(MI_LOCK, Vector2{ right - 7.0f, mid }, 18.0f, Fade(FOCUS_WHITE ? ink : UiTextInk(), a));     // Needs a password
         }
         // Smaller when a longer language would run into the control on the right
         const float room = row == QR_VOLUME ? SliderW() + 10.0f : row == QR_POWER_MODE ? UiMeasure(Tr(kPowerProfileNames[GetPowerProfile()]), kFont) + 56.0f

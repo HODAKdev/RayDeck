@@ -530,7 +530,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
 
         if (b == 0)
         {
-            const int size = UiFitSize(labels[b], 22, (int)br.width - 40, 14);
+            const int size = UiFitSize(labels[b], BUTTON_TEXT, (int)br.width - 40, 14);
             float inkL = UiInkLeft(labels[b], size);        // The visible letters centered
             UiTextMiddle(labels[b], (int)roundf(mid.x - (UiMeasure(labels[b], size) + inkL) / 2.0f), mid.y, size, ink);
         }

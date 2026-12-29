@@ -48,7 +48,7 @@ static void  SetTileShape(const App& app)
     kSearchIcon = TopBarIconHeight(app) * 24.0f / 19.5f;
     kTileW = app.settings.wideTiles ? 196.0f : 92.0f;
     kTileH = app.settings.wideTiles ? 110.0f : 138.0f;
-    // No info cards: the buttons end where the cards ended (566 + 86 = 652, buttons 486 + 52 = 538)
+    // No info cards: the buttons start level with the circles of the control center (486 + 114 = CENTER_ICON_TOP)
     float down = app.settings.hideInfoCards ? 114.0f : 0.0f;
     kTitleY = 408.0f + down;
     kInfoY = 456.0f + down;
@@ -58,7 +58,7 @@ const float kTileZoom = 0.3f;       // Selected tile: 30 % bigger
 const float kTileGap  = 14.0f;
 
 // Under the art: title, info line, buttons and cards
-const float kButtonH  = 52.0f;
+const float kButtonH  = CENTER_ICON_SIZE;     // As high as the circles of the control center, which open in the same place
 const float kPlayW    = 220.0f;
 const float kCardY    = 566.0f;     // Top of the info cards
 const float kCardH    = 86.0f;
@@ -677,7 +677,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
                 // "Play Game". The visible letters (and the triangle) are centered as one group on whole pixels.
                 const char* label = Tr(!playable ? "Install" : HERO_PLAY_ICON ? "Play" : "Play Game");
                 const float triW = 14.0f, triH = 16.0f, gap = 10.0f;
-                const int size = UiFitSize(label, 22, (int)br.width - 64, 14);
+                const int size = UiFitSize(label, BUTTON_TEXT, (int)br.width - 64, 14);
                 float inkL = UiInkLeft(label, size), inkW = UiMeasure(label, size) - inkL;
                 float lead = (playable && HERO_PLAY_ICON) ? triW + gap : 0.0f;
                 float x = roundf(br.x + (br.width - lead - inkW) / 2.0f), midY = br.y + br.height / 2.0f;

@@ -171,7 +171,11 @@ void DrawProfilesScreen(const App& app, const Frame& f)
 
     DrawTextCentered(Tr("Who's playing?"), SCREEN_W / 2, 110, 48, WHITE);
 
-    for (int i = 0; i < tileCount; i++)
+    // A menu of the control center reaches over the profiles: they fade out under it, with the circles alone they stay
+    const float menu = app.centerAnim * app.quickAnim;
+    const float show = 1.0f - menu * menu * (3.0f - 2.0f * menu);
+    BeginUiFade(show);
+    for (int i = 0; i < tileCount && show > 0.002f; i++)
     {
         bool    isAdd = (i == app.profileCount);                // The "+" tile
         Vector2 c = GetProfileCenter(i, tileCount);
@@ -217,6 +221,7 @@ void DrawProfilesScreen(const App& app, const Frame& f)
         DrawTextCentered(isAdd ? Tr("Add profile") : app.profiles[i].name,
             (int)c.x, (int)(c.y + r + 22), 26, Fade(WHITE, 0.5f + 0.5f * anim));
     }
+    EndUiFade();
 
     if (app.statusFocus >= 0)
         DrawBottomHints("[<][>] Select    [ENTER] Open    [ESC] Back", 1.0f - app.quickAnim);

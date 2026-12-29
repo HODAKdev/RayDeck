@@ -182,7 +182,7 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
         static float focusAnim[2] = { 0 };
         float focus = ButtonFocus(focusAnim[i], sel, f.dt);
         DrawButtonShape(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, focus);
-        const int size = UiFitSize(choiceLabels[i], 22, (int)br.width - 40, 14);
+        const int size = UiFitSize(choiceLabels[i], BUTTON_TEXT, (int)br.width - 40, 14);
         float inkL = UiInkLeft(choiceLabels[i], size), inkW = UiMeasure(choiceLabels[i], size) - inkL;     // The visible letters are centered
         UiTextMiddle(choiceLabels[i], (int)(roundf(br.x + (br.width - inkW) / 2.0f) - inkL), br.y + br.height / 2.0f, size, ButtonFillInk(focus));
     }

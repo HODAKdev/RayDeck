@@ -25,14 +25,14 @@ Rectangle GetTileRect(int slot, float scroll)
 Rectangle GetDetailButtonRect(int index)
 {
     // The same as in the main menu: wide Play / Install, then round ones (favorite, "...")
-    const float w = 220.0f, h = 52.0f, gap = 16.0f;
+    const float w = 220.0f, h = CENTER_ICON_SIZE, gap = 16.0f;
     if (index == 0) return Rectangle{ 520.0f, 556.0f, w, h };
     return Rectangle{ 520.0f + w + gap + (index - 1) * (h + gap), 556.0f, h, h };
 }
 
 Rectangle GetChoiceButtonRect(int index)
 {
-    const float w = 220.0f, h = 52.0f, gap = 16.0f;     // Like "Play Game" and "..." in the main menu
+    const float w = 220.0f, h = CENTER_ICON_SIZE, gap = 16.0f;     // Like "Play Game" and "..." in the main menu
     float x0 = SCREEN_W / 2.0f - (2 * w + gap) / 2.0f;
     return Rectangle{ x0 + index * (w + gap), 494.0f, w, h };
 }
