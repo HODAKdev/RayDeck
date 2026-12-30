@@ -423,6 +423,8 @@ Row height | Výška riadkov
 Height of the rows in the settings, in pixels | Výška riadkov v nastaveniach v pixeloch
 Transparency | Priesvitnosť
 Rows, menus, keyboard and notifications, 0% = nothing shows through | Riadky, menu, klávesnica a oznámenia, 0% = nič cez ne nevidno
+Blur | Rozmazanie
+How soft the background behind rows and menus is, 0 = off | Ako mäkké je pozadie za riadkami a menu, 0 = vypnuté
 Row background | Pozadie riadkov
 Off = only the selected row has a color | Vypnuté = farbu má len vybraný riadok
 Row color | Farba riadkov

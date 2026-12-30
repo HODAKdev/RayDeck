@@ -208,6 +208,8 @@ typedef struct {
     unsigned char clearRows : 1; // 1 = only the highlighted row of the settings has a background (Row background off)
     unsigned char lightColor : 2; // LightColor: of the beam and the rays under water. One byte with clearRows
     unsigned char lightOverArt : 1; // 1 = this light also over the art of the game
+    unsigned char blur : 4;         // How soft it is what shows through the rows, menus and notifications, in UI px: 0 (off) .. BLUR_MAX (GetBlur).
+                                    // One byte with clearRows (now full)
     bool         whiteTopBar;   // true = the icons and the clock of the top bar are always white, false = in the color of the game
     bool         topBarDiscs;   // true = a circle in the color of the game under every icon of the top bar, false = only a white one under the focused icon
     unsigned char reserved : 1;  // Used by the branch golden-dust-intro (tightRings), so both can read the same file

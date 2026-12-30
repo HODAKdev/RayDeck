@@ -431,6 +431,8 @@ Row height |
 Height of the rows in the settings, in pixels |
 Transparency |
 Rows, menus, keyboard and notifications, 0% = nothing shows through |
+Blur |
+How soft the background behind rows and menus is, 0 = off |
 Row background |
 Off = only the selected row has a color |
 Row color |

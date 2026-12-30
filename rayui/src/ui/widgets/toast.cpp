@@ -1,4 +1,5 @@
 #include "ui/widgets/toast.h"
+#include "core/storage.h"
 #include "ui/widgets/small_keyboard.h"
 #include "ui/widgets/avatars.h"
 #include "ui/draw/ui.h"
@@ -55,6 +56,8 @@ void DrawToast(const App& app, const Frame& f)
     // The corners: Settings > Appearance > Top bar > Notification corners
     const float corners[] = { 0.1f * SettingsRowH(), POPUP_RADIUS, 18.0f, kHeight / 2.0f };
     const float radius = corners[app.settings.toastCorners];
+    BlurScreen(GetBlur(app.settings));
+    DrawBlur(r, radius, a);
     DrawBoxBase(r, radius, a);
     DrawFocusBox(r, radius, MENU_BOX_CLEAR, 0.0f, a);
 

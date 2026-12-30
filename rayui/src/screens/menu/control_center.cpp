@@ -210,6 +210,7 @@ void DrawControlCenter(const App& app, const Frame& f)
     if (a <= 0.002f) return;
 
     DrawCenterShade(app, a);
+    BlurScreen(GetBlur(app.settings));     // For the circles and the menu above them
 
     int         items[kMaxItems];
     const int   count = CenterItems(app, f.time, items);
@@ -231,6 +232,7 @@ void DrawControlCenter(const App& app, const Frame& f)
         }
         else
         {
+            DrawBlur(r, radius, a);
             DrawSoftRoundedRect(r, radius, Fade(ControlCenterShade(app), (1.0f - GetTransparency(app.settings) / 100.0f) * a));
             DrawButtonShape(r, radius, focus, a);
             DrawItemIcon(app, f.time, item, c, ButtonFillInk(focus), a);

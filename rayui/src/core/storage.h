@@ -13,6 +13,7 @@ void LoadSettings(Settings* s);
 void SaveSettings(const Settings* s);
 int  GetEffectStrength(const Settings& s);  // Background effect, 10 .. 100 %
 int  GetTransparency(const Settings& s);    // 0 (solid) .. 100 %
+float GetBlur(const Settings& s);           // For BlurScreen in UI px: 0 = off, also when nothing shows through
 int  GetPopupDim(const Settings& s);        // 0 .. 100 %
 float GetPopupBorder(const Settings& s);    // 1 .. POPUP_BORDER_MAX px
 float GetSettingsRowH(const Settings& s);   // SETTINGS_ROW_H_MIN .. SETTINGS_ROW_H_MAX px

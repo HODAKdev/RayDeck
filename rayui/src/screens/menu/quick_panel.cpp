@@ -447,7 +447,11 @@ static void DrawPanelLine(float x, float y, float w, float alpha)
 static void DrawBox(Rectangle r, float focus, float a)
 {
     if (gDark) DrawPopupWindow(r, a, 0.0f, gRadius);
-    else       DrawSoftRoundedRect(r, gRadius, Fade(gBase, gBase.a / 255.0f * a));
+    else
+    {
+        DrawBlur(r, gRadius, a);
+        DrawSoftRoundedRect(r, gRadius, Fade(gBase, gBase.a / 255.0f * a));
+    }
     DrawFocusBox(r, gRadius, gLight, focus, a);
 }
 
@@ -494,6 +498,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
     if (a <= 0.002f) return;
     const int item = app.quickItem;
     SetPanelPlace(app, f.time);
+    if (!gCenter) BlurScreen(gBoxes && !gDark ? GetBlur(app.settings) : 0.0f);       // The control center has already done it
     int   rows[kMaxRows];
     if (item == STATUS_WIFI) ReadWifi(f.time);
     int   count = PanelRows(item, rows);

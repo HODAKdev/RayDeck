@@ -3,6 +3,7 @@
 // Opened from Settings > About > System info. The values that change (free memory,
 // uptime, battery, window size) are read again every second.
 
+#include "core/storage.h"
 #include "screens/screens.h"
 #include "audio/sound.h"
 #include "platform/platform.h"
@@ -162,6 +163,7 @@ void DrawSysInfoScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, SETTINGS_SHADE));
+    BlurScreen(GetBlur(app.settings));     // For the rows
     DrawBackButton();
 
     for (int i = 0; i < (int)gRows.size(); i++)

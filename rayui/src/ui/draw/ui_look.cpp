@@ -236,6 +236,7 @@ bool WhiteRows() { return gWhiteRows; }
 void DrawRowBox(Rectangle r, float radius, float focus, float alpha)
 {
     const float shown = gClearRows ? focus : 1.0f;      // How much of the background there is
+    DrawBlur(r, radius, shown * alpha);
     if (gBoxSolid * shown * alpha > 0.0f)
     {
         auto at = [=](float y) { return Fade(MixColor(MixColor(gRowTop, gRowBottom, fminf(fmaxf(y / SCREEN_H, 0.0f), 1.0f)), BLACK, SETTINGS_SHADE), gBoxSolid * shown * alpha); };

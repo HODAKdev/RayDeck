@@ -57,6 +57,8 @@ int GetTransparency(const Settings& s)
     return t > 100 ? 100 : t;
 }
 
+float GetBlur(const Settings& s) { return GetTransparency(s) > 0 ? (float)s.blur : 0.0f; }
+
 int GetPopupDim(const Settings& s)
 {
     if (s.popupDim == 0) return s.noPopupDim ? 0 : POPUP_DIM;

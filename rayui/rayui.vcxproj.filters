@@ -207,6 +207,9 @@
     <ClCompile Include="src\ui\draw\ui_light.cpp">
       <Filter>src\ui\draw</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\draw\ui_blur.cpp">
+      <Filter>src\ui\draw</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\draw\ui_ribbons.cpp">
       <Filter>src\ui\draw</Filter>
     </ClCompile>

@@ -108,6 +108,8 @@ void DrawSoftRoundedRect(Rectangle r, float radius, Color c);   // Exact round c
 void DrawSoftCircleOutline(Vector2 c, float r, Color col);      // Empty circle, soft edges
 void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radius, Color top, Color bottom);   // The same with an image
 void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom);
+void BlurScreen(float size);                                    // Blurs what is drawn so far for DrawBlur, in UI px, 0 = DrawBlur draws nothing. Call it before the boxes
+void DrawBlur(Rectangle r, float radius, float alpha);          // The blurred screen under a see-through box, draw the box over it
 void SetFocusRingTint(Color c);                                  // Every frame: color of the focus (white, or the color of the game)
 Color FocusRingTint(void);
 Color BrightColor(Color c);                                      // The same hue, bright enough for texts and lines on a dark background

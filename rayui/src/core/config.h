@@ -91,6 +91,7 @@
 #define POPUP_ALPHA             0.88f   // ... and how solid they are, 1 = the screen does not show through
 #define TRANSPARENCY            50      // How much shows through the boxes (rows, menus, keyboard, notifications), 0 (solid) .. 100 %, until it is changed in the settings
 #define TRANSPARENCY_STEP       10      // One step of that slider in %
+#define BLUR_MAX                15.0f   // End of the slider in Settings > Appearance > Blur: how soft the screen behind the rows, menus and notifications is, in UI px (at most 15)
 #define MENU_BOX_CLEAR          0.12f   // Boxes in the menus of the control center: how much white or color of the game is in the see-through ones ...
 #define MENU_BOX_DARK           0.08f   // ... and in the dark ones (Settings > Appearance > Control center > Menu style)
 #define MENU_LIGHT_STEP         4.0f    // ... Color strength adds to it, in %: one step of the slider ...

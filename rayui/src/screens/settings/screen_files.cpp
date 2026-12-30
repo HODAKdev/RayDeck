@@ -726,6 +726,7 @@ void DrawMenu(const App& app, const Frame& f)
     const int   count = (int)items.size();
     const float a = gMenuAnim, rise = roundf((1.0f - a) * 10.0f);       // Slides up a little while it fades in
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, GetPopupDim(app.settings) / 100.0f * a));
+    BlurScreen(gMenuBoxes && !app.settings.darkMenus ? GetBlur(app.settings) : 0.0f);
 
     // What it is for, in line with the path above the list
     const std::string name = gMenuAtRow ? gItems[gNow.sel].name : FolderName();
@@ -903,6 +904,7 @@ void DrawFilesScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
     DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, SETTINGS_SHADE));
+    BlurScreen(GetBlur(app.settings));     // For the rows
     DrawBackButton();
     if (gTyping)
     {
