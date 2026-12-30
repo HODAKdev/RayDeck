@@ -25,6 +25,49 @@ bool DecodeImageRGBA(const std::vector<unsigned char>& data, std::vector<unsigne
 // Opens a URL with its registered program (web browser, steam://, com.epicgames.launcher://...)
 void OpenUrl(const std::string& url);
 
+// Folders and files (screen_files.cpp). Hidden and system ones are left out, folders come first, then by name
+struct FileEntry
+{
+    std::string        name;
+    bool               folder = false;
+    unsigned long long size = 0;            // Bytes
+    long long          changed = 0;         // time_t
+    long long          created = 0;
+    bool               cloud = false;       // Only on the internet (OneDrive): reading it would download it
+};
+bool ListFolder(const std::string& path, std::vector<FileEntry>& entries);     // false = no access, or it is gone
+// Folders of the user, then the drives
+enum FilePlaceKind { PLACE_DESKTOP, PLACE_DOWNLOADS, PLACE_DOCUMENTS, PLACE_PICTURES, PLACE_MUSIC, PLACE_VIDEOS, PLACE_DRIVE };
+struct FilePlace
+{
+    int         kind = PLACE_DRIVE;
+    std::string path;                       // Drives: "C:\\"
+    std::string name;                       // Drives: label, "" = none
+    double      totalGB = 0.0, freeGB = 0.0;    // Drives, 0 = not known (network)
+};
+std::vector<FilePlace> GetFilePlaces();
+// Small picture of a file, as it fits into maxW x maxH: the picture itself (turned like the camera says), or what Windows shows
+// for videos, documents and music. false = it has none. Slow: call it on a worker thread that does nothing else with COM
+struct FilePreview
+{
+    std::vector<unsigned char> rgba;
+    int width = 0, height = 0;
+    int fullW = 0, fullH = 0;               // Size of the picture, 0 = it is not one
+};
+struct FileDetails { int width = 0, height = 0; double seconds = 0.0; };        // Pictures, videos, music. 0 = not known
+void GetFileDetails(const std::string& path, FileDetails& out);                 // On a worker thread too
+bool GetFilePreview(const std::string& path, bool picture, int maxW, int maxH, FilePreview& out);
+// Changes of files. "window" = the window of the app, questions and the progress of the system are shown over it
+enum FileResult { FILE_OK, FILE_FAILED, FILE_CANCELLED, FILE_EXISTS, FILE_BAD_NAME, FILE_NOTHING, FILE_NO_TRASH };
+FileResult RenameFile(const std::string& path, const std::string& name);        // The new name only, in the same folder. Never replaces another file
+FileResult CreateFolder(const std::string& folder, const std::string& name);
+bool       CopyToClipboard(void* window, const std::string& path, bool cut);    // The clipboard of the system: works together with the Explorer
+void       ShowFileProperties(void* window, const std::string& path);
+// These two can take long: call them on a worker thread that does nothing else with COM
+FileResult PasteFromClipboard(void* window, const std::string& folder, std::string& newName);      // newName = the last pasted one
+FileResult MoveToTrash(void* window, const std::string& path);                  // Never deletes for good without the system asking
+bool OpenFile(const std::string& path);     // In its own program. false = Windows could not
+
 // Installation folder of the Steam client ("" if Steam is not installed)
 std::string GetSteamInstallPath();
 

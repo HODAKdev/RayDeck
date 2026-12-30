@@ -368,6 +368,7 @@ static const struct { const char* name; const char* sub; int icon; void (*rows)(
     { "Display",              "Resolution, frame rate and screen saver",             MI_MONITOR, DisplayRows },
     { "Controls",             "Hold to repeat and button hints",                     MI_GAMEPAD, ControlsRows },
     { "Profile and accounts", "Name, picture, Steam and Epic Games",                 MI_PROFILE, ProfileRows },
+    { "Files",                "Folders and drives of the computer",                  MI_FOLDER,  NULL },       // A screen of its own (screen_files.cpp)
     { "About",                "System info and licenses",                            MI_INFO,    AboutRows },
     { "Developer",            "Fine tuning of the look: icons, windows and rows",    MI_CODE,    DeveloperRows },
     // SubSection
@@ -377,7 +378,11 @@ static const struct { const char* name; const char* sub; int icon; void (*rows)(
 static const int kSectionCount = (int)(sizeof(kSections) / sizeof(kSections[0])) - SUB_COUNT;       // In the list
 
 // Numbers of the rows for their fades: every section has its own, the list of the sections too
-static int RowId(int section) { return section * 22; }        // Behind them are those of the quick panel (200 ..), all below 256
+static int RowId(int section)                                 // Behind them are those of the quick panel (200 ..), all below 256
+{
+    for (int i = section; i >= 0; i--) if (kSections[i].rows == NULL) return (section - 1) * 22;     // "Files" has no rows here
+    return section * 22;
+}
 static const int kSectionsId = 232;
 
 // Where the section behind a row was opened from: "Back" returns there
@@ -514,6 +519,11 @@ static void UpdateSectionList(App& app, const Frame& f)
         PlayUiSound(SND_BACK);
         app.screen = SCREEN_MENU;
         app.fade = 1.0f;
+    }
+    else if (open && kSections[app.settingsSection].rows == NULL)
+    {
+        PlayUiSound(SND_PAGE);
+        OpenFilesScreen(app);
     }
     else if (open)
     {

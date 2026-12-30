@@ -54,7 +54,9 @@ static bool  gBoxes = true;
 static bool  gDark = false;                 // ... dark ones, or see-through like the circles
 static Color gBase = BLACK;                 // Under the see-through ones when nothing may show through them: the color of the shadow around
 static float gLight = MENU_BOX_CLEAR;                // How much white or color of the game is in them (Settings > Appearance > Control center > Color strength)
-static const float kBoxGap = 8.0f, kBoxH = CENTER_ICON_SIZE;     // As high as the circles of the control center
+static constexpr float kBoxGap = MENU_BOX_GAP, kBoxH = MENU_BOX_H;
+static_assert(MENU_BOX_H >= 40.0f, "MENU_BOX_H: two lines of text do not fit");
+static_assert((1 + kMaxNets) * (MENU_BOX_H + MENU_BOX_GAP) <= CENTER_ICON_TOP - CENTER_PANEL_NAME_GAP, "MENU_BOX_H / MENU_BOX_GAP: the Wi-Fi menu is higher than the screen");
 static float gRadius = 0.0f;                // Corners of the boxes (Settings > Appearance > Control center > Menu corners)
 
 static int   gLineSel = 0;                  // The button of that line UP goes back to
@@ -132,11 +134,12 @@ static const float kIcon = 21.0f;           // As big as the icons of the settin
 static const float kWifiH = 16.0f;          // The Wi-Fi icon of the control center, as high as the others look
 static const float kIconMid = 9.0f;         // Left edge of the texts to its middle
 static const float kIconText = 31.0f;       // ... and to the text behind it
+static const float kBoxIconText = 23.0f;    // Boxes: middle of the icon to the text behind it
 static const int   kFont = 18;
 static const float kToggle = 0.84f;         // Size of the switches, 1 = the largest of the settings
 // Boxes without an icon: their text starts where the round corner ends
 static float BoxTextX() { return fmaxf(14.0f, gRadius); }
-static float SliderW() { return gBoxes ? 162.0f - BoxTextX() : 120.0f; }     // Volume slider, at the right end of its row (boxes: only the number is next to it)
+static float SliderW() { return gBoxes ? MENU_BOX_W + MENU_BOX_WIDER - kBoxH - kBoxGap - 70.0f - BoxTextX() : 120.0f; }     // Volume slider, at the right end of its row (boxes: only the number is next to it)
 
 // Wi-Fi window: a line before and after the other networks
 static bool LineBefore(const int* rows, int i)
@@ -156,7 +159,7 @@ static Rectangle PopupRect(int item, int index)
     int   rows[kMaxRows];
     int   count = PanelRows(item, rows);
     const float pad = gBoxes ? 0.0f : kPad, gap = gBoxes ? kBoxGap : kRowGap;
-    float w = (item == STATUS_BATTERY || (gBoxes && item == STATUS_SOUND) ? 304.0f : 264.0f) - 2.0f * (kPad - pad);
+    float w = (item == STATUS_BATTERY || (gBoxes && item == STATUS_SOUND) ? MENU_BOX_W + MENU_BOX_WIDER : MENU_BOX_W) + 2.0f * pad;
     float h = 2.0f * pad + HeaderH(item) - gap;
     float top[kMaxRows];                    // Of every row, from the top of the window
     for (int i = 0; i < count; i++)
@@ -191,18 +194,35 @@ static Rectangle PopupRect(int item, int index)
     return r;
 }
 
+static void DrawBox(Rectangle r, float focus, float a);
+
+// Look of the boxes from the settings
+static void SetBoxLook(const App& app)
+{
+    const float corners[] = { 0.1f * SettingsRowH(), POPUP_RADIUS, 18.0f, kBoxH / 2.0f };       // Like the notifications
+    gRadius = corners[app.settings.menuCorners];
+    gDark = app.settings.darkMenus;
+    gBase = Fade(ControlCenterShade(app), 1.0f - GetTransparency(app.settings) / 100.0f);        // Before the menu gets its own color
+    gLight = (gDark ? MENU_BOX_DARK : MENU_BOX_CLEAR) + GetMenuLight(app.settings) / 100.0f;
+}
+
+void DrawMenuBox(const App& app, Rectangle r, float focus, float alpha)
+{
+    SetBoxLook(app);
+    const Color tint = FocusRingTint();
+    if (app.settings.whiteMenus) SetFocusRingTint(WHITE);
+    DrawBox(r, focus, alpha);
+    SetFocusRingTint(tint);
+}
+
 // Every frame, before anything asks for the rows or their place
 static void SetPanelPlace(const App& app, double time)
 {
     gLoggedIn = app.activeProfile >= 0;
     gBoxes = !app.settings.windowMenus;
-    const float corners[] = { 0.1f * SettingsRowH(), POPUP_RADIUS, 18.0f, kBoxH / 2.0f };       // Like the notifications
-    gRadius = corners[app.settings.menuCorners];
     gBorder = gBoxes ? 0.0f : GetPopupBorder(app.settings);
     gCenter = ControlCenterOn(app);
-    gDark = app.settings.darkMenus;
-    gBase = Fade(ControlCenterShade(app), 1.0f - GetTransparency(app.settings) / 100.0f);        // Before the menu gets its own color
-    gLight = (gDark ? MENU_BOX_DARK : MENU_BOX_CLEAR) + GetMenuLight(app.settings) / 100.0f;
+    SetBoxLook(app);
     gCenterGap = app.settings.menuKeepsName ? CENTER_PANEL_NAME_GAP : CENTER_PANEL_GAP;
     if (gCenter) gCenterX = ControlCenterItemX(app, time, app.quickItem);
 }
@@ -637,7 +657,7 @@ void DrawQuickPanel(const App& app, const Frame& f)
             if (icon != MI_WIFI) DrawMenuIcon(icon, place, kIcon, c);
             else if (state)      DrawTopBarWifi(f.time, place, kWifiH, c);
             else                 DrawWifiIcon(NET_WIFI, gNets[row - QR_NET].signal, place, kWifiH, c);
-            textLeft += kIconText;
+            textLeft = gBoxes ? r.x + r.height / 2.0f + kBoxIconText : left + kIconText;
         }
 
         const char* label = "";

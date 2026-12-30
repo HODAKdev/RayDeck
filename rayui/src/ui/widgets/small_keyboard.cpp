@@ -148,7 +148,11 @@ SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 po
     case DEL:
     case CLEAR:
         if (text[0] == '\0') break;
-        text[key == DEL ? strlen(text) - 1 : 0] = '\0';
+        {
+            size_t end = key == DEL ? strlen(text) - 1 : 0;
+            while (end > 0 && ((unsigned char)text[end] & 0xC0) == 0x80) end--;     // A letter like č has more bytes
+            text[end] = '\0';
+        }
         changed = true;
         PlayUiSound(SND_DELETE);
         break;
@@ -162,6 +166,17 @@ SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 po
         if (ch >= 32 && ch <= 126)
         {
             changed |= AddChar(text, maxLen, (char)ch);
+            k.pad = false;
+        }
+        else if (ch > 160 && k.anyLetter)
+        {
+            int size = 0;
+            const char* bytes = CodepointToUTF8(ch, &size);
+            const int n = (int)strlen(text);
+            if (n + size > maxLen) continue;
+            memcpy(text + n, bytes, (size_t)size);
+            text[n + size] = '\0';
+            changed = true;
             k.pad = false;
         }
     if ((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_V))

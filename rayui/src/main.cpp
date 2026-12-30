@@ -313,6 +313,7 @@ int main(void)
         case SCREEN_STORE_LOGIN: UpdateStoreLoginScreen(app, f); break;
         case SCREEN_LICENSES:    UpdateLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     UpdateSysInfoScreen(app, f);    break;
+        case SCREEN_FILES:       UpdateFilesScreen(app, f);      break;
         case SCREEN_RENAME:      UpdateRenameScreen(app, f);     break;
         }
 
@@ -343,6 +344,7 @@ int main(void)
         case SCREEN_STORE_LOGIN: DrawStoreLoginScreen(app, f); break;
         case SCREEN_LICENSES:    DrawLicensesScreen(app, f);   break;
         case SCREEN_SYSINFO:     DrawSysInfoScreen(app, f);    break;
+        case SCREEN_FILES:       DrawFilesScreen(app, f);      break;
         case SCREEN_RENAME:      DrawRenameScreen(app, f);     break;
         }
 

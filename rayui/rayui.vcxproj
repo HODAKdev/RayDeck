@@ -165,6 +165,7 @@
     <ClCompile Include="src\screens\screen_saver.cpp" />
     <ClCompile Include="src\screens\menu\screen_search.cpp" />
     <ClCompile Include="src\screens\settings\screen_settings.cpp" />
+    <ClCompile Include="src\screens\settings\screen_files.cpp" />
     <ClCompile Include="src\screens\settings\screen_sysinfo.cpp" />
     <ClCompile Include="src\screens\screen_startup.cpp" />
     <ClCompile Include="src\screens\settings\screen_store_login.cpp" />

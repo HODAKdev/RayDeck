@@ -49,6 +49,7 @@ struct SmallKeys {
     bool caps = false;          // Capital letters until it is pressed again
     bool autoCaps = false;      // Names: capital letter at the start and after a space (SHIFT makes it small)
     bool capital = false;       // The next letter is such a capital
+    bool anyLetter = false;     // Names of files: the real keyboard can also write letters like č or ä
 };
 
 // Text being edited in a text box with the small keyboard (ui/widgets/keyboard.h: profile name, store login)
@@ -234,7 +235,8 @@ typedef enum {
     SCREEN_STORE_LOGIN, // Connecting a game store (Steam...) from the settings
     SCREEN_LICENSES,    // Licenses of the libraries and assets (from the settings)
     SCREEN_SYSINFO,     // Hardware / software of the computer (from the settings)
-    SCREEN_RENAME       // New name for the logged in profile (from the settings)
+    SCREEN_RENAME,      // New name for the logged in profile (from the settings)
+    SCREEN_FILES        // Folders and files of the computer (from the settings)
 } ScreenState;
 
 // What the PIN screen is currently used for

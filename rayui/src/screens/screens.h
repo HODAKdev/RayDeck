@@ -27,7 +27,7 @@ void OpenRenameProfile(App& app);
 #define NAME_BOX        Rectangle{ PROFILE_X, 454.0f, 300.0f, 48.0f }
 #define NAME_KEYS       Vector2{ PROFILE_RIGHT_X, 240.0f }
 void DrawProfileTitle(const char* title);
-TextInputResult UpdateNameInput(App& app, const Frame& f);      // Typing the name, with the arrow in the corner (the same as CANCEL)
+TextInputResult UpdateNameInput(App& app, const Frame& f, Vector2 keysAt = NAME_KEYS);      // Typing the name, with the arrow in the corner (the same as CANCEL)
 void DrawNameInput(const App& app, const Frame& f, float open); // The text box and the keyboard, "open" as in TextInputDraw
 void NameInputHints(const App& app);
 
@@ -83,6 +83,7 @@ void OpenQuickPanel(App& app, int statusItem);
 void UpdateQuickPanel(App& app, const Frame& f);
 void DrawQuickPanel(const App& app, const Frame& f);
 void DrawQuickPanelDim(const App& app);         // Darkens the screen behind it: call before the top bar icons, they stay bright
+void DrawMenuBox(const App& app, Rectangle r, float focus, float alpha);     // One box of such a menu, for menus of other screens
 
 // Control center: row of icons at the bottom over the screen, with the same windows above them (control_center.cpp)
 bool  ControlCenterOn(const App& app);                      // Settings > Appearance > Control center > Control center
@@ -114,6 +115,11 @@ void OpenLicensesScreen(App& app);
 void UpdateSysInfoScreen(App& app, const Frame& f);
 void DrawSysInfoScreen(const App& app, const Frame& f);
 void OpenSysInfoScreen(App& app);
+
+// Folders and files of the computer, settings style   (screen_files.cpp)
+void UpdateFilesScreen(App& app, const Frame& f);
+void DrawFilesScreen(const App& app, const Frame& f);
+void OpenFilesScreen(App& app);
 
 // Loading + running "game"                          (screen_game.cpp)
 void UpdateLoadingScreen(App& app, const Frame& f);

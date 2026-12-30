@@ -522,6 +522,58 @@ Type |
 Text |
 Press key |
 
+# ----- Files -----
+Files |
+Folders and drives of the computer |
+Folders |
+Drives |
+Drive |
+Network drive |
+Folder |
+File |
+Desktop |
+Downloads |
+Documents |
+Pictures |
+Music |
+Videos |
+This folder is empty |
+This folder cannot be opened |
+This file cannot be opened |
+Created |
+Length |
+New name |
+The name is empty |
+This name is already in the folder |
+This name is not allowed |
+The folder cannot be created here |
+Cannot be renamed, maybe it is in use |
+This name is too long to change here |
+Wait, the last action is still running |
+Moved to the Recycle Bin |
+Pasted |
+There is nothing to paste |
+There is no Recycle Bin here, nothing was deleted |
+Cannot be deleted, maybe it is in use |
+Cannot be pasted here |
+Cannot be copied now, try again |
+Ready to move, now paste it in a folder |
+Copied, now paste it in a folder |
+Move to the Recycle Bin? |
+Kind |
+Dimensions |
+Items |
+Free |
+Size |
+Changed |
+Location |
+Actions |
+Copy |
+Cut |
+Paste |
+New folder |
+Properties |
+
 # ----- Demo game -----
 Loading... %d%% |
 Press ESC to cancel |

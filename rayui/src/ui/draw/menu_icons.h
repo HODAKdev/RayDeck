@@ -15,6 +15,7 @@ enum MenuIcon { MI_PROFILE, MI_SLEEP, MI_RESTART, MI_SHUTDOWN, MI_CLOSE, MI_VOLU
     MI_CPU, MI_GPU, MI_MEMORY, MI_DISK, MI_PANES, MI_CUBE, MI_CODE, MI_GAMEPAD, MI_WINDOW, MI_SYNC,
     MI_SEARCH,          // Main menu
     MI_NEXT,            // Pictures of the game over the whole screen
+    MI_FOLDER, MI_DOWNLOAD, MI_PLAY, MI_MORE, MI_COPY, MI_CUT, MI_PASTE,       // Files
     MI_COUNT };
 
 inline float IconSegment(float x, float y, float ax, float ay, float bx, float by)
@@ -280,6 +281,33 @@ inline float MenuIconDistance(int icon, float x, float y)
         static const float p[5][2] = { { -7.0f, -9.5f }, { 2.0f, -9.5f }, { 7.0f, -4.5f }, { 7.0f, 9.5f }, { -7.0f, 9.5f } };
         return fminf(IconPath(x, y, p, 5, true), fminf(IconSegment(x, y, -3.0f, 0.0f, 3.0f, 0.0f), IconSegment(x, y, -3.0f, 4.5f, 3.0f, 4.5f)));
     }
+    case MI_FOLDER:
+    {
+        static const float p[6][2] = { { -9.0f, -7.5f }, { -3.0f, -7.5f }, { -0.5f, -4.5f }, { 9.0f, -4.5f }, { 9.0f, 7.5f }, { -9.0f, 7.5f } };
+        return IconPath(x, y, p, 6, true);
+    }
+    case MI_DOWNLOAD:   // Arrow down into a tray
+    {
+        static const float tray[4][2] = { { -8.5f, 4.0f }, { -8.5f, 8.5f }, { 8.5f, 8.5f }, { 8.5f, 4.0f } };
+        return fminf(IconPath(x, y, tray, 4, false), fminf(IconSegment(x, y, 0.0f, -9.0f, 0.0f, 3.0f), IconSegment(fabsf(x), y, 0.0f, 3.0f, 4.5f, -1.5f)));
+    }
+    case MI_PLAY:       // Video: frame with a triangle
+    {
+        static const float p[3][2] = { { -2.0f, -3.5f }, { 4.0f, 0.0f }, { -2.0f, 3.5f } };
+        return fminf(IconBox(x, y, 0.0f, 0.0f, 9.5f, 8.0f, 2.0f), IconPath(x, y, p, 3, true));
+    }
+    case MI_MORE:       // Three dots
+        return fminf(IconDot(x, y, 0.0f, 0.0f, 2.2f), IconDot(fabsf(x), y, 7.5f, 0.0f, 2.2f));
+    case MI_COPY:       // Two sheets, the back one only as far as it shows
+    {
+        static const float p[6][2] = { { -5.5f, 4.0f }, { -9.0f, 4.0f }, { -9.0f, -9.0f }, { 4.0f, -9.0f }, { 4.0f, -5.5f }, { 4.0f, -5.5f } };
+        return fminf(IconBox(x, y, 2.5f, 2.5f, 6.5f, 6.5f, 2.0f), IconPath(x, y, p, 5, false));
+    }
+    case MI_CUT:        // Scissors
+        return fminf(IconCircle(fabsf(x), y, 5.0f, 6.0f, 3.0f), fminf(IconSegment(x, y, -3.2f, 3.6f, 5.5f, -9.0f), IconSegment(x, y, 3.2f, 3.6f, -5.5f, -9.0f)));
+    case MI_PASTE:      // Clipboard
+        return fminf(fminf(IconBox(x, y, 0.0f, 1.0f, 7.5f, 8.5f, 2.0f), IconBox(x, y, 0.0f, -7.5f, 3.5f, 2.0f, 1.0f)),
+            fminf(IconSegment(x, y, -3.0f, 1.0f, 3.0f, 1.0f), IconSegment(x, y, -3.0f, 5.0f, 3.0f, 5.0f)));
     default:            // Cross
         return fminf(IconSegment(x, y, -6.5f, -6.5f, 6.5f, 6.5f), IconSegment(x, y, -6.5f, 6.5f, 6.5f, -6.5f));
     }

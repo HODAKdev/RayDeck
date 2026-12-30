@@ -38,6 +38,11 @@ static Color RowInk(bool sel, float vis) { return Fade(sel && FOCUS_WHITE ? Colo
 
 void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int icon, const char* label, const char* sub, int subEnd)
 {
+    DrawRowTexts(rr, id, sel, vis, dt, icon, Tr(label), Tr(sub), subEnd);
+}
+
+void DrawRowTexts(Rectangle rr, int id, bool sel, float vis, float dt, int icon, const char* label, const char* sub, int subEnd)
+{
     // Focus ring (or the old pulsing glow) around the highlighted row
     const float radius = 0.1f * rr.height;          // Round corners, the ring follows them
     static float focusAnim[256] = { 0 };            // The see-through highlight fades, the white one jumps with its text
@@ -51,9 +56,9 @@ void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int icon, cons
     {
         DrawMenuIcon(icon, Vector2{ rr.x + st.iconX, rr.y + rr.height / 2.0f }, st.icon, RowInk(sel, vis));
     }
-    UiTextEdge(Tr(label), (float)textX, (int)rr.y + st.labelY, st.label, RowInk(sel, vis));
+    UiTextEdge(label, (float)textX, (int)rr.y + st.labelY, st.label, RowInk(sel, vis));
     Color dimColor = sel && FOCUS_WHITE ? Fade(Color{ 70, 70, 100, 255 }, vis) : Fade(UiTextInkSmall(), 0.6f * vis);
-    UiTextEdge(UiCutText(Tr(sub), st.sub, subEnd - 20 - textX).c_str(), (float)textX, (int)rr.y + st.subY, st.sub, dimColor);
+    UiTextEdge(UiCutText(sub, st.sub, subEnd - 20 - textX).c_str(), (float)textX, (int)rr.y + st.subY, st.sub, dimColor);
 }
 
 // ----- One row of the list -----

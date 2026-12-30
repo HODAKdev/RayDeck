@@ -62,4 +62,5 @@ bool Link(const char* label, const char* sub, int icon, const char* value, bool 
 
 // Only the look of a row: box with its focus, icon and two lines of text; the second line is cut before subEnd
 void      DrawRow(Rectangle r, int id, bool sel, float vis, float dt, int icon, const char* label, const char* sub, int subEnd);
+void      DrawRowTexts(Rectangle r, int id, bool sel, float vis, float dt, int icon, const char* label, const char* sub, int subEnd);     // The same, but the texts are not translated (names of files)
 Rectangle RowControlRect(Rectangle row);    // For DrawSelector and DrawToggle: they end SETTINGS_ROW_PAD before the edge

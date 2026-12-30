@@ -8,6 +8,9 @@
 #include <wincodec.h>
 #include <wincrypt.h>
 #include <shellapi.h>
+#include <shlobj.h>
+#include <shlwapi.h>
+#include <propsys.h>
 #include <powrprof.h>
 #include <dwmapi.h>
 #include <iphlpapi.h>
@@ -28,6 +31,9 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "crypt32.lib")
 #pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "shlwapi.lib")
+#pragma comment(lib, "gdi32.lib")
+#pragma comment(lib, "propsys.lib")
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "powrprof.lib")
 #pragma comment(lib, "dwmapi.lib")
@@ -188,6 +194,480 @@ bool DecodeImageRGBA(const std::vector<unsigned char>& data, std::vector<unsigne
 void OpenUrl(const std::string& url)
 {
     ShellExecuteW(NULL, L"open", Widen(url).c_str(), NULL, NULL, SW_SHOWNORMAL);
+}
+
+// ----- Folders and files -----
+
+static std::string Narrow(const wchar_t* w)
+{
+    const int n = WideCharToMultiByte(CP_UTF8, 0, w, -1, NULL, 0, NULL, NULL);
+    if (n <= 1) return "";
+    std::string s(n - 1, 0);
+    WideCharToMultiByte(CP_UTF8, 0, w, -1, &s[0], n, NULL, NULL);
+    return s;
+}
+
+bool ListFolder(const std::string& path, std::vector<FileEntry>& entries)
+{
+    entries.clear();
+    std::wstring find = Widen(path);
+    if (find.empty()) return false;
+    if (find.back() != L'\\') find += L'\\';
+    if (find.size() > 200 && find.compare(0, 2, L"\\\\") != 0) find = L"\\\\?\\" + find;     // Longer than MAX_PATH
+    find += L'*';
+
+    WIN32_FIND_DATAW data;
+    HANDLE h = FindFirstFileExW(find.c_str(), FindExInfoBasic, &data, FindExSearchNameMatch, NULL, FIND_FIRST_EX_LARGE_FETCH);
+    if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_FILE_NOT_FOUND;       // An empty drive has not even "."
+    std::vector<WIN32_FIND_DATAW> found;
+    do
+    {
+        if (data.dwFileAttributes & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) continue;
+        if (wcscmp(data.cFileName, L".") == 0 || wcscmp(data.cFileName, L"..") == 0) continue;
+        found.push_back(data);
+    } while (FindNextFileW(h, &data));
+    FindClose(h);
+
+    // Like the Explorer: "File 2" is before "File 10"
+    std::sort(found.begin(), found.end(), [](const WIN32_FIND_DATAW& a, const WIN32_FIND_DATAW& b)
+    {
+        const bool fa = (a.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0, fb = (b.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        return fa != fb ? fa : StrCmpLogicalW(a.cFileName, b.cFileName) < 0;
+    });
+    entries.reserve(found.size());
+    for (const WIN32_FIND_DATAW& d : found)
+    {
+        FileEntry e;
+        e.name = Narrow(d.cFileName);
+        e.folder = (d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        e.size = ((unsigned long long)d.nFileSizeHigh << 32) | d.nFileSizeLow;
+        auto seconds = [](const FILETIME& ft)           // 100 ns since 1601 -> seconds since 1970
+        {
+            const unsigned long long t = ((unsigned long long)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
+            return t == 0 ? 0LL : (long long)(t / 10000000ULL) - 11644473600LL;
+        };
+        e.changed = seconds(d.ftLastWriteTime);
+        e.created = seconds(d.ftCreationTime);
+        e.cloud = (d.dwFileAttributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) != 0;
+        entries.push_back(e);
+    }
+    return true;
+}
+
+std::vector<FilePlace> GetFilePlaces()
+{
+    std::vector<FilePlace> places;
+    const KNOWNFOLDERID* folders[] = { &FOLDERID_Desktop, &FOLDERID_Downloads, &FOLDERID_Documents, &FOLDERID_Pictures, &FOLDERID_Music, &FOLDERID_Videos };
+    for (int i = 0; i < PLACE_DRIVE; i++)
+    {
+        PWSTR path = NULL;
+        if (SUCCEEDED(SHGetKnownFolderPath(*folders[i], 0, NULL, &path)))
+        {
+            FilePlace p;
+            p.kind = i;
+            p.path = Narrow(path);
+            places.push_back(p);
+        }
+        CoTaskMemFree(path);
+    }
+
+    DWORD oldMode = 0;
+    SetThreadErrorMode(SEM_FAILCRITICALERRORS, &oldMode);       // No "insert a disk" window for an empty card reader
+    const DWORD drives = GetLogicalDrives();
+    for (int i = 0; i < 26; i++)
+    {
+        if (!(drives & (1u << i))) continue;
+        const wchar_t root[] = { (wchar_t)(L'A' + i), L':', L'\\', 0 };
+        const UINT type = GetDriveTypeW(root);
+        if (type == DRIVE_NO_ROOT_DIR || type == DRIVE_UNKNOWN) continue;
+        FilePlace p;
+        p.path = Narrow(root);
+        if (type != DRIVE_REMOTE)           // One that is not connected would take long
+        {
+            wchar_t label[MAX_PATH + 1] = L"";
+            if (!GetVolumeInformationW(root, label, MAX_PATH + 1, NULL, NULL, NULL, NULL, 0)) continue;      // Nothing in it
+            p.name = Narrow(label);
+            ULARGE_INTEGER freeBytes, totalBytes;
+            if (GetDiskFreeSpaceExW(root, &freeBytes, &totalBytes, NULL))
+            {
+                p.totalGB = totalBytes.QuadPart / (1024.0 * 1024.0 * 1024.0);
+                p.freeGB = freeBytes.QuadPart / (1024.0 * 1024.0 * 1024.0);
+            }
+        }
+        places.push_back(p);
+    }
+    SetThreadErrorMode(oldMode, NULL);
+    return places;
+}
+
+static bool PicturePreview(const std::wstring& path, int maxW, int maxH, FilePreview& out)
+{
+    IWICImagingFactory*    factory = NULL;
+    IWICBitmapDecoder*     decoder = NULL;
+    IWICBitmapFrameDecode* frame = NULL;
+    IWICFormatConverter*   first = NULL;
+    IWICFormatConverter*   converter = NULL;
+    IWICBitmapScaler*      scaler = NULL;
+    IWICBitmap*            shrunk = NULL;
+    IWICBitmapFlipRotator* turned = NULL;
+    UINT w = 0, h = 0;
+    bool ok = false;
+    if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))) &&
+        SUCCEEDED(factory->CreateDecoderFromFilename(path.c_str(), NULL, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder)) &&
+        SUCCEEDED(decoder->GetFrame(0, &frame)) && SUCCEEDED(frame->GetSize(&w, &h)) && w > 0 && h > 0)
+    {
+        // Photos of a phone are often saved lying, with a note how to turn them
+        int orientation = 1;
+        IWICMetadataQueryReader* notes = NULL;
+        if (SUCCEEDED(frame->GetMetadataQueryReader(&notes)))
+        {
+            PROPVARIANT v;
+            PropVariantInit(&v);
+            if (SUCCEEDED(notes->GetMetadataByName(L"/app1/ifd/{ushort=274}", &v)) && v.vt == VT_UI2) orientation = v.uiVal;
+            PropVariantClear(&v);
+        }
+        SafeRelease(notes);
+        static const int kTurns[9] = { WICBitmapTransformRotate0, WICBitmapTransformRotate0, WICBitmapTransformFlipHorizontal, WICBitmapTransformRotate180, WICBitmapTransformFlipVertical,
+            WICBitmapTransformRotate90 | WICBitmapTransformFlipHorizontal, WICBitmapTransformRotate90, WICBitmapTransformRotate270 | WICBitmapTransformFlipHorizontal, WICBitmapTransformRotate270 };
+        if (orientation < 1 || orientation > 8) orientation = 1;
+        const bool lying = orientation >= 5;
+
+        out.fullW = (int)(lying ? h : w);
+        out.fullH = (int)(lying ? w : h);
+        const double scale = std::min(1.0, std::min((double)maxW / out.fullW, (double)maxH / out.fullH));
+        const UINT sw = (UINT)std::max(1.0, floor(w * scale + 0.5)), sh = (UINT)std::max(1.0, floor(h * scale + 0.5));
+        UINT tw = 0, th = 0;
+        // The scaler gives BGRA whatever it gets, so the order of the colors is set after it
+        if (SUCCEEDED(factory->CreateFormatConverter(&first)) &&
+            SUCCEEDED(first->Initialize(frame, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.0, WICBitmapPaletteTypeCustom)) &&
+            SUCCEEDED(factory->CreateBitmapScaler(&scaler)) && SUCCEEDED(scaler->Initialize(first, sw, sh, WICBitmapInterpolationModeFant)) &&
+            SUCCEEDED(factory->CreateFormatConverter(&converter)) &&
+            SUCCEEDED(converter->Initialize(scaler, GUID_WICPixelFormat32bppRGBA, WICBitmapDitherTypeNone, NULL, 0.0, WICBitmapPaletteTypeCustom)) &&
+            SUCCEEDED(factory->CreateBitmapFromSource(converter, WICBitmapCacheOnLoad, &shrunk)) &&
+            SUCCEEDED(factory->CreateBitmapFlipRotator(&turned)) && SUCCEEDED(turned->Initialize(shrunk, (WICBitmapTransformOptions)kTurns[orientation])) &&
+            SUCCEEDED(turned->GetSize(&tw, &th)))
+        {
+            out.rgba.resize((size_t)tw * th * 4);
+            ok = SUCCEEDED(turned->CopyPixels(NULL, tw * 4, (UINT)out.rgba.size(), out.rgba.data()));
+            out.width = (int)tw;
+            out.height = (int)th;
+        }
+    }
+    SafeRelease(turned);
+    SafeRelease(shrunk);
+    SafeRelease(converter);
+    SafeRelease(scaler);
+    SafeRelease(first);
+    SafeRelease(frame);
+    SafeRelease(decoder);
+    SafeRelease(factory);
+    return ok;
+}
+
+// The small picture of the Explorer. Only a real one, not the icon of the program
+static bool ShellPreview(const std::wstring& path, int maxW, int maxH, FilePreview& out)
+{
+    IShellItemImageFactory* item = NULL;
+    HBITMAP bitmap = NULL;
+    bool ok = false;
+    if (SUCCEEDED(SHCreateItemFromParsingName(path.c_str(), NULL, IID_PPV_ARGS(&item))) &&
+        SUCCEEDED(item->GetImage(SIZE{ maxW, maxH }, SIIGBF_THUMBNAILONLY, &bitmap)) && bitmap)
+    {
+        BITMAP bm = {};
+        GetObjectW(bitmap, sizeof(bm), &bm);
+        BITMAPINFO info = {};
+        info.bmiHeader.biSize = sizeof(info.bmiHeader);
+        info.bmiHeader.biWidth = bm.bmWidth;
+        info.bmiHeader.biHeight = -bm.bmHeight;             // From the top
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biCompression = BI_RGB;
+        out.rgba.resize((size_t)bm.bmWidth * bm.bmHeight * 4);
+        HDC dc = GetDC(NULL);
+        ok = bm.bmWidth > 0 && bm.bmHeight > 0 && GetDIBits(dc, bitmap, 0, bm.bmHeight, out.rgba.data(), &info, DIB_RGB_COLORS) == bm.bmHeight;
+        ReleaseDC(NULL, dc);
+        for (size_t i = 0; i + 3 < out.rgba.size(); i += 4)
+        {
+            std::swap(out.rgba[i], out.rgba[i + 2]);        // BGR
+            out.rgba[i + 3] = 255;
+        }
+        out.width = bm.bmWidth;
+        out.height = bm.bmHeight;
+    }
+    if (bitmap) DeleteObject(bitmap);
+    SafeRelease(item);
+    return ok;
+}
+
+void GetFileDetails(const std::string& path, FileDetails& out)
+{
+    const HRESULT init = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    IPropertyStore* store = NULL;
+    if (SUCCEEDED(SHGetPropertyStoreFromParsingName(Widen(path).c_str(), NULL, GPS_DEFAULT, IID_PPV_ARGS(&store))))
+    {
+        auto number = [&](const wchar_t* name) -> unsigned long long
+        {
+            PROPERTYKEY key;
+            PROPVARIANT v;
+            PropVariantInit(&v);
+            unsigned long long n = 0;
+            if (SUCCEEDED(PSGetPropertyKeyFromName(name, &key)) && SUCCEEDED(store->GetValue(key, &v)))
+                n = v.vt == VT_UI4 ? v.ulVal : v.vt == VT_UI8 ? v.uhVal.QuadPart : 0;
+            PropVariantClear(&v);
+            return n;
+        };
+        out.width = (int)number(L"System.Image.HorizontalSize");
+        out.height = (int)number(L"System.Image.VerticalSize");
+        if (out.width == 0) { out.width = (int)number(L"System.Video.FrameWidth"); out.height = (int)number(L"System.Video.FrameHeight"); }
+        out.seconds = number(L"System.Media.Duration") / 10000000.0;
+    }
+    SafeRelease(store);
+    if (SUCCEEDED(init)) CoUninitialize();
+}
+
+bool GetFilePreview(const std::string& path, bool picture, int maxW, int maxH, FilePreview& out)
+{
+    const HRESULT init = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    const std::wstring file = Widen(path);
+    const bool ok = (picture && PicturePreview(file, maxW, maxH, out)) || ShellPreview(file, maxW, maxH, out);
+    if (SUCCEEDED(init)) CoUninitialize();
+    return ok;
+}
+
+// ----- Changes of files -----
+
+static std::wstring LongPath(const std::wstring& path)      // Paths over MAX_PATH need the prefix
+{
+    return path.size() > 240 && path.compare(0, 2, L"\\\\") != 0 ? L"\\\\?\\" + path : path;
+}
+
+static bool FileNameAllowed(const std::wstring& name)
+{
+    if (name.empty() || name.size() > 255 || name.back() == L'.' || name.back() == L' ') return false;
+    for (wchar_t c : name) if (c < 32 || wcschr(L"<>:\"/\\|?*", c)) return false;
+    // Names of devices, also with an extension
+    std::wstring base = name.substr(0, name.find(L'.'));
+    for (const wchar_t* bad : { L"CON", L"PRN", L"AUX", L"NUL" }) if (_wcsicmp(base.c_str(), bad) == 0) return false;
+    if (base.size() == 4 && (_wcsnicmp(base.c_str(), L"COM", 3) == 0 || _wcsnicmp(base.c_str(), L"LPT", 3) == 0) && base[3] >= L'1' && base[3] <= L'9') return false;
+    return true;
+}
+
+static FileResult LastFileError()
+{
+    const DWORD e = GetLastError();
+    return e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS ? FILE_EXISTS : e == ERROR_INVALID_NAME ? FILE_BAD_NAME : FILE_FAILED;
+}
+
+FileResult RenameFile(const std::string& path, const std::string& name)
+{
+    const std::wstring from = Widen(path), to = Widen(name);
+    if (!FileNameAllowed(to)) return FILE_BAD_NAME;
+    const std::wstring folder = from.substr(0, from.rfind(L'\\') + 1);
+    return MoveFileExW(LongPath(from).c_str(), LongPath(folder + to).c_str(), 0) ? FILE_OK : LastFileError();
+}
+
+FileResult CreateFolder(const std::string& folder, const std::string& name)
+{
+    std::wstring path = Widen(folder);
+    const std::wstring wide = Widen(name);
+    if (!FileNameAllowed(wide)) return FILE_BAD_NAME;
+    if (path.back() != L'\\') path += L'\\';
+    return CreateDirectoryW(LongPath(path + wide).c_str(), NULL) ? FILE_OK : LastFileError();
+}
+
+static bool OpenTheClipboard(HWND window)       // Another program can have it open for a moment
+{
+    for (int i = 0; i < 10; i++)
+    {
+        if (OpenClipboard(window)) return true;
+        Sleep(10);
+    }
+    return false;
+}
+
+bool CopyToClipboard(void* window, const std::string& path, bool cut)
+{
+    const std::wstring file = Widen(path);
+    const size_t bytes = sizeof(DROPFILES) + (file.size() + 2) * sizeof(wchar_t);       // The list ends with two zeros
+    HGLOBAL files = GlobalAlloc(GHND, bytes), effect = GlobalAlloc(GHND, sizeof(DWORD));
+    bool ok = false;
+    if (files && effect && OpenTheClipboard((HWND)window))
+    {
+        DROPFILES* drop = (DROPFILES*)GlobalLock(files);
+        drop->pFiles = sizeof(DROPFILES);
+        drop->fWide = TRUE;
+        memcpy((BYTE*)drop + sizeof(DROPFILES), file.c_str(), file.size() * sizeof(wchar_t));
+        GlobalUnlock(files);
+        *(DWORD*)GlobalLock(effect) = cut ? DROPEFFECT_MOVE : DROPEFFECT_COPY | DROPEFFECT_LINK;        // Like the Explorer
+        GlobalUnlock(effect);
+
+        EmptyClipboard();
+        if (SetClipboardData(CF_HDROP, files))          // Now it belongs to the clipboard
+        {
+            files = NULL;
+            ok = true;
+            if (SetClipboardData(RegisterClipboardFormatW(L"Preferred DropEffect"), effect)) effect = NULL;
+            else if (cut) { EmptyClipboard(); ok = false; }
+        }
+        CloseClipboard();
+    }
+    if (files) GlobalFree(files);
+    if (effect) GlobalFree(effect);
+    return ok;
+}
+
+void ShowFileProperties(void* window, const std::string& path)
+{
+    const std::wstring file = Widen(path);
+    SHELLEXECUTEINFOW info = {};
+    info.cbSize = sizeof(info);
+    info.fMask = SEE_MASK_INVOKEIDLIST | SEE_MASK_FLAG_NO_UI;
+    info.hwnd = (HWND)window;
+    info.lpVerb = L"properties";
+    info.lpFile = file.c_str();
+    info.nShow = SW_SHOWNORMAL;
+    ShellExecuteExW(&info);
+}
+
+// Watches an operation of the shell: how new files are named, and that nothing is deleted where there is no Recycle Bin.
+// Lives on the stack, longer than the operation
+struct FileWatcher : IFileOperationProgressSink
+{
+    std::wstring newName;
+    bool noTrash = false;
+
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) override
+    {
+        if (id == __uuidof(IUnknown) || id == __uuidof(IFileOperationProgressSink)) { *out = this; return S_OK; }
+        *out = NULL;
+        return E_NOINTERFACE;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return 1; }
+    ULONG STDMETHODCALLTYPE Release() override { return 1; }
+    HRESULT STDMETHODCALLTYPE StartOperations() override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE FinishOperations(HRESULT) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PreRenameItem(DWORD, IShellItem*, LPCWSTR) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PostRenameItem(DWORD, IShellItem*, LPCWSTR, HRESULT, IShellItem*) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PreMoveItem(DWORD, IShellItem*, IShellItem*, LPCWSTR) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PostMoveItem(DWORD, IShellItem*, IShellItem*, LPCWSTR, HRESULT, IShellItem* made) override { return Made(made); }
+    HRESULT STDMETHODCALLTYPE PreCopyItem(DWORD, IShellItem*, IShellItem*, LPCWSTR) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PostCopyItem(DWORD, IShellItem*, IShellItem*, LPCWSTR, HRESULT, IShellItem* made) override { return Made(made); }
+    HRESULT STDMETHODCALLTYPE PreDeleteItem(DWORD flags, IShellItem*) override
+    {
+        if (flags & TSF_DELETE_RECYCLE_IF_POSSIBLE) return S_OK;
+        noTrash = true;
+        return E_ABORT;
+    }
+    HRESULT STDMETHODCALLTYPE PostDeleteItem(DWORD, IShellItem*, HRESULT, IShellItem*) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PreNewItem(DWORD, IShellItem*, LPCWSTR) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PostNewItem(DWORD, IShellItem*, LPCWSTR, LPCWSTR, DWORD, HRESULT, IShellItem*) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE UpdateProgress(UINT, UINT) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE ResetTimer() override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE PauseTimer() override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE ResumeTimer() override { return S_OK; }
+
+    HRESULT Made(IShellItem* item)
+    {
+        PWSTR path = NULL;
+        if (item && SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &path)))
+        {
+            newName = PathFindFileNameW(path);          // The last one: the files inside of a folder are not reported
+            CoTaskMemFree(path);
+        }
+        return S_OK;
+    }
+};
+
+enum FileWork { WORK_COPY, WORK_MOVE, WORK_TRASH };
+
+static FileResult RunFileWork(HWND window, FileWork work, DWORD flags, const std::vector<std::wstring>& files, const std::wstring& folder, FileWatcher& watcher)
+{
+    IFileOperation* op = NULL;
+    IShellItem*     to = NULL;
+    FileResult      result = FILE_FAILED;
+    HRESULT hr = CoCreateInstance(__uuidof(FileOperation), NULL, CLSCTX_ALL, IID_PPV_ARGS(&op));
+    if (SUCCEEDED(hr)) hr = op->SetOperationFlags(flags);
+    if (SUCCEEDED(hr) && window) hr = op->SetOwnerWindow(window);
+    if (SUCCEEDED(hr) && work != WORK_TRASH) hr = SHCreateItemFromParsingName(folder.c_str(), NULL, IID_PPV_ARGS(&to));
+    for (size_t i = 0; i < files.size() && SUCCEEDED(hr); i++)
+    {
+        IShellItem* item = NULL;
+        hr = SHCreateItemFromParsingName(files[i].c_str(), NULL, IID_PPV_ARGS(&item));
+        if (SUCCEEDED(hr))
+            hr = work == WORK_COPY ? op->CopyItem(item, to, NULL, &watcher) : work == WORK_MOVE ? op->MoveItem(item, to, NULL, &watcher) : op->DeleteItem(item, &watcher);
+        SafeRelease(item);
+    }
+    if (SUCCEEDED(hr))
+    {
+        hr = op->PerformOperations();
+        BOOL aborted = FALSE;
+        op->GetAnyOperationsAborted(&aborted);
+        result = watcher.noTrash ? FILE_NO_TRASH : aborted || hr == HRESULT_FROM_WIN32(ERROR_CANCELLED) ? FILE_CANCELLED : SUCCEEDED(hr) ? FILE_OK : FILE_FAILED;
+    }
+    SafeRelease(to);
+    SafeRelease(op);
+    return result;
+}
+
+FileResult MoveToTrash(void* window, const std::string& path)
+{
+    const HRESULT init = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    FileWatcher watcher;
+    // The app has asked already. FOF_WANTNUKEWARNING: Windows still asks when something is too big for the Recycle Bin
+    const FileResult result = RunFileWork((HWND)window, WORK_TRASH, FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_WANTNUKEWARNING | FOFX_RECYCLEONDELETE, { Widen(path) }, L"", watcher);
+    if (SUCCEEDED(init)) CoUninitialize();
+    return result;
+}
+
+FileResult PasteFromClipboard(void* window, const std::string& folder, std::string& newName)
+{
+    std::vector<std::wstring> files;
+    bool cut = false;
+    if (!OpenTheClipboard(NULL)) return FILE_FAILED;
+    if (HDROP drop = (HDROP)GetClipboardData(CF_HDROP))
+        for (UINT i = 0, n = DragQueryFileW(drop, 0xFFFFFFFF, NULL, 0); i < n; i++)
+        {
+            std::wstring file(DragQueryFileW(drop, i, NULL, 0) + 1, L'\0');
+            DragQueryFileW(drop, i, &file[0], (UINT)file.size());
+            file.pop_back();                            // Its zero
+            files.push_back(file);
+        }
+    if (HANDLE effect = GetClipboardData(RegisterClipboardFormatW(L"Preferred DropEffect")))
+        if (const DWORD* value = (const DWORD*)GlobalLock(effect))
+        {
+            cut = (*value & DROPEFFECT_MOVE) != 0 && (*value & DROPEFFECT_COPY) == 0;
+            GlobalUnlock(effect);
+        }
+    const DWORD content = GetClipboardSequenceNumber();
+    CloseClipboard();
+    if (files.empty()) return FILE_NOTHING;
+
+    std::wstring to = Widen(folder);
+    std::wstring from = files[0].substr(0, files[0].rfind(L'\\') + 1), end = to.back() == L'\\' ? to : to + L'\\';
+    const bool same = _wcsicmp(from.c_str(), end.c_str()) == 0;
+    if (same && cut) { newName = Narrow(PathFindFileNameW(files[0].c_str())); return FILE_OK; }    // It is there already
+
+    const HRESULT init = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    FileWatcher watcher;
+    // Into the same folder: "File - Copy". Elsewhere Windows asks what to do with a file of the same name
+    const DWORD flags = FOF_ALLOWUNDO | FOF_NOCONFIRMMKDIR | (same ? FOF_RENAMEONCOLLISION : 0);
+    const FileResult result = RunFileWork((HWND)window, cut ? WORK_MOVE : WORK_COPY, flags, files, to, watcher);
+    if (SUCCEEDED(init)) CoUninitialize();
+    newName = Narrow(watcher.newName.c_str());
+
+    // Moved: the old place in the clipboard is not there any more
+    if (cut && result == FILE_OK && GetClipboardSequenceNumber() == content && OpenTheClipboard(NULL))
+    {
+        EmptyClipboard();
+        CloseClipboard();
+    }
+    return result;
+}
+
+bool OpenFile(const std::string& path)
+{
+    const std::wstring file = Widen(path), folder = file.substr(0, file.rfind(L'\\') + 1);
+    return (INT_PTR)ShellExecuteW(NULL, NULL, file.c_str(), NULL, folder.c_str(), SW_SHOWNORMAL) > 32;
 }
 
 std::string GetSteamInstallPath()

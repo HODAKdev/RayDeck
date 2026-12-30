@@ -171,6 +171,11 @@
 #define CENTER_ICON_SIZE        48.0f   // Control center (screens/menu/control_center.cpp): circles of its icons (UI px, a multiple of 4 = whole pixels in 1600x900) ...
 #define CENTER_ICON_GAP         24.0f   // ... the space between them ...
 #define CENTER_ICON_TOP         600.0f  // ... and their top
+#define MENU_BOX_W              248.0f  // Buttons of the menus of the control center and of the actions in Settings > Files, always the same: width (the list of the files
+                                        // gets the rest of the screen; the menus with sliders are MENU_BOX_WIDER wider) ...
+#define MENU_BOX_WIDER          40.0f
+#define MENU_BOX_H              CENTER_ICON_SIZE    // ... height, like the circles ...
+#define MENU_BOX_GAP            8.0f    // ... and the space between them. Sizes that do not fit on the screen are a build error with the reason
 #define CENTER_NAME_GAP         23.6f   // Name of the selected icon: from its middle down to the top of the circle. In the middle between the window above and the focus ring
 #define CENTER_BATTERY_GAP      16.0f   // Battery percentage next to the clock (Settings > Appearance > Control center > Date and battery): space before the time ...
 #define CENTER_BATTERY_SIZE     18      // ... and size of the text, smaller than the clock (28) and on its middle line
@@ -254,6 +259,8 @@
 #define STORES_DIR              "data/stores"   // Store logins + cached game lists per profile
 #define COVERS_DIR              "cache/covers"  // Downloaded cover + background images (next to the .exe)
 #define OLD_COVERS_DIR          "data/covers"   // Former location, moved into COVERS_DIR on start
+
+#define FILES_PREVIEW           0       // Settings > Files: 1 = small pictures of images and videos in the panel, 0 = only the icon
 
 // ------------------------------------------------------------------------------------
 // Save files (the "data" folder must exist next to the executable)

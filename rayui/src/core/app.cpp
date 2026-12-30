@@ -167,7 +167,7 @@ void AppUpdateBackground(App& app, const Frame& f)
     {
         static Vector3 tint = { 255.0f, 255.0f, 255.0f };
         Color to = WHITE;
-        const bool inSettings = app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES;
+        const bool inSettings = app.screen == SCREEN_SETTINGS || app.screen == SCREEN_SYSINFO || app.screen == SCREEN_LICENSES || app.screen == SCREEN_FILES;
         const bool inMenu = app.screen == SCREEN_MENU || app.screen == SCREEN_DETAILS;
         const bool inTyping = app.screen == SCREEN_NEW_AVATAR || app.screen == SCREEN_STORE_LOGIN;      // Only the keyboard has a color there
         if (inSettings || inTyping) SetWhiteTexts(!app.settings.coloredTexts, textDt);

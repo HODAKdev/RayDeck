@@ -80,7 +80,7 @@ static void ConfirmRename(App& app)
 }
 
 // ----- Typing the name: the arrow in the corner belongs to it too -----
-TextInputResult UpdateNameInput(App& app, const Frame& f)
+TextInputResult UpdateNameInput(App& app, const Frame& f, Vector2 keysAt)
 {
     const SmallKeys& keys = app.input.keys;
     const bool hadBack = BackSelected();
@@ -95,10 +95,10 @@ TextInputResult UpdateNameInput(App& app, const Frame& f)
     // Typing on the real keyboard and the mouse over the keys go on without going back to them first
     bool typing = back;
     for (int key = KEY_APOSTROPHE; key <= KEY_GRAVE; key++) typing |= IsKeyPressed(key);
-    if (CheckCollisionPointRec(f.mouse, SmallKeysRect(NAME_KEYS)) && (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked())) typing = true;
+    if (CheckCollisionPointRec(f.mouse, SmallKeysRect(keysAt)) && (f.mouseMove.x != 0.0f || f.mouseMove.y != 0.0f || MouseClicked())) typing = true;
     if (typing) UnselectBack();
     else if (hadBack || BackSelected()) return TEXT_INPUT_NONE;     // The arrows and ENTER were for the arrow
-    return TextInputUpdate(app.input, NAME_KEYS, f);
+    return TextInputUpdate(app.input, keysAt, f);
 }
 
 void DrawNameInput(const App& app, const Frame& f, float open)
