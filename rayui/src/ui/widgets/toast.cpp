@@ -16,6 +16,8 @@ static const float kIconR = 16.0f, kSide = 6.0f, kGap = 8.0f, kEnd = 18.0f;
 static const float kMaxW = 560.0f, kMaxWDetails = 300.0f;           // Not over the tabs on the left, those of the game details end further right
 static const int   kSize = 19;
 
+// Shows a notification for some seconds, written like printf. When they are off in the settings, only errors
+// are shown.
 void ShowToast(App& app, int icon, float seconds, const char* format, ...)
 {
     if (app.settings.noToasts && icon != TOAST_ERROR) return;
@@ -29,8 +31,10 @@ void ShowToast(App& app, int icon, float seconds, const char* format, ...)
 }
 
 static float gShown = 0.0f;             // 0 = only the clock, 1 = only the notification; one fades out, then the other in
+// How visible the clock is, it gives way to the notification.
 float ToastClockAlpha() { return fmaxf(1.0f - 2.0f * gShown, 0.0f); }
 
+// Draws the notification over the screen, every frame.
 void DrawToast(const App& app, const Frame& f)
 {
     static float width = 0.0f;

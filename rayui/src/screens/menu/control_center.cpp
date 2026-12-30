@@ -17,7 +17,10 @@
 
 static const int kMaxItems = STATUS_COUNT + 1;
 
+// Is the control center turned on in the settings? When it is off, the top bar has its icons instead.
 bool ControlCenterOn(const App& app) { return !app.settings.noControlCenter; }
+// Color of the shadow behind the control center: black, or a dark shade of the game or background with Shadow
+// color on.
 Color ControlCenterShade(const App& app)
 {
     if (!app.settings.centerShadeColor) return BLACK;
@@ -47,12 +50,14 @@ static Rectangle CenterRect(int index, int count)
     return Rectangle{ roundf((SCREEN_W - w) / 2.0f) + index * (CENTER_ICON_SIZE + CENTER_ICON_GAP), CENTER_ICON_TOP, CENTER_ICON_SIZE, CENTER_ICON_SIZE };
 }
 
+// Place of an icon in the row, 0 when it is not there any more.
 static int IndexOf(int item, const int* items, int count)
 {
     for (int i = 0; i < count; i++) if (items[i] == item) return i;
     return 0;                                   // Not there any more (battery, profile): the first one
 }
 
+// Middle of an icon on the x axis, so the small menu can open right above it.
 float ControlCenterItemX(const App& app, double time, int item)
 {
     int       items[kMaxItems];
@@ -61,6 +66,7 @@ float ControlCenterItemX(const App& app, double time, int item)
     return r.x + r.width / 2.0f;
 }
 
+// Opens the control center without any of its menus.
 void OpenControlCenter(App& app)
 {
     app.centerOpen = true;
@@ -69,6 +75,7 @@ void OpenControlCenter(App& app)
     PlayUiSound(SND_OPEN);
 }
 
+// Closes the control center together with the menu above it.
 void CloseControlCenter(App& app)
 {
     app.centerOpen = false;
@@ -82,6 +89,8 @@ static bool CanOpenHere(int screen)
     return screen == SCREEN_MENU || screen == SCREEN_PROFILES || screen == SCREEN_DETAILS;
 }
 
+// Input and fading of the control center, every frame before the screen behind it. true = it took the input,
+// the screen gets none.
 bool UpdateControlCenter(App& app, const Frame& f)
 {
     if (!ControlCenterOn(app))
@@ -150,6 +159,7 @@ bool UpdateControlCenter(App& app, const Frame& f)
     return true;
 }
 
+// Name shown at the selected icon.
 static const char* ItemName(const App& app, double time, int item)
 {
     switch (item)
@@ -190,6 +200,7 @@ static void DrawItemIcon(const App& app, double time, int item, Vector2 c, Color
     }
 }
 
+// Darkens the screen and draws the shadow at the bottom. "a" = how much of it is visible, 0 .. 1.
 void DrawCenterShade(const App& app, float a)
 {
     // The screen behind gets darker (Settings > Appearance > Control center > Dim background), the bottom gets a shadow
@@ -203,6 +214,7 @@ void DrawCenterShade(const App& app, float a)
     DrawRectangle(0, bottom, SCREEN_W, SCREEN_H - bottom, Fade(shadow, shade));
 }
 
+// Draws the row of round icons, the date and the menu above the selected icon. Call it after the screen.
 void DrawControlCenter(const App& app, const Frame& f)
 {
     if (!ControlCenterOn(app)) return;

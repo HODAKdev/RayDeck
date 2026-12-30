@@ -138,6 +138,7 @@ bool SplitHint(const std::string& s, std::vector<Piece>& out)
 
 } // namespace
 
+// Finds out whether the keyboard or the gamepad was used last, the hints show its buttons.
 void UpdateInputDevice(void)
 {
 #if HINT_ICONS_FORCE
@@ -159,6 +160,7 @@ void UpdateInputDevice(void)
         if (IsKeyPressed(key)) { gGamepadUsed = false; break; }
 }
 
+// Was the gamepad used last?
 bool GamepadUsed(void) { return gGamepadUsed; }
 
 namespace {
@@ -200,6 +202,7 @@ float IconSize(int fontSize) { return fontSize * 1.6f; }
 float IconOverlap(int fontSize) { return IconSize(fontSize) * 0.12f; }  // Empty border of the picture
 float IconGap(int fontSize) { return fontSize * 0.25f; }                // Between two keys ([<][>])
 
+// Width of a hint with its icons.
 float PiecesWidth(const std::vector<Piece>& pieces, int fontSize)
 {
     float width = 0.0f;
@@ -236,6 +239,8 @@ void DrawPieces(const std::vector<Piece>& pieces, float x, float middle, int fon
 
 } // namespace
 
+// Draws hints in the middle of a place. "[F|button_y] Favorite": the key, the button of the gamepad and the
+// text.
 void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color)
 {
     std::vector<Piece> pieces;
@@ -247,6 +252,7 @@ void DrawHintBar(const char* text, int centerX, int y, int fontSize, Color color
 static float gHintsShown = -1.0f;
 static float gStripShown = -1.0f;       // The same for the dark strip behind them (Hints background)
 
+// Moves a value softly to 0 or 1.
 static void FadeTo(float& shown, bool on, float dt)
 {
     float target = on ? 1.0f : 0.0f;
@@ -255,6 +261,7 @@ static void FadeTo(float& shown, bool on, float dt)
     if (fabsf(target - shown) < 0.01f) shown = target;
 }
 
+// Turns the hints and their dark strip on or off by the settings.
 void SetBottomHintsVisible(bool on, bool strip, float dt)
 {
     FadeTo(gHintsShown, on, dt);
@@ -262,8 +269,10 @@ void SetBottomHintsVisible(bool on, bool strip, float dt)
 }
 
 static float gHintsFade = 1.0f;
+// Hides the hints for a while, 0 = hidden .. 1. For menus over a screen.
 void SetBottomHintsFade(float alpha) { gHintsFade = alpha; }
 
+// Hints in the right corner at the bottom, the same place on all screens.
 void DrawBottomHints(const char* text, float alpha)
 {
     alpha *= gHintsFade;

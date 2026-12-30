@@ -44,6 +44,7 @@
 #pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "d3d11.lib")
 
+// Text of the app (UTF-8) to the kind of text that the functions of Windows want.
 static std::wstring Widen(const std::string& s)
 {
     if (s.empty()) return std::wstring();
@@ -69,6 +70,8 @@ static HINTERNET HttpSession()
     return session;
 }
 
+// Sends one request to the internet and waits for the whole answer. Slow: only from a worker thread, never from
+// drawing.
 bool HttpRequest(const std::string& method, const std::string& url, const std::string& headers,
                  const std::string& requestBody, std::vector<unsigned char>& body, int& status)
 {
@@ -133,6 +136,7 @@ bool HttpRequest(const std::string& method, const std::string& url, const std::s
     return ok;
 }
 
+// Downloads one address. false = no connection; "status" is the answer of the server (200 = OK).
 bool HttpGet(const std::string& url, std::vector<unsigned char>& body, int& status)
 {
     return HttpRequest("GET", url, "", "", body, status);
@@ -143,6 +147,7 @@ bool HttpGet(const std::string& url, std::vector<unsigned char>& body, int& stat
 // ------------------------------------------------------------------------------------
 template <typename T> static void SafeRelease(T*& p) { if (p) { p->Release(); p = NULL; } }
 
+// Turns the bytes of a picture file (JPG, PNG...) into pixels. The decoder of Windows does the work.
 bool DecodeImageRGBA(const std::vector<unsigned char>& data, std::vector<unsigned char>& rgba, int& width, int& height)
 {
     width = height = 0;
@@ -198,6 +203,7 @@ void OpenUrl(const std::string& url)
 
 // ----- Folders and files -----
 
+// The way back from Widen: text of Windows to the text of the app.
 static std::string Narrow(const wchar_t* w)
 {
     const int n = WideCharToMultiByte(CP_UTF8, 0, w, -1, NULL, 0, NULL, NULL);
@@ -207,6 +213,8 @@ static std::string Narrow(const wchar_t* w)
     return s;
 }
 
+// Reads what is in a folder: names, sizes, dates. false = no access or the folder is gone; hidden and system
+// files are left out.
 bool ListFolder(const std::string& path, std::vector<FileEntry>& entries)
 {
     entries.clear();
@@ -254,6 +262,7 @@ bool ListFolder(const std::string& path, std::vector<FileEntry>& entries)
     return true;
 }
 
+// First list of Settings > Files: Desktop, Downloads and so on, then all the drives.
 std::vector<FilePlace> GetFilePlaces()
 {
     std::vector<FilePlace> places;
@@ -300,6 +309,7 @@ std::vector<FilePlace> GetFilePlaces()
     return places;
 }
 
+// Loads a picture already made smaller to maxW x maxH, turned the right way up by its photo data.
 static bool PicturePreview(const std::wstring& path, int maxW, int maxH, FilePreview& out)
 {
     IWICImagingFactory*    factory = NULL;
@@ -399,6 +409,7 @@ static bool ShellPreview(const std::wstring& path, int maxW, int maxH, FilePrevi
     return ok;
 }
 
+// Reads the size of a picture or video and the length of a film or song. Can take long, so on a worker thread.
 void GetFileDetails(const std::string& path, FileDetails& out)
 {
     const HRESULT init = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
@@ -425,6 +436,7 @@ void GetFileDetails(const std::string& path, FileDetails& out)
     if (SUCCEEDED(init)) CoUninitialize();
 }
 
+// Small picture of a file: from the picture itself, else the one Windows shows in the Explorer.
 bool GetFilePreview(const std::string& path, bool picture, int maxW, int maxH, FilePreview& out)
 {
     const HRESULT init = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
@@ -441,6 +453,7 @@ static std::wstring LongPath(const std::wstring& path)      // Paths over MAX_PA
     return path.size() > 240 && path.compare(0, 2, L"\\\\") != 0 ? L"\\\\?\\" + path : path;
 }
 
+// Can a file be called this on Windows? Forbidden are signs like : or ?, a dot at the end and names like CON.
 static bool FileNameAllowed(const std::wstring& name)
 {
     if (name.empty() || name.size() > 255 || name.back() == L'.' || name.back() == L' ') return false;
@@ -452,12 +465,15 @@ static bool FileNameAllowed(const std::wstring& name)
     return true;
 }
 
+// What went wrong in the last call of Windows, in our words (FileResult).
 static FileResult LastFileError()
 {
     const DWORD e = GetLastError();
     return e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS ? FILE_EXISTS : e == ERROR_INVALID_NAME ? FILE_BAD_NAME : FILE_FAILED;
 }
 
+// Gives a file or folder another name in the same folder. It never replaces another file, then the result is
+// FILE_EXISTS.
 FileResult RenameFile(const std::string& path, const std::string& name)
 {
     const std::wstring from = Widen(path), to = Widen(name);
@@ -466,6 +482,7 @@ FileResult RenameFile(const std::string& path, const std::string& name)
     return MoveFileExW(LongPath(from).c_str(), LongPath(folder + to).c_str(), 0) ? FILE_OK : LastFileError();
 }
 
+// Makes a new empty folder.
 FileResult CreateFolder(const std::string& folder, const std::string& name)
 {
     std::wstring path = Widen(folder);
@@ -485,6 +502,8 @@ static bool OpenTheClipboard(HWND window)       // Another program can have it o
     return false;
 }
 
+// Puts a file on the clipboard like Ctrl+C (or Ctrl+X with "cut") in the Explorer. Nothing is copied until the
+// paste.
 bool CopyToClipboard(void* window, const std::string& path, bool cut)
 {
     const std::wstring file = Widen(path);
@@ -516,6 +535,7 @@ bool CopyToClipboard(void* window, const std::string& path, bool cut)
     return ok;
 }
 
+// Opens the Properties window of Windows for a file.
 void ShowFileProperties(void* window, const std::string& path)
 {
     const std::wstring file = Widen(path);
@@ -580,6 +600,8 @@ struct FileWatcher : IFileOperationProgressSink
 
 enum FileWork { WORK_COPY, WORK_MOVE, WORK_TRASH };
 
+// Copies, moves or deletes files the way the Explorer does, with its window for the progress and questions.
+// "watcher" learns how it ended.
 static FileResult RunFileWork(HWND window, FileWork work, DWORD flags, const std::vector<std::wstring>& files, const std::wstring& folder, FileWatcher& watcher)
 {
     IFileOperation* op = NULL;
@@ -609,6 +631,7 @@ static FileResult RunFileWork(HWND window, FileWork work, DWORD flags, const std
     return result;
 }
 
+// Moves a file to the Recycle Bin. Where there is no bin nothing is deleted and the result is FILE_NO_TRASH.
 FileResult MoveToTrash(void* window, const std::string& path)
 {
     const HRESULT init = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
@@ -619,6 +642,8 @@ FileResult MoveToTrash(void* window, const std::string& path)
     return result;
 }
 
+// Copies (or moves after a cut) the files from the clipboard into a folder. Waits until it is done, so on a
+// worker thread.
 FileResult PasteFromClipboard(void* window, const std::string& folder, std::string& newName)
 {
     std::vector<std::wstring> files;
@@ -664,12 +689,14 @@ FileResult PasteFromClipboard(void* window, const std::string& folder, std::stri
     return result;
 }
 
+// Opens a file in the program that Windows has for it.
 bool OpenFile(const std::string& path)
 {
     const std::wstring file = Widen(path), folder = file.substr(0, file.rfind(L'\\') + 1);
     return (INT_PTR)ShellExecuteW(NULL, NULL, file.c_str(), NULL, folder.c_str(), SW_SHOWNORMAL) > 32;
 }
 
+// Folder where Steam is installed, "" = it is not.
 std::string GetSteamInstallPath()
 {
     char  buffer[MAX_PATH] = "";
@@ -679,6 +706,8 @@ std::string GetSteamInstallPath()
     return "";
 }
 
+// Encrypts a text so that only this user of Windows can read it, for the logins of the stores. The result are
+// hexadecimal digits.
 bool ProtectString(const std::string& plain, std::string& hexOut)
 {
     DATA_BLOB in = { (DWORD)plain.size(), (BYTE*)plain.data() };
@@ -696,6 +725,7 @@ bool ProtectString(const std::string& plain, std::string& hexOut)
     return true;
 }
 
+// Decrypts a text from ProtectString. false = it is damaged or from another user.
 bool UnprotectString(const std::string& hexIn, std::string& plain)
 {
     if (hexIn.size() % 2 != 0) return false;
@@ -721,6 +751,7 @@ bool UnprotectString(const std::string& hexIn, std::string& plain)
 // Battery
 // ------------------------------------------------------------------------------------
 
+// Charge in % and whether the charger is in. false = no battery, as in a desktop computer.
 bool GetBatteryStatus(int& percent, bool& charging)
 {
     SYSTEM_POWER_STATUS ps;
@@ -733,6 +764,7 @@ bool GetBatteryStatus(int& percent, bool& charging)
     return true;
 }
 
+// Energy in the battery and how fast it changes; the remaining time is counted from it.
 bool GetBatteryPower(float& energy, float& full, float& power)
 {
     SYSTEM_BATTERY_STATE b = { 0 };
@@ -773,6 +805,7 @@ NetState GetNetworkStatus()
     return wired ? NET_WIRED : NET_NONE;
 }
 
+// Signal of the connected Wi-Fi in %, -1 = none. "name" gets the name of the network when Windows tells it.
 int GetWifiSignal(std::string* name)
 {
     HANDLE client = NULL;
@@ -828,18 +861,21 @@ static bool EnableShutdownPrivilege()
     return ok;
 }
 
+// Turns the computer off. false = Windows did not allow it.
 bool SystemShutdown()
 {
     if (!EnableShutdownPrivilege()) return false;
     return ExitWindowsEx(EWX_SHUTDOWN | EWX_POWEROFF, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED) != FALSE;
 }
 
+// Restarts the computer.
 bool SystemRestart()
 {
     if (!EnableShutdownPrivilege()) return false;
     return ExitWindowsEx(EWX_REBOOT, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED) != FALSE;
 }
 
+// Puts the computer to sleep, the launcher goes on after it wakes up.
 bool SystemSleep()
 {
     if (!EnableShutdownPrivilege()) return false;
@@ -879,6 +915,8 @@ std::string GetGpuName()
     return name;
 }
 
+// Guesses from its name whether a graphics card is built into the processor. Used to pick the stronger one of
+// two.
 bool IsIntegratedGpu(const std::string& name)
 {
     std::string n;
@@ -913,6 +951,7 @@ static std::string RegText(HKEY root, const wchar_t* key, const wchar_t* name)
     return Narrow(buffer);
 }
 
+// Name and version of Windows for System info.
 std::string GetOsName()
 {
     const wchar_t* key = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
@@ -931,6 +970,7 @@ std::string GetOsName()
     return text;
 }
 
+// Name of the processor for System info.
 std::string GetCpuName()
 {
     std::string name = RegText(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", L"ProcessorNameString");
@@ -939,8 +979,10 @@ std::string GetCpuName()
     return (start == std::string::npos) ? "Unknown CPU" : name.substr(start);
 }
 
+// How many threads the processor can run at once.
 int GetCpuThreads() { return (int)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS); }
 
+// Size of the memory and how much of it is free, in GB.
 bool GetMemoryInfo(double& totalGB, double& freeGB)
 {
     MEMORYSTATUSEX m = { sizeof(m) };
@@ -950,6 +992,7 @@ bool GetMemoryInfo(double& totalGB, double& freeGB)
     return true;
 }
 
+// Size and free space of the drive the launcher is on, in GB.
 bool GetDiskInfo(double& totalGB, double& freeGB)
 {
     ULARGE_INTEGER freeBytes, totalBytes;
@@ -959,8 +1002,10 @@ bool GetDiskInfo(double& totalGB, double& freeGB)
     return true;
 }
 
+// How long the computer has been running.
 double GetUptimeSeconds() { return GetTickCount64() / 1000.0; }
 
+// Version of OpenGL and who made the driver. Only after the window is created.
 std::string GetGlVersion()
 {
     const char* version = (const char*)glGetString(GL_VERSION);
@@ -1004,6 +1049,7 @@ static void ReadGpus(PcSpecs& pc)
     if (d3d12) FreeLibrary(d3d12);
 }
 
+// Number of the real cores, threads do not count.
 static int PhysicalCores()
 {
     DWORD size = 0;
@@ -1015,6 +1061,7 @@ static int PhysicalCores()
     return cores;
 }
 
+// What the computer has, to compare it with the requirements of a game. Read only once, then remembered.
 PcSpecs GetPcSpecs()
 {
     static std::mutex mutex;
@@ -1057,12 +1104,20 @@ static int  gPowerProfile = POWER_BALANCED;
 static bool gBatterySaver = false;
 static int  gChargeLimit  = 100;
 
+// false = Windows does not take the power mode and charge limit from us, they are only remembered while the app
+// runs.
 bool PowerSettingsSupported()          { return false; }
+// Chosen power mode (PowerProfile).
 int  GetPowerProfile()                 { return gPowerProfile; }
+// Remembers the power mode. Always false here: nothing in Windows changes.
 bool SetPowerProfile(int profile)      { gPowerProfile = profile; return false; }
+// Is the battery saver on in our menu?
 bool GetBatterySaver()                 { return gBatterySaver; }
+// Remembers the battery saver, nothing in Windows changes.
 bool SetBatterySaver(bool on)          { gBatterySaver = on; return false; }
+// At how many % the charging should stop, 100 = no limit.
 int  GetChargeLimit()                  { return gChargeLimit; }
+// Remembers the charge limit, nothing in Windows changes.
 bool SetChargeLimit(int percent)       { gChargeLimit = percent; return false; }
 
 // ----- Wi-Fi control, pretended -----
@@ -1073,11 +1128,16 @@ static WifiNetwork gWifiReal = { "", -1, true };      // The one Windows is conn
 static ULONGLONG   gWifiConnectUntil = 0;
 static const WifiNetwork kWifiMadeUp[] = { { "Home 5G", 82, true }, { "Living room", 54, true }, { "Guest", 28, false } };
 
+// Is the Wi-Fi on in our menu? The whole Wi-Fi menu is only pretended for now (WIFI_SIMULATED).
 bool GetWifiOn()       { return gWifiOn; }
+// Turns the pretended Wi-Fi on or off, the real one stays as it is.
 void SetWifiOn(bool on) { gWifiOn = on; }
+// Pretends to disconnect from the network.
 void DisconnectWifi()  { gWifiChosen = true; gWifiChoice.clear(); }
+// Is it still "Connecting..."? It takes 1.5 s after ConnectWifi.
 bool WifiConnecting()  { return GetTickCount64() < gWifiConnectUntil; }
 
+// Pretends to connect to a network. Choosing the real one shows the true state again.
 void ConnectWifi(const std::string& name)
 {
     gWifiChosen = name != gWifiReal.name;           // Back to the real one: Windows tells its state again
@@ -1085,6 +1145,7 @@ void ConnectWifi(const std::string& name)
     gWifiConnectUntil = GetTickCount64() + 1500;
 }
 
+// Networks for the Wi-Fi menu without the current one: the real one and the made up ones from kWifiMadeUp.
 std::vector<WifiNetwork> GetWifiNetworks(const std::string& current)
 {
     std::vector<WifiNetwork> list;
@@ -1094,6 +1155,7 @@ std::vector<WifiNetwork> GetWifiNetworks(const std::string& current)
     return list;
 }
 
+// Changes what Windows says about the network by what was chosen in our Wi-Fi menu.
 void ApplyWifiState(NetState& state, int& signal, std::string& name)
 {
     if (state == NET_WIRED) return;

@@ -51,6 +51,7 @@ Camera2D RtCamera()
     return cam;
 }
 
+// Draws a finished picture over the whole screen. They are stored upside down, so it is turned here.
 void DrawRenderTexture(const RenderTexture2D& rt, float alpha)
 {
     if (alpha <= 0.0f) return;
@@ -142,6 +143,7 @@ void BackdropDecoded(Event& e)
     else b.state = BG_MISSING;
 }
 
+// Frees all the background pictures.
 void UnloadBackdrops()
 {
     for (auto& kv : gBackdrops)
@@ -161,6 +163,7 @@ void UnloadBackdrops()
 
 using namespace library;
 
+// Chooses the art of the selected game, loads it and slowly fades from the old one to it. Every frame.
 void LibraryUpdateBackdrop(App& app, const Frame& f)
 {
     // Which game's art should be shown: the selected one in the menu / details,
@@ -333,6 +336,7 @@ void LibraryUpdateBackdrop(App& app, const Frame& f)
     }
 }
 
+// Would the color "ink" be hard to see on the art of this game?
 bool LibraryColorBlends(const App& app, const Game& g, Color ink, bool before)
 {
     if (app.settings.plainBackground || g.store < 0) return false;      // Only the dark gradient
@@ -362,6 +366,7 @@ bool LibraryColorBlends(const App& app, const Game& g, Color ink, bool before)
     return sum / count >= TEXT_BLEND_LIMIT;
 }
 
+// Background of every screen: colors, light or ribbons, art of the game and particles.
 void DrawGameBackground(const App& app, const Frame& f)
 {
     if (app.settings.backEffect != BACK_RIBBONS) ResetRibbons();
@@ -377,6 +382,8 @@ void DrawGameBackground(const App& app, const Frame& f)
     DrawParticles(app.particles, f.time, app.settings.particleStyle);
 }
 
+// The background again over what is drawn already, to hide the screen behind a menu. alpha 1 = nothing of it is
+// seen.
 void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
 {
     if (alpha <= 0.0f) return;
@@ -392,6 +399,7 @@ void DrawGameBackgroundOver(const App& app, const Frame& f, float alpha)
     DrawParticles(app.particles, f.time, app.settings.particleStyle, alpha);
 }
 
+// Light of the screen saver, when the particles are off.
 void DrawScreenSaverLight(const App& app, const Frame& f, float alpha)
 {
     if (app.settings.backEffect == BACK_RIBBONS) DrawRibbons(alpha, GetEffectStrength(app.settings) / 100.0f);

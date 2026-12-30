@@ -25,6 +25,8 @@
 enum SubSection { SUB_TOP_BAR, SUB_CONTROL_CENTER, SUB_COUNT };
 static void OpenSubSection(App& app, int sub);
 
+// Rows of Settings > Appearance. Each call of Toggle, Select, Slider or Link is one row, their order is the
+// order on the screen.
 static void AppearanceRows(App& app)
 {
     Settings& s = app.settings;
@@ -101,6 +103,7 @@ static void AppearanceRows(App& app)
     ToggleInv("Parallax", "Particles move a little with the scrolling, like a 3D depth", MI_LAYERS, &s.noParallax);
 }
 
+// Rows of Appearance > Top bar.
 static void TopBarRows(App& app)
 {
     Settings& s = app.settings;
@@ -179,6 +182,7 @@ static void ControlCenterRows(App& app)
     }
 }
 
+// Rows of Settings > Sound.
 static void SoundRows(App& app)
 {
     Settings& s = app.settings;
@@ -204,6 +208,7 @@ static void SoundRows(App& app)
     }
 }
 
+// Rows of Settings > Display: window size, frame rate and screen saver.
 static void DisplayRows(App& app)
 {
     Settings& s = app.settings;
@@ -237,6 +242,7 @@ static void DisplayRows(App& app)
     }
 }
 
+// Rows of Settings > Controls.
 static void ControlsRows(App& app)
 {
     Settings& s = app.settings;
@@ -271,6 +277,7 @@ static void PressStoreRow(App& app, int s)
     }
 }
 
+// Rows of Settings > Profile: first the stores (one row for each), then the profile itself.
 static void ProfileRows(App& app)
 {
     // One row per game store
@@ -320,6 +327,7 @@ static void ProfileRows(App& app)
     }
 }
 
+// Rows of Settings > About.
 static void AboutRows(App& app)
 {
     if (Link("System info", "Processor, graphics, memory, Windows and display", MI_INFO, Tr("Show")))
@@ -391,6 +399,7 @@ static const int kSectionsId = 232;
 static int   gParentSection = 0, gParentSel = 0;
 static float gParentScroll = 0.0f;
 
+// Opens a section on a certain row, for going into a section and back.
 static void ShowRows(App& app, int section, int sel, float scroll)
 {
     app.settingsSection = section;
@@ -399,6 +408,7 @@ static void ShowRows(App& app, int section, int sel, float scroll)
     app.fade = 1.0f;
 }
 
+// Opens a section inside a section and remembers where to come back.
 static void OpenSubSection(App& app, int sub)
 {
     PlayUiSound(SND_PAGE);
@@ -408,6 +418,7 @@ static void OpenSubSection(App& app, int sub)
     ShowRows(app, kSectionCount + sub, 0, 0.0f);
 }
 
+// Number of rows in the open section. Goes through them without drawing or changing anything.
 static int CountRows(App& app, const Frame& f)
 {
     BeginRows(ROWS_COUNT, 0, -1, 0.0f, f);
@@ -429,20 +440,25 @@ static const float kBackR = TOPBAR_AVATAR_SIZE / 2.0f;      // As big as the cir
 static Vector2 BackCenter(void) { return Vector2{ 60.0f + 9.0f, roundf(roundf(TOPBAR_CY - UiCapMiddle(28)) + UiCapTop(28) + UiCapHeight(28) / 2.0f - kBackR) + kBackR }; }
 static bool gBackSel = false;
 
+// Is the arrow in the corner highlighted instead of a row?
 bool BackSelected(void) { return gBackSel; }
+// Takes the highlight from the arrow, when the mouse goes to a row.
 void UnselectBack(void)
 {
     if (gBackSel) PlayUiSound(SND_MOVE);
     gBackSel = false;
 }
+// Hints for the bottom: those of the arrow while it is highlighted, else the given ones.
 const char* BackHints(const char* hints) { return gBackSel ? "[v] Down    [ENTER] / [ESC] Back" : hints; }
 
+// Highlights the arrow in the corner.
 void SelectBack(void)
 {
     if (!gBackSel) PlayUiSound(SND_MOVE);
     gBackSel = true;
 }
 
+// Input of the arrow in the corner, the same for all the screens that have it. true = go back.
 bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop, bool atLeft)
 {
     const bool gamepad = IsGamepadAvailable(0);
@@ -468,6 +484,7 @@ bool UpdateBackButton(const Frame& f, bool& up, bool& down, bool atTop, bool atL
     return back;
 }
 
+// Draws the arrow in the corner.
 void DrawBackButton(void)
 {
     static float anim = 0.0f;
@@ -477,8 +494,10 @@ void DrawBackButton(void)
     DrawTopBarButton(MI_BACK, BackCenter(), Tr("Back"), gBackSel, anim);
 }
 
+// Middle of that arrow, to place other things level with it.
 Vector2 BackButtonCenter(void) { return BackCenter(); }
 
+// The same button as an X, over a large picture.
 void DrawCloseButton(float alpha)
 {
     static float anim = 0.0f;
@@ -538,6 +557,7 @@ static void UpdateSectionList(App& app, const Frame& f)
     else if (app.settingsSection != oldSel) PlayUiSound(SND_MOVE);
 }
 
+// Opens the settings on the list of the sections.
 void OpenSettings(App& app)
 {
     PlayUiSound(SND_PAGE);
@@ -549,6 +569,8 @@ void OpenSettings(App& app)
     app.fade = 1.0f;
 }
 
+// Input of the open section: moving over the rows and pressing them. The rows themselves are in the ...Rows
+// functions above.
 void UpdateSettingsScreen(App& app, const Frame& f)
 {
     if (!app.settingsOpen) { UpdateSectionList(app, f); return; }
@@ -635,6 +657,7 @@ static void DrawListTitle(const char* title)
     UiTextEdge(title, GetSettingsRowRect(0, 0.0f).x, (int)(SETTINGS_LIST_TOP + SECTION_TITLE_Y), 17, Fade(UiTextInk(), 0.65f));
 }
 
+// Draws the list of the sections, or the rows of the open one with their titles.
 void DrawSettingsScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);

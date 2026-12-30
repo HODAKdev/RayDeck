@@ -25,6 +25,7 @@ bool              gPortraitAsked = false;   // Download started for gPortraitKey
 std::thread       gPortraitThread;
 std::atomic<bool> gPortraitBusy{ false };
 
+// Portrait cover for the game details, also when the menu has wide pictures. false = not there yet.
 bool LibraryPortraitCover(const Game& g, Texture2D& tex)
 {
     if (!gWideTiles || g.store < 0)
@@ -99,11 +100,13 @@ std::atomic<bool>                  gSummaryFailed{ false };   // Last download f
 std::string                        gSummaryLastKey;           // Game of the last download
 double                             gSummaryRetryAt = 0.0;     // No new download before (after a failure)
 
+// File with the short description of a game.
 std::string SummaryPath(int store, const std::string& id)
 {
     return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".about2.txt";      // "2": the first files have no texts found on Steam
 }
 
+// Are two texts the same without regard to capital letters?
 static bool SameTextNoCase(const std::string& a, const std::string& b)
 {
     if (a.size() != b.size()) return false;
@@ -112,6 +115,7 @@ static bool SameTextNoCase(const std::string& a, const std::string& b)
     return true;
 }
 
+// Short description of a game, NULL = none or not here yet. It is downloaded once and then kept on the disk.
 const char* LibraryGameSummary(const Game& g)
 {
     if (g.store < 0) return nullptr;
@@ -175,6 +179,7 @@ const char* LibraryGameSummary(const Game& g)
     return nullptr;
 }
 
+// Is it known already whether the game has a description?
 bool LibrarySummaryKnown(const Game& g)
 {
     return g.store < 0 || gSummaries.count(BgKey(g.store, g.storeId)) > 0;

@@ -32,12 +32,14 @@ const Json& At(const Json& j, const char* key)
     return it != j.end() ? *it : null;
 }
 
+// Text from the answer of the server, "def" when it is missing or something else.
 std::string Str(const Json& j, const char* key, const char* def = "")
 {
     const Json& v = At(j, key);
     return v.is_string() ? v.get<std::string>() : std::string(def);
 }
 
+// Number from the answer of the server, also when it is sent as a text. 0 = missing.
 double Num(const Json& j, const char* key)
 {
     const Json& v = At(j, key);
@@ -45,6 +47,7 @@ double Num(const Json& j, const char* key)
     return v.is_number() ? v.get<double>() : 0.0;
 }
 
+// Text without spaces at both ends.
 std::string Trim(const std::string& s)
 {
     size_t a = 0, b = s.size();
@@ -53,6 +56,7 @@ std::string Trim(const std::string& s)
     return s.substr(a, b - a);
 }
 
+// Reads a whole file, false = it is missing or empty.
 bool ReadFile(const fs::path& path, std::vector<unsigned char>& data)
 {
     std::ifstream f(path, std::ios::binary);
@@ -341,6 +345,7 @@ private:
 
 } // namespace
 
+// The one and only Steam store of the app.
 GameStore* CreateSteamApiStore(void)
 {
     static SteamApiStore store;
@@ -483,11 +488,13 @@ FetchResult SteamFindGame(GameStore* store, const std::string& gameId, const std
     return same == 1 ? FETCH_OK : FETCH_NOT_FOUND;
 }
 
+// Short description of a game by its Steam number, also for games of other stores.
 FetchResult SteamSummary(const std::string& id, std::string& text)
 {
     return CreateSteamApiStore()->FetchSummary(id, text);
 }
 
+// Addresses of the screenshots of a game: small and full size.
 FetchResult SteamScreenshots(const std::string& id, std::vector<std::pair<std::string, std::string>>& shots)
 {
     Json json;
@@ -532,6 +539,7 @@ static std::string CompanyNames(const Json& list)
     return out;
 }
 
+// Reviews, makers, release and tags of a game from Steam.
 FetchResult SteamGameInfo(const std::string& id, SteamInfo& info)
 {
     const std::string input = "{\"ids\":[{\"appid\":" + id + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},"
@@ -621,6 +629,7 @@ static void ReadRequirements(const std::string& html, bool recommended, std::vec
     }
 }
 
+// Minimum and recommended requirements of a game, one row for each part of the computer.
 FetchResult SteamRequirements(const std::string& id, std::vector<GameRequirement>& rows)
 {
     Json json;
@@ -666,6 +675,7 @@ static std::string ReviewText(const std::string& raw)
     return (text.size() < 15 || dropped * 5 > (int)text.size()) ? "" : text;
 }
 
+// What players wrote about the game, 20 reviews in English.
 FetchResult SteamPlayerReviews(const std::string& id, std::vector<PlayerReview>& reviews)
 {
     Json json;

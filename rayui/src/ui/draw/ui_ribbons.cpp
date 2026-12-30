@@ -219,8 +219,10 @@ void main()
 
 static double gStart = -1.0;        // GetTime() of the start, < 0 = not shown
 
+// The next time the ribbons start from their intro.
 void ResetRibbons() { gStart = -1.0; }
 
+// Draws the ribbons of light over the whole screen. The picture itself is made by the shader above.
 void DrawRibbons(float alpha, float strength)
 {
     static Shader shader = LoadShaderFromMemory(NULL, kRibbons);

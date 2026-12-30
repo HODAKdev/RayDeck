@@ -3,12 +3,14 @@
 
 #include <math.h>
 
+// Color gradient and bubbles, the simple background without the art of games.
 void DrawBackground(const Theme* theme, const Particle* particles, double time)
 {
     DrawBackgroundGradient(theme);
     DrawParticles(particles, time, PARTICLES_BUBBLES);
 }
 
+// Only the color gradient from the top to the bottom.
 void DrawBackgroundGradient(const Theme* theme, float alpha)
 {
     DrawRectangleGradientV(0, 0, SCREEN_W, SCREEN_H, Fade(theme->top, alpha), Fade(theme->bottom, alpha));
@@ -19,6 +21,7 @@ void DrawBackgroundGradient(const Theme* theme, float alpha)
 // ------------------------------------------------------------------------------------
 static const Vector2 kRainDir = { -0.17f, 0.985f };     // Falling a little to the left (wind)
 
+// How many particles each style has. Never more than PARTICLE_COUNT.
 static int ParticleCountOf(int style)
 {
     switch (style)
@@ -69,8 +72,10 @@ static int gSpawnedStyle = -1;
 static float gParallaxX = 0.0f, gParallaxY = 0.0f;
 static bool  gParallaxOn = true;
 
+// Turns on the parallax: the particles move a bit with the menu.
 void SetParallaxEnabled(bool on) { gParallaxOn = on; }
 
+// Tells the particles how far the menu has moved in this frame.
 void ParticlesParallax(float dx, float dy) { if (gParallaxOn) { gParallaxX += dx; gParallaxY += dy; } }
 
 // A particle leaves the screen this far outside its edges. The parallax wraps it at the same place: with a
@@ -102,6 +107,7 @@ static void ApplyParallax(Particle* particles, int count, int style)
     gParallaxX = gParallaxY = 0.0f;
 }
 
+// Moves the particles by one frame, those that left the screen start again.
 void UpdateParticles(Particle* particles, int style, float dt)
 {
     int count = ParticleCountOf(style);
@@ -138,6 +144,7 @@ void UpdateParticles(Particle* particles, int style, float dt)
     }
 }
 
+// Draws the particles: bubbles, rain or snow. Their looks are here, their movement is in UpdateParticles.
 void DrawParticles(const Particle* particles, double time, int style, float alpha)
 {
     if (gSpawnedStyle >= 0) style = gSpawnedStyle;     // What the particle data really holds

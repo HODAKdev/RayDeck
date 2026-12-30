@@ -37,12 +37,14 @@ const Json& At(const Json& j, const char* key)
     return it != j.end() ? *it : null;
 }
 
+// Text from the answer of the server, "def" when it is missing or something else.
 std::string Str(const Json& j, const char* key, const char* def = "")
 {
     const Json& v = At(j, key);
     return v.is_string() ? v.get<std::string>() : std::string(def);
 }
 
+// Number from the answer of the server, also when it is sent as a text. 0 = missing.
 double Num(const Json& j, const char* key)
 {
     const Json& v = At(j, key);
@@ -59,6 +61,7 @@ const char* kPlaytimeUrl = "https://library-service.live.use1a.on.epicgames.com/
 const char* kCatalogUrl  = "https://catalog-public-service-prod06.ol.epicgames.com/catalog/api/shared/namespace/";
 const char* kLoginPage   = "https://www.epicgames.com/id/login?redirectUrl=https%3A%2F%2Fwww.epicgames.com%2Fid%2Fapi%2Fredirect%3FclientId%3D34a02cf8f4414e29b15921876da36f9a%26responseType%3Dcode";
 
+// Text without spaces at both ends.
 std::string Trim(const std::string& s)
 {
     size_t a = 0, b = s.size();
@@ -467,6 +470,7 @@ private:
 
 } // namespace
 
+// The one and only Epic store of the app.
 GameStore* CreateEpicStore(void)
 {
     static EpicStore store;

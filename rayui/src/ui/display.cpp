@@ -18,6 +18,8 @@ const int kSizes[RESOLUTION_COUNT][2] = {
 // Order in the settings: from the smallest window to the largest, then fullscreen
 const int kOrder[RESOLUTION_COUNT] = { 6, 7, 0, 8, 9, 1, 10, 2, 11, 3, 12, 13, 4, RESOLUTION_FULLSCREEN };
 
+// Place of a resolution in the order shown to the user. The numbers in the settings file never change, only
+// this order.
 int OrderOf(int index)
 {
     for (int i = 0; i < RESOLUTION_COUNT; i++) if (kOrder[i] == index) return i;
@@ -34,6 +36,7 @@ bool Fits(int index)
 
 } // namespace
 
+// Text of a resolution: "1600 x 900" or Fullscreen with the size of the monitor.
 void ResolutionName(int index, char* out, int outSize)
 {
     if (index < 0 || index >= RESOLUTION_COUNT) index = 0;
@@ -44,6 +47,7 @@ void ResolutionName(int index, char* out, int outSize)
         snprintf(out, outSize, "%d x %d", kSizes[index][0], kSizes[index][1]);
 }
 
+// Next resolution to the left or right, those too big for the monitor are skipped.
 int NextResolution(int index, int dir)
 {
     int place = OrderOf(index);
@@ -55,6 +59,7 @@ int NextResolution(int index, int dir)
     return 0;
 }
 
+// How many resolutions fit the monitor and which of them is chosen, for the dots of the row.
 int ResolutionOptions(int index, int* position)
 {
     int count = 0;
@@ -67,6 +72,8 @@ int ResolutionOptions(int index, int* position)
     return count;
 }
 
+// Sets the frame rate from the settings. In the background it is never unlimited, or it would slow down a
+// running game.
 void ApplyFrameRate(const Settings& settings)
 {
     // Unlocked only while the launcher is used: in the background it would slow down a running game
@@ -90,6 +97,7 @@ void ApplyFrameRate(const Settings& settings)
     SetTargetFPS(hz > 60 ? 2 * hz : 120);
 }
 
+// Makes the window as big as the settings say, or fullscreen.
 void ApplyDisplay(const Settings& settings)
 {
     int  index = (settings.resolution < RESOLUTION_COUNT) ? settings.resolution : 0;

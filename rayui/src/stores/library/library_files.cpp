@@ -25,19 +25,24 @@ std::string CoverPath(int store, const std::string& id, bool wide)
 {
     return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + (wide ? ".wide.img" : ".img");
 }
+// File of a cover, in the kind that is used now (portrait or wide).
 std::string CoverPath(int store, const std::string& id) { return CoverPath(store, id, gWideTiles); }
 
+// Empty file that means "this game has no cover", so it is not asked for at every start.
 std::string MissingPath(int store, const std::string& id, bool wide)
 {
     return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + (wide ? ".wide.none" : ".none");
 }
+// The same for the kind of covers used now.
 std::string MissingPath(int store, const std::string& id) { return MissingPath(store, id, gWideTiles); }
 
+// File with the downloaded background art.
 std::string BgPath(int store, const std::string& id)
 {
     return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".bg";
 }
 
+// Empty file that means "this game has no background art".
 std::string BgMissingPath(int store, const std::string& id)
 {
     return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".bgnone";
@@ -49,6 +54,8 @@ std::string BgPreparedPath(int store, const std::string& id)
     return gCoversDir + "/" + GetStore(store)->Id() + "_" + id + ".bg.qoi";
 }
 
+// Loads the background that was already cut to 16:9. Much faster than making it again from the downloaded
+// picture.
 bool LoadPreparedBackground(const std::string& path, std::vector<unsigned char>& rgba, int& w, int& h)
 {
     if (!PathExists(path)) return false;
@@ -64,6 +71,7 @@ bool LoadPreparedBackground(const std::string& path, std::vector<unsigned char>&
     return w > 0 && h > 0;
 }
 
+// Saves the finished background for the next time.
 void SavePreparedBackground(const std::string& path, std::vector<unsigned char>& rgba, int w, int h)
 {
     // Written under a temporary name, so a half-written file is never loaded
@@ -77,17 +85,20 @@ void SavePreparedBackground(const std::string& path, std::vector<unsigned char>&
     }
 }
 
+// Text that belongs to one game of one store, "store:id".
 std::string BgKey(int store, const std::string& id)
 {
     return std::to_string(store) + ":" + id;
 }
 
+// Is there such a file or folder?
 bool PathExists(const std::string& path)
 {
     std::error_code ec;
     return fs::exists(fs::u8path(path), ec);
 }
 
+// Writes a file under another name first and renames it at the end, so there is never half a file.
 void WriteFileSafe(const std::string& path, const std::vector<unsigned char>& data)
 {
     std::string tmp = path + ".tmp" + std::to_string(std::hash<std::thread::id>()(std::this_thread::get_id()));
@@ -157,6 +168,7 @@ void LoadStoreFile(App& app, int s)
     }
 }
 
+// Writes the login and games of one store for the active profile. Not connected = the file is deleted.
 void SaveStoreFile(const App& app, int s)
 {
     const StoreState& st = app.stores[s];

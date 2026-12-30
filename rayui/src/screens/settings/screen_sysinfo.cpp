@@ -41,6 +41,7 @@ double gReadTime = -10.0;       // When the rows were read (refreshed every seco
 std::string gOs, gCpu, gGpu, gGl;
 int         gThreads = 0;
 
+// Text put together like printf, as std::string.
 std::string Format(const char* fmt, ...)
 {
     char buffer[256];
@@ -51,6 +52,8 @@ std::string Format(const char* fmt, ...)
     return buffer;
 }
 
+// Makes all the rows of the screen. Add another row here with gRows.push_back (section, icon, name, small text,
+// value).
 void ReadRows(void)
 {
     gRows.clear();
@@ -102,19 +105,25 @@ float RowY(int i)
     return y;
 }
 
+// Top of a row in the list that is not scrolled.
 float RowTop(int i) { return SETTINGS_LIST_TOP + RowY(i); }
+// Where the list has to scroll to so that the row "sel" is visible.
 float ScrollFor(int sel, float scroll) { return ListScrollTarget(sel, scroll, SettingsRowH(), RowTop); }
+// The furthest the list can scroll.
 float MaxScroll(void) { return gRows.empty() ? 0.0f : ScrollFor((int)gRows.size() - 1, 0.0f); }
 
+// Place of a row on the screen with the present scrolling.
 Rectangle RowRect(int i)
 {
     return Rectangle{ SCREEN_W / 2.0f - 380.0f, SETTINGS_LIST_TOP + RowY(i) - gScroll, 760.0f, SettingsRowH() };
 }
 
+// Is this the first row of its section? Then a title is above it.
 bool FirstOfSection(int i) { return i == 0 || gRows[i].section != gRows[i - 1].section; }
 
 } // namespace
 
+// Reads what does not change (names of the parts) once and opens the screen.
 void OpenSysInfoScreen(App& app)
 {
     gOs = GetOsName();
@@ -130,6 +139,7 @@ void OpenSysInfoScreen(App& app)
     app.fade = 1.0f;
 }
 
+// Moving over the rows. The values are read again every second.
 void UpdateSysInfoScreen(App& app, const Frame& f)
 {
     if (f.time - gReadTime >= 1.0) { ReadRows(); gReadTime = f.time; }     // Live values
@@ -159,6 +169,7 @@ void UpdateSysInfoScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the rows with the titles of the sections.
 void DrawSysInfoScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);

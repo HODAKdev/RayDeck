@@ -42,6 +42,7 @@ static void PressPinKey(App& app, int k)
     }
 }
 
+// Input of the PIN pad. What a complete PIN does depends on App::pinMode: unlock, rename or a new profile.
 void UpdatePinScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
@@ -162,6 +163,7 @@ static int InkMiddleX(const char* text, float middle, int size)
     return (int)roundf(middle - (UiInkLeft(text, size) + UiInkRight(text, size)) / 2.0f);
 }
 
+// Draws the profile, the dots of the PIN and the pad.
 void DrawPinScreen(const App& app, const Frame& f)
 {
     // Who is the PIN for: an existing profile, or the profile being created

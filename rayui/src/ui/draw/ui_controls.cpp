@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdio.h>
 
+// Scroll bar with a white part as long as the visible part of the list. Not drawn when everything fits.
 void DrawScrollBar(float x, float top, float bottom, float view, float content, float scroll)
 {
     if (content <= view) return;                    // Everything fits: no bar
@@ -16,6 +17,7 @@ void DrawScrollBar(float x, float top, float bottom, float view, float content, 
     DrawRectangleRounded(Rectangle{ x, top + (trackH - barH) * t, 4.0f, barH }, 1.0f, 4, Fade(ink, 0.5f));
 }
 
+// How visible a row is (0 .. 1): it fades at both ends of the list.
 float ListRowFade(float top, float bottom)
 {
     // Fully visible from the place of the first row under its title down to the end of the list
@@ -24,12 +26,14 @@ float ListRowFade(float top, float bottom)
     return fminf(fmaxf(fminf(up, down), 0.0f), 1.0f);
 }
 
+// The same for the title of a section, and keeps it at the top while its rows go under it.
 float ListTitleFade(float& y, float firstRowBottom, float lastRowTop)
 {
     y = fmaxf(y, SETTINGS_LIST_TOP);
     return ListRowFade(lastRowTop, firstRowBottom);
 }
 
+// Scroll bar next to a list of rows, level with the first and last whole row.
 void DrawListScrollBar(float rowH, float rowGap, float scroll, float maxScroll, float x)
 {
     const float top = SETTINGS_LIST_TOP + SECTION_HEADER_H;
@@ -38,6 +42,7 @@ void DrawListScrollBar(float rowH, float rowGap, float scroll, float maxScroll, 
     DrawScrollBar(x, top, top + height, height, height + maxScroll, scroll);
 }
 
+// Where to scroll so that the selected row is whole and does not stand half under the title.
 float ListScrollTarget(int sel, float scroll, float rowH, const std::function<float(int)>& rowTop)
 {
     const float under = SETTINGS_LIST_TOP + SECTION_HEADER_H;       // Place of a row right under the title
@@ -48,6 +53,7 @@ float ListScrollTarget(int sel, float scroll, float rowH, const std::function<fl
     return rowTop(sel) - under;
 }
 
+// Fading at both ends of a scrolled text, none at its very start and end.
 float ScrollFade(float top, float bottom, float scroll, float maxScroll)
 {
     // The fade edges sit at the top / bottom of the scroll bar. At the very start (end) of
@@ -59,6 +65,7 @@ float ScrollFade(float top, float bottom, float scroll, float maxScroll)
     return fminf(fmaxf(vis, 0.0f), 1.0f);
 }
 
+// Sizes of the texts and icons in a row by its height. Change the pairs (smallest, largest) here.
 RowStyle GetRowStyle(float rowH)
 {
     const float t = fminf(fmaxf((rowH - SETTINGS_ROW_H_MIN) / (SETTINGS_ROW_H_MAX - SETTINGS_ROW_H_MIN), 0.0f), 1.0f);     // 0 = smallest row .. 1 = largest
@@ -80,6 +87,7 @@ RowStyle GetRowStyle(float rowH)
     return s;
 }
 
+// Draws a switch. "id" is its number for the animation, every switch on the screen needs another one.
 void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Color color, float scale)
 {
     if (color.a == 0) color = UiInk();
@@ -118,6 +126,7 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Colo
     DrawSoft(knob, Rectangle{ cx - r, cy - r, 2.0f * r, 2.0f * r }, kc);
 }
 
+// Draws a slider with "value" 0 .. 1 between left and right.
 void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id, Color color)
 {
     const Color track = color.a == 0 ? UiFill(0.25f * alpha) : Fade(color, 0.25f * alpha);
@@ -166,6 +175,7 @@ static Texture2D SoftChevron()
     return t;
 }
 
+// Draws a value between two arrows, with dots under it that show how many choices there are.
 void DrawSelector(Rectangle row, const char* text, int index, int count, bool selected, float alpha, int id, float fs)
 {
     static float anim[256];                                      // 0 = plain .. 1 = highlighted, per selector

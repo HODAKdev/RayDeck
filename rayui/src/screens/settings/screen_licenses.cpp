@@ -22,12 +22,14 @@ std::vector<std::string> gLines;
 float gScroll = 0.0f;        // Target scroll position (px)
 float gShown = 0.0f;         // Animated scroll position, chases gScroll
 
+// Height of a line: empty ones are lower, titles (starting with #) higher.
 float LineHeight(const std::string& line)
 {
     if (line.empty()) return kGapH;
     return line[0] == '#' ? kTitleH : kLineH;
 }
 
+// Height of the whole text, for the scrolling.
 float ContentHeight(void)
 {
     float h = 0.0f;
@@ -37,6 +39,7 @@ float ContentHeight(void)
 
 } // namespace
 
+// Reads data/licenses.txt and opens the screen. To change the text edit that file, not the code.
 void OpenLicensesScreen(App& app)
 {
     gLines.clear();
@@ -60,6 +63,7 @@ void OpenLicensesScreen(App& app)
     app.fade = 1.0f;
 }
 
+// Scrolling by arrows, stick and mouse wheel, and the way back.
 void UpdateLicensesScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
@@ -93,6 +97,7 @@ void UpdateLicensesScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the lines that are visible now with a scroll bar.
 void DrawLicensesScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);

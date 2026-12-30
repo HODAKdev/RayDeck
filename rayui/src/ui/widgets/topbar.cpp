@@ -76,6 +76,7 @@ BatteryInfo GetBattery(double time)
 // Network state and Wi-Fi signal, read on a worker thread every 5 seconds (the Windows calls can take a moment)
 struct NetInfo { NetState state = NET_NONE; int signal = -1; std::string name; };
 
+// State of the network. It is read every 5 seconds on another thread, because Windows can take long.
 NetInfo GetNet(double time)
 {
     static NetInfo              info;
@@ -106,6 +107,7 @@ NetInfo GetNet(double time)
 
 struct CroppedIcon { Texture2D tex = { 0 }; Rectangle src = { 0 }; bool tried = false; };
 
+// Loads an icon and finds where its picture really is, without the empty edges.
 void LoadCroppedIcon(CroppedIcon& ic, const char* path)
 {
     if (ic.tried) return;
@@ -226,6 +228,7 @@ const float HL_PAD_X = 9.0f;            // Clock highlight: space left and right
 
 float gCircle = HL_SIZE;                // The circles of the icons now: bigger with Icon background (TOPBAR_DISC_SIZE)
 
+// Place of the highlight around an item of the top bar.
 Rectangle HighlightRect(int item)
 {
     Rectangle r = gItem[item];
@@ -257,6 +260,7 @@ float WidestClock(bool use24h)
 
 } // namespace
 
+// How many bars the icon of the battery has. The limits in % are here.
 int BatteryLevel(int percent) { return percent <= 10 ? 0 : percent <= 35 ? 1 : percent <= 60 ? 2 : percent <= 85 ? 3 : 4; }
 
 // No network: X; Wi-Fi: arcs by the signal (75+ / 50+ / 25+ / less %); cable: the full icon
@@ -266,6 +270,7 @@ void DrawTopBarWifi(double time, Vector2 c, float h, Color col)
     DrawWifiIcon(net.state, net.signal, c, h, col);
 }
 
+// Speaker with waves by the volume, or with an X when the sounds are off.
 void DrawSoundIcon(const Settings& s, Vector2 c, float h, Color col)
 {
     const float right = c.x + CroppedIconWidth(gSoundIcon, SOUND_ICON_PATH, h) / 2.0f;
@@ -275,6 +280,7 @@ void DrawSoundIcon(const Settings& s, Vector2 c, float h, Color col)
     else                    DrawCroppedIcon(gSoundIcon, SOUND_ICON_PATH, right, c.y, h, col);
 }
 
+// Wi-Fi icon with waves by the signal.
 void DrawWifiIcon(NetState state, int signal, Vector2 c, float h, Color col)
 {
     const float   right = c.x + CroppedIconWidth(gWifiIcon, WIFI_ICON_PATH, h) / 2.0f;
@@ -286,6 +292,7 @@ void DrawWifiIcon(NetState state, int signal, Vector2 c, float h, Color col)
     else       DrawIconVariant(gWifiIcon, WIFI_ICON_PATH, gWifiVariantIcon[v], kWifiVariantPaths[v], right, c.y, h, col);
 }
 
+// Name of the day, the date and the battery in two lines, for the control center.
 void DrawDateBlock(const App& app, double time, float right, float mid, Color ink, Color small, bool withBattery)
 {
     const struct tm now = GetLocalTime();
@@ -303,6 +310,7 @@ void DrawDateBlock(const App& app, double time, float right, float mid, Color in
         percent <= 20 && !charging ? Fade(Color{ 235, 70, 70, 255 }, ink.a / 255.0f) : small);
 }
 
+// Draws the right side of the top bar: icons, clock and avatar. "focus" = the highlighted item, -1 = none.
 int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* profile)
 {
     // Settings > Appearance > Top bar > Colored top bar: the color of the game, or everything white with a dark icon in the focus
@@ -574,6 +582,7 @@ int DrawTopBarStatus(const App& app, const Frame& f, int focus, const Profile* p
     return (int)left;
 }
 
+// Height of the icons in the top bar, so that others can be the same.
 float TopBarIconHeight(const App& app)
 {
     const bool discs = app.settings.topBarDiscs && TOPBAR_SELECT_STYLE == 2;
@@ -614,6 +623,7 @@ bool StatusItemShown(int item)
     return item >= 0 && item < STATUS_COUNT && gShown[item];
 }
 
+// Which item is under the mouse, -1 = none.
 int StatusItemAt(Vector2 p)
 {
     for (int i = 0; i < STATUS_COUNT; i++)
@@ -622,8 +632,10 @@ int StatusItemAt(Vector2 p)
     return -1;
 }
 
+// Is the mouse over the clock?
 bool TopBarClockAt(Vector2 p) { return gShown[STATUS_CLOCK] && CheckCollisionPointRec(p, HighlightRect(STATUS_CLOCK)); }
 
+// Charge of the battery, false = there is none.
 bool TopBarBattery(double time, int& percent, bool& charging)
 {
     BatteryInfo b = GetBattery(time);
@@ -632,6 +644,7 @@ bool TopBarBattery(double time, int& percent, bool& charging)
     return b.present;
 }
 
+// Minutes until the battery is empty, or full while it is charging. -1 = not known.
 int TopBarBatteryMinutes(double time, bool& filling)
 {
     BatteryInfo b = GetBattery(time);
@@ -639,6 +652,7 @@ int TopBarBatteryMinutes(double time, bool& filling)
     return b.minutes;
 }
 
+// State of the network and the name of the Wi-Fi.
 NetState TopBarNetwork(double time, std::string* name)
 {
     NetInfo n = GetNet(time);
@@ -650,6 +664,7 @@ NetState TopBarNetwork(double time, std::string* name)
 // rounded corners and the focus ring around it, a few px out
 Rectangle StatusItemRect(int item) { return HighlightRect(item); }
 
+// Highlight around an item of the top bar or a tab.
 void DrawTopBarFocusBox(Rectangle hr)
 {
     const float radius = 9.0f;

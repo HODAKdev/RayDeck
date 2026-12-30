@@ -7,11 +7,13 @@
 #include <stdio.h>
 #include <string.h>
 
+// Place of the keyboard in the middle of the screen, at the height "y".
 Vector2 TextInputKeysMiddle(float y)
 {
     return Vector2{ roundf((SCREEN_W - SmallKeysRect(Vector2{ 0, 0 }).width) / 2.0f), y };
 }
 
+// Starts typing with a text, the longest length and whether it is hidden like a password.
 void TextInputBegin(TextInput& in, const char* initial, int maxLen, bool autoCaps, bool masked)
 {
     if (maxLen > TEXT_INPUT_MAX) maxLen = TEXT_INPUT_MAX;
@@ -23,11 +25,13 @@ void TextInputBegin(TextInput& in, const char* initial, int maxLen, bool autoCap
     SmallKeysBegin(in.keys, in.text, autoCaps);
 }
 
+// Takes away the spaces at the end.
 void TextInputTrim(TextInput& in)
 {
     while (in.len > 0 && in.text[in.len - 1] == ' ') in.text[--in.len] = '\0';
 }
 
+// One frame of typing, by the keyboard, mouse or gamepad. Says when it was confirmed or cancelled.
 TextInputResult TextInputUpdate(TextInput& in, Vector2 keys, const Frame& f)
 {
     const SmallKeysResult result = SmallKeysUpdate(in.keys, in.text, in.maxLen, keys, f);
@@ -43,6 +47,7 @@ TextInputResult TextInputUpdate(TextInput& in, Vector2 keys, const Frame& f)
     return TEXT_INPUT_NONE;
 }
 
+// Draws the text box, the message under it and the keyboard.
 void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame& f, const char* placeholder, float open, float border, bool active)
 {
     DrawSoftRoundedRect(box, 10.0f, Fade(WHITE, 0.15f * open));
@@ -71,6 +76,7 @@ void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame
     SmallKeysDraw(in.keys, Vector2{ keys.x, keys.y + roundf((1.0f - open) * 10.0f) }, open, border, active, f.dt);
 }
 
+// Hints for typing at the bottom of the screen.
 void TextInputHints(const TextInput& in)
 {
     DrawBottomHints(in.keys.pad ? "[ARROWS] Move    [ENTER] Press key    [BACKSPACE|button_x] Delete    [ESC] Cancel"

@@ -18,14 +18,20 @@ static struct
     RowChange change;
 } gRows;
 
+// Starts a list of rows. The same rows are gone through three times: to count, to change and to draw them
+// ("pass").
 void BeginRows(RowPass pass, int id, int sel, float scroll, const Frame& f)
 {
     gRows = { pass, id, sel, 0, 0, 0, false, scroll, f.dt, f.mouse, { false, SND_TOGGLE, 1.0f } };
 }
 
+// Tells the selected row that it was pressed, before the pass that changes it.
 void      PressRow(int press, int slide, bool arrow) { gRows.press = press; gRows.slide = slide; gRows.arrow = arrow; }
+// Ends the list and returns the number of its rows.
 int       EndRows(void) { return gRows.count; }
+// Was a value changed, and what should it sound like?
 RowChange GetRowChange(void) { return gRows.change; }
+// Says that a value was changed, so it is saved and heard.
 void      RowChanged(UiSound sound, float pitch) { gRows.change = { true, sound, pitch }; }
 
 // ----- Look of a row -----
@@ -36,11 +42,13 @@ Rectangle RowControlRect(Rectangle row) { row.width += 30.0f - SETTINGS_ROW_PAD;
 // Texts of a row: dark on a white highlight
 static Color RowInk(bool sel, float vis) { return Fade(sel && FOCUS_WHITE ? Color{ 20, 20, 40, 255 } : UiTextInk(), vis); }
 
+// Look of one row, the texts are translated here.
 void DrawRow(Rectangle rr, int id, bool sel, float vis, float dt, int icon, const char* label, const char* sub, int subEnd)
 {
     DrawRowTexts(rr, id, sel, vis, dt, icon, Tr(label), Tr(sub), subEnd);
 }
 
+// The same without translating, for names of files and such. Change the look of all rows in the app here.
 void DrawRowTexts(Rectangle rr, int id, bool sel, float vis, float dt, int icon, const char* label, const char* sub, int subEnd)
 {
     // Focus ring (or the old pulsing glow) around the highlighted row
@@ -72,6 +80,7 @@ struct Row
     bool      draw;         // Draw it now
 };
 
+// Place and state of the next row in the list.
 static Row NextRow(void)
 {
     Row row;
@@ -87,6 +96,7 @@ static Row NextRow(void)
 // Direction it was pressed in, 0 = not pressed
 static int Pressed(const Row& row) { return gRows.pass == ROWS_UPDATE && row.sel ? gRows.press : 0; }
 
+// Right edge of what is inside the row.
 static float RowRight(const Row& row) { return row.r.x + row.r.width - SETTINGS_ROW_PAD; }
 
 // Box, icon, texts and the value as a plain text. The second line never runs into a long value (name of an account)
@@ -107,6 +117,7 @@ static void DrawSelectorRow(const Row& row, int icon, const char* label, const c
 
 // ----- Kinds of rows -----
 
+// Common part of Toggle and ToggleInv, "whenOn" = the value that means on.
 static bool ToggleRow(const char* label, const char* sub, int icon, bool* value, bool whenOn)
 {
     const Row row = NextRow();
@@ -122,9 +133,12 @@ static bool ToggleRow(const char* label, const char* sub, int icon, bool* value,
     RowChanged(*value == whenOn ? SND_ON : SND_OFF);
     return true;
 }
+// Row with a switch.
 bool Toggle(const char* label, const char* sub, int icon, bool* on) { return ToggleRow(label, sub, icon, on, true); }
+// Row with a switch for a value that is saved the other way round ("noParallax": false = on).
 bool ToggleInv(const char* label, const char* sub, int icon, bool* off) { return ToggleRow(label, sub, icon, off, false); }
 
+// Row with a value between arrows, when the caller chooses the next value. Returns -1 / +1, 0 = not pressed.
 int Selector(const char* label, const char* sub, int icon, const char* value, int index, int count)
 {
     const Row row = NextRow();
@@ -139,6 +153,7 @@ int Selector(const char* label, const char* sub, int icon, const char* value, in
     return dir;
 }
 
+// Row with several choices, the value is the number of the choice.
 bool SelectIndex(const char* label, const char* sub, int icon, int* index, std::initializer_list<const char*> names)
 {
     const int count = (int)names.size();
@@ -167,6 +182,7 @@ static Rectangle SliderRect(Rectangle row, float min, float step, int steps, con
     return Rectangle{ right - w, row.y, w, row.height };
 }
 
+// Row with a slider from min to max by "step". "format" is the text of the value, like "%g%%".
 bool Slider(const char* label, const char* sub, int icon, float* value, float min, float max, float step,
             const char* format, const char* widest, bool dim)
 {
@@ -202,6 +218,7 @@ bool Slider(const char* label, const char* sub, int icon, float* value, float mi
     return true;
 }
 
+// Row that opens something, true = it was pressed.
 bool Link(const char* label, const char* sub, int icon, const char* value, bool arrow)
 {
     const Row row = NextRow();

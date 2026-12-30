@@ -15,6 +15,7 @@ std::shared_ptr<spdlog::sinks::stdout_color_sink_mt> gSink;
 // Levels of raylib (TraceLogLevel in raylib.h, which cannot be included here)
 enum { RL_TRACE = 1, RL_DEBUG, RL_INFO, RL_WARNING, RL_ERROR, RL_FATAL };
 
+// Level of a message from raylib in the numbers of spdlog, the library that writes the log.
 spdlog::level::level_enum ToSpdlog(int level)
 {
     switch (level)
@@ -30,6 +31,7 @@ spdlog::level::level_enum ToSpdlog(int level)
 
 } // namespace
 
+// Starts the log in the console. "pattern" is how one line looks, see log.h.
 void LogInit(const char* pattern)
 {
     gSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();     // _mt: also used by the download threads
@@ -40,11 +42,14 @@ void LogInit(const char* pattern)
     spdlog::set_default_logger(logger);
 }
 
+// Color of the messages of one level in the console.
 void LogSetColor(int level, LogColor color)
 {
     if (gSink) gSink->set_color(ToSpdlog(level), (unsigned short)color);
 }
 
+// raylib calls this for each of its messages, so they look the same as ours. After a fatal error the program
+// ends here.
 void LogRaylib(int level, const char* text, va_list args)
 {
     char message[1024];

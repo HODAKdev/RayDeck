@@ -11,6 +11,7 @@
 
 #include <math.h>
 
+// Input of "Who's playing?": choosing a profile, a new one ("+") and the menus of the top bar.
 void UpdateProfilesScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
@@ -161,6 +162,7 @@ void UpdateProfilesScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the profiles in a row with their names.
 void DrawProfilesScreen(const App& app, const Frame& f)
 {
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);

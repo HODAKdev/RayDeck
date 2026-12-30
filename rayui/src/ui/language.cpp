@@ -21,6 +21,7 @@ struct Language
 std::vector<Language> gLanguages;       // Never changed after LanguageScan, so the pointers from Tr stay valid
 int gLanguage = 0;
 
+// Text without spaces at both ends.
 std::string Trim(const std::string& s)
 {
     size_t a = s.find_first_not_of(" \t\r"), b = s.find_last_not_of(" \t\r");
@@ -43,6 +44,8 @@ std::vector<std::string> Formats(const std::string& s)
     return out;
 }
 
+// Reads one file with translations, lines "English | translation". A line with other %s or %d than the English
+// text is left out.
 bool ReadLanguage(const char* path, Language& lang)
 {
     char* file = LoadFileText(path);
@@ -79,6 +82,7 @@ bool ReadLanguage(const char* path, Language& lang)
 
 } // namespace
 
+// Finds all the languages in data/languages. A new file there is a new language, no code is needed.
 void LanguageScan(void)
 {
     gLanguages.assign(1, Language{ "", "English", {} });
@@ -102,6 +106,7 @@ void LanguageScan(void)
     std::sort(gLanguages.begin() + 1, gLanguages.end(), [](const Language& a, const Language& b) { return a.id < b.id; });
 }
 
+// Capital form of a letter, also with accents, Greek and Cyrillic.
 static int Upper(int c)
 {
     if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7)) return c - 0x20;
@@ -120,6 +125,7 @@ static int Upper(int c)
     return c;
 }
 
+// All letters used in the translations, so that the font is loaded with them.
 std::vector<int> LanguageCodepoints(void)
 {
     std::set<int> found;
@@ -143,11 +149,16 @@ std::vector<int> LanguageCodepoints(void)
     return std::vector<int>(found.begin(), found.end());
 }
 
+// Number of the languages with English.
 int LanguageCount(void) { return (int)gLanguages.size(); }
+// Language that is used now, 0 = English.
 int LanguageIndex(void) { return gLanguage; }
+// Name of a language as it is shown in the settings.
 const char* LanguageName(int index) { return index >= 0 && index < LanguageCount() ? gLanguages[index].name.c_str() : "English"; }
+// Name of its file for saving, "" = English.
 const char* LanguageId(int index) { return index >= 0 && index < LanguageCount() ? gLanguages[index].id.c_str() : ""; }
 
+// Changes the language by the name of its file.
 void SetLanguage(const char* id)
 {
     if (gLanguage < LanguageCount() && gLanguages[gLanguage].id == id) return;
@@ -156,6 +167,8 @@ void SetLanguage(const char* id)
         if (gLanguages[i].id == id) gLanguage = i;
 }
 
+// Translates a text of the app. Without a translation the English one is shown, so new texts need a line in the
+// files of the languages.
 const char* Tr(const char* english)
 {
     if (gLanguage == 0 || english == NULL) return english;
@@ -164,6 +177,7 @@ const char* Tr(const char* english)
     return it != texts.end() ? it->second.c_str() : english;
 }
 
+// Translates a text and makes it all capitals.
 std::string TrUpper(const char* english)
 {
     const std::string s = Tr(english);

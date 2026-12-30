@@ -66,6 +66,7 @@ std::string SoundFile(const std::string& pack, int sound)
     return "";
 }
 
+// Place of a sound pack in the list by the name of its folder, -1 = it is not there.
 int FindPack(const std::string& name)
 {
     for (int i = 0; i < (int)gPacks.size(); i++)
@@ -73,6 +74,7 @@ int FindPack(const std::string& name)
     return -1;
 }
 
+// Frees all the sounds of the pack that is in use. The copies (voices) have to go before their original.
 void UnloadPack(void)
 {
     for (int i = 0; i < SND_COUNT; i++)
@@ -84,6 +86,8 @@ void UnloadPack(void)
     }
 }
 
+// Loads every sound of a pack and makes SOUND_VOICES copies of each, so one sound can play several times at
+// once. A missing file only leaves its place empty.
 void LoadPack(const std::string& pack)
 {
     UnloadPack();
@@ -101,6 +105,8 @@ void LoadPack(const std::string& pack)
 
 } // namespace
 
+// Makes the list of the packs: every folder in data/sounds is one. Call it again when a new folder could be
+// there.
 void SoundScanPacks(void)
 {
     gPacks.clear();
@@ -117,10 +123,14 @@ void SoundScanPacks(void)
     std::sort(gPacks.begin(), gPacks.end());
 }
 
+// How many sound packs were found.
 int SoundPackCount(void) { return (int)gPacks.size(); }
+// Place of the pack in use in the list, -1 = none.
 int SoundPackIndex(void) { return FindPack(gPack); }
+// Name of a pack (of its folder), "" when the index is not valid.
 const char* SoundPackName(int index) { return index >= 0 && index < (int)gPacks.size() ? gPacks[index].c_str() : ""; }
 
+// Starts the sound, after InitWindow. Without an audio device the launcher just stays silent.
 void SoundInit(void)
 {
     SoundScanPacks();
@@ -129,6 +139,7 @@ void SoundInit(void)
     // No audio device: the launcher works silently. The sounds are loaded by SoundApplySettings
 }
 
+// Frees the sounds and closes the audio device, before CloseWindow.
 void SoundShutdown(void)
 {
     if (!gAudioOk) return;
@@ -137,6 +148,8 @@ void SoundShutdown(void)
     gAudioOk = false;
 }
 
+// Takes the volume, mute and sound pack from the settings. It is cheap when nothing has changed, so it can be
+// called every frame.
 void SoundApplySettings(const Settings* settings)
 {
     // The chosen pack, or the default one (or any) when its folder is gone
@@ -154,8 +167,11 @@ void SoundApplySettings(const Settings* settings)
     SetMasterVolume(settings->volume / 10.0f);
 }
 
+// How high a slider sounds at a value 0 .. 1: more to the right = higher. Change the two numbers for another
+// range.
 float SliderPitch(float value) { return 0.8f + 0.5f * value; }
 
+// Plays one sound of the menu. When the pack does not have it, the fallback from kSlots is played.
 void PlayUiSound(UiSound sound, float pitch)
 {
     if (!gAudioOk || gMuted || sound < 0 || sound >= SND_COUNT) return;

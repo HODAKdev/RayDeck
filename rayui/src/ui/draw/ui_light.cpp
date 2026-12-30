@@ -103,12 +103,14 @@ static void DrawLight(const char* code, Shader& shader, double time, float light
     EndBlendMode();
 }
 
+// One wide beam of light from the corner over the background.
 void DrawLightBeam(double time, float alpha, Color tint)
 {
     static Shader shader = { 0 };
     DrawLight(kBeam, shader, time, 0.72f * alpha, tint);
 }
 
+// Many moving rays from above, like under water.
 void DrawWaterLight(double time, float alpha, Color tint)
 {
     static Shader shader = { 0 };

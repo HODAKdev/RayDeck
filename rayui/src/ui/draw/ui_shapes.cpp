@@ -42,6 +42,7 @@ static Texture2D SoftPolygon(const Vector2* pts, int n)
     return t;
 }
 
+// Makes the texture of the star once, with soft edges.
 static Texture2D SoftStar()
 {
     const float c = 128.0f, R = kStarTexR, r = R * 0.45f;
@@ -54,6 +55,7 @@ static Texture2D SoftStar()
     return SoftPolygon(pts, 10);
 }
 
+// Star for favorites and ratings.
 void DrawStarShape(Vector2 c, float outerR, Color col)
 {
     static Texture2D star = SoftStar();
@@ -81,6 +83,7 @@ void DrawCheckMark(Vector2 c, float size, Color col)
     DrawTexturePro(tex, Rectangle{ 0, 0, 256.0f, 256.0f }, Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
+// X mark: does not meet the requirements.
 void DrawCrossMark(Vector2 c, float size, Color col)
 {
     static const Vector2 pts[12] = { { 128.0f, 104.0f }, { 204.0f, 28.0f }, { 228.0f, 52.0f }, { 152.0f, 128.0f }, { 228.0f, 204.0f }, { 204.0f, 228.0f },
@@ -89,6 +92,7 @@ void DrawCrossMark(Vector2 c, float size, Color col)
     DrawTexturePro(tex, Rectangle{ 0, 0, 256.0f, 256.0f }, Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
+// Wave mark: about the same as required.
 void DrawAboutMark(Vector2 c, float size, Color col)
 {
     static Texture2D tex = [] {
@@ -122,6 +126,7 @@ void DrawSmoothDot(Vector2 c, float r, Color col)
         Vector2{ 0, 0 }, 0.0f, col);
 }
 
+// Five stars, "rating" of them are filled.
 void DrawRating(int rating, float x, float y)
 {
     for (int i = 0; i < 5; i++)
@@ -131,6 +136,7 @@ void DrawRating(int rating, float x, float y)
     }
 }
 
+// Gear icon made of simple shapes.
 void DrawGear(Vector2 c, float r, Color col)
 {
     // Teeth around the body
@@ -146,6 +152,7 @@ void DrawGear(Vector2 c, float r, Color col)
     DrawRing(c, r * 0.38f, r * 0.72f, 0.0f, 360.0f, 32, col);
 }
 
+// Draws an icon from menu_icons.h in any size and color. "c" is its middle.
 void DrawMenuIcon(int item, Vector2 c, float size, Color col)
 {
     static Texture2D tex[MI_COUNT] = {};
@@ -170,6 +177,7 @@ void DrawMenuIcon(int item, Vector2 c, float size, Color col)
         Rectangle{ c.x - size / 2.0f, c.y - size / 2.0f, size, size }, Vector2{ 0, 0 }, 0.0f, col);
 }
 
+// Power symbol made of simple shapes.
 void DrawPowerIcon(Vector2 c, float r, Color col)
 {
     // Ring with a gap at the top (raylib angles: 0 = right, 90 = down, 270 = up)
@@ -210,6 +218,7 @@ Texture2D SoftCapsule(float w, float h, float stroke, float hole)
     return t;
 }
 
+// Stretches a whole texture into a rectangle.
 void DrawSoft(Texture2D t, Rectangle dst, Color c)
 {
     DrawTexturePro(t, Rectangle{ 0, 0, (float)t.width, (float)t.height }, dst, Vector2{ 0, 0 }, 0.0f, c);
@@ -243,6 +252,7 @@ void DrawSoftRoundedRect(Rectangle r, float radius, Color c)
     }
 }
 
+// Color between two others: t = 0 is "a", t = 1 is "b".
 Color MixColor(Color a, Color b, float t)
 {
     return Color{ (unsigned char)(a.r + (b.r - a.r) * t), (unsigned char)(a.g + (b.g - a.g) * t),
@@ -288,6 +298,7 @@ void DrawSoftRoundedImage(Texture2D tex, Rectangle src, Rectangle r, float radiu
     rlSetTexture(0);
 }
 
+// Box with round corners and a color gradient from the top to the bottom.
 void DrawSoftRoundedGradient(Rectangle r, float radius, Color top, Color bottom)
 {
     Texture2D white = { rlGetTextureIdDefault(), 1, 1, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 };

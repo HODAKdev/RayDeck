@@ -24,8 +24,10 @@ const float kColorY = 244.0f, kColorR = 36.0f, kPicY = 404.0f, kPicR = 50.0f;
 const float kColorLabelY = 182.0f, kPicLabelY = 328.0f;     // Middles of the small titles
 const float kButtonY = 520.0f, kButtonH = 44.0f;
 
+// How many circles are in the row: colors (0) or pictures (1).
 int RowCount(int row) { return row == 0 ? kColorCount : AVATAR_STYLE_COUNT; }
 
+// Middle of a circle. The circles are spread over the whole width of the right column.
 Vector2 ItemCenter(int row, int col)
 {
     // Both rows are as wide as the right column: the first and the last circle end at its edges
@@ -34,11 +36,13 @@ Vector2 ItemCenter(int row, int col)
     return Vector2{ x, row == 0 ? kColorY : kPicY };
 }
 
+// Radius of the circles of a row.
 float ItemRadius(int row) { return row == 0 ? kColorR : kPicR; }
 
 // The buttons under the pictures, next to each other
 const char* const kButtons[2] = { "Rename", "New pictures" };
 
+// Place of a button at the bottom. Its width follows the text, so other languages fit too.
 Rectangle ButtonRect(int i)
 {
     float x = PROFILE_RIGHT_X, w = 0.0f;
@@ -50,6 +54,7 @@ Rectangle ButtonRect(int i)
     return Rectangle{ x, kButtonY, w, kButtonH };
 }
 
+// Small title above a part of the right column, in capitals.
 void DrawLabel(const char* text, float middleY, float alpha)
 {
     const std::string s = TrUpper(text);
@@ -65,6 +70,7 @@ void DrawSpinner(Vector2 c, float r, double time, float alpha)
 
 } // namespace
 
+// Opens the keyboard for the name, with the present name in it.
 static void OpenName(App& app)
 {
     snprintf(app.nameBefore, sizeof(app.nameBefore), "%s", app.input.text);
@@ -72,6 +78,7 @@ static void OpenName(App& app)
     app.nameOpen = true;
 }
 
+// Starts making a new profile: empty name, default color, new pictures to choose from.
 void OpenNewProfile(App& app)
 {
     app.input.text[0] = '\0';
@@ -91,6 +98,7 @@ void OpenNewProfile(App& app)
     app.fade = 1.0f;
 }
 
+// Shows what is wrong with the name under the text box, with a sound.
 static void NameError(App& app, const char* text)
 {
     PlayUiSound(SND_ERROR);
@@ -160,6 +168,7 @@ void OpenChangeAvatar(App& app)
     app.fade = 1.0f;
 }
 
+// Input of the new profile: typing the name, then choosing a color, a picture or a button.
 void UpdateNewAvatarScreen(App& app, const Frame& f)
 {
     app.nameAnim += ((app.nameOpen ? 1.0f : 0.0f) - app.nameAnim) * (1.0f - expf(-f.dt * 14.0f));
@@ -291,6 +300,8 @@ void UpdateNewAvatarScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the preview on the left and the colors, pictures and buttons on the right, or the keyboard while the
+// name is typed.
 void DrawNewAvatarScreen(const App& app, const Frame& f)
 {
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);

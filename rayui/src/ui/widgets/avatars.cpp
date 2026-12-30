@@ -34,9 +34,12 @@ std::vector<std::thread>           gDownloads;
 std::mutex                                 gDoneMutex;
 std::vector<std::pair<std::string, bool>> gDone;   // Finished downloads: key, success
 
+// Name of a generated picture: style and seed, for the memory and the file.
 std::string Key(const char* style, const char* seed, bool clear = false) { return std::string(style) + "_" + seed + (clear ? "_clear" : ""); }
+// File of a picture in the folder of the avatars.
 std::string FilePath(const std::string& key) { return std::string(AVATARS_DIR) + "/" + key + ".png"; }
 
+// Downloads one picture from DiceBear on its own thread. Only the random seed is sent, nothing about the user.
 void DownloadWorker(std::string style, std::string seed, std::string key, bool clear)
 {
     // Soft pastel backgrounds, picked by the seed
@@ -89,6 +92,7 @@ bool LoadCircleTexture(const std::string& path, Texture2D& tex)
 
 } // namespace
 
+// Takes over the finished downloads, every frame.
 void AvatarsUpdate(void)
 {
     std::vector<std::pair<std::string, bool>> done;
@@ -100,6 +104,7 @@ void AvatarsUpdate(void)
     for (auto& d : done) gAvatars[d.first].state = d.second ? AV_NONE : AV_FAILED;
 }
 
+// Waits for the downloads and frees the pictures.
 void AvatarsShutdown(void)
 {
     for (std::thread& t : gDownloads) if (t.joinable()) t.join();
@@ -108,6 +113,7 @@ void AvatarsShutdown(void)
     gAvatars.clear();
 }
 
+// Generated picture, NULL = not here yet (the first call starts its download).
 const Texture2D* AvatarTexture(const char* style, const char* seed, bool clear)
 {
     if (style == NULL || style[0] == '\0' || seed == NULL || seed[0] == '\0') return NULL;
@@ -131,12 +137,14 @@ const Texture2D* AvatarTexture(const char* style, const char* seed, bool clear)
     return NULL;
 }
 
+// Did its download fail?
 bool AvatarFailed(const char* style, const char* seed)
 {
     auto it = gAvatars.find(Key(style, seed));
     return it != gAvatars.end() && it->second.state == AV_FAILED;
 }
 
+// Random text that another picture is made from.
 void MakeAvatarSeed(char* out, int size)
 {
     static const char chars[] = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -145,6 +153,7 @@ void MakeAvatarSeed(char* out, int size)
     out[len] = '\0';
 }
 
+// Round avatar with its picture, or with a letter when there is none.
 void DrawAvatarEx(Vector2 center, float radius, Color color, const char* name, const char* style, const char* seed, float alpha)
 {
     const Texture2D* tex = AvatarTexture(style, seed);
@@ -157,6 +166,7 @@ void DrawAvatarEx(Vector2 center, float radius, Color color, const char* name, c
         Rectangle{ center.x - radius, center.y - radius, radius * 2.0f, radius * 2.0f }, Vector2{ 0, 0 }, 0.0f, Fade(WHITE, alpha));
 }
 
+// Avatar of a profile.
 void DrawProfileAvatar(Vector2 center, float radius, const Profile& p)
 {
     DrawAvatarEx(center, radius, p.color, p.name, p.avatarStyle, p.avatarSeed);

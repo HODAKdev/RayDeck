@@ -23,6 +23,7 @@ std::vector<std::string> Words(const std::string& s)
     return out;
 }
 
+// Text in small letters, for comparing.
 std::string Lower(const std::string& s)
 {
     std::string out;
@@ -30,8 +31,10 @@ std::string Lower(const std::string& s)
     return out;
 }
 
+// Is "part" somewhere in the text?
 bool Has(const std::string& text, const char* part) { return text.find(part) != std::string::npos; }
 
+// Is the text only a number?
 bool AllDigits(const std::string& s)
 {
     for (char c : s) if (!isdigit((unsigned char)c)) return false;
@@ -130,6 +133,7 @@ std::vector<Cpu> ParseCpus(const std::string& text)
     return list;
 }
 
+// Is the processor of the computer good enough for the needed one? Only an estimate by generation and class.
 HwMatch CompareCpu(const Cpu& pc, int cores, const Cpu& need)
 {
     if (need.gen == 0) return pc.tier >= need.tier && cores >= 4 ? HW_OK : HW_CLOSE;
@@ -151,6 +155,7 @@ HwMatch CompareCpu(const Cpu& pc, int cores, const Cpu& need)
     return HW_CLOSE;
 }
 
+// Finds the processors in the text of the requirements and compares them with ours.
 HwMatch CheckCpu(const std::string& text, const PcSpecs& pc)
 {
     const std::vector<Cpu> mine = ParseCpus(pc.cpu);
@@ -211,6 +216,7 @@ int GeForceLevel(const std::string& digits, bool faster)
 
 // Levels of all GeForce cards in the text: "GeForce GTX 1660/1060", "Nvidia 450 GTS"
 struct GeForce { int level; std::string model; };
+// Finds all GeForce cards in a text, with their series and class.
 std::vector<GeForce> GeForceLevels(const std::string& text)
 {
     std::vector<GeForce> levels;
@@ -267,6 +273,7 @@ bool NewerSameModel(const GeForce& pc, const GeForce& need)
     return a / 100 > b / 100 && a % 100 == b % 100 && (plain || b % 100 <= 50);
 }
 
+// Compares the graphics card, unknown = the text has no card that can be compared.
 HwMatch CheckGpu(const std::string& text, const PcSpecs& pc)
 {
     const std::string low = Lower(text);
@@ -307,6 +314,7 @@ HwMatch CheckGpu(const std::string& text, const PcSpecs& pc)
     return result;
 }
 
+// One line of the requirements: chooses how to compare it by its name (OS, Memory, Storage...).
 HwMatch Check(const std::string& label, const std::string& text, const PcSpecs& pc, bool installed)
 {
     if (text.empty()) return HW_UNKNOWN;
@@ -342,6 +350,7 @@ HwMatch Check(const std::string& label, const std::string& text, const PcSpecs& 
 
 } // namespace
 
+// Fills in for every line whether the computer meets the minimum and recommended values.
 void CheckRequirements(std::vector<GameRequirement>& rows, const PcSpecs& pc, bool installed)
 {
     for (GameRequirement& r : rows)

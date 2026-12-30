@@ -1,0 +1,234 @@
+RAYDECK: HOW THE CODE WORKS AND HOW TO CHANGE IT
+================================================
+
+For people who know C++ and want to edit RayDeck by hand. What the app does and how to use it is in README.md.
+All paths below start in rayui/src/ unless they say something else.
+
+ 1. Build and run
+ 2. The map of the code
+ 3. One frame from start to end
+ 4. Ideas the whole code stands on
+ 5. Recipes: how to add or change things
+ 6. Traps
+ 7. Where to look when something is wrong
+
+
+1. BUILD AND RUN
+----------------
+- Open rayui.sln in Visual Studio 2022, choose x64 and Debug or Release, press F5.
+- The working directory is rayui/, the folder "data" is there.
+- raylib.dll is copied next to the exe by the build.
+- Debug and Release are built separately. After a change build the one you run.
+- Turn on SHOW_FPS in core/config.h to see the frames per second and the graphics card in the corner.
+- The console window shows the log. Write into it with TraceLog(LOG_INFO, "...").
+
+
+2. THE MAP OF THE CODE
+----------------------
+main.cpp            Start, the main loop, end.
+
+core/config.h       Sizes, colors, folders and switches. LOOK HERE FIRST.
+core/types.h        Settings, Profile, the list of screens (ScreenState) and other shared types.
+core/app.h, .cpp    App = the whole state of the launcher. Login, saving, background colors.
+core/storage.cpp    Reading and writing profiles.dat and settings.dat, default settings.
+
+screens/            One file per screen. screens.h has all their functions.
+  menu/             screen_menu_hero   main menu
+                    screen_menu        older main menu (MENU_STYLE 0)
+                    screen_search      search in the main menu
+                    control_center     row of round icons at the bottom
+                    quick_panel        small menus: sound, Wi-Fi, battery, profile
+                    power_menu         sleep, restart, shut down
+  profile/          who is playing, new profile, PIN, rename
+  settings/         settings, files, system info, licenses, store login
+  screen_details    game details, details_pages has its Requirements and Reviews
+  screen_startup    intro
+  screen_saver      black screen after a while
+
+ui/draw/            Drawing helpers, used by all screens (ui.h has the list).
+                    ui_look            focus ring, buttons, rows, colors of texts
+                    ui_text            texts and their exact alignment
+                    ui_controls        switch, slider, scroll bar
+                    ui_shapes          rounded boxes, circles, icons
+                    ui_input           arrows on the keyboard and gamepad
+                    ui_background, ui_light, ui_ribbons, ui_blur
+                    menu_icons.h       shapes of the icons
+ui/widgets/         rows (settings), top bar, keyboards, hints, notifications, avatars
+ui/layout.cpp       Places of tiles, buttons and rows
+ui/language.cpp     Translations
+ui/display.cpp      Window size and frame rate
+
+stores/             store.h            what every game store has to be able to do
+                    store_steam, store_epic
+                    shots              screenshots and texts of the game details
+                    pc_check           compares the computer with the requirements
+  library/          the list of games, covers, background art and their threads
+
+platform/           Everything that calls Windows. platform.h is the interface, platform_win.cpp the code.
+audio/              Sounds of the menu
+util/               Time and search texts
+
+
+3. ONE FRAME FROM START TO END
+------------------------------
+The loop in main.cpp does this every frame:
+
+ 1. Fills in Frame f: f.dt (seconds since the last frame), f.time, f.mouse, the list of visible games.
+ 2. LibraryPoll takes over what the threads have finished.
+ 3. The settings are passed on (SetLanguage, SetButtonStyle, SetFocusRingThick...).
+ 4. Update...Screen(app, f) of the open screen: input and logic, no drawing.
+    It is skipped while the intro, the screen saver or the control center takes the input.
+ 5. Draw...Screen(app, f) of the open screen: drawing only. App is const there.
+ 6. Over it: control center, notification, fade, screen saver, intro.
+
+Something looks wrong: search in Draw...   Something reacts wrong: search in Update...
+
+
+4. IDEAS THE WHOLE CODE STANDS ON
+---------------------------------
+Coordinates
+  Everything is drawn on 1280 x 720 (SCREEN_W, SCREEN_H) and scaled to the window by a camera.
+  Never use the size of the window for placing things. Round to whole pixels where an edge has to be sharp.
+
+No objects for buttons
+  The picture is drawn again every frame, as in ImGui. A button is a rectangle from a function (HeroButtonRect),
+  a number that says what is selected, and a call that draws it. Use the same rectangle in Update and Draw.
+
+State
+  What more screens need is in App. What belongs to one screen is in static variables (g...) in its file.
+  Open...Screen() sets them to the start.
+
+Changing the screen
+  app.screen = SCREEN_...; app.fade = 1.0f;       The new one fades in from black.
+
+Animations
+  A value moves a part of the way to its target every frame:
+      x += (target - x) * (1.0f - expf(-dt * 14.0f));       bigger number = faster
+  This way it is equally fast at 60 and 240 frames per second.
+
+Focus
+  See-through rows: the ring is right on the edge (DrawFocusBox, DrawRowBox).
+  Pictures and full white shapes: the ring is outside with a gap (DrawFocusRing).
+  Buttons: ButtonFocus gives the animated value, DrawButtonShape the body, ButtonFillInk the color of the text.
+
+Colors
+  Take the colors of texts and icons from UiInk, UiInkSmall, UiTextInk and UiFill, not directly WHITE.
+  They follow the selected game and the settings.
+
+Threads
+  Downloads and slow reading run on other threads. A thread must not touch App, textures or anything of raylib that
+  draws. In the library it hands over an Event with PushEvent and LibraryPoll uses it on the main thread. Elsewhere
+  there is a shared job with a "done" flag (see StartReading and ShowRead in screen_files.cpp).
+
+
+5. RECIPES
+----------
+
+5.1 Change a size, gap or color
+  Search core/config.h. Example: MENU_BOX_W, MENU_BOX_H and MENU_BOX_GAP are the boxes of the menus, the rest adapts.
+  static_assert stops the build when a size can not fit.
+  If it is not there, it is a constant (k...) at the top of the file of the screen.
+
+5.2 Add a color theme
+  core/config.h: THEME_COUNT + 1.   core/app.cpp, AppInit: a new line in "themes" { top, bottom, name }.
+
+5.3 Change the colors of profiles
+  PaletteColor in ui/draw/ui.cpp.
+
+5.4 Add a row to the settings
+  Find the function of the section in screens/settings/screen_settings.cpp (AppearanceRows, SoundRows...) and add
+  one call. Its place in the function is its place on the screen. Scrolling, sound and saving work by themselves.
+
+      Toggle("Name", "Small text under it", MI_SUN, &s.someBool);
+      Select("Name", "Small text", MI_DROP, &s.someByte, { "First", "Second" });
+      Slider("Name", "Small text", MI_HEIGHT, &someFloat, 0.0f, 100.0f, 10.0f, "%g%%");
+      if (Link("Name", "Small text", MI_INFO, Tr("Show"))) { ... }
+
+  A value stored in bits has no address. Copy it, and store it when it was changed:
+
+      bool white = s.whiteRows;
+      if (Toggle("White", "...", MI_ROWS, &white)) s.whiteRows = white;
+
+  After Link or Selector call RowChanged() when a setting was changed, the others do it themselves.
+
+5.5 Add a value to Settings (core/types.h)
+  The struct has to stay 68 bytes long and nothing in it may move, or saved settings are read wrong.
+  There is no free byte. Make room in a bool that uses a whole byte and put the new bits right behind it:
+
+      before:   bool         noHintStrip;
+      after:    unsigned char noHintStrip : 1;
+                unsigned char myOption : 1;       // 0 = the look until now
+
+  Old files have 0 there, so 0 has to mean the present behaviour. Rows that use &s.noHintStrip then need the copy
+  from 5.4. A value with more than two states is checked at the end of LoadSettings.
+
+5.6 Add a text or a language
+  In the code: Tr("English text"). Rows translate their label and small text themselves.
+  Then add the line "English text | Translation" to rayui/data/languages/slovak.txt and "English text |" to
+  _template.txt. The English text has to be exactly the same, with the same %s and %d in the same order.
+  A new language is only a new .txt file made from _template.txt.
+
+5.7 Add a sound or a sound pack
+  Pack: a new folder in rayui/data/sounds/ with files named like those in "aura". It shows up in the settings.
+  Sound: a new SND_... in audio/sound.h before SND_COUNT and a line at the same place in kSlots in sound.cpp
+  { "file name", sound played when the file is missing }. Play it with PlayUiSound(SND_...).
+
+5.8 Add an icon
+  ui/draw/menu_icons.h: a new MI_... before MI_COUNT and its shape in the function below, as distances from lines and
+  arcs on a 24 x 24 grid. Draw it with DrawMenuIcon.
+
+5.9 Add a screen
+  1. core/types.h: SCREEN_MYTHING at the end of ScreenState.
+  2. screens/screens.h: OpenMyThingScreen, UpdateMyThingScreen, DrawMyThingScreen.
+  3. A new .cpp in screens/ added to the project. screen_licenses.cpp is the shortest one to copy.
+  4. main.cpp: one line in both "switch (app.screen)" lists.
+  5. Open it from somewhere, for example with a Link row in the settings.
+  UpdateBackButton and DrawBackButton give it the arrow in the corner, DrawBottomHints the hints.
+  In the settings style also add it to inSettings in AppUpdateBackground (core/app.cpp), for the colors.
+
+5.10 Add an item to the menu of a file (Settings > Files)
+  screens/settings/screen_files.cpp: a new ACT_..., a line in Actions(), a case in DoAction().
+
+5.11 Add a game store
+  1. A new file next to stores/store_steam.cpp with a class made from GameStore (stores/store.h).
+     It has to have: Id, Name, FieldCount, Field, FetchLibrary, FetchCover, Launch, Install.
+  2. Its Create...Store() in store.h and in the list in stores/store.cpp. MAX_STORES in config.h has to be big enough.
+  The Fetch... functions run on worker threads and are allowed to be slow.
+
+5.12 Another system than Windows
+  Write platform/platform_linux.cpp with all the functions of platform.h and build it instead of platform_win.cpp.
+  A few other places use Windows too, for example localtime_s and paths with "\" in screen_files.cpp.
+
+
+6. TRAPS
+--------
+- NavUp, NavDown, NavLeft, NavRight: call each at most once per frame. A second call breaks the repeating of a held
+  arrow. Store the result in a bool.
+- Switches, sliders and rows remember their animation by "id" (0 .. 255). Two on one screen need two different ids.
+- Tr() and TextFormat() return text that is not yours. Copy it when it has to last. TextFormat has only a few buffers.
+- Pointers and indexes to app.games are valid only until the list changes (sync, login). Use GameKey and FindGame to
+  find a game again.
+- HashPin: any change makes all the existing PINs invalid.
+- BeginUiFade needs its EndUiFade, BeginMode2D and BeginShaderMode their ends too.
+- BlurScreen copies what is drawn so far. Call it once, before the boxes that use DrawBlur.
+- Textures are loaded and freed only on the main thread and only while the window exists.
+- Wi-Fi on, off, other networks, power mode and charge limit are only pretended on Windows (WIFI_SIMULATED).
+- Never commit rayui/data/stores, profiles.dat and settings.dat, they are personal. .gitignore leaves them out.
+
+
+7. WHERE TO LOOK WHEN SOMETHING IS WRONG
+----------------------------------------
+Find the place by the text on the screen: Ctrl + Shift + F in Visual Studio, for example "Frame rate".
+F12 goes to a function, Shift + F12 shows who calls it.
+
+Text is not translated          The line is missing in slovak.txt or is not exactly the same
+Text is cut or too small        UiFitSize, UiCutText
+Text is not level with an icon  Use UiTextMiddle, not UiText
+Setting is lost after a restart RowChanged() is missing after Link or Selector, or SaveSettings outside of the rows
+Setting changes nothing         The value is not passed on in main.cpp (Set... functions before the timers)
+Cover is missing                x64/Debug/cache/covers next to the exe: a file with .none means the store has none
+Crash after a sync              An old index or pointer to app.games
+Screen is black                 app.fade stays at 1, or the screen is missing in the second switch in main.cpp
+Settings are reset              The size or order of Settings has changed
+
+Before a bigger change make a commit. "git diff" then shows exactly what you did and "git restore <file>" takes it back.

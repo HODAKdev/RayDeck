@@ -14,8 +14,11 @@ static const char kLatinA[] =
 static_assert(sizeof(kLatin1) == 64 + 1, "one letter for each of U+00C0 .. U+00FF");
 static_assert(sizeof(kLatinA) == 128 + 1, "one letter for each of U+0100 .. U+017F");
 
+// Small letter or digit, everything else separates words.
 static bool IsWordChar(char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); }
 
+// Makes a text easy to compare: small letters, no accents, one space between words. Both the title and what was
+// typed go through this.
 void SearchText(const char* text, char* out, int outSize)
 {
     int n = 0;
@@ -63,6 +66,7 @@ static bool MatchesJoined(const char* title, const char* query)
     return false;
 }
 
+// Is every word of the search somewhere in the title? The order of the words does not matter.
 bool TitleMatches(const char* title, const char* query)
 {
     if (query[0] == '\0') return false;

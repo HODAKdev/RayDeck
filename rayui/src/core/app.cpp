@@ -14,6 +14,8 @@
 #include <stdio.h>
 #include <string.h>
 
+// Sets everything up at the start: color themes, settings, profiles, particles and the game library. New color
+// themes are added in the list "themes" here.
 void AppInit(App& app)
 {
     // --- Color themes (cycle with T) -------------------------------------------------
@@ -50,6 +52,7 @@ void AppInit(App& app)
     }
 }
 
+// Logs a profile in: takes its theme, tab and selected games and opens the main menu.
 void AppLogin(App& app, int idx)
 {
     app.activeProfile = idx;
@@ -72,6 +75,7 @@ void AppLogin(App& app, int idx)
     app.fade = 1.0f;
 }
 
+// Remembers where the profile was in the menu and writes the profiles and settings to the disk.
 void AppSaveActive(App& app)
 {
     if (app.activeProfile < 0) return;
@@ -87,6 +91,8 @@ void AppSaveActive(App& app)
     LibrarySaveProfile(app);        // Store logins, favorites and cached libraries
 }
 
+// Adds a new profile from the texts and look chosen on the screen before and logs it in. "pin" = NULL: without
+// a PIN.
 void AppCreateProfile(App& app, const char* pin)
 {
     if (app.profileCount >= MAX_PROFILES) return;
@@ -111,6 +117,8 @@ void AppCreateProfile(App& app, const char* pin)
 // Background that follows the selected game
 // ------------------------------------------------------------------------------------
 static Vector3 ToVec(Color c) { return Vector3{ (float)c.r, (float)c.g, (float)c.b }; }
+// Color from three numbers 0 .. 255, rounded. The background is moved in decimals so that slow changes are
+// smooth.
 static Color   ToColor(Vector3 v) { return Color{ (unsigned char)(v.x + 0.5f), (unsigned char)(v.y + 0.5f), (unsigned char)(v.z + 0.5f), 255 }; }
 
 // Same hue as the cover color, but dark and not too saturated, so text stays readable
@@ -128,6 +136,8 @@ static Color ShiftHue(Color c, float degrees)
     return ColorFromHSV(fmodf(hsv.x + degrees, 360.0f), fmaxf(hsv.y, 0.55f), hsv.z);
 }
 
+// Moves the colors of the background and texts a little towards their target (theme or selected game), every
+// frame. This is where the soft color changes come from.
 void AppUpdateBackground(App& app, const Frame& f)
 {
     const bool atOnce = ScreenIsBlack(app);
@@ -218,6 +228,7 @@ void AppUpdateBackground(App& app, const Frame& f)
     app.background.name = app.themes[app.themeIndex].name;
 }
 
+// Does this game belong to the open tab (all, favorites, installed), or does it match the searched text?
 bool GameInFilter(const App& app, const Game& g)
 {
     if (app.filter == FILTER_SEARCH)

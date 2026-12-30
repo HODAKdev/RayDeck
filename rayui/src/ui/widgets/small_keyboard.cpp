@@ -19,8 +19,10 @@ const char* kShifted = "~!@#$%^&*()_+{}|:\"<>?";
 // Like on a real keyboard: every row is 15 keys wide, the ones on the sides fill it
 const float kKeyW = SMALL_KEY_W, kKeyH = SMALL_KEY_H, kGap = SMALL_KEY_GAP, kPad = SMALL_KEYS_PAD, kUnits = 15.0f;
 
+// Number of keys in a row.
 int KeyCount(int row) { return (int)strlen(kKeys[row]); }
 
+// Width of a key, 1 = a normal letter. The rows have to be equally wide together.
 float KeyUnits(int row, int col)
 {
     const bool first = col == 0, last = col == KeyCount(row) - 1;
@@ -34,6 +36,7 @@ float KeyUnits(int row, int col)
     }
 }
 
+// Place of a key on the screen.
 Rectangle KeyRect(Vector2 pos, int row, int col)
 {
     float units = 0.0f;
@@ -51,6 +54,7 @@ char Shown(const SmallKeys& k, char key)
     return p != NULL ? kShifted[p - kPlain] : key;
 }
 
+// Adds a letter to the text. false = it is full, or it would be a second space.
 bool AddChar(char* text, int maxLen, char c)
 {
     const int n = (int)strlen(text);
@@ -79,11 +83,13 @@ void MoveRow(SmallKeys& k, int row)
 
 } // namespace
 
+// Will the next letter be a capital? At the start of words when autoCaps is on.
 static bool NextIsCapital(const SmallKeys& k, const char* text)
 {
     return k.autoCaps && (text[0] == '\0' || text[strlen(text) - 1] == ' ');
 }
 
+// Prepares the keyboard for typing.
 void SmallKeysBegin(SmallKeys& k, const char* text, bool autoCaps)
 {
     k = SmallKeys{};
@@ -92,13 +98,17 @@ void SmallKeysBegin(SmallKeys& k, const char* text, bool autoCaps)
     while (GetCharPressed() > 0) {}
 }
 
+// Edge around the keys that is not visible in the look Boxes, to align other things with the keys.
 float SmallKeysHiddenEdge() { return GetPanelStyle() == PANEL_BOXES ? kPad : 0.0f; }
 
+// Size of the whole keyboard.
 Rectangle SmallKeysRect(Vector2 pos)
 {
     return Rectangle{ pos.x, pos.y, kUnits * (kKeyW + kGap) - kGap + 2.0f * kPad, kRows * (kKeyH + kGap) - kGap + 2.0f * kPad };
 }
 
+// One frame of input: moving over the keys, pressing them and typing on a real keyboard. Returns what has
+// happened.
 SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 pos, const Frame& f)
 {
     const bool gamepad = IsGamepadAvailable(0);
@@ -190,9 +200,12 @@ SmallKeysResult SmallKeysUpdate(SmallKeys& k, char* text, int maxLen, Vector2 po
 }
 
 static Color gKeysColor = WHITE;
+// Color of the keyboard from the settings.
 void  SetSmallKeysColor(Color c) { gKeysColor = c; }
+// Color of the keyboard now.
 Color SmallKeysColor() { return gKeysColor; }
 
+// Draws the keyboard. "active" = false: no key is highlighted.
 void SmallKeysDraw(const SmallKeys& k, Vector2 pos, float alpha, float border, bool active, float dt)
 {
     static float fade[kRows][kMaxKeys] = { 0 };         // Focus of every key

@@ -32,6 +32,7 @@ int               gPage = PAGE_OVERVIEW;
 float             gScroll = 0.0f, gShown = 0.0f;    // Target / animated position
 float             gFade = 0.0f;
 
+// How far the open page can be scrolled, 0 = all of it fits.
 float MaxScroll(void) { return gReady ? fmaxf(gHeight[gPage] - kBox.height, 0.0f) : 0.0f; }
 
 // Wrapped text from the line whose top is y; returns the y under it
@@ -97,6 +98,7 @@ void LayoutReviews(const std::vector<PlayerReview>& reviews)
 
 } // namespace
 
+// Forgets the texts of the last game. Call it when another game is opened.
 void DetailsPagesReset(void)
 {
     for (int p = 0; p < PAGE_COUNT; p++) { gLines[p].clear(); gHeight[p] = 0.0f; gNote[p] = nullptr; }
@@ -104,12 +106,14 @@ void DetailsPagesReset(void)
     DetailsPageOpen(PAGE_OVERVIEW);
 }
 
+// Shows a page (Overview, Requirements, Reviews) from its top.
 void DetailsPageOpen(int page)
 {
     gPage = page;
     gScroll = gShown = gFade = 0.0f;
 }
 
+// Fading and scrolling of the page. The texts are asked for only when a page that needs them is opened.
 void DetailsPageUpdate(int page, float dt)
 {
     if (page == PAGE_OVERVIEW) return;
@@ -126,11 +130,16 @@ void DetailsPageUpdate(int page, float dt)
     gShown += (gScroll - gShown) * (1.0f - expf(-dt * 14.0f));
 }
 
+// Scrolls by some pixels, never past the ends.
 void DetailsPageScroll(float pixels) { gScroll = fminf(fmaxf(gScroll + pixels, 0.0f), MaxScroll()); }
+// Is the text longer than its box?
 bool DetailsPageCanScroll(void)      { return MaxScroll() > 0.0f; }
+// Is it scrolled to the top? Then UP leaves the text.
 bool DetailsPageAtTop(void)          { return gScroll <= 0.5f; }
+// Is it scrolled to the end?
 bool DetailsPageAtBottom(void)       { return gScroll >= MaxScroll() - 0.5f; }
 
+// Draws the text of the page in its box, "focused" = the arrows scroll it.
 void DrawDetailsPage(int page, bool focused)
 {
     const char* note = !gReady ? Tr("Loading...") : gNote[page];

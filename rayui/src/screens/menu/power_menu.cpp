@@ -24,6 +24,7 @@ static const char* kPowerHints[POWER_ITEM_COUNT] = {
     "Back to Windows",
 };
 
+// Items that have to be pressed twice. Add an item here to make it ask too.
 static bool NeedsConfirm(int item) { return item == PW_RESTART || item == PW_SHUTDOWN; }
 
 // Nobody logged in (opened on "Who's playing?"): there is no profile to switch, the menu
@@ -37,6 +38,7 @@ static Rectangle ItemRect(const App& app, int item)
     return GetPowerItemRect(item - first, POWER_ITEM_COUNT - first);
 }
 
+// Opens the power menu on its first item.
 void OpenPowerMenu(App& app)
 {
     app.powerOpen = true;
@@ -46,6 +48,7 @@ void OpenPowerMenu(App& app)
     PlayUiSound(SND_OPEN);
 }
 
+// Closes the power menu and also the window it was opened from.
 static void ClosePowerMenu(App& app)
 {
     app.powerOpen = false;
@@ -53,12 +56,14 @@ static void ClosePowerMenu(App& app)
     app.powerConfirm = -1;
 }
 
+// Text of an item, or "Press again to..." while it waits for the second press.
 const char* PowerItemLabel(const App& app, int item)
 {
     if (item != app.powerConfirm) return Tr(kPowerLabels[item]);
     return item == PW_RESTART ? Tr("Press again to restart") : Tr("Press again to shut down");
 }
 
+// Counts down the time for the second press. When it runs out the item is back to normal.
 void UpdatePowerConfirm(App& app, float dt)
 {
     if (app.powerConfirmTimer <= 0.0f) return;
@@ -66,6 +71,8 @@ void UpdatePowerConfirm(App& app, float dt)
     if (app.powerConfirmTimer <= 0.0f) app.powerConfirm = -1;     // Not confirmed in time
 }
 
+// Does what the item says: switch profile, sleep, restart... Restart and shut down only ask at the first press
+// (3 seconds).
 void PressPowerItem(App& app, int item)
 {
     // Restart / shut down: the first press only asks
@@ -116,6 +123,7 @@ void PressPowerItem(App& app, int item)
     }
 }
 
+// Input of the power menu: moving, mouse, confirming and closing.
 void UpdatePowerMenu(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
@@ -164,6 +172,7 @@ void UpdatePowerMenu(App& app, const Frame& f)
     else if (confirm) PressPowerItem(app, app.powerSel);
 }
 
+// Draws the power menu over the whole screen, fading in with App::powerAnim.
 void DrawPowerMenu(const App& app, const Frame& f)
 {
     float a = app.powerAnim;

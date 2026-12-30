@@ -19,6 +19,7 @@ static Vector2 KeysPos(void)
     return Vector2{ 60.0f - edge, SCREEN_H - 60.0f - SmallKeysRect(Vector2{ 0, 0 }).height + edge };
 }
 
+// Opens the search with its keyboard. The tab and game are remembered, to come back to them after the search.
 void OpenSearch(App& app)
 {
     if (app.filter != FILTER_SEARCH)            // Otherwise the last text can be changed
@@ -32,6 +33,7 @@ void OpenSearch(App& app)
     PlayUiSound(SND_OPEN);
 }
 
+// Ends the search and goes back to the tab it was started from.
 void EndSearch(App& app)
 {
     app.searchOpen = false;
@@ -57,6 +59,7 @@ static void TextChanged(App& app)
     app.scroll = 0.0f;
 }
 
+// First game that matches the typed text, NULL = none.
 static const Game* FirstFound(const App& app)
 {
     char query[SEARCH_TEXT_MAX];
@@ -113,6 +116,7 @@ static void Complete(App& app)
     PlayUiSound(SND_KEY);
 }
 
+// Input while the search is open: typing filters the games at once.
 void UpdateSearch(App& app, const Frame& f)
 {
     switch (SmallKeysUpdate(app.searchKeys, app.search, SEARCH_MAX_LEN, KeysPos(), f))
@@ -126,6 +130,7 @@ void UpdateSearch(App& app, const Frame& f)
     }
 }
 
+// Draws the keyboard of the search, it comes up a little while it fades in.
 void DrawSearch(const App& app, const Frame& f)
 {
     const float a = app.searchAnim * app.searchAnim * (3.0f - 2.0f * app.searchAnim);

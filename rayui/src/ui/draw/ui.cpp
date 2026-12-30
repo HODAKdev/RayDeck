@@ -9,6 +9,7 @@
 #include <math.h>
 #include <vector>
 
+// One of the 8 colors for profiles. Change or add them here.
 Color PaletteColor(int i)
 {
     static const Color palette[8] = {
@@ -18,6 +19,7 @@ Color PaletteColor(int i)
     return palette[i % 8];
 }
 
+// Round avatar with the first letter of the name, for profiles without a picture.
 void DrawAvatar(Vector2 center, float radius, Color color, const char* name, float alpha)
 {
     DrawSmoothDot(center, radius, Fade(color, alpha));          // One flat color
@@ -57,6 +59,8 @@ void main()
 }
 )";
 
+// Draws a cover into a box. It is cut when the shape is nearly the same, otherwise shown whole over a blurred
+// copy of itself (COVER_BLUR_FILL) or "background".
 void DrawCoverImage(Texture2D tex, Rectangle r, Color background, float alpha, float radius)
 {
     float texAspect = (float)tex.width / (float)tex.height;
@@ -137,6 +141,7 @@ struct CardLook
 
 } // namespace
 
+// Highlighted card with a light moving over it every 4 seconds.
 void DrawSelectionCard(Rectangle r, float roundness, double time, float alpha)
 {
     float radius = roundness * fminf(r.width, r.height) / 2.0f;

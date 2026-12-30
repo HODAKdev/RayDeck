@@ -29,6 +29,7 @@ void UpdateLoadingScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the pretended loading of a demo game: ring, title and progress bar.
 void DrawLoadingScreen(const App& app, const Frame& f)
 {
     const Game* g = &app.games[app.currentGame];
@@ -76,6 +77,7 @@ void UpdatePlayingScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the pretended game of the demo games, real games run in their own window.
 void DrawPlayingScreen(const App& app, const Frame& f)
 {
     const Game* g = &app.games[app.currentGame];

@@ -42,6 +42,8 @@ static float kButtonY = 486.0f;     // Top of the Play / "..." buttons
 // Tile size: portrait 2:3 (92x138) or wide 16:9 (196x110, settings: Game tiles); set every frame
 static float kTileW   = 92.0f;
 static float kTileH   = 138.0f;
+// Sizes of the tiles and the places that depend on them, by the setting Game tiles. Runs before every update
+// and drawing.
 static void  SetTileShape(const App& app)
 {
     snprintf(gSearch, sizeof(gSearch), "%s", app.search);       // For the width of its tab
@@ -95,12 +97,14 @@ static Rectangle HeroTileRect(int slot, float scroll)
     return Rectangle{ x, kRowY - 4.0f * focus, kTileW * zoom, kTileH * zoom };
 }
 
+// Place of the buttons under the title: 0 = the wide Play / Install, 1 = the round "...".
 static Rectangle HeroButtonRect(int b)
 {
     if (b == 0) return Rectangle{ kRowX, kButtonY, kPlayW, kButtonH };
     return Rectangle{ kRowX + kPlayW + 16.0f, kButtonY, kButtonH, kButtonH };      // Round "..." button
 }
 
+// Place of the info card number "c".
 static Rectangle HeroCardRect(int c) { return Rectangle{ kRowX + c * (kCardW + kCardGap), kCardY, kCardW, kCardH }; }
 
 // Play the game: a store game is started by its store's client, a demo game shows the fake loading screen
@@ -156,6 +160,7 @@ static Rectangle TabFocusRect(int t)
     return Rectangle{ x0, top, x1 - x0, 36.0f };
 }
 
+// Input of the main menu: tabs, row of games, buttons, "..." menu and the windows that can be open over it.
 void UpdateMenuScreen(App& app, const Frame& f)
 {
     SetTileShape(app);
@@ -447,6 +452,7 @@ static void DrawInfoCard(Rectangle r, const char* label, const char* value, cons
     UiText(sub, (int)r.x + 16, (int)r.y + 62, UiFitSize(sub, 14, (int)r.width - 28, 10), Fade(UiTextInk(), 0.55f * alpha));
 }
 
+// Draws the main menu from the back to the front: art of the game, tabs, tiles, title, buttons and open menus.
 void DrawMenuScreen(const App& app, const Frame& f)
 {
     SetTileShape(app);

@@ -150,6 +150,8 @@ static void BuildVisibleList(App& app, Frame& f)
     if (app.selected >= f.visibleCount) app.selected = (f.visibleCount > 0) ? f.visibleCount - 1 : 0;
 }
 
+// The whole program: start, then the loop that runs once per frame (update of the open screen, then drawing
+// it), then the end. A new screen has to be added to both "switch" lists in the loop.
 int main(void)
 {
     // --- Log: every message of raylib goes through spdlog, the level name is colored ------

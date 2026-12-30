@@ -51,6 +51,7 @@ RenderTexture2D gScreen = {}, gHalf = {}, gSide = {}, gBlur = {};
 bool  gReady = false;                       // There is a picture of this frame
 float gScale = 1.0f, gOffX = 0.0f, gOffY = 0.0f;        // UI px to pixels of the window
 
+// Makes a texture that can be drawn into, smooth when it is stretched.
 RenderTexture2D Target(int w, int h)
 {
     RenderTexture2D t = LoadRenderTexture(w, h);
@@ -59,6 +60,7 @@ RenderTexture2D Target(int w, int h)
     return t;
 }
 
+// Draws one texture into another through a shader.
 void Pass(const Texture2D& from, const RenderTexture2D& to, Shader shader)
 {
     BeginTextureMode(to);
@@ -71,6 +73,8 @@ void Pass(const Texture2D& from, const RenderTexture2D& to, Shader shader)
 
 } // namespace
 
+// Takes what is drawn so far and blurs it for DrawBlur. Call it once, right before the boxes that use it;
+// "size" 0 = off.
 void BlurScreen(float size)
 {
     gReady = false;
@@ -122,6 +126,7 @@ void BlurScreen(float size)
     gReady = true;
 }
 
+// Puts the blurred screen under a see-through box. The box itself has to be drawn after it.
 void DrawBlur(Rectangle r, float radius, float alpha)
 {
     if (!gReady || alpha <= 0.0f) return;

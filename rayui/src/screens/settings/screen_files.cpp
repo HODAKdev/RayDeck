@@ -92,6 +92,7 @@ bool                 gHadFocus = true;  // The window
 
 bool                 gMore = false;     // The "..." button at the top has the focus
 
+// Can the "..." button be used here? Not in the first list, it is no real folder.
 bool HasMore() { return !gNow.path.empty(); }       // The first list is no folder: nothing to paste into, no "..." button
 
 // Menu with the actions, in the place of the panel
@@ -147,6 +148,7 @@ float       gPictureAnim = 0.0f;
 
 // ----- What a file is -----
 
+// Ending of a file name in small letters: "jpg", "" = it has none.
 std::string Extension(const std::string& name)      // "jpg", "" = none
 {
     const size_t dot = name.rfind('.');
@@ -156,13 +158,16 @@ std::string Extension(const std::string& name)      // "jpg", "" = none
     return ext;
 }
 
+// Is the ending in the list? The list has a space before and after every word.
 bool OneOf(const std::string& ext, const char* list)        // list: " jpg png "
 {
     return !ext.empty() && std::string(list).find(" " + ext + " ") != std::string::npos;
 }
 
+// Files that would run something. They get the icon of a window.
 bool IsProgram(const std::string& ext) { return OneOf(ext, " exe com bat cmd msi msix appx ps1 vbs vbe js jse wsf hta scr pif reg jar "); }
 
+// Icon of a file by its ending. Add new endings to the lists here.
 int FileIcon(const std::string& ext)
 {
     if (OneOf(ext, " jpg jpeg png gif bmp webp tif tiff svg ico heic psd ")) return MI_IMAGE;
@@ -174,6 +179,7 @@ int FileIcon(const std::string& ext)
     return MI_DOCUMENT;
 }
 
+// Size as text: "12 KB", "3.4 MB".
 std::string SizeText(unsigned long long bytes)
 {
     char text[32];
@@ -187,6 +193,8 @@ std::string SizeText(unsigned long long bytes)
 
 // ----- Reading -----
 
+// Starts reading a folder on another thread, so the app does not stop on a slow drive. ShowRead shows it when
+// it is done.
 void StartReading(const Place& place, Move move)
 {
     gNext = place;
@@ -203,6 +211,7 @@ void StartReading(const Place& place, Move move)
     }).detach();
 }
 
+// Fills in the first list: folders of the user and drives.
 void AddPlaces(const std::vector<FilePlace>& places)
 {
     static const struct { const char* name; int icon; } kFolders[] = {      // FilePlaceKind
@@ -246,6 +255,7 @@ void AddPlaces(const std::vector<FilePlace>& places)
     }
 }
 
+// Fills in the list with what was read from a folder.
 void AddEntries(const std::string& folder, const std::vector<FileEntry>& entries)
 {
     const std::string start = folder.back() == '\\' ? folder : folder + "\\";
@@ -310,10 +320,12 @@ void ShowRead(App& app)
     else if (gMenuAtRow && (count == 0 || gItems[gNow.sel].name != gNow.selName)) gMenuOpen = false;    // Its file is gone
 }
 
+// Show "Loading..."? Only when the reading takes longer, or it would flash with every folder.
 bool ShowsLoading() { return gJob && gMove != MOVE_REFRESH && GetTime() - gJobStart > kSlow; }
 
 // ----- Places of the rows -----
 
+// Is this the first row of its section? Then a title is above it.
 bool FirstOfSection(int i) { return i == 0 || gItems[i].section != gItems[i - 1].section; }
 
 float RowTop(int i)         // In the list that is not scrolled
@@ -322,8 +334,10 @@ float RowTop(int i)         // In the list that is not scrolled
     return SETTINGS_LIST_TOP + titles * kHeaderH + i * (SettingsRowH() + kRowGap);
 }
 
+// Where the list has to scroll to so that the row "sel" is visible.
 float ScrollFor(int sel, float scroll) { return ListScrollTarget(sel, scroll, SettingsRowH(), RowTop); }
 
+// Place of a row on the screen with the present scrolling.
 Rectangle RowRect(int i) { return Rectangle{ kListX, RowTop(i) - gNow.scroll, kListW, SettingsRowH() }; }
 
 // Rows that are on the screen: a folder can have thousands of them
@@ -354,6 +368,7 @@ std::string PathTitle(const std::string& path, int size, int maxW)
 
 // ----- Panel -----
 
+// Forgets the picture and details of the file in the panel on the right.
 void ClearInfo()
 {
     if (gPicture.id != 0) UnloadTexture(gPicture);
@@ -367,6 +382,7 @@ void ClearInfo()
     gLength = 0.0;
 }
 
+// Loads the picture and details of the highlighted file on another thread, after a moment of rest on it.
 void UpdateInfo(float dt)
 {
     const Item* item = gItems.empty() ? nullptr : &gItems[gNow.sel];
@@ -449,6 +465,7 @@ int DrawName(const std::string& name, float x, float y, int size, int maxW, Colo
     return 2;
 }
 
+// Date and time of a file as text, "" = not known.
 std::string DayAndTime(long long when, bool use24h)
 {
     struct tm t = {};
@@ -458,12 +475,14 @@ std::string DayAndTime(long long when, bool use24h)
     return day + "  " + FormatClock(&t, use24h);
 }
 
+// Length of a video or song: "3:25" or "1:02:45".
 std::string LengthText(double seconds)
 {
     const int s = (int)(seconds + 0.5);
     return s >= 3600 ? TextFormat("%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : TextFormat("%d:%02d", s / 60, s % 60);
 }
 
+// Draws the panel on the right: picture or icon, name and details of the file.
 void DrawPanelInfo(const Item& item, bool use24h)
 {
     const float a = 1.0f - gMenuAnim;               // Makes room for the actions
@@ -516,6 +535,7 @@ void DrawPanelInfo(const Item& item, bool use24h)
 
 // ----- Actions -----
 
+// Name of the open folder for the title.
 std::string FolderName()                            // Of the open folder, "C:" for a drive
 {
     const size_t cut = gNow.path.find_last_of('\\');
@@ -528,6 +548,8 @@ constexpr float kMenuRowH = MENU_BOX_H, kMenuGap = MENU_BOX_GAP, kMenuPad = 8.0f
 constexpr int   kMenuMax = 6;                       // The most actions, see below
 static_assert(kPanelY + kMenuMax * (kMenuRowH + kMenuGap) - kMenuGap <= SETTINGS_LIST_BOTTOM, "MENU_BOX_H / MENU_BOX_GAP: the actions of a file are higher than the list");
 
+// Items of the "..." menu by what is highlighted. The order here is the order on the screen; what an item does
+// is in DoAction.
 std::vector<ActionItem> Actions()
 {
     const ActionItem open = { ACT_OPEN, MI_WINDOW, "Open" }, info = { ACT_PROPERTIES, MI_INFO, "Properties" };
@@ -537,18 +559,21 @@ std::vector<ActionItem> Actions()
         { ACT_DELETE, MI_TRASH, "Delete" }, info };
 }
 
+// Place of one item of the menu in the right panel.
 Rectangle MenuRow(int i)
 {
     const float pad = gMenuBoxes ? 0.0f : kMenuPad, gap = gMenuBoxes ? kMenuGap : 0.0f;
     return Rectangle{ kPanelX + pad, kPanelY + pad + i * (kMenuRowH + gap), kPanelW - 2.0f * pad, kMenuRowH };
 }
 
+// Place of the whole menu with "count" items.
 Rectangle MenuRect(int count)
 {
     const Rectangle last = MenuRow(count - 1);
     return Rectangle{ kPanelX, kPanelY, kPanelW, last.y + last.height - kPanelY + (gMenuBoxes ? 0.0f : kMenuPad) };
 }
 
+// Opens the menu, for the highlighted file ("atRow") or for the open folder.
 void OpenMenu(bool atRow)
 {
     PlayUiSound(SND_OPEN);
@@ -560,6 +585,7 @@ void OpenMenu(bool atRow)
 
 // ----- Keys -----
 
+// Opens a folder in the list, or a file in its own program.
 void OpenItem(App& app, int i)
 {
     const Item& item = gItems[i];
@@ -580,18 +606,22 @@ void OpenItem(App& app, int i)
     }
 }
 
+// Reads the open folder again after a change.
 void Refresh()
 {
     if (gJob && gMove != MOVE_REFRESH) StartReading(gNext, gMove);      // On the way somewhere: maybe read before the change
     else                               StartReading(gNow, MOVE_REFRESH);
 }
 
+// Notification that something did not work, with a sound.
 void ShowProblem(App& app, const char* text)
 {
     PlayUiSound(SND_WARNING);
     ShowToast(app, TOAST_ERROR, 3.0f, "%s", Tr(text));
 }
 
+// Opens the keyboard for a new name or a new folder. The ending of a file is not shown and is put back in
+// ConfirmTyping, so it can not be lost.
 void StartTyping(App& app, Action action)
 {
     std::string text;
@@ -617,6 +647,7 @@ void StartTyping(App& app, Action action)
     app.fade = 1.0f;
 }
 
+// Renames the file or creates the folder when the name is fine, else it says what is wrong.
 void ConfirmTyping(App& app)
 {
     TextInputTrim(app.input);
@@ -641,6 +672,7 @@ void ConfirmTyping(App& app)
     Refresh();
 }
 
+// Starts moving to the Recycle Bin or pasting on another thread. Only one such action runs at a time.
 void StartWork(App& app, Action action)
 {
     if (gWork) { ShowProblem(app, "Wait, the last action is still running"); return; }
@@ -658,6 +690,7 @@ void StartWork(App& app, Action action)
     }).detach();
 }
 
+// Tells how the action ended and reads the folder again.
 void FinishWork(App& app)
 {
     const std::shared_ptr<Work> work = gWork;
@@ -675,6 +708,7 @@ void FinishWork(App& app)
     Refresh();                          // Also after a problem: a part of it can be done
 }
 
+// Does what an item of the menu says. Delete only asks at the first press.
 void DoAction(App& app, Action action)
 {
     if (action == ACT_DELETE && gAskTimer <= 0.0f)      // The first press only asks
@@ -702,6 +736,7 @@ void DoAction(App& app, Action action)
     }
 }
 
+// One folder up the way it was entered, from the first list back to the settings.
 void GoBack(App& app)
 {
     PlayUiSound(SND_BACK);
@@ -755,6 +790,7 @@ void DrawMenu(const App& app, const Frame& f)
 
 } // namespace
 
+// Opens Settings > Files at its first list.
 void OpenFilesScreen(App& app)
 {
     gItems.clear();
@@ -772,6 +808,7 @@ void OpenFilesScreen(App& app)
     app.fade = 1.0f;
 }
 
+// Input of the screen: list, menu and keyboard, and takes over what the other threads have finished.
 void UpdateFilesScreen(App& app, const Frame& f)
 {
     // Back from another program: maybe there are new files
@@ -900,6 +937,7 @@ void UpdateFilesScreen(App& app, const Frame& f)
     else if (open) OpenMenu(true);
 }
 
+// Draws the list on the left and the panel or menu on the right, or the keyboard while typing.
 void DrawFilesScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);

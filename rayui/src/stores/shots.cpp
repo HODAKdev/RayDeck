@@ -55,6 +55,7 @@ Texture2D   gThumbs[SHOTS_MAX] = { 0 };
 Texture2D   gFull = { 0 };
 int         gFullIndex = -1, gFullAsked = -1;
 
+// Reads a whole file, false = it is not there.
 bool ReadAll(const std::string& path, std::vector<unsigned char>& data)
 {
     std::ifstream f(fs::u8path(path), std::ios::binary);
@@ -63,6 +64,7 @@ bool ReadAll(const std::string& path, std::vector<unsigned char>& data)
     return true;
 }
 
+// Writes a whole file, under another name first so that there is never half of it.
 void WriteAll(const std::string& path, const std::vector<unsigned char>& data)
 {
     std::string tmp = path + ".tmp";                // Only one worker writes here
@@ -157,6 +159,7 @@ SteamInfo LoadInfo(const std::string& base, int store, const std::string& id, co
     return fresh;
 }
 
+// Cuts a text into parts at every "sep".
 std::vector<std::string> Split(const std::string& s, char sep)
 {
     std::vector<std::string> parts;
@@ -263,6 +266,8 @@ bool LoadPicture(const std::string& base, const Links& links, Picture& pic)
     return true;
 }
 
+// The thread behind this file: finds the game on Steam and downloads its pictures and texts. It sleeps until it
+// gets something to do.
 void Worker(std::string dir)
 {
     int         gen = 0, nextThumb = 0;
@@ -322,6 +327,7 @@ void Worker(std::string dir)
     }
 }
 
+// Frees the pictures from the graphics memory.
 void FreeTextures(void)
 {
     for (Texture2D& t : gThumbs) { if (t.id != 0) UnloadTexture(t); t = Texture2D{ 0 }; }
@@ -330,6 +336,7 @@ void FreeTextures(void)
     gFullIndex = gFullAsked = -1;
 }
 
+// Gives the thread another game. Results for the one before are thrown away.
 void Request(int store, const std::string& id, const std::string& title, bool installed)
 {
     {
@@ -353,6 +360,7 @@ void Request(int store, const std::string& id, const std::string& title, bool in
 
 } // namespace
 
+// Game of the open details, every frame. true = it is another one than before.
 bool ShotsSelect(const Game& g)
 {
     std::string key = g.store < 0 ? "demo" : std::to_string(g.store) + ":" + g.storeId;
@@ -388,6 +396,7 @@ bool ShotsSelect(const Game& g)
     return changed;
 }
 
+// After the details are closed: frees the pictures and stops the downloads.
 void ShotsClear(void)
 {
     if (gKey.empty()) return;
@@ -395,6 +404,7 @@ void ShotsClear(void)
     Request(-1, "", "", false);
 }
 
+// Ends the thread, before CloseWindow.
 void ShotsShutdown(void)
 {
     {
@@ -406,12 +416,14 @@ void ShotsShutdown(void)
     FreeTextures();
 }
 
+// How many pictures the game has, 0 also when it is not known yet.
 int ShotsCount(void)
 {
     std::lock_guard<std::mutex> lock(gMutex);
     return gCount;
 }
 
+// Reviews, makers and tags of the game. false = none or not known yet.
 bool ShotsInfo(SteamInfo& info)
 {
     std::lock_guard<std::mutex> lock(gMutex);
@@ -419,12 +431,14 @@ bool ShotsInfo(SteamInfo& info)
     return !gInfo.Empty();
 }
 
+// Has the answer come already, even when there is nothing in it?
 bool ShotsInfoKnown(void)
 {
     std::lock_guard<std::mutex> lock(gMutex);
     return gInfoKnown;
 }
 
+// Requirements and reviews of players. The first call starts the download, ask again until it is TEXTS_READY.
 TextsState ShotsTexts(GameTexts& texts)
 {
     TextsState state;
@@ -439,6 +453,7 @@ TextsState ShotsTexts(GameTexts& texts)
     return state;
 }
 
+// Small picture number "index", false = still loading.
 bool ShotThumb(int index, Texture2D& tex)
 {
     if (index < 0 || index >= SHOTS_MAX || gThumbs[index].id == 0) return false;
@@ -446,6 +461,7 @@ bool ShotThumb(int index, Texture2D& tex)
     return true;
 }
 
+// Asks for the picture in full size. Only one is kept at a time.
 void ShotWantFull(int index)
 {
     if (index == gFullIndex || index == gFullAsked) return;
@@ -457,6 +473,7 @@ void ShotWantFull(int index)
     gWake.notify_one();
 }
 
+// Picture in full size, false = not here yet, draw the small one.
 bool ShotFull(int index, Texture2D& tex)
 {
     if (index != gFullIndex || gFull.id == 0) return false;

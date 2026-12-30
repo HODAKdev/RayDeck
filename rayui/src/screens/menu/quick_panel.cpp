@@ -33,6 +33,7 @@ static const int kMaxRows = 3 + kMaxNets > POWER_ITEM_COUNT + 1 ? 3 + kMaxNets :
 static NetState                 gNet = NET_NONE;
 static std::string              gNetName;
 static std::vector<WifiNetwork> gNets;
+// Reads the network now and the list of the others for the Wi-Fi menu, at most kMaxNets of them.
 static void ReadWifi(double time)
 {
     gNet = TopBarNetwork(time, &gNetName);
@@ -69,6 +70,7 @@ static bool gLoggedIn = true;       // Nobody logged in: only the power items un
 // Boxes, Wi-Fi: the first line is made of three buttons next to each other: the Wi-Fi itself (a square, filled = on), the connection
 // (ENTER disconnects) and the network settings (a square). LEFT / RIGHT move between them
 static const int kLineButtons = 3;
+// Does this menu have the line with a switch and buttons? Only the Wi-Fi menu, and only when it can be changed.
 static bool HasLine(int item) { return item == STATUS_WIFI && gBoxes && WIFI_SIMULATED && gNet != NET_WIRED; }
 
 // Boxes: a row that can be turned on and off has no switch, but a square with its icon in front of it (filled = on). ENTER flips it
@@ -120,6 +122,7 @@ static int PanelRows(int item, int* rows)
     }
 }
 
+// Rows that open something else instead of changing a value.
 static bool IsLink(int row) { return row == QR_NETWORK || row == QR_BATTERY || row == QR_DATETIME; }
 
 // The texts above the rows (volume, state of the connection, charge, date); the name of the profile is already under the avatar
@@ -151,6 +154,7 @@ static bool LineBefore(const int* rows, int i)
 
 // Boxes: the first row with the state in two lines
 static bool IsStateRow(int item, int i) { return gBoxes && i == 0 && item != STATUS_SOUND && item != STATUS_PROFILE && item != STATUS_POWER && !HasLine(item); }
+// Height of one row: separate boxes are higher than rows inside one window.
 static float RowH() { return gBoxes ? kBoxH : kRowH; }
 
 // index: a row, -1 = the whole window
@@ -206,6 +210,7 @@ static void SetBoxLook(const App& app)
     gLight = (gDark ? MENU_BOX_DARK : MENU_BOX_CLEAR) + GetMenuLight(app.settings) / 100.0f;
 }
 
+// Draws one box in the look of these menus, so menus of other screens (Files) are the same.
 void DrawMenuBox(const App& app, Rectangle r, float focus, float alpha)
 {
     SetBoxLook(app);
@@ -227,6 +232,7 @@ static void SetPanelPlace(const App& app, double time)
     if (gCenter) gCenterX = ControlCenterItemX(app, time, app.quickItem);
 }
 
+// Opens the small menu of an icon: sound, Wi-Fi, battery, power...
 void OpenQuickPanel(App& app, int statusItem)
 {
     app.quickOpen = true;
@@ -237,6 +243,7 @@ void OpenQuickPanel(App& app, int statusItem)
     PlayUiSound(SND_OPEN);
 }
 
+// After every change of a value: saves the settings and plays a sound that already has the new volume.
 static void SettingChanged(App& app, UiSound sound, float pitch = 1.0f)
 {
     SaveSettings(&app.settings);
@@ -344,6 +351,7 @@ static void ChangeRow(App& app, int row, int dir, bool arrow)
     }
 }
 
+// Input of the open menu: moving between the rows, changing values, closing.
 void UpdateQuickPanel(App& app, const Frame& f)
 {
     SetPanelPlace(app, f.time);
@@ -427,6 +435,7 @@ void UpdateQuickPanel(App& app, const Frame& f)
 
 static float PanelAlpha(const App& app) { return app.quickAnim * app.quickAnim * (3.0f - 2.0f * app.quickAnim); }     // Soft start and stop
 
+// Darkens the screen behind the menu. Call it before the icons of the top bar, so that they stay bright.
 void DrawQuickPanelDim(const App& app)
 {
     float a = GetPopupDim(app.settings) / 100.0f * PanelAlpha(app);
@@ -492,6 +501,7 @@ static void DrawNameBox(Rectangle r, const char* title, const char* sub, float f
     DrawTwoLines(title, size, sub, x, mid, w, Fade(ButtonInk(focus), a), Fade(ButtonInk(focus), 0.7f * a));
 }
 
+// Draws the open menu with its rows. What the rows are comes from PanelRows.
 void DrawQuickPanel(const App& app, const Frame& f)
 {
     const float a = PanelAlpha(app);

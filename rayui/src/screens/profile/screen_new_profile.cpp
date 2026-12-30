@@ -24,6 +24,7 @@ void OpenRenameProfile(App& app)
     app.fade = 1.0f;
 }
 
+// Goes back to where the renaming was opened from: the window of the avatar or the settings.
 static void LeaveRename(App& app)
 {
     if (app.avatarEdit) { OpenChangeAvatar(app); return; }
@@ -31,6 +32,7 @@ static void LeaveRename(App& app)
     app.fade = 1.0f;
 }
 
+// Checks the new name and saves it. An empty name or one that another profile has is refused.
 static void ConfirmRename(App& app)
 {
     TextInputTrim(app.input);
@@ -101,17 +103,20 @@ TextInputResult UpdateNameInput(App& app, const Frame& f, Vector2 keysAt)
     return TextInputUpdate(app.input, keysAt, f);
 }
 
+// Draws the text box for a name with its keyboard.
 void DrawNameInput(const App& app, const Frame& f, float open)
 {
     TextInputDraw(app.input, NAME_BOX, NAME_KEYS, f, Tr("Name"), open, GetPopupBorder(app.settings), !BackSelected());
 }
 
+// Hints at the bottom while a name is typed.
 void NameInputHints(const App& app)
 {
     if (BackSelected()) DrawBottomHints(BackHints(""));
     else                TextInputHints(app.input);
 }
 
+// Input of the screen Rename profile.
 void UpdateRenameScreen(App& app, const Frame& f)
 {
     TextInputResult result = UpdateNameInput(app, f);
@@ -120,12 +125,14 @@ void UpdateRenameScreen(App& app, const Frame& f)
     else if (result == TEXT_INPUT_CANCEL) LeaveRename(app);
 }
 
+// Large title in the middle at the top, the same on all the profile screens.
 void DrawProfileTitle(const char* title)
 {
     // Centered by its visible letters, as big as "Who's playing?"
     UiTextMiddle(title, (int)roundf(SCREEN_W / 2.0f - (UiMeasure(title, 36) + UiInkLeft(title, 36)) / 2.0f), PROFILE_TITLE_Y, 36, WHITE);
 }
 
+// Draws the screen Rename profile.
 void DrawRenameScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
@@ -194,6 +201,7 @@ void UpdateNewPinAskScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the question whether the new profile should have a PIN.
 void DrawNewPinAskScreen(const App& app, const Frame& f)
 {
     float pulse = 0.5f + 0.5f * sinf((float)f.time * 4.0f);

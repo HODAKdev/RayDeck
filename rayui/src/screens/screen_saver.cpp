@@ -17,6 +17,7 @@ float gIdle = 0.0f;     // Seconds without any input
 bool  gOn = false;      // Saver is shown
 float gAlpha = 0.0f;    // 0..1 fade of the black screen
 
+// Is anything pressed or moved: a key, the mouse or the gamepad?
 bool AnyInput(const Frame& f)
 {
     for (int key = KEY_SPACE; key <= KEY_KB_MENU; key++)
@@ -35,6 +36,8 @@ bool AnyInput(const Frame& f)
 
 } // namespace
 
+// Counts the time without any input and starts the saver after the chosen minutes. true = it is shown and the
+// screen gets no input.
 bool UpdateScreenSaver(App& app, const Frame& f)
 {
     int  minutes = kScreenSaverMinutes[app.settings.screenSaver < SCREEN_SAVER_OPTIONS ? app.settings.screenSaver : 0];
@@ -57,6 +60,7 @@ bool UpdateScreenSaver(App& app, const Frame& f)
     return gOn || wasOn;
 }
 
+// Draws the saver over everything: black with the particles, or with the moving light when they are off.
 void DrawScreenSaver(const App& app, const Frame& f)
 {
     if (gAlpha <= 0.0f) return;

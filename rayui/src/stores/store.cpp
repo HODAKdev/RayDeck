@@ -14,6 +14,7 @@ static GameStore* RegisteredStores(int index)
     return (index >= 0 && index < count) ? stores[index] : nullptr;
 }
 
+// How many stores the app knows.
 int StoreCount(void)
 {
     int n = 0;
@@ -21,6 +22,7 @@ int StoreCount(void)
     return n;
 }
 
+// A store by its number. New ones are added to the list in RegisteredStores.
 GameStore* GetStore(int index)
 {
     return RegisteredStores(index);
@@ -70,6 +72,7 @@ std::string StorePlainText(const std::string& html)
     return out;
 }
 
+// Makes a text safe for a web address: "XCOM 2" is "XCOM%202".
 std::string UrlEncode(const std::string& s)
 {
     static const char* hex = "0123456789ABCDEF";

@@ -44,6 +44,7 @@ Game MakeStoreGame(int s, const StoreGameInfo& info)
     return g;
 }
 
+// Frees the pictures of all covers from the graphics memory. They stay on the disk and load again when needed.
 void UnloadCovers(App& app)
 {
     for (Game& g : app.games)
@@ -54,6 +55,7 @@ void UnloadCovers(App& app)
     }
 }
 
+// Text that belongs to only one game, to find it again after the list has changed.
 std::string GameKey(const App& app, int index)
 {
     if (index < 0 || index >= (int)app.games.size()) return "";
@@ -61,6 +63,7 @@ std::string GameKey(const App& app, int index)
     return std::to_string(g.store) + ":" + g.storeId + ":" + g.title;
 }
 
+// Place of a game in the list by its GameKey, -1 = it is gone.
 int FindGame(const App& app, const std::string& key)
 {
     if (key.empty()) return -1;
@@ -69,6 +72,7 @@ int FindGame(const App& app, const std::string& key)
     return -1;
 }
 
+// Does the game belong to the open tab?
 bool PassesFilter(const App& app, const Game& g) { return GameInFilter(app, g); }
 
 // Builds app.games from the connected stores (empty when no store is connected).
@@ -159,6 +163,7 @@ void RebuildGames(App& app)
 
 using namespace library;
 
+// Prepares the folders for the data and starts the worker threads.
 void LibraryInit(void)
 {
     std::error_code ec;
@@ -190,6 +195,7 @@ void LibraryInit(void)
     StartWorkers();
 }
 
+// Stops the threads and frees the pictures, before CloseWindow.
 void LibraryShutdown(App& app)
 {
     StopWorkers();
@@ -199,6 +205,7 @@ void LibraryShutdown(App& app)
     UnloadBackdrops();
 }
 
+// Loads the games of the profile that has just logged in from the disk, then asks the stores for news.
 void LibraryLoadProfile(App& app)
 {
     gWideTiles = app.settings.wideTiles;
@@ -214,6 +221,7 @@ void LibraryLoadProfile(App& app)
     for (int s = 0; s < StoreCount(); s++) LibraryRefresh(app, s);
 }
 
+// Takes the games of the profile away after it logs out. The files stay.
 void LibraryUnloadProfile(App& app)
 {
     for (int s = 0; s < StoreCount(); s++)
@@ -224,6 +232,7 @@ void LibraryUnloadProfile(App& app)
     RebuildGames(app);                      // No games until the next login
 }
 
+// Writes the logins, favorites and games of the profile to the disk.
 void LibrarySaveProfile(App& app)
 {
     if (app.activeProfile < 0) return;
@@ -241,6 +250,7 @@ void LibrarySaveProfile(App& app)
     }
 }
 
+// Renames the profile and its files, because they are named after it.
 void LibraryRenameProfile(App& app, const char* newName)
 {
     if (app.activeProfile < 0) return;
@@ -262,6 +272,7 @@ void LibraryRenameProfile(App& app, const char* newName)
     LibrarySaveProfile(app);        // Writes the files again under the new name (also if a move failed)
 }
 
+// Starts logging in to a store with what was typed. The answer comes in LibraryPoll.
 void LibraryConnect(App& app, int s, const StoreAccount& account)
 {
     StoreState& st = app.stores[s];
@@ -270,6 +281,7 @@ void LibraryConnect(App& app, int s, const StoreAccount& account)
     StartSync(app, s, account, true);
 }
 
+// Stops waiting for a login. An answer that comes later is thrown away.
 void LibraryCancelConnect(App& app, int s)
 {
     gStoreGen[s]++;
@@ -277,6 +289,7 @@ void LibraryCancelConnect(App& app, int s)
     app.stores[s].syncing = false;
 }
 
+// Logs out of a store: its file is deleted and its games go away.
 void LibraryDisconnect(App& app, int s)
 {
     gStoreGen[s]++;
@@ -285,6 +298,7 @@ void LibraryDisconnect(App& app, int s)
     RebuildGames(app);
 }
 
+// Text under the title: "Installed", and when it was played last.
 std::string LibraryGameState(const Game& g)
 {
     std::string state = Tr(g.installed ? "Installed" : "Not installed");
@@ -299,6 +313,7 @@ std::string LibraryGameState(const Game& g)
     return state + "  -  " + TextFormat(Tr("Last played %s"), FormatDay(&tmv));
 }
 
+// Changes between portrait covers and wide pictures. The other kind is downloaded when it is missing.
 void LibrarySetWideTiles(App& app, bool wide)
 {
     if (gWideTiles == wide) return;
@@ -308,6 +323,7 @@ void LibrarySetWideTiles(App& app, bool wide)
     for (int s = 0; s < StoreCount(); s++) LibraryRefresh(app, s);     // Downloads the missing ones
 }
 
+// Asks a store for the list of games again, in the background.
 void LibraryRefresh(App& app, int s)
 {
     StoreState& st = app.stores[s];
@@ -316,6 +332,7 @@ void LibraryRefresh(App& app, int s)
     StartSync(app, s, st.account, false);
 }
 
+// Is any store being read right now?
 bool LibraryAnySyncing(const App& app)
 {
     for (int s = 0; s < StoreCount(); s++)
@@ -323,6 +340,8 @@ bool LibraryAnySyncing(const App& app)
     return false;
 }
 
+// Takes over what the threads have finished: lists of games, logins and covers. Every frame, on the main
+// thread.
 void LibraryPoll(App& app)
 {
     std::vector<Event> events;
@@ -407,6 +426,8 @@ void LibraryPoll(App& app)
     }
 }
 
+// Loads the covers around the selected game and frees the far ones, so that a large library does not fill the
+// memory.
 void LibraryUpdateCovers(App& app, const Frame& f)
 {
     if (app.games.empty()) return;

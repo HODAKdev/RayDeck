@@ -34,6 +34,7 @@ std::deque<DecodeJob>   gDecodeJobs;                // Background art
 std::deque<DecodeJob>   gCoverJobs;                 // Covers, the closest to the selection first
 int                     gGamesGen = 0;              // Changes when app.games is rebuilt
 
+// A thread hands over its result here, LibraryPoll on the main thread takes it.
 void PushEvent(Event&& e)
 {
     std::lock_guard<std::mutex> lock(gEventMutex);
@@ -180,6 +181,8 @@ void BackgroundWorker()
     }
 }
 
+// Starts a thread that reads the games of a store. "gen" is the number of the request: older answers are
+// ignored.
 void StartSync(App& app, int s, const StoreAccount& account, bool login)
 {
     int gen = ++gStoreGen[s];
@@ -187,6 +190,7 @@ void StartSync(App& app, int s, const StoreAccount& account, bool login)
     gJobs.emplace_back(SyncJob, s, gen, account, login);
 }
 
+// Starts the threads for the covers and backgrounds.
 void StartWorkers()
 {
     gQuit = false;
@@ -195,6 +199,7 @@ void StartWorkers()
     gBgThread = std::thread(BackgroundWorker);
 }
 
+// Tells the threads to end and waits for them.
 void StopWorkers()
 {
     gQuit = true;

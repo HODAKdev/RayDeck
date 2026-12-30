@@ -190,6 +190,7 @@ float Window(float t, float a, float b, float c, float d) { return Ramp(t, a, b)
 // 0 = dots tumbling in 3D .. 1 = flat ring around the title (together with the title, 5.6 .. 6.6 s)
 float Settle(void) { return Ramp(gTime, 5.0f, 6.4f); }
 
+// Frees the textures the intro was drawn into.
 void UnloadTextures(void)
 {
     if (gTexW == 0) return;
@@ -240,6 +241,7 @@ void EnsureTextures(void)
     gTexH = h;
 }
 
+// Ends the intro and frees all it has loaded.
 void Shutdown(void)
 {
     gActive = false;
@@ -252,6 +254,7 @@ void Shutdown(void)
 #endif
 }
 
+// Loads the logo and shaders at the first frame of the intro. What is used is chosen by STARTUP_* in config.h.
 void Init(void)
 {
     gInit = true;
@@ -315,6 +318,7 @@ void RenderBuffers(void)
 
 } // namespace
 
+// Moves the intro on, true = still running. It is over after kLength seconds.
 bool UpdateStartup(const Frame& f)
 {
     if (!gActive) return false;
@@ -330,6 +334,7 @@ bool UpdateStartup(const Frame& f)
     return true;
 }
 
+// Draws the intro over the first screen, which appears as the intro fades out.
 void DrawStartup(const Frame& f)
 {
     (void)f;

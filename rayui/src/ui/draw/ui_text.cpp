@@ -9,27 +9,32 @@
 
 Font gFont;
 
+// Draws a text in the font of the app, x and y are its top left corner.
 void UiText(const char* text, int x, int y, int fontSize, Color color)
 {
     DrawTextEx(gFont, text, Vector2{ (float)x, (float)y }, (float)fontSize, FONT_SPACING, color);
 }
 
+// Width of a text in px.
 int UiMeasure(const char* text, int fontSize)
 {
     return (int)MeasureTextEx(gFont, text, (float)fontSize, FONT_SPACING).x;
 }
 
+// Draws a text with its middle at centerX.
 void DrawTextCentered(const char* text, int centerX, int y, int fontSize, Color color)
 {
     UiText(text, centerX - UiMeasure(text, fontSize) / 2, y, fontSize, color);
 }
 
+// Makes the font smaller until the text fits, but not smaller than minSize.
 int UiFitSize(const char* text, int size, int maxWidth, int minSize)
 {
     while (size > minSize && UiMeasure(text, size) > maxWidth) size -= 2;
     return size;
 }
 
+// Cuts a long text and adds "...".
 std::string UiCutText(const char* text, int size, int maxWidth)
 {
     std::string s = text;
@@ -75,6 +80,8 @@ static int WrapText(const char* text, int fontSize, int maxW, char lines[][256],
     return count;
 }
 
+// Breaks a text into lines. When it is too long it ends after the last whole sentence that fits. Returns the
+// number of lines.
 int UiWrapSentences(const char* source, int fontSize, int maxW, char lines[][256], int maxLines)
 {
     char text[1024];                                    // One space between words
@@ -123,18 +130,21 @@ float UiCapMiddle(int fontSize)
     return (gFont.glyphs[idx].offsetY + gFont.recs[idx].height / 2.0f) * scale;
 }
 
+// Empty space above the capital letters in a line.
 float UiCapTop(int fontSize)
 {
     int idx = GetGlyphIndex(gFont, 'H');
     return gFont.glyphs[idx].offsetY * (float)fontSize / (float)gFont.baseSize;
 }
 
+// Height of the capital letters.
 float UiCapHeight(int fontSize)
 {
     int idx = GetGlyphIndex(gFont, 'H');
     return gFont.recs[idx].height * (float)fontSize / (float)gFont.baseSize;
 }
 
+// Empty space before the first letter. Take it away from x to align a text exactly to an edge.
 float UiInkLeft(const char* text, int fontSize)
 {
     if (text == NULL || text[0] == 0) return 0.0f;
@@ -142,6 +152,7 @@ float UiInkLeft(const char* text, int fontSize)
     return gFont.glyphs[idx].offsetX * (float)fontSize / (float)gFont.baseSize;
 }
 
+// Where the last letter really ends, counted from x.
 float UiInkRight(const char* text, int fontSize)
 {
     if (text == NULL || text[0] == 0) return 0.0f;
@@ -150,6 +161,7 @@ float UiInkRight(const char* text, int fontSize)
     return MeasureTextEx(gFont, text, (float)fontSize, FONT_SPACING).x - empty * (float)fontSize / (float)gFont.baseSize;
 }
 
+// Draws a text that ends exactly at "right".
 void UiTextRight(const char* text, float right, float middleY, int fontSize, Color color)
 {
     DrawTextEx(gFont, text, Vector2{ right - UiInkRight(text, fontSize), roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);
@@ -161,6 +173,7 @@ void UiTextEdge(const char* text, float x, int y, int fontSize, Color color)
     DrawTextEx(gFont, text, Vector2{ x - UiInkLeft(text, fontSize), (float)y }, (float)fontSize, FONT_SPACING, color);
 }
 
+// Draws a text with the middle of its capital letters at middleY, so that it is level with icons next to it.
 void UiTextMiddle(const char* text, int x, float middleY, int fontSize, Color color)
 {
     DrawTextEx(gFont, text, Vector2{ (float)x, roundf(middleY - UiCapMiddle(fontSize)) }, (float)fontSize, FONT_SPACING, color);

@@ -26,6 +26,7 @@ static void BeginField(App& app)
     TextInputBegin(app.input, app.loginAccount.values[app.loginStep].c_str(), field.maxLen, false, field.masked);
 }
 
+// Opens the login of a store. When it signs in on the web, the page opens in the browser.
 void OpenStoreLogin(App& app, int store)
 {
     app.loginStore = store;
@@ -37,6 +38,7 @@ void OpenStoreLogin(App& app, int store)
     app.fade = 1.0f;
 }
 
+// How the login has ended: a notification and back to the settings, or the error at the field that is wrong.
 void StoreLoginResult(App& app, int store, bool ok, const char* error, int errorField)
 {
     GameStore* s = GetStore(store);
@@ -63,6 +65,7 @@ void StoreLoginResult(App& app, int store, bool ok, const char* error, int error
     snprintf(app.input.message, sizeof(app.input.message), "%s", Tr(error));
 }
 
+// Input of the login: typing the fields of the store one after another, or cancelling while it connects.
 void UpdateStoreLoginScreen(App& app, const Frame& f)
 {
     GameStore*  store = GetStore(app.loginStore);
@@ -118,6 +121,7 @@ void UpdateStoreLoginScreen(App& app, const Frame& f)
     }
 }
 
+// Draws the field that is typed now with its keyboard, or that it is connecting.
 void DrawStoreLoginScreen(const App& app, const Frame& f)
 {
     GameStore*        store = GetStore(app.loginStore);

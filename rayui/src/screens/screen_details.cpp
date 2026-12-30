@@ -62,6 +62,7 @@ std::string Thousands(int n)
     return s;
 }
 
+// Place of a tab. Each starts after the one before it, by the width of its text.
 Rectangle TabRect(int t)
 {
     float x = (float)kTextX;
@@ -69,6 +70,7 @@ Rectangle TabRect(int t)
     return Rectangle{ x, kTabsY - 18.0f, (float)UiMeasure(Tr(kPages[t]), 22), 36.0f };
 }
 
+// Opens another tab. The focus leaves the content, because the new page has another one.
 void OpenPage(int page)
 {
     gTab = page;
@@ -86,6 +88,7 @@ int   gMoreItem = 0;
 
 struct MoreItem { const char* label; std::string url; };
 
+// Items of the "..." menu with the web page each one opens. Add another link here.
 std::vector<MoreItem> MoreItems(const Game& g)
 {
     SteamInfo info;
@@ -108,10 +111,13 @@ Rectangle MoreRect(int row, int count)
 
 // The viewer has its buttons on dark strips: the X at the top, the arrows with the counter between them at the bottom, as far from the edge
 const float kViewStrip = 170.0f;
+// Middle of the arrows under a large picture: 0 = back, 1 = next.
 Vector2 ViewArrowCenter(int arrow) { return Vector2{ SCREEN_W / 2.0f + (arrow == 0 ? -80.0f : 80.0f), SCREEN_H - BackButtonCenter().y }; }
 
+// Place of a small picture in the row, counted from the first visible one.
 Rectangle ShotRect(int i) { return Rectangle{ kTextX + (i - gFirst) * (kShotW + kShotGap), kShotY, kShotW, kShotH }; }
 
+// Moves the row of pictures so that the selected one can be seen.
 void KeepShotVisible(void)
 {
     if (gShot < gFirst) gFirst = gShot;
@@ -120,6 +126,7 @@ void KeepShotVisible(void)
 
 } // namespace
 
+// Input of the game details: tabs, buttons, pictures, "..." menu and the large picture.
 void UpdateDetailsScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
@@ -468,6 +475,7 @@ static void DrawOverview(const Game& game, float pulse, bool whiteRing)
     }
 }
 
+// Draws the game details: cover on the left, title, tabs with their content and buttons on the right.
 void DrawDetailsScreen(const App& app, const Frame& f)
 {
     const Game* g = &app.games[app.currentGame];

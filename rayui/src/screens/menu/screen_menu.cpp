@@ -27,6 +27,8 @@ static Rectangle GetMenuTabRect(int tab)
     return Rectangle{ x, 40.0f, (float)UiMeasure(Tr(kMenuTabs[tab]), 22), 42.0f };
 }
 
+// Input of the older main menu with the tiles in the middle. MENU_STYLE in config.h chooses which of the two
+// menus is used.
 void UpdateMenuScreen(App& app, const Frame& f)
 {
     bool gamepad = IsGamepadAvailable(0);
@@ -227,6 +229,7 @@ static int DrawBattery(const BatteryInfo& b, int right, float centerY, bool show
     return textX;
 }
 
+// Draws the older main menu: tabs, top bar and the row of tiles.
 void DrawMenuScreen(const App& app, const Frame& f)
 {
     DrawGameBackground(app, f);
