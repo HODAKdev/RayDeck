@@ -1,5 +1,6 @@
 // Controls of ui.h: scroll bars, switch, slider, selector
 #include "ui/draw/ui.h"
+#include "rlgl.h"
 #include "ui/draw/ui_parts.h"
 
 #include <math.h>
@@ -126,6 +127,28 @@ void DrawToggle(Rectangle row, bool on, bool selected, float alpha, int id, Colo
     DrawSoft(knob, Rectangle{ cx - r, cy - r, 2.0f * r, 2.0f * r }, kc);
 }
 
+// All that is drawn until EndShaderMode has a round hole there (UI px), with a soft edge.
+static void BeginHole(Vector2 c, float r)
+{
+    static Shader shader = LoadShaderFromMemory(NULL, R"(#version 330
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform sampler2D texture0;
+uniform vec3 hole;              // Middle and radius in pixels of the window, y goes up
+out vec4 finalColor;
+void main()
+{
+    float seen = clamp(distance(gl_FragCoord.xy, hole.xy) - hole.z + 0.5, 0.0, 1.0);
+    finalColor = texture(texture0, fragTexCoord) * fragColor * vec4(1.0, 1.0, 1.0, seen);
+}
+)");
+    static const int place = GetShaderLocation(shader, "hole");
+    const Matrix  view = rlGetMatrixModelview();        // The camera of the UI
+    const Vector3 hole = { c.x * view.m0 + view.m12, GetRenderHeight() - (c.y * view.m0 + view.m13), r * view.m0 };
+    BeginShaderMode(shader);
+    SetShaderValue(shader, place, &hole, SHADER_UNIFORM_VEC3);
+}
+
 // Draws a slider with "value" 0 .. 1 between left and right.
 void DrawSlider(float left, float right, float y, float value, bool dim, float alpha, int id, Color color)
 {
@@ -139,10 +162,15 @@ void DrawSlider(float left, float right, float y, float value, bool dim, float a
 
     const float trackH = 6.0f, knobR = 8.0f;
     const float knobX = left + knobR + (right - left - 2.0f * knobR) * anim[slot];      // The knob stays inside the track
-    DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, right - left, trackH }, trackH / 2.0f, track);
+    // While it fades in or out everything is see-through: nothing may lie under the bar and the knob
+    const bool  fading = alpha < 1.0f;
+    const float trackX = fading ? knobX : left;
+    if (fading) BeginHole(Vector2{ knobX, y }, knobR);
+    DrawSoftRoundedRect(Rectangle{ trackX, y - trackH / 2.0f, right - trackX, trackH }, trackH / 2.0f, track);
     // One solid color: a see-through bar would show under the knob
     const Color bar = Fade(MixColor(UiPanel(Color{ 26, 26, 32, 255 }), color, dim ? 0.4f : 1.0f), alpha);
     DrawSoftRoundedRect(Rectangle{ left, y - trackH / 2.0f, knobX - left, trackH }, trackH / 2.0f, bar);
+    if (fading) EndShaderMode();
     DrawSmoothDot(Vector2{ knobX, y }, knobR, bar);
 }
 

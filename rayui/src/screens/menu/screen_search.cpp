@@ -136,5 +136,6 @@ void DrawSearch(const App& app, const Frame& f)
     const float a = app.searchAnim * app.searchAnim * (3.0f - 2.0f * app.searchAnim);
     Vector2     pos = KeysPos();
     pos.y += roundf((1.0f - a) * 10.0f);                // Comes up a little while it fades in
+    if (a > 0.002f) BlurScreen(GetBlur(app.settings));      // For the keys
     SmallKeysDraw(app.searchKeys, pos, a, GetPopupBorder(app.settings), app.searchOpen, f.dt);
 }

@@ -200,6 +200,7 @@ void DrawPinScreen(const App& app, const Frame& f)
     const Rectangle first = GetPinKeyRect(0), last = GetPinKeyRect(11);
     const Color     tint = FocusRingTint();
     SetFocusRingTint(SmallKeysColor());
+    BlurScreen(GetBlur(app.settings));     // For the keys
     DrawPanel(Rectangle{ first.x - SMALL_KEYS_PAD, first.y - SMALL_KEYS_PAD, last.x + last.width - first.x + 2.0f * SMALL_KEYS_PAD,
         last.y + last.height - first.y + 2.0f * SMALL_KEYS_PAD }, 1.0f, GetPopupBorder(app.settings));
     const int digitSize = (int)(SMALL_KEY_TEXT * PIN_KEYS_SCALE), wordSize = (int)(SMALL_KEY_WORD * PIN_KEYS_SCALE), wordW = (int)first.width - 12;

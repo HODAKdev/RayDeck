@@ -106,6 +106,7 @@ TextInputResult UpdateNameInput(App& app, const Frame& f, Vector2 keysAt)
 // Draws the text box for a name with its keyboard.
 void DrawNameInput(const App& app, const Frame& f, float open)
 {
+    if (open > 0.002f) BlurScreen(GetBlur(app.settings));   // For the text box and the keys
     TextInputDraw(app.input, NAME_BOX, NAME_KEYS, f, Tr("Name"), open, GetPopupBorder(app.settings), !BackSelected());
 }
 
@@ -217,6 +218,7 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
     DrawTextCentered(Tr("Others will need the PIN to open it."), SCREEN_W / 2, 424, 18, Fade(WHITE, 0.6f));
 
     const char* choiceLabels[2] = { Tr("Set a PIN"), Tr("No PIN") };
+    BlurScreen(GetBlur(app.settings));     // For the buttons
     for (int i = 0; i < 2; i++)
     {
         Rectangle br = GetChoiceButtonRect(i);
@@ -225,6 +227,7 @@ void DrawNewPinAskScreen(const App& app, const Frame& f)
         // The same buttons as "Play Game" in the main menu: round ends (BUTTON_PILL), the thin ring on the focused one
         static float focusAnim[2] = { 0 };
         float focus = ButtonFocus(focusAnim[i], sel, f.dt);
+        DrawBlur(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, 1.0f);
         DrawButtonShape(br, BUTTON_PILL ? br.height / 2.0f : 8.0f, focus);
         const int size = UiFitSize(choiceLabels[i], BUTTON_TEXT, (int)br.width - 40, 14);
         float inkL = UiInkLeft(choiceLabels[i], size), inkW = UiMeasure(choiceLabels[i], size) - inkL;     // The visible letters are centered

@@ -364,6 +364,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
         }
 
     // The same buttons as "Play" in the main menu
+    BlurScreen(GetBlur(app.settings));     // For the buttons
     static float buttonFocus[2] = { 0 };
     for (int i = 0; i < 2; i++)
     {
@@ -372,6 +373,7 @@ void DrawNewAvatarScreen(const App& app, const Frame& f)
         const Rectangle b = ButtonRect(i);
         const char*     label = Tr(kButtons[i]);
         const float     inkL = UiInkLeft(label, 20), inkW = UiMeasure(label, 20) - inkL;       // The visible letters are centered
+        DrawBlur(b, BUTTON_PILL ? b.height / 2.0f : 8.0f, show);
         DrawButtonShape(b, BUTTON_PILL ? b.height / 2.0f : 8.0f, focus, show);
         UiTextMiddle(label, (int)(roundf(b.x + (b.width - inkW) / 2.0f) - inkL), b.y + b.height / 2.0f, 20, Fade(ButtonFillInk(focus), show));
     }

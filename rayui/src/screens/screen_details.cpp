@@ -547,6 +547,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
     const char* playLabel = (g->store >= 0 && !g->installed) ? Tr("Install") : Tr("Play Game");
     const char* labels[DETAIL_BUTTONS] = { playLabel, g->favorite ? Tr("Remove favorite") : Tr("Add favorite"), Tr("More") };
 
+    BlurScreen(GetBlur(app.settings));     // For the buttons
     for (int b = 0; b < DETAIL_BUTTONS; b++)
     {
         Rectangle br = GetDetailButtonRect(b);
@@ -558,6 +559,7 @@ void DrawDetailsScreen(const App& app, const Frame& f)
         static float focusAnim[DETAIL_BUTTONS] = { 0 };
         float   focus = ButtonFocus(focusAnim[b], sel, f.dt);
         Color   ink = ButtonFillInk(focus);
+        DrawBlur(br, radius, 1.0f);
         DrawButtonShape(br, radius, focus);
 
         if (b == 0)

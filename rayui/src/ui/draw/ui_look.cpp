@@ -306,11 +306,12 @@ void DrawBoxBase(Rectangle r, float radius, float alpha)
     DrawSoftRoundedGradient(r, radius, Fade(PanelColor(r.y), solid), Fade(PanelColor(r.y + r.height), solid));
 }
 
-// Draws one key of a keyboard without its letter.
+// Draws one key of a keyboard without its letter. The screen of the keyboard calls BlurScreen before it.
 void DrawPanelKey(Rectangle r, float base, float focus, float alpha)
 {
     if (gPanelStyle == PANEL_BOXES)     // Its own dark base, so the letters can be read over pictures
     {
+        DrawBlur(r, PanelKeyRadius(), alpha);
         DrawBoxBase(r, PanelKeyRadius(), alpha);
         base += 0.02f;          // As the boxes of the menus
     }
@@ -331,6 +332,7 @@ void DrawPanel(Rectangle r, float alpha, float border)
 
     const bool  glass = gPanelStyle == PANEL_GLASS;
     const float radius = glass ? 18.0f : 0.1f * SettingsRowH();
+    DrawBlur(r, radius, alpha);
     DrawBoxBase(r, radius, alpha);
     DrawSoftRoundedRect(r, radius, UiFill((glass ? 0.08f : 0.12f) * alpha));
     if (glass) DrawRectangleRoundedLinesEx(r, 2.0f * radius / fminf(r.width, r.height), 16, border, UiFill(0.3f * alpha));

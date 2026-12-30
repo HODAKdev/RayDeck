@@ -134,6 +134,7 @@ void DrawStoreLoginScreen(const App& app, const Frame& f)
     DrawTextCentered(TextFormat(Tr("Step %d/%d:  %s"), app.loginStep + 1, store->FieldCount(), Tr(field.label)),
         SCREEN_W / 2, 136, 20, Fade(WHITE, 0.75f));
 
+    BlurScreen(GetBlur(app.settings));     // For the text box and the keys
     TextInputDraw(app.input, kBox, TextInputKeysMiddle(kKeysY), f, Tr(field.label), 1.0f, GetPopupBorder(app.settings));
     DrawTextCentered(Tr(field.help), SCREEN_W / 2, 284, 16, Fade(WHITE, 0.55f));
 

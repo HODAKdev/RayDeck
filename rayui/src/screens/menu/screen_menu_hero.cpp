@@ -666,6 +666,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
 
         // Buttons: Play and "..." (details)
         bool playable = !(g->store >= 0 && !g->installed);
+        BlurScreen(GetBlur(app.settings));     // For the buttons
         for (int b = 0; b < kButtons; b++)
         {
             Rectangle br = HeroButtonRect(b);
@@ -674,6 +675,7 @@ void DrawMenuScreen(const App& app, const Frame& f)
             float     radius = (b == 0 && !BUTTON_PILL) ? 8.0f : br.height / 2.0f;
             static float focusAnim[kButtons] = { 0 };
             float     focus = ButtonFocus(focusAnim[b], sel, f.dt);
+            DrawBlur(br, radius, show);
             DrawButtonShape(br, radius, focus, show);
             Color     ink = Fade(ButtonFillInk(focus), show);
 

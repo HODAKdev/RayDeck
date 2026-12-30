@@ -50,6 +50,7 @@ TextInputResult TextInputUpdate(TextInput& in, Vector2 keys, const Frame& f)
 // Draws the text box, the message under it and the keyboard.
 void TextInputDraw(const TextInput& in, Rectangle box, Vector2 keys, const Frame& f, const char* placeholder, float open, float border, bool active)
 {
+    DrawBlur(box, 10.0f, open);
     DrawSoftRoundedRect(box, 10.0f, Fade(WHITE, 0.15f * open));
 
     char shown[TEXT_INPUT_MAX + 1];
